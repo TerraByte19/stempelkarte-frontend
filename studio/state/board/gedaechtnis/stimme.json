@@ -122,6 +122,16 @@
       "zeichen": 669,
       "zeit": "2026-11-28T06:42:04Z",
       "zweck": "neu"
+    },
+    {
+      "art": "voll",
+      "id": "20261129T064202Z-voll",
+      "stand": "bestaetigt",
+      "tag": "2026-11-29",
+      "video": "2026-11-30-cafe-gegenueber",
+      "zeichen": 630,
+      "zeit": "2026-11-29T06:42:02Z",
+      "zweck": "neu"
     }
   ],
   "format": 1
