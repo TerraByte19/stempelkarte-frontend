@@ -9,8 +9,9 @@
 export const BETREIBER = {
   marke: 'Stampit',
   inhaber: 'Adham Khalil',
-  strasse: null,               // Anschrift folgt - bis dahin zeigen die Seiten keine Adresszeilen
-  plzOrt: null,
+  adresszusatz: 'c/o Block Services',   // Impressum-Service anschrift.net, Zeile muss mit in die Anschrift
+  strasse: 'Stuttgarter Str. 106',
+  plzOrt: '70736 Fellbach',
   land: 'Deutschland',
   email: 'info@stampit-app.de',
   website: 'https://www.stampit-app.de',

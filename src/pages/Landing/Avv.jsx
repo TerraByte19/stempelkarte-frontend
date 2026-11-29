@@ -33,7 +33,7 @@ export default function Avv() {
         <div className="lp-recht-karte">
           <h3>Auftragsverarbeiter (Auftragnehmer)</h3>
           <p>{BETREIBER.marke}, Inhaber {BETREIBER.inhaber}<br />
-            {BETREIBER.strasse && <>{BETREIBER.strasse}<br />{BETREIBER.plzOrt}<br /></>}
+            {BETREIBER.strasse && <>{BETREIBER.adresszusatz}<br />{BETREIBER.strasse}<br />{BETREIBER.plzOrt}<br /></>}
             {BETREIBER.email}<br />
             nachfolgend „Stampit“</p>
         </div>

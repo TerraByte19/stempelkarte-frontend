@@ -9,6 +9,7 @@ export default function Impressum() {
       <p>
         {BETREIBER.marke}<br />
         Inhaber: {BETREIBER.inhaber}<br />
+        {BETREIBER.adresszusatz}<br />
         {BETREIBER.strasse}<br />
         {BETREIBER.plzOrt}<br />
         {BETREIBER.land}

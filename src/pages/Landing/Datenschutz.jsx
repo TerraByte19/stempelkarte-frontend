@@ -13,7 +13,7 @@ export default function Datenschutz() {
                 beschreibung="Welche Daten wir verarbeiten, wofür, wie lange, und welche Rechte du hast. Für Besucher der Website, für Läden und für Kunden mit einer Stempelkarte.">
 
       <h2>1. Verantwortlicher</h2>
-      <p>{BETREIBER.marke}, Inhaber {BETREIBER.inhaber}{BETREIBER.strasse ? `, ${BETREIBER.strasse}, ${BETREIBER.plzOrt}` : ''},
+      <p>{BETREIBER.marke}, Inhaber {BETREIBER.inhaber}{BETREIBER.strasse ? `, ${BETREIBER.adresszusatz}, ${BETREIBER.strasse}, ${BETREIBER.plzOrt}` : ''},
         E-Mail <a href={`mailto:${BETREIBER.email}`}>{BETREIBER.email}</a>. Ein Datenschutzbeauftragter ist
         nicht bestellt, weil die gesetzlichen Voraussetzungen dafür nicht vorliegen.</p>
 
