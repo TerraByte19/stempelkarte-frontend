@@ -2,6 +2,7 @@
 import StatsView from '../components/StatsView'
 import { LogoZeichen } from '../components/Logo'
 import { ALLE, OHNE, auswahlOrdner, benutzteOrdner, imOrdner } from '../lib/adminOrdner'
+import { aboReferenz, aboSchild } from '../lib/adminAbo'
 import { supportStarten } from '../lib/supportZugang'
 import AdminKette from '../components/AdminKette'
 
@@ -39,6 +40,7 @@ export default function Admin() {
   const [reiter, setReiterState] = useState(() => sessionStorage.getItem('adminReiter') || 'laeden')
   const [ordnerFilter, setOrdnerFilterState] = useState(() => sessionStorage.getItem('adminOrdner') || ALLE)
   const [neuerLadenOffen, setNeuerLadenOffen] = useState(false)
+  const [aboLaeuft, setAboLaeuft] = useState(null)   // Laden, dessen Abo gerade verlaengert wird
   function setReiter(r) { setReiterState(r); sessionStorage.setItem('adminReiter', r) }
   function setOrdnerFilter(o) { setOrdnerFilterState(o); sessionStorage.setItem('adminOrdner', o) }
 
@@ -447,6 +449,33 @@ Der Newsletter ist dann im Dashboard weg. Anmeldung und Bestätigungsmail der Ku
       loadShops()
     } catch (e) {
       alert('Fehler beim Setzen der Testphase. ' + (e.message || ''))
+    }
+  }
+
+  // Abo: "bezahlt bis" um einen Monat verlaengern. Derselbe Endpunkt wie die
+  // Automatik; die Referenz entsteht einmal je Klick, ein doppelter Klick
+  // verlaengert also nicht doppelt.
+  async function verlaengereAbo(shop) {
+    if (aboLaeuft) return
+    const test = shop.testTage != null ? '\nDie Testphase ist damit vorbei (wie "Als bezahlt markieren").' : ''
+    if (!confirm(`"${shop.name}" um 1 Monat verlängern?${test}`)) return
+    const t = sessionStorage.getItem('adminToken')
+    setAboLaeuft(shop.id)
+    try {
+      const res = await fetch(`${BASE_URL}/api/admin/shops/${shop.id}/extend`, {
+        method: 'POST',
+        headers: { 'Authorization': `Bearer ${t}`, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ months: 1, paymentReference: aboReferenz(shop.id) })
+      })
+      if (!res.ok) {
+        const data = await res.json().catch(() => ({}))
+        throw new Error(data.error || '')
+      }
+      loadShops()
+    } catch (e) {
+      alert('Fehler beim Verlängern. ' + (e.message || ''))
+    } finally {
+      setAboLaeuft(null)
     }
   }
 
@@ -948,6 +977,8 @@ Der Newsletter ist dann im Dashboard weg. Anmeldung und Bestätigungsmail der Ku
     const liste = [[tarif === 'BASIC' ? 'Basic' : tarif === 'KETTE' ? 'Kette' : 'Pro',
                     tarif === 'BASIC' ? 'grau' : tarif === 'KETTE' ? 'orange' : 'blau']]
     if (shop.testTage != null) liste.push(shop.testTage > 0 ? [`Test: ${shop.testTage} T`, 'blau'] : ['Test vorbei', 'rot'])
+    const abo = aboSchild(shop)
+    if (abo) liste.push(abo)
     if (shop.mailsAus) liste.push(['Newsletter aus', 'rot'])
     if (shop.apiFreigeschaltet) liste.push(['API', 'gruen'])
     if (shop.demo) liste.push(['Demo', 'orange'])
@@ -995,6 +1026,23 @@ Der Newsletter ist dann im Dashboard weg. Anmeldung und Bestätigungsmail der Ku
                 <TestDatum key={shop.testBis || 'kein'} start={shop.testBis ? datumLokal(new Date(shop.testBis)) : ''}
                            stil={feld} onSetzen={datum => setTest(shop, 0, datum)} />
               </label>
+              {/* Abo: nur eine Markierung, ein ueberschrittenes Datum sperrt nichts. */}
+              <div style={styles.zeile}>
+                <span>
+                  Bezahlt bis
+                  <span style={styles.klein}>
+                    {!shop.paidUntil ? 'kein Datum erfasst'
+                        : shop.ueberfaelligTage > 0
+                            ? `${new Date(shop.paidUntil + 'T00:00:00').toLocaleDateString('de-DE')}, überfällig seit ${shop.ueberfaelligTage} T`
+                            : new Date(shop.paidUntil + 'T00:00:00').toLocaleDateString('de-DE')}
+                  </span>
+                </span>
+                <button style={{ ...styles.btnToggle, flex: 'none', background: '#e6f4ea', color: '#2C5F2E',
+                                 opacity: aboLaeuft ? 0.5 : 1 }}
+                        disabled={!!aboLaeuft} onClick={() => verlaengereAbo(shop)}>
+                  {aboLaeuft === shop.id ? 'Verlängere…' : '+1 Monat verlängern'}
+                </button>
+              </div>
               {/* Filialen = Hauptstandort + weitere Orte. Gespeichert wird die
                   Zahl der weiteren Orte (0-9), angezeigt die Filialen. */}
               <label style={styles.zeile}>
