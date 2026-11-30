@@ -1,10 +1,10 @@
 import { useEffect, useState } from 'react'
 import api from './api'
 
-// Tarif des Ladens (GET /api/shop/tarif): { tarif, kundenGrenze, kunden,
-// grenzeErreicht, funktionen: { kampagnen, auto_nachrichten, automationen,
-// tagesangebot, newsletter, api, filialen } }. Einmal je Seitenaufruf
-// geladen und geteilt, damit nicht jede Sektion selbst fragt.
+// Stand des Ladens (GET /api/shop/tarif): Preis (preisCent, preisArt,
+// preisHoeherAb), Kartenzahl (karten, kartenGrenze), Testphase (testVorbei,
+// inSchonfrist, schonfristBis), tarif (nur noch KETTE wichtig) und
+// funktionen.mails (Schalter des Admins). Einmal je Seitenaufruf geladen.
 let laden = null
 
 function holen() {

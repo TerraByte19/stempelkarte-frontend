@@ -5,7 +5,6 @@ import FilialenSection from '../components/FilialenSection'
 import TeamSection from '../components/TeamSection'
 import StandorteSection from '../components/StandorteSection'
 import ScannerSetupSection from '../components/ScannerSetupSection'
-import AbPro from '../components/AbPro'
 
 /**
  * Team & Standorte: Filialen-Uebersicht (Zahlen je Standort), die
@@ -22,12 +21,12 @@ export default function Team() {
         <h1 style={s.title}>{t('team_title')}</h1>
         <p style={s.subtitle}>{t('team_subtitle')}</p>
         {/* Basic hat einen Standort: keine Filialen-Uebersicht, keine weiteren Orte. */}
-        <AbPro funktion="filialen" titel={t('fil_title')}><FilialenSection /></AbPro>
+        <FilialenSection />
         {/* Nur Tarif Kette: Filialen schalten, Liste einfuegen, Filial-Logins. */}
         <KettenSection onGeaendert={() => setStand(n => n + 1)} />
         <TeamSection />
         <ScannerSetupSection />
-        <AbPro funktion="filialen" titel={t('orte_title')}><StandorteSection key={stand} /></AbPro>
+        <StandorteSection key={stand} />
       </div>
   )
 }
