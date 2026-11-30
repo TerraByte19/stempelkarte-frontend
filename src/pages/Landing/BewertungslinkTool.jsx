@@ -158,7 +158,7 @@ export default function BewertungslinkTool() {
           <Link className="lp-btn lp-btn--primary" to="/demo">Karte selbst ausprobieren</Link>
           <Link className="lp-btn lp-btn--ghost" to="/#vorfuehrung">Vorführung buchen</Link>
         </div>
-        <p className="lp-recht-meta">14 Tage gratis, ohne Kreditkarte.</p>
+        <p className="lp-recht-meta">1 Monat gratis, ohne Kreditkarte.</p>
       </aside>
 
       <h2>Warum ein eigener Bewertungslink?</h2>
