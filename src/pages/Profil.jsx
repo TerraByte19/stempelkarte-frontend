@@ -5,6 +5,7 @@ import Icon from '../components/Icon'
 import { ApplePreview, GooglePreview } from '../components/CardPreview'
 import SchnittstellenSection from '../components/SchnittstellenSection'
 import StimmeSection from '../components/StimmeSection'
+import PreisSection from '../components/PreisSection'
 
 export default function Profil() {
   const { t } = useLang()
@@ -44,6 +45,8 @@ export default function Profil() {
       <div style={s.page}>
         <h1 style={s.title}>{t('profil_title')}</h1>
         <p style={s.subtitle}>{shop.name}</p>
+
+        <PreisSection />
 
         <div style={s.card}>
           <h2 style={s.cardTitle}>{t('profil_shop_name')}</h2>

@@ -6,6 +6,7 @@ import AktivitaetSection from '../components/AktivitaetSection'
 import FilialenSection from '../components/FilialenSection'
 import KundengruppenSection from '../components/KundengruppenSection'
 import { useTarif } from '../tarif'
+import { preisZeile } from '../lib/preis'
 
 const baseUrl = import.meta.env.VITE_API_URL || 'http://localhost:8080'
 
@@ -150,26 +151,28 @@ export default function Dashboard() {
             </div>
         )}
 
-        {/* Gratis-Testphase: Resttage, danach gesperrt (Scanner, Nachrichten) bis der Admin verlaengert. */}
-        {typeof standort?.testTage === 'number' && (
-            <div style={standort.testTage > 0 ? styles.testInfo : styles.warnHart}>
-              <div style={styles.warnTitel}>
-                {standort.testTage > 1 ? t('test_tage_title', { tage: standort.testTage })
-                    : standort.testTage === 1 ? t('test_letzter_title') : t('test_vorbei_title')}
+        {/* Gratis-Monat: Resttage mit Preis; danach 7 Tage Schonfrist (rot), dann gesperrt. */}
+        {typeof standort?.testTage === 'number' && (() => {
+          const preis = preisZeile(tarif)
+          const gesperrt = standort.testVorbei === true
+          const schon = !gesperrt && standort.testTage === 0
+          const titel = gesperrt ? t('test_vorbei_title')
+              : schon ? t('test_schon_title')
+              : standort.testTage > 1 ? t('test_tage_title', { tage: standort.testTage })
+              : t('test_letzter_title')
+          const text = gesperrt ? t('test_vorbei_text')
+              : schon ? (standort.schonfristTage > 1
+                  ? t('test_schon_text', { tage: standort.schonfristTage })
+                  : t('test_schon_text_1'))
+              : preis?.betrag ? t('test_tage_text', { preis: preis.betrag })
+              : t('test_tage_text_anfrage')
+          return (
+              <div style={standort.testTage > 0 ? styles.testInfo : styles.warnHart}>
+                <div style={styles.warnTitel}>{titel}</div>
+                <div style={{ ...styles.warnText, marginBottom: 0 }}>{text}</div>
               </div>
-              <div style={{ ...styles.warnText, marginBottom: 0 }}>
-                {t(standort.testTage > 0 ? 'test_tage_text' : 'test_vorbei_text')}
-              </div>
-            </div>
-        )}
-
-        {/* Basic ab 100 Kunden: nur ein Hinweis, niemand wird abgewiesen. */}
-        {tarif?.grenzeErreicht && (
-            <div style={styles.warnWeich}>
-              <div style={styles.warnTitel}>{t('tarif_grenze_title', { zahl: tarif.kundenGrenze })}</div>
-              <div style={{ ...styles.warnText, marginBottom: 0 }}>{t('tarif_grenze_text')}</div>
-            </div>
-        )}
+          )
+        })()}
 
         {/* Heute: das, was der Laden jeden Tag zuerst wissen will. */}
         {heute && (
