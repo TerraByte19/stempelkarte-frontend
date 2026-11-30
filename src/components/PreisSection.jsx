@@ -1,4 +1,4 @@
-import { useLang } from '../LangContext'
+import { useLang, localeTag } from '../LangContext'
 import { useTarif } from '../tarif'
 import { preisZeile } from '../lib/preis'
 
@@ -11,7 +11,7 @@ export default function PreisSection() {
   const zeile = preisZeile(useTarif())
   if (!zeile) return null
   const datum = zeile.hoeherAb
-      ? new Date(zeile.hoeherAb + 'T12:00:00').toLocaleDateString(lang === 'de' ? 'de-DE' : lang)
+      ? new Date(zeile.hoeherAb + 'T12:00:00').toLocaleDateString(localeTag(lang))
       : null
   const stufe = zeile.art === 'KLEIN' || zeile.art === 'GROSS'
   return (

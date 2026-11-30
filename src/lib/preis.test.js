@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { euro, preisZeile } from './preis.js'
+import { euro, preisZeile, preisDanach } from './preis.js'
 
 const HEUTE = new Date('2026-11-29T12:00:00Z')
 
@@ -36,4 +36,14 @@ test('Anfrage hat keinen Betrag', () => {
 test('ohne Stand oder altes Backend: null', () => {
   assert.equal(preisZeile(null, HEUTE), null)
   assert.equal(preisZeile({ tarif: 'PRO' }, HEUTE), null)
+})
+
+test('preisDanach: vorgemerkter hoeherer Preis zaehlt, sonst der aktuelle Betrag', () => {
+  const basis = { preisArt: 'KLEIN', preisCent: 2900, karten: 230, kartenGrenze: 200, weitereFilialen: 0 }
+  assert.equal(preisDanach(preisZeile(basis, HEUTE)), '29 €')
+  assert.equal(preisDanach(preisZeile({ ...basis, preisHoeherAb: '2026-12-01' }, HEUTE)), '49 €')
+  assert.equal(preisDanach(preisZeile({ ...basis, preisArt: 'GROSS', preisCent: 4900, preisHoeherAb: '2026-11-01' }, HEUTE)), '49 €')
+  assert.equal(preisDanach(preisZeile({ ...basis, preisArt: 'FEST', preisCent: 3900, preisHoeherAb: '2026-12-01' }, HEUTE)), '39 €')
+  assert.equal(preisDanach(preisZeile({ ...basis, preisArt: 'ANFRAGE', preisCent: null }, HEUTE)), null)
+  assert.equal(preisDanach(null), null)
 })

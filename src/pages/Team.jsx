@@ -20,7 +20,7 @@ export default function Team() {
       <div style={s.page}>
         <h1 style={s.title}>{t('team_title')}</h1>
         <p style={s.subtitle}>{t('team_subtitle')}</p>
-        {/* Basic hat einen Standort: keine Filialen-Uebersicht, keine weiteren Orte. */}
+        {/* Filialen-Uebersicht und weitere Orte: Anzahl schaltet der Admin frei (Standard keine). */}
         <FilialenSection />
         {/* Nur Tarif Kette: Filialen schalten, Liste einfuegen, Filial-Logins. */}
         <KettenSection onGeaendert={() => setStand(n => n + 1)} />

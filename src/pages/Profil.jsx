@@ -67,7 +67,7 @@ export default function Profil() {
         {/* Mails aus (Admin): Karten gibt es dann immer ohne Anmeldung - nichts zu waehlen. */}
         <AnmeldungOhneMail t={t} shop={shop} />
         <Anmeldefelder t={t} shop={shop} />
-        {/* Geburtstagsgruss zaehlt zu den automatischen Nachrichten (ab Pro). */}
+        {/* Geburtstagsgruss zaehlt zu den automatischen Nachrichten; gesperrt wird nur nach Testphase und Schonfrist. */}
         <Geburtstagsgruss t={t} shop={shop} />
         <Kundengruppen t={t} />
         {/* Zitat fuer die Startseite - geht erst nach Freigabe im Admin live. */}

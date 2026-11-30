@@ -26,3 +26,16 @@ export function preisZeile(stand, jetzt = new Date()) {
     weitere: stand.weitereFilialen ?? 0,
   }
 }
+
+const GROSS_CENT = 4900
+
+/**
+ * Preis, der nach dem Test gilt (Text) oder null ohne Betrag. Ist das
+ * Datum fuer den hoeheren Preis schon gesetzt, aber noch nicht erreicht
+ * (KLEIN mit hoeherAb), gilt danach der grosse Preis.
+ */
+export function preisDanach(zeile) {
+  if (!zeile || !zeile.betrag) return null
+  if (zeile.art === 'KLEIN' && zeile.hoeherAb) return euro(GROSS_CENT)
+  return zeile.betrag
+}

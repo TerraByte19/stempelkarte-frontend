@@ -392,8 +392,8 @@ Der Newsletter ist dann im Dashboard weg. Anmeldung und Bestätigungsmail der Ku
     }
   }
 
-  // Tarif: BASIC, PRO oder KETTE. Ohne Eintrag liefert das Backend PRO.
-  // Basic sperrt Kampagnen, Auto-Nachrichten, Tagesangebot, Newsletter, API, Filialen.
+  // Tarif: Einzelner Laden (intern PRO) oder KETTE. Es gibt keine Funktionssperren
+  // mehr; gesperrt wird nur nach Testphase und Schonfrist.
   async function setTarif(shop, tarif) {
     const t = sessionStorage.getItem('adminToken')
     try {
@@ -427,17 +427,21 @@ Leer lassen = Preis nach Regel (29/49 €, Filialen).`,
       return
     }
     const t = sessionStorage.getItem('adminToken')
-    const res = await fetch(`${BASE_URL}/api/admin/shops/${shop.id}/preis`, {
-      method: 'POST',
-      headers: { 'Authorization': `Bearer ${t}`, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ cent, hoeherAbLeeren: false })
-    })
-    if (!res.ok) {
-      const fehler = await res.json().catch(() => ({}))
-      alert(fehler.error || 'Preis konnte nicht gespeichert werden.')
-      return
+    try {
+      const res = await fetch(`${BASE_URL}/api/admin/shops/${shop.id}/preis`, {
+        method: 'POST',
+        headers: { 'Authorization': `Bearer ${t}`, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ cent, hoeherAbLeeren: false })
+      })
+      if (!res.ok) {
+        const fehler = await res.json().catch(() => ({}))
+        alert(fehler.error || 'Preis konnte nicht gespeichert werden.')
+        return
+      }
+      loadShops()
+    } catch {
+      alert('Fehler beim Speichern des Preises')
     }
-    loadShops()
   }
 
   // Sprache der Kundenseiten und Mails (de, en, ar, tr). Gilt fuer neue
@@ -998,6 +1002,24 @@ Leer lassen = Preis nach Regel (29/49 €, Filialen).`,
       </div>
   )
 
+  // Testphase: laufend, Schonfrist (noch nicht gesperrt) oder wirklich gesperrt.
+  // Aeltere Backends liefern inSchonfrist nicht: dann aus testBis ableiten.
+  function schonfristStand(shop) {
+    if (typeof shop.inSchonfrist === 'boolean') return { schon: shop.inSchonfrist, tage: shop.schonfristTage }
+    if (!shop.testBis) return { schon: false, tage: null }
+    const rest = new Date(shop.testBis).getTime() + 7 * 86400000 - Date.now()
+    return { schon: shop.testTage === 0 && rest > 0, tage: rest > 0 ? Math.ceil(rest / 86400000) : 0 }
+  }
+  function testText(shop) {
+    if (shop.testTage > 0) return `Test: ${shop.testTage} T`
+    const { schon, tage } = schonfristStand(shop)
+    return schon ? `Schonfrist ${tage ?? ''} T`.replace('  ', ' ') : 'Test vorbei'
+  }
+  function testSchild(shop) {
+    if (shop.testTage > 0) return [testText(shop), 'blau']
+    return [testText(shop), schonfristStand(shop).schon ? 'orange' : 'rot']
+  }
+
   // Schilder in der Zeile: nur lesen. Geaendert wird alles unter "Verwalten".
   function schilder(shop) {
     const liste = []
@@ -1006,8 +1028,8 @@ Leer lassen = Preis nach Regel (29/49 €, Filialen).`,
       shop.preisCent == null ? 'Preis: Anfrage' : `${euro(shop.preisCent)}${shop.preisArt === 'FEST' ? ' fest' : ''}`,
       shop.preisArt === 'FEST' ? 'grau' : 'blau'])
     const heute = new Date().toISOString().slice(0, 10)
-    if (shop.preisHoeherAb && shop.preisHoeherAb > heute) liste.push([`über 200, 49 € ab ${shop.preisHoeherAb.slice(8, 10)}.${shop.preisHoeherAb.slice(5, 7)}.`, 'rot'])
-    if (shop.testTage != null) liste.push(shop.testTage > 0 ? [`Test: ${shop.testTage} T`, 'blau'] : ['Test vorbei', 'rot'])
+    if (shop.preisArt !== 'FEST' && shop.preisHoeherAb && shop.preisHoeherAb > heute) liste.push([`über 200, 49 € ab ${shop.preisHoeherAb.slice(8, 10)}.${shop.preisHoeherAb.slice(5, 7)}.`, 'rot'])
+    if (shop.testTage != null) liste.push(testSchild(shop))
     const abo = aboSchild(shop)
     if (abo) liste.push(abo)
     if (shop.mailsAus) liste.push(['Newsletter aus', 'rot'])
@@ -1032,8 +1054,8 @@ Leer lassen = Preis nach Regel (29/49 €, Filialen).`,
                   <option value="PRO">Einzelner Laden</option>
                   <option value="KETTE">Kette (Filial-Zugänge)</option>
                 </select>
-                <button type="button" onClick={() => setPreis(shop)} style={feld}>
-                  {shop.festerPreisCent != null ? `Fester Preis: ${euro(shop.festerPreisCent)}` : 'Festen Preis setzen'}
+                <button type="button" onClick={() => setPreis(shop)} style={feld} title="Festen Monatspreis setzen oder entfernen">
+                  {shop.festerPreisCent != null ? `Fest: ${euro(shop.festerPreisCent)}` : 'Fester Preis'}
                 </button>
               </label>
               <label style={styles.zeile}>
@@ -1045,7 +1067,7 @@ Leer lassen = Preis nach Regel (29/49 €, Filialen).`,
                 </span>
                 {/* Stand als Beschriftung, Auswahl = bezahlt oder verlaengern. */}
                 <select value="" onChange={e => { if (e.target.value !== '') setTest(shop, Number(e.target.value)) }} style={feld}>
-                  <option value="">{shop.testTage == null ? 'Bezahlt' : shop.testTage > 0 ? `Test: ${shop.testTage} T` : 'Test vorbei'}</option>
+                  <option value="">{shop.testTage == null ? 'Bezahlt' : testText(shop)}</option>
                   {shop.testTage != null && <option value="0">Als bezahlt markieren</option>}
                   <option value="7">Test: 7 Tage ab heute</option>
                   <option value="14">Test: 14 Tage ab heute</option>
@@ -1230,7 +1252,7 @@ Leer lassen = Preis nach Regel (29/49 €, Filialen).`,
                     </span>
                     <span style={{ ...styles.shopEmail, overflow: 'hidden', textOverflow: 'ellipsis' }}>{shop.email}</span>
                     <span style={styles.cell}>{shop.cardCount}</span>
-                    {/* Basic: Kunden gegen die Grenze, rot ab 100 (nur Hinweis, keine Sperre). */}
+                    {/* Kundenkarten (Preisstufe ab 200); nur Anzeige, keine Sperre. */}
                     <span
                         style={styles.cell}
                         title={`${shop.karten ?? 0} Kundenkarten, ${shop.customerCount} Kunden`}
