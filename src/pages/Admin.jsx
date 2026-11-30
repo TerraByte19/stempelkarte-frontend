@@ -5,6 +5,7 @@ import { ALLE, OHNE, auswahlOrdner, benutzteOrdner, imOrdner } from '../lib/admi
 import { aboReferenz, aboSchild } from '../lib/adminAbo'
 import { supportStarten } from '../lib/supportZugang'
 import AdminKette from '../components/AdminKette'
+import { euro } from '../lib/preis'
 
 const BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:8080'
 
@@ -394,9 +395,6 @@ Der Newsletter ist dann im Dashboard weg. Anmeldung und Bestätigungsmail der Ku
   // Tarif: BASIC, PRO oder KETTE. Ohne Eintrag liefert das Backend PRO.
   // Basic sperrt Kampagnen, Auto-Nachrichten, Tagesangebot, Newsletter, API, Filialen.
   async function setTarif(shop, tarif) {
-    if (tarif === 'BASIC' && !confirm(`"${shop.name}" auf Basic stellen?\n\nDann gibt es dort keine Kampagnen, automatischen Nachrichten, Tagesangebot, Newsletter, API und Filialen mehr. Die Einstellungen bleiben gespeichert und laufen bei Pro wieder.`)) {
-      return
-    }
     const t = sessionStorage.getItem('adminToken')
     try {
       const res = await fetch(`${BASE_URL}/api/admin/shops/${shop.id}/tarif`, {
@@ -411,6 +409,35 @@ Der Newsletter ist dann im Dashboard weg. Anmeldung und Bestätigungsmail der Ku
     } catch {
       alert('Fehler beim Setzen des Tarifs')
     }
+  }
+
+  // Fester Monatspreis fuer Bestandslaeden. Leer = die Rechnung gilt wieder.
+  async function setPreis(shop) {
+    const vorgabe = shop.festerPreisCent != null ? String(shop.festerPreisCent / 100).replace('.', ',') : ''
+    const eingabe = prompt(
+        `Fester Monatspreis für "${shop.name}" in Euro (netto).
+
+Leer lassen = Preis nach Regel (29/49 €, Filialen).`,
+        vorgabe)
+    if (eingabe === null) return
+    const roh = eingabe.trim().replace(',', '.')
+    const cent = roh === '' ? null : Math.round(Number(roh) * 100)
+    if (cent !== null && (!Number.isFinite(cent) || cent < 0)) {
+      alert('Bitte einen Betrag wie 39 oder 39,50 eingeben.')
+      return
+    }
+    const t = sessionStorage.getItem('adminToken')
+    const res = await fetch(`${BASE_URL}/api/admin/shops/${shop.id}/preis`, {
+      method: 'POST',
+      headers: { 'Authorization': `Bearer ${t}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ cent, hoeherAbLeeren: false })
+    })
+    if (!res.ok) {
+      const fehler = await res.json().catch(() => ({}))
+      alert(fehler.error || 'Preis konnte nicht gespeichert werden.')
+      return
+    }
+    loadShops()
   }
 
   // Sprache der Kundenseiten und Mails (de, en, ar, tr). Gilt fuer neue
@@ -973,9 +1000,13 @@ Der Newsletter ist dann im Dashboard weg. Anmeldung und Bestätigungsmail der Ku
 
   // Schilder in der Zeile: nur lesen. Geaendert wird alles unter "Verwalten".
   function schilder(shop) {
-    const tarif = shop.tarif ?? 'PRO'
-    const liste = [[tarif === 'BASIC' ? 'Basic' : tarif === 'KETTE' ? 'Kette' : 'Pro',
-                    tarif === 'BASIC' ? 'grau' : tarif === 'KETTE' ? 'orange' : 'blau']]
+    const liste = []
+    if (shop.tarif === 'KETTE') liste.push(['Kette', 'orange'])
+    liste.push([
+      shop.preisCent == null ? 'Preis: Anfrage' : `${euro(shop.preisCent)}${shop.preisArt === 'FEST' ? ' fest' : ''}`,
+      shop.preisArt === 'FEST' ? 'grau' : 'blau'])
+    const heute = new Date().toISOString().slice(0, 10)
+    if (shop.preisHoeherAb && shop.preisHoeherAb > heute) liste.push([`über 200, 49 € ab ${shop.preisHoeherAb.slice(8, 10)}.${shop.preisHoeherAb.slice(5, 7)}.`, 'rot'])
     if (shop.testTage != null) liste.push(shop.testTage > 0 ? [`Test: ${shop.testTage} T`, 'blau'] : ['Test vorbei', 'rot'])
     const abo = aboSchild(shop)
     if (abo) liste.push(abo)
@@ -997,11 +1028,13 @@ Der Newsletter ist dann im Dashboard weg. Anmeldung und Bestätigungsmail der Ku
               <div style={styles.gruppeTitel}>Tarif</div>
               <label style={styles.zeile}>
                 <span>Tarif</span>
-                <select value={shop.tarif ?? 'PRO'} onChange={e => setTarif(shop, e.target.value)} style={feld}>
-                  <option value="BASIC">Basic</option>
-                  <option value="PRO">Pro</option>
-                  <option value="KETTE">Kette</option>
+                <select value={shop.tarif === 'KETTE' ? 'KETTE' : 'PRO'} onChange={e => setTarif(shop, e.target.value)} style={feld}>
+                  <option value="PRO">Einzelner Laden</option>
+                  <option value="KETTE">Kette (Filial-Zugänge)</option>
                 </select>
+                <button type="button" onClick={() => setPreis(shop)} style={feld}>
+                  {shop.festerPreisCent != null ? `Fester Preis: ${euro(shop.festerPreisCent)}` : 'Festen Preis setzen'}
+                </button>
               </label>
               <label style={styles.zeile}>
                 <span>
@@ -1199,10 +1232,10 @@ Der Newsletter ist dann im Dashboard weg. Anmeldung und Bestätigungsmail der Ku
                     <span style={styles.cell}>{shop.cardCount}</span>
                     {/* Basic: Kunden gegen die Grenze, rot ab 100 (nur Hinweis, keine Sperre). */}
                     <span
-                        style={{ ...styles.cell, ...(shop.kundenGrenze && shop.customerCount >= shop.kundenGrenze ? { color: '#c5221f', fontWeight: 600 } : {}) }}
-                        title={shop.kundenGrenze ? `Basic: bis ${shop.kundenGrenze} Kunden` : 'Unbegrenzt'}
+                        style={styles.cell}
+                        title={`${shop.karten ?? 0} Kundenkarten, ${shop.customerCount} Kunden`}
                     >
-                      {shop.kundenGrenze ? `${shop.customerCount} / ${shop.kundenGrenze}` : shop.customerCount}
+                      {shop.karten ?? shop.customerCount}
                     </span>
                     <span style={{ display: 'flex', flexWrap: 'wrap', gap: 5 }}>
                       {schilder(shop).map(([text, farbe]) => (
