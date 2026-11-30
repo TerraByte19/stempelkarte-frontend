@@ -5,7 +5,7 @@
    "eyebrow": "Digitale Stempelkarte",
    "cta": "Kostenlos anfragen",
    "demo": "Karte selbst ausprobieren",
-   "note": "14 Tage gratis testen. Keine Kreditkarte, keine App für deine Kunden.",
+   "note": "1 Monat gratis testen. Keine Kreditkarte, keine App für deine Kunden.",
    "ideasTitle": "Ideen für deine Belohnung",
    "whyTitle": "Warum digital besser passt",
    "faqTitle": "Häufige Fragen",
@@ -29,7 +29,7 @@
    "eyebrow": "Digital stamp card",
    "cta": "Request for free",
    "demo": "Try a card yourself",
-   "note": "14 days free. No credit card, no app for your customers.",
+   "note": "1 month free. No credit card, no app for your customers.",
    "ideasTitle": "Ideas for your reward",
    "whyTitle": "Why digital fits better",
    "faqTitle": "Common questions",
@@ -53,7 +53,7 @@
    "eyebrow": "بطاقة أختام رقمية",
    "cta": "اطلب مجانًا",
    "demo": "جرّب البطاقة بنفسك",
-   "note": "جرّب 14 يومًا مجانًا. بدون بطاقة ائتمان، وبدون تطبيق لعملائك.",
+   "note": "جرّب شهرًا مجانًا. بدون بطاقة ائتمان، وبدون تطبيق لعملائك.",
    "ideasTitle": "أفكار لمكافأتك",
    "whyTitle": "لماذا الرقمي أنسب لك",
    "faqTitle": "أسئلة شائعة",
@@ -77,7 +77,7 @@
    "eyebrow": "Dijital damga kartı",
    "cta": "Ücretsiz talep et",
    "demo": "Kartı kendin dene",
-   "note": "14 gün ücretsiz dene. Kredi kartı yok, müşterilerin için uygulama yok.",
+   "note": "1 ay ücretsiz dene. Kredi kartı yok, müşterilerin için uygulama yok.",
    "ideasTitle": "Ödülün için fikirler",
    "whyTitle": "Dijital neden daha iyi",
    "faqTitle": "Sık sorulan sorular",
@@ -150,7 +150,7 @@
      }
     ],
     "metaTitle": "Digitale Stempelkarte für Cafés und Bäckereien",
-    "metaDesc": "Stempelkarte in Apple Wallet und Google Wallet für dein Café. Keine App, kein Karton. 14 Tage gratis testen."
+    "metaDesc": "Stempelkarte in Apple Wallet und Google Wallet für dein Café. Keine App, kein Karton. 1 Monat gratis testen."
    },
    "en": {
     "name": "Café & bakery",
@@ -202,7 +202,7 @@
      }
     ],
     "metaTitle": "Digital stamp card for cafés and bakeries",
-    "metaDesc": "Stamp card in Apple Wallet and Google Wallet for your café. No app, no cardboard. 14 days free."
+    "metaDesc": "Stamp card in Apple Wallet and Google Wallet for your café. No app, no cardboard. 1 month free."
    },
    "ar": {
     "name": "مقهى ومخبز",
@@ -254,7 +254,7 @@
      }
     ],
     "metaTitle": "بطاقة أختام رقمية للمقاهي والمخابز",
-    "metaDesc": "بطاقة أختام في Apple Wallet و Google Wallet لمقهاك. بدون تطبيق وبدون ورق. جرّب 14 يومًا مجانًا."
+    "metaDesc": "بطاقة أختام في Apple Wallet و Google Wallet لمقهاك. بدون تطبيق وبدون ورق. جرّب شهرًا مجانًا."
    },
    "tr": {
     "name": "Kafe & Fırın",
@@ -306,7 +306,7 @@
      }
     ],
     "metaTitle": "Kafe ve fırınlar için dijital damga kartı",
-    "metaDesc": "Kafen için Apple Wallet ve Google Wallet'ta damga kartı. Uygulama yok, karton yok. 14 gün ücretsiz dene."
+    "metaDesc": "Kafen için Apple Wallet ve Google Wallet'ta damga kartı. Uygulama yok, karton yok. 1 ay ücretsiz dene."
    }
   },
   {
@@ -361,7 +361,7 @@
      }
     ],
     "metaTitle": "Digitale Stempelkarte für Friseure und Barbershops",
-    "metaDesc": "Stempelkarte in Apple Wallet und Google Wallet für deinen Salon. Erinnerung nach vier Wochen, Geburtstagsgruß, keine App. 14 Tage gratis."
+    "metaDesc": "Stempelkarte in Apple Wallet und Google Wallet für deinen Salon. Erinnerung nach vier Wochen, Geburtstagsgruß, keine App. 1 Monat gratis."
    },
    "en": {
     "name": "Hair salon & barbershop",
@@ -413,7 +413,7 @@
      }
     ],
     "metaTitle": "Digital stamp card for hair salons and barbershops",
-    "metaDesc": "Stamp card in Apple Wallet and Google Wallet for your salon. Reminder after four weeks, birthday greeting, no app. 14 days free."
+    "metaDesc": "Stamp card in Apple Wallet and Google Wallet for your salon. Reminder after four weeks, birthday greeting, no app. 1 month free."
    },
    "ar": {
     "name": "صالون شعر وباربر شوب",
@@ -465,7 +465,7 @@
      }
     ],
     "metaTitle": "بطاقة أختام رقمية لصالونات الشعر والباربر شوب",
-    "metaDesc": "بطاقة أختام في Apple Wallet و Google Wallet لصالونك. تذكير بعد أربعة أسابيع، تهنئة بعيد الميلاد، بدون تطبيق. 14 يومًا مجانًا."
+    "metaDesc": "بطاقة أختام في Apple Wallet و Google Wallet لصالونك. تذكير بعد أربعة أسابيع، تهنئة بعيد الميلاد، بدون تطبيق. شهر مجاني."
    },
    "tr": {
     "name": "Kuaför & Berber",
@@ -517,7 +517,7 @@
      }
     ],
     "metaTitle": "Kuaförler ve berberler için dijital damga kartı",
-    "metaDesc": "Salonun için Apple Wallet ve Google Wallet'ta damga kartı. Dört hafta sonra hatırlatma, doğum günü tebriki, uygulama yok. 14 gün ücretsiz."
+    "metaDesc": "Salonun için Apple Wallet ve Google Wallet'ta damga kartı. Dört hafta sonra hatırlatma, doğum günü tebriki, uygulama yok. 1 ay ücretsiz."
    }
   },
   {
@@ -572,7 +572,7 @@
      }
     ],
     "metaTitle": "Digitale Stempelkarte für Döner, Imbiss und Pizza",
-    "metaDesc": "Stempelkarte in Apple Wallet und Google Wallet für deinen Imbiss. Tagesangebot aufs Handy, Aufkleber für die Liefertüte, vier Sprachen. 14 Tage gratis."
+    "metaDesc": "Stempelkarte in Apple Wallet und Google Wallet für deinen Imbiss. Tagesangebot aufs Handy, Aufkleber für die Liefertüte, vier Sprachen. 1 Monat gratis."
    },
    "en": {
     "name": "Kebab, snack bar & pizza",
@@ -624,7 +624,7 @@
      }
     ],
     "metaTitle": "Digital stamp card for kebab, snack bars and pizza",
-    "metaDesc": "Stamp card in Apple Wallet and Google Wallet for your snack bar. Daily offer on the phone, stickers for the delivery bag, four languages. 14 days free."
+    "metaDesc": "Stamp card in Apple Wallet and Google Wallet for your snack bar. Daily offer on the phone, stickers for the delivery bag, four languages. 1 month free."
    },
    "ar": {
     "name": "دونر ووجبات سريعة وبيتزا",
@@ -676,7 +676,7 @@
      }
     ],
     "metaTitle": "بطاقة أختام رقمية لمحلات الدونر والوجبات السريعة والبيتزا",
-    "metaDesc": "بطاقة أختام في Apple Wallet و Google Wallet لمحلك. عرض اليوم على الهاتف، ملصقات لأكياس التوصيل، أربع لغات. 14 يومًا مجانًا."
+    "metaDesc": "بطاقة أختام في Apple Wallet و Google Wallet لمحلك. عرض اليوم على الهاتف، ملصقات لأكياس التوصيل، أربع لغات. شهر مجاني."
    },
    "tr": {
     "name": "Döner, Büfe & Pizza",
@@ -728,7 +728,7 @@
      }
     ],
     "metaTitle": "Döner, büfe ve pizzacılar için dijital damga kartı",
-    "metaDesc": "Büfen için Apple Wallet ve Google Wallet'ta damga kartı. Günün fırsatı telefona, paket servis poşeti için etiket, dört dil. 14 gün ücretsiz."
+    "metaDesc": "Büfen için Apple Wallet ve Google Wallet'ta damga kartı. Günün fırsatı telefona, paket servis poşeti için etiket, dört dil. 1 ay ücretsiz."
    }
   },
   {
@@ -783,7 +783,7 @@
      }
     ],
     "metaTitle": "Digitale Stempelkarte für Eiscafés und Bubble Tea",
-    "metaDesc": "Stempelkarte in Apple Wallet und Google Wallet für deine Eisdiele. Saisonkarten, Erinnerung bei Hitze, keine App. 14 Tage gratis."
+    "metaDesc": "Stempelkarte in Apple Wallet und Google Wallet für deine Eisdiele. Saisonkarten, Erinnerung bei Hitze, keine App. 1 Monat gratis."
    },
    "en": {
     "name": "Ice cream & bubble tea",
@@ -835,7 +835,7 @@
      }
     ],
     "metaTitle": "Digital stamp card for ice cream parlours and bubble tea",
-    "metaDesc": "Stamp card in Apple Wallet and Google Wallet for your ice cream parlour. Seasonal cards, reminder in the heat, no app. 14 days free."
+    "metaDesc": "Stamp card in Apple Wallet and Google Wallet for your ice cream parlour. Seasonal cards, reminder in the heat, no app. 1 month free."
    },
    "ar": {
     "name": "آيس كريم وبابل تي",
@@ -887,7 +887,7 @@
      }
     ],
     "metaTitle": "بطاقة أختام رقمية لمحلات الآيس كريم والبابل تي",
-    "metaDesc": "بطاقة أختام في Apple Wallet و Google Wallet لمحل الآيس كريم. بطاقات موسمية، تذكير في الحر، بدون تطبيق. 14 يومًا مجانًا."
+    "metaDesc": "بطاقة أختام في Apple Wallet و Google Wallet لمحل الآيس كريم. بطاقات موسمية، تذكير في الحر، بدون تطبيق. شهر مجاني."
    },
    "tr": {
     "name": "Dondurmacı & Bubble Tea",
@@ -939,7 +939,7 @@
      }
     ],
     "metaTitle": "Dondurmacılar ve bubble tea için dijital damga kartı",
-    "metaDesc": "Dondurmacın için Apple Wallet ve Google Wallet'ta damga kartı. Sezonluk kartlar, sıcakta hatırlatma, uygulama yok. 14 gün ücretsiz."
+    "metaDesc": "Dondurmacın için Apple Wallet ve Google Wallet'ta damga kartı. Sezonluk kartlar, sıcakta hatırlatma, uygulama yok. 1 ay ücretsiz."
    }
   }
  ]
