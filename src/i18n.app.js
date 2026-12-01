@@ -29,6 +29,10 @@ export const app = {
     app_recht_title: 'Rechtliches',
     app_impressum: 'Impressum',
     app_datenschutz: 'Datenschutz',
+    fil_single_app: 'Du hast einen Standort.',
+    fil_usage_app: '{genutzt} von {max} Standorten',
+    profil_orte_hint_app: 'Marktstand, zweiter Eingang, Food-Truck: An jedem dieser Orte meldet sich die Karte, und dort darf auch gescannt werden. Bis zu {max} zusätzlich zum Hauptort.',
+    profil_orte_max_app: 'Du hast alle {max} weiteren Orte angelegt.',
   },
   en: {
     konto_loeschen_title: 'Delete account',
@@ -52,6 +56,10 @@ export const app = {
     app_recht_title: 'Legal',
     app_impressum: 'Legal notice',
     app_datenschutz: 'Privacy policy',
+    fil_single_app: 'You have one location.',
+    fil_usage_app: '{genutzt} of {max} locations',
+    profil_orte_hint_app: 'Market stall, second entrance, food truck: the card shows up at each of these places, and scanning is allowed there too. Up to {max} besides the main location.',
+    profil_orte_max_app: 'You have added all {max} extra places.',
   },
   ar: {
     konto_loeschen_title: 'حذف الحساب',
@@ -75,6 +83,10 @@ export const app = {
     app_recht_title: 'معلومات قانونية',
     app_impressum: 'بيانات الناشر',
     app_datenschutz: 'سياسة الخصوصية',
+    fil_single_app: 'لديك موقع واحد.',
+    fil_usage_app: '{genutzt} من {max} مواقع',
+    profil_orte_hint_app: 'بسطة السوق، مدخل ثانٍ، شاحنة طعام: تظهر البطاقة في كل من هذه الأماكن ويُسمح بالمسح هناك أيضًا. حتى {max} أماكن إضافة إلى الموقع الرئيسي.',
+    profil_orte_max_app: 'أضفت كل الأماكن الإضافية ({max}).',
   },
   tr: {
     konto_loeschen_title: 'Hesabı sil',
@@ -98,5 +110,9 @@ export const app = {
     app_recht_title: 'Yasal',
     app_impressum: 'Künye',
     app_datenschutz: 'Gizlilik politikası',
+    fil_single_app: 'Bir şuben var.',
+    fil_usage_app: '{max} şubeden {genutzt} kullanılıyor',
+    profil_orte_hint_app: 'Pazar tezgâhı, ikinci giriş, food truck: Kart bu konumların her birinde kendini gösterir ve orada tarama da yapılabilir. Ana konuma ek olarak en fazla {max}.',
+    profil_orte_max_app: '{max} ek konumun hepsini ekledin.',
   },
 }

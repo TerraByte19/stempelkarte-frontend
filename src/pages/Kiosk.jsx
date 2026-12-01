@@ -6,8 +6,7 @@ import { holeStandort } from '../lib/standort'
 import { beobachteLage } from '../lib/scannerLage'
 import { vergessen } from '../lib/geraet/speicher'
 import { vibriere } from '../lib/geraet/haptik'
-import { istApp } from '../lib/plattform'
-import { appSperrSchluessel } from '../lib/zahlung'
+import { appSperrText } from '../lib/zahlung'
 
 const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:8080'
 
@@ -35,8 +34,6 @@ const GLEICHE_KARTE_MS = 10_000
  */
 export default function Kiosk({ shopName, ortPflicht }) {
   const { t } = useLang()
-  // App: Sperr-Meldung des Servers ohne "Zahlung"/"Dein Preis" (Apple 3.1.1).
-  const appText = d => (istApp() && appSperrSchluessel(d) ? t(appSperrSchluessel(d)) : null)
   const navigate = useNavigate()
   // 'kamera' | 'sende' | 'ok' | 'fehler' | 'aus'
   const [zustand, setZustand] = useState('aus')
@@ -157,7 +154,7 @@ export default function Kiosk({ shopName, ortPflicht }) {
       if (!res.ok) {
         // 400 vom KioskService (voll, Sperrzeit, falsche Karte) und 403 vom
         // Server sind Antworten in der Sprache des Kunden, keine Panne.
-        zeige('fehler', data.error ? '' : t('kiosk_error'), appText(data) || data.error || data.message || t('kiosk_error'), FEHLER_MS)
+        zeige('fehler', data.error ? '' : t('kiosk_error'), appSperrText(data, t) || data.error || data.message || t('kiosk_error'), FEHLER_MS)
         return
       }
       const voll = data.rewardEarned || (data.rewardThreshold && data.stamps >= data.rewardThreshold)

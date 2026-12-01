@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import api from '../api'
 import { useLang } from '../LangContext'
 import { ortAbfragen, ortVerfuegbar } from '../lib/geraet/ort'
+import { istApp } from '../lib/plattform'
 
 /**
  * Standorte des Ladens: der Hauptstandort (aus dem Profil) und die weiteren
@@ -102,7 +103,8 @@ export default function StandorteSection() {
         <p style={{ ...s.hint, margin: '4px 0 14px' }}>{t('orte_haupt_hint')}</p>
 
         <div style={{ fontSize: 13, fontWeight: 700, color: '#1a1a1a', marginBottom: 4 }}>{t('orte_weitere')}</div>
-        <p style={{ ...s.hint, margin: '0 0 12px' }}>{max > 0 ? t('profil_orte_hint', { max }) : t('fil_single')}</p>
+        {/* App: ohne Tarif und ohne "melde dich" (Apple 3.1.1). */}
+        <p style={{ ...s.hint, margin: '0 0 12px' }}>{max > 0 ? t(istApp() ? 'profil_orte_hint_app' : 'profil_orte_hint', { max }) : t(istApp() ? 'fil_single_app' : 'fil_single')}</p>
 
         {error && <div style={s.errorBox}>{error}</div>}
 
@@ -139,7 +141,7 @@ export default function StandorteSection() {
               <p style={s.hint}>{t('profil_orte_coords_hint')}</p>
             </div>
         )}
-        {max > 0 && voll && <p style={s.hint}>{t('profil_orte_max', { max })}</p>}
+        {max > 0 && voll && <p style={s.hint}>{t(istApp() ? 'profil_orte_max_app' : 'profil_orte_max', { max })}</p>}
       </div>
   )
 }

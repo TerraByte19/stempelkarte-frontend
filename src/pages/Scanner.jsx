@@ -13,7 +13,7 @@ import { neueSperre } from '../lib/scanSperre'
 import { websiteUrl } from '../lib/website'
 import { vergessen } from '../lib/geraet/speicher'
 import { istApp, appPlattform } from '../lib/plattform'
-import { appSperrSchluessel } from '../lib/zahlung'
+import { appSperrText } from '../lib/zahlung'
 import { hapticArt, vibriere } from '../lib/geraet/haptik'
 import { einstellungenOeffnen } from '../lib/geraet/einstellungen'
 
@@ -37,8 +37,6 @@ const MESSUNG_AN = false
 
 export default function Scanner() {
   const { t, lang } = useLang()
-  // App: Sperr-Meldung des Servers ohne "Zahlung"/"Dein Preis" (Apple 3.1.1).
-  const appText = d => (istApp() && appSperrSchluessel(d) ? t(appSperrSchluessel(d)) : null)
   const [qrInput, setQrInput] = useState('')
   const [result, setResult] = useState(null)
   const [loading, setLoading] = useState(false)
@@ -331,7 +329,7 @@ export default function Scanner() {
         // Meistens kein Fehler im Panel, sondern ein laufender Deploy.
         setPointsError(t('scan_points_backend_old'))
       } else {
-        setPointsError(appText(data) || data.error || t('scan_server_error'))
+        setPointsError(appSperrText(data, t) || data.error || t('scan_server_error'))
       }
     } catch {
       setPointsError(t('scan_server_error'))
@@ -397,7 +395,7 @@ export default function Scanner() {
         // Meldung vom Server zeigen. Vorher stand hier immer "Ungueltiger
         // QR-Code" - abgelaufenes Token, unbekannte Karte und Serverfehler
         // sahen damit alle gleich aus und waren im Laden nicht zu unterscheiden.
-        setResult({ success: false, message: appText(data) || data.error || t('scan_invalid_qr') })
+        setResult({ success: false, message: appSperrText(data, t) || data.error || t('scan_invalid_qr') })
       }
     } catch {
       setResult({ success: false, message: t('scan_server_error') })
@@ -430,7 +428,7 @@ export default function Scanner() {
         setResult({ success: true, welcome: true, data })
       } else {
         // z.B. "schon eingeloest" - genau das soll das Personal lesen.
-        setResult({ success: false, message: appText(data) || data.error || t('scan_server_error') })
+        setResult({ success: false, message: appSperrText(data, t) || data.error || t('scan_server_error') })
       }
     } catch {
       setResult({ success: false, message: t('scan_server_error') })
@@ -466,7 +464,7 @@ export default function Scanner() {
       if (res.ok) {
         setResult({ success: true, data })
       } else {
-        setResult({ success: false, message: appText(data) || data.error || t('scan_server_error') })
+        setResult({ success: false, message: appSperrText(data, t) || data.error || t('scan_server_error') })
       }
     } catch {
       setResult({ success: false, message: t('scan_server_error') })
@@ -491,7 +489,7 @@ export default function Scanner() {
       if (res.ok) {
         setResult({ success: true, data })
       } else {
-        setResult({ success: false, message: appText(data) || data.error || t('scan_invalid_qr') })
+        setResult({ success: false, message: appSperrText(data, t) || data.error || t('scan_invalid_qr') })
       }
     } catch {
       setResult({ success: false, message: t('scan_server_error') })

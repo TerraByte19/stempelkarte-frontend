@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { appKontoGesperrt, appSperrSchluessel, betrag, datum, preisDerZahlweise, zahlungAnsicht, zahlungSchild, zahlungsHinweis, zahlweisen } from './zahlung.js'
+import { appKontoGesperrt, appSperrSchluessel, appSperrText, betrag, datum, preisDerZahlweise, zahlungAnsicht, zahlungSchild, zahlungsHinweis, zahlweisen } from './zahlung.js'
 
 const LISTE = [
   { id: 'MONAT', monate: 1, monatCent: 4900, zeitraumCent: 4900 },
@@ -114,4 +114,15 @@ test('App: Sperr-Meldungen des Servers bekommen den neutralen Text', () => {
   assert.equal(appSperrSchluessel({ code: 'MAILS_AUS' }), null)
   assert.equal(appSperrSchluessel({ error: 'x' }), null)
   assert.equal(appSperrSchluessel(undefined), null)
+})
+
+test('App: Sperr-Text nur in der App und nur fuer Sperr-Codes', () => {
+  const t = k => `T:${k}`
+  assert.equal(appSperrText({ code: 'TEST_VORBEI' }, t, true), 'T:app_gesperrt_text')
+  assert.equal(appSperrText({ code: 'TARIF' }, t, true), 'T:app_gesperrt_text')
+  assert.equal(appSperrText({ code: 'TEST_VORBEI' }, t, false), null)
+  assert.equal(appSperrText({ code: 'MAILS_AUS' }, t, true), null)
+  assert.equal(appSperrText(undefined, t, true), null)
+  // Ohne drittes Argument fragt die Funktion istApp(): in node keine App.
+  assert.equal(appSperrText({ code: 'TARIF' }, t), null)
 })

@@ -1,3 +1,5 @@
+import { istApp } from './plattform.js'
+
 // Zahlung per SEPA-Lastschrift ueber Stripe: Aufbereitung des Stands aus
 // GET /api/shop/tarif. Gerechnet und entschieden wird im Backend
 // (service.ZahlungService); hier steht nur, was die App zeigt.
@@ -110,4 +112,14 @@ export function appKontoGesperrt(stand) {
  */
 export function appSperrSchluessel(data) {
   return data && (data.code === 'TEST_VORBEI' || data.code === 'TARIF') ? 'app_gesperrt_text' : null
+}
+
+/**
+ * Text fuer eine Sperr-Meldung des Servers, die Scanner und Kiosk per fetch
+ * selbst lesen: in der App der neutrale Text, sonst null (= data.error wie
+ * bisher). t ist die Uebersetzung aus useLang().
+ */
+export function appSperrText(data, t, app = istApp()) {
+  const schluessel = app ? appSperrSchluessel(data) : null
+  return schluessel ? t(schluessel) : null
 }

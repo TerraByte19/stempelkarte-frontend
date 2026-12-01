@@ -80,14 +80,15 @@ export default function Profil() {
         <StimmeSection />
         {/* Nur sichtbar, wenn der Admin die Schnittstelle freigeschaltet hat (sonst Hinweis). */}
         <SchnittstellenSection />
-        {/* App: Impressum und Datenschutz (Pflicht bei Apple), im Browser der App. */}
+        {/* App: Impressum und Datenschutz (Pflicht bei Apple), im Browser der App.
+            ?app=1: ohne Kopf/Fuss der Website, dort steht der Link zu den Preisen. */}
         {istApp() && (
             <div style={s.card}>
               <h2 style={s.cardTitle}>{t('app_recht_title')}</h2>
               <button type="button" style={{ ...s.btnPrimary, marginBottom: 10 }}
-                      onClick={() => oeffneExtern(`${websiteUrl()}/impressum`)}>{t('app_impressum')}</button>
+                      onClick={() => oeffneExtern(`${websiteUrl()}/impressum?app=1`)}>{t('app_impressum')}</button>
               <button type="button" style={s.btnPrimary}
-                      onClick={() => oeffneExtern(`${websiteUrl()}/datenschutz`)}>{t('app_datenschutz')}</button>
+                      onClick={() => oeffneExtern(`${websiteUrl()}/datenschutz?app=1`)}>{t('app_datenschutz')}</button>
             </div>
         )}
         {/* Ganz unten: Konto loeschen (Pflicht bei Apple und Google). */}

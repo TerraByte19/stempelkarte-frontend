@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import api from '../api'
 import { useLang, localeTag } from '../LangContext'
 import { kopiere } from '../lib/geraet/kopieren'
+import { istApp } from '../lib/plattform'
 
 /**
  * Schnittstelle fuer Kassen, CRM, Zapier: API-Schluessel (einmal sichtbar)
@@ -32,6 +33,8 @@ export default function SchnittstellenSection() {
   useEffect(laden, [])
 
   if (keys === null || keys === false) return null
+  // App: kein "fuer deinen Tarif freischalten, melde dich" (Apple 3.1.1/3.1.3(f)).
+  if (keys === 'gesperrt' && istApp()) return null
 
   function datum(iso) {
     try { return new Date(iso).toLocaleDateString(localeTag(lang), { day: '2-digit', month: '2-digit', year: 'numeric' }) }
