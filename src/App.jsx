@@ -1,5 +1,5 @@
 import { lazy, Suspense } from 'react'
-import { Routes, Route, Navigate } from 'react-router-dom'
+import { Routes, Route, Navigate, useLocation } from 'react-router-dom'
 import { LangProvider } from './LangContext'
 import Login from './pages/Login'
 import Dashboard from './pages/Dashboard'
@@ -36,6 +36,12 @@ const Avv = lazy(() => import('./pages/Landing/Avv'))
 const BewertungslinkTool = lazy(() => import('./pages/Landing/BewertungslinkTool'))
 // Testseite zum Vergleich der Scanner (liest nur, stempelt nichts).
 const ScannerTest = lazy(() => import('./pages/ScannerTest'))
+
+/** /dashboard gibt es nicht als eigene Seite: das Dashboard liegt auf "/". Zusaetze wie ?zahlung=ok bleiben erhalten. */
+function ZumDashboard() {
+  const { search } = useLocation()
+  return <Navigate to={{ pathname: '/', search }} replace />
+}
 
 function App() {
   const token = localStorage.getItem('token')
@@ -84,6 +90,8 @@ function App() {
         <Route path="/avv" element={<Avv />} />
         <Route path="/tools/bewertungslink" element={<BewertungslinkTool />} />
         <Route path="/scanner-test" element={<ScannerTest />} />
+        {/* Die Mails an den Laden und die Rueckkehr von der Bezahlseite fuehren auf /dashboard. */}
+        <Route path="/dashboard" element={<ZumDashboard />} />
         <Route path="/" element={rootElement()}>
           {filiale ? (
             <>

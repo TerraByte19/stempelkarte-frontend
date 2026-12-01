@@ -3,6 +3,7 @@ import StatsView from '../components/StatsView'
 import { LogoZeichen } from '../components/Logo'
 import { ALLE, OHNE, auswahlOrdner, benutzteOrdner, imOrdner } from '../lib/adminOrdner'
 import { aboReferenz, aboSchild } from '../lib/adminAbo'
+import { datum as zahlungDatum, zahlungSchild } from '../lib/zahlung'
 import { supportStarten } from '../lib/supportZugang'
 import AdminKette from '../components/AdminKette'
 import { euro } from '../lib/preis'
@@ -350,7 +351,10 @@ export default function Admin() {
         body: JSON.stringify({ max })
       })
       if (!res.ok) throw new Error()
+      // Zahlt der Laden per Lastschrift, meldet das Backend, was mit dem Abo bei Stripe passiert ist.
+      const antwort = await res.json().catch(() => null)
       loadShops()
+      if (antwort?.stripeHinweis) alert(antwort.stripeHinweis)
     } catch {
       alert('Fehler beim Setzen der weiteren Orte')
     }
@@ -1028,8 +1032,12 @@ Leer lassen = Preis nach Regel (49 €, Filialen extra).`,
       shop.preisCent == null ? 'Preis: Anfrage' : `${euro(shop.preisCent)}${shop.preisArt === 'FEST' ? ' fest' : ''}`,
       shop.preisArt === 'FEST' ? 'grau' : 'blau'])
     if (shop.testTage != null) liste.push(testSchild(shop))
+    // Zahlt der Laden per Lastschrift, zaehlt deren Stand; "bezahlt bis" hinkt
+    // bei SEPA ein paar Tage hinterher und waere dann faelschlich rot.
+    const lastschrift = zahlungSchild(shop)
     const abo = aboSchild(shop)
-    if (abo) liste.push(abo)
+    if (lastschrift) liste.push(lastschrift)
+    else if (abo) liste.push(abo)
     if (shop.mailsAus) liste.push(['Newsletter aus', 'rot'])
     if (shop.apiFreigeschaltet) liste.push(['API', 'gruen'])
     if (shop.demo) liste.push(['Demo', 'orange'])
@@ -1079,6 +1087,29 @@ Leer lassen = Preis nach Regel (49 €, Filialen extra).`,
                 <TestDatum key={shop.testBis || 'kein'} start={shop.testBis ? datumLokal(new Date(shop.testBis)) : ''}
                            stil={feld} onSetzen={datum => setTest(shop, 0, datum)} />
               </label>
+              {/* Lastschrift ueber Stripe: nur Anzeige, gebucht wird von selbst. */}
+              {shop.zahlungStatus && shop.zahlungStatus !== 'OHNE' && (
+                  <div style={styles.zeile}>
+                    <span>
+                      Lastschrift
+                      <span style={styles.klein}>
+                        {{ EINGERICHTET: 'eingerichtet', FEHLGESCHLAGEN: 'Abbuchung fehlgeschlagen', BEENDET: 'beendet' }[shop.zahlungStatus]}
+                        {shop.zahlweise ? `, ${{ MONAT: 'monatlich', JAHR: 'jährlich', ZWEI_JAHRE: '2 Jahre' }[shop.zahlweise]}` : ''}
+                        {shop.zahlungGekuendigt ? ', gekündigt' : ''}
+                        {shop.zahlungStatus === 'EINGERICHTET' && !shop.zahlungGekuendigt && shop.naechsteAbbuchung
+                            ? `, nächste Abbuchung ${zahlungDatum(shop.naechsteAbbuchung)}` : ''}
+                        {shop.zahlungGesperrtAb ? `, gesperrt ab ${zahlungDatum(shop.zahlungGesperrtAb)}` : ''}
+                      </span>
+                    </span>
+                    {shop.stripeCustomerId && (
+                        <a href={`https://dashboard.stripe.com/customers/${encodeURIComponent(shop.stripeCustomerId)}`}
+                           target="_blank" rel="noopener noreferrer"
+                           style={{ ...styles.btnToggle, flex: 'none', textDecoration: 'none', background: '#EEF2FF', color: '#3C3489' }}>
+                          In Stripe öffnen
+                        </a>
+                    )}
+                  </div>
+              )}
               {/* Abo: nur eine Markierung, ein ueberschrittenes Datum sperrt nichts. */}
               <div style={styles.zeile}>
                 <span>

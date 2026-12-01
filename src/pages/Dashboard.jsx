@@ -7,6 +7,26 @@ import FilialenSection from '../components/FilialenSection'
 import KundengruppenSection from '../components/KundengruppenSection'
 import { useTarif } from '../tarif'
 import { preisZeile } from '../lib/preis'
+import { datum, zahlungAnsicht, zahlungsHinweis } from '../lib/zahlung'
+
+/**
+ * Rueckkehr von der Bezahlseite (Stripe): ?zahlung=ok oder ?zahlung=abbruch.
+ * Der Zusatz wird aus der Adresse genommen, damit die Meldung beim Neuladen
+ * nicht wiederkommt.
+ */
+function zahlungRueckkehr() {
+  try {
+    const url = new URL(window.location.href)
+    const wert = url.searchParams.get('zahlung')
+    if (wert !== 'ok' && wert !== 'abbruch') return null
+    url.searchParams.delete('zahlung')
+    // Den Stand des Routers behalten, sonst stimmt "Zurueck" nicht mehr.
+    window.history.replaceState(window.history.state, '', url.pathname + url.search + url.hash)
+    return wert
+  } catch {
+    return null
+  }
+}
 
 const baseUrl = import.meta.env.VITE_API_URL || 'http://localhost:8080'
 
@@ -39,6 +59,7 @@ function lesen(key) {
 export default function Dashboard() {
   const { t } = useLang()
   const tarif = useTarif()
+  const [zurueck] = useState(zahlungRueckkehr)
   const [cards, setCards] = useState([])
   const [kartenGeladen, setKartenGeladen] = useState(false)
   const [selectedCard, setSelectedCard] = useState(null)
@@ -151,27 +172,60 @@ export default function Dashboard() {
             </div>
         )}
 
-        {/* Gratis-Monat: Resttage mit Preis; danach 7 Tage Schonfrist (rot), dann gesperrt. */}
-        {typeof standort?.testTage === 'number' && (() => {
+        {/* Zurueck von der Bezahlseite. Bei "ok" kann die Bestaetigung von Stripe noch unterwegs sein. */}
+        {zurueck && (
+            <div style={zurueck === 'ok' ? styles.testInfo : styles.warnWeich} role="status">
+              <div style={{ ...styles.warnText, marginBottom: 0 }}>
+                {t(zurueck === 'ok' ? 'zahlung_zurueck_ok' : 'zahlung_zurueck_abbruch')}
+              </div>
+            </div>
+        )}
+
+        {/* Abbuchung fehlgeschlagen oder Lastschrift beendet: Frist (rot), danach gesperrt. */}
+        {zahlungsHinweis(tarif) && (() => {
+          const z = zahlungsHinweis(tarif)
+          const titel = z.gesperrt ? t('zahlung_dash_gesperrt_title')
+              : z.beendet ? t('zahlung_dash_beendet_title')
+              : t('zahlung_dash_frist_title')
+          const text = z.gesperrt ? t('zahlung_dash_gesperrt_text')
+              : t(z.beendet ? 'zahlung_dash_beendet_text' : 'zahlung_dash_frist_text', { datum: datum(z.bis) })
+          return (
+              <div style={styles.warnHart} role="alert">
+                <div style={styles.warnTitel}>{titel}</div>
+                <div style={styles.warnText}>{text}</div>
+                <Link to="/profil" style={styles.warnBtn}>{t('zahlung_dash_cta')}</Link>
+              </div>
+          )
+        })()}
+
+        {/* Gratis-Monat: Resttage mit Preis; danach 7 Tage Schonfrist (rot), dann gesperrt.
+            Direkt nach der Bezahlseite nicht: die Bestaetigung von Stripe kann noch unterwegs
+            sein, "Zahlung einrichten" waere dann falsch. */}
+        {typeof standort?.testTage === 'number' && !zahlungsHinweis(tarif) && zurueck !== 'ok'
+            // Lastschrift ist eingerichtet: nach dem Gratis-Monat wird abgebucht, nichts mehr zu mahnen.
+            && zahlungAnsicht(tarif).modus !== 'LAEUFT' && (() => {
           const preis = preisZeile(tarif)
+          // Kann der Laden die Lastschrift selbst einrichten, fuehrt der Hinweis dorthin.
+          const selbst = zahlungAnsicht(tarif).modus === 'EINRICHTEN'
           const gesperrt = standort.testVorbei === true
           const schon = !gesperrt && standort.testTage === 0
           const titel = gesperrt ? t('test_vorbei_title')
               : schon ? t('test_schon_title')
               : standort.testTage > 1 ? t('test_tage_title', { tage: standort.testTage })
               : t('test_letzter_title')
-          const text = gesperrt ? t('test_vorbei_text')
+          const text = gesperrt ? t(selbst ? 'test_vorbei_text_zahlung' : 'test_vorbei_text')
               : schon ? (standort.schonfristTage > 1
-                  ? t('test_schon_text', { tage: standort.schonfristTage })
-                  : t('test_schon_text_1'))
-              : preis?.betrag ? t('test_tage_text', { preis: preis.betrag })
+                  ? t(selbst ? 'test_schon_text_zahlung' : 'test_schon_text', { tage: standort.schonfristTage })
+                  : t(selbst ? 'test_schon_text_1_zahlung' : 'test_schon_text_1'))
+              : preis?.betrag ? t(selbst ? 'test_tage_text_zahlung' : 'test_tage_text', { preis: preis.betrag })
               // Preis noch nicht geladen oder Abruf fehlgeschlagen: nichts behaupten.
               : preis ? t('test_tage_text_anfrage')
               : t('test_tage_text_ohne')
           return (
               <div style={standort.testTage > 0 ? styles.testInfo : styles.warnHart}>
                 <div style={styles.warnTitel}>{titel}</div>
-                <div style={{ ...styles.warnText, marginBottom: 0 }}>{text}</div>
+                <div style={{ ...styles.warnText, marginBottom: selbst ? undefined : 0 }}>{text}</div>
+                {selbst && <Link to="/profil" style={styles.warnBtn}>{t('test_zahlung_cta')}</Link>}
               </div>
           )
         })()}
