@@ -10,6 +10,7 @@ import { lade as ladeWahl, speichere as speichereWahl, rundeHinzu, naechsterGegn
 import { starteLeser, verfuegbareLeser } from '../lib/scannerLeser'
 import { beobachteLage, lageDaten } from '../lib/scannerLage'
 import { neueSperre } from '../lib/scanSperre'
+import { websiteUrl } from '../lib/website'
 
 const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:8080'
 
@@ -1077,7 +1078,7 @@ function AnleitungStandort({ t }) {
           : 'scan_geo_steps_desktop'
   return (
       <ol style={{ textAlign: 'start', fontSize: '14px', color: '#333', lineHeight: 1.5, margin: '0 0 16px', paddingInlineStart: '20px' }}>
-        {t(schluessel, { adresse: window.location.host }).split('|').map((schritt, i) => <li key={i} style={{ marginBottom: '6px' }}>{schritt}</li>)}
+        {t(schluessel, { adresse: new URL(websiteUrl()).host }).split('|').map((schritt, i) => <li key={i} style={{ marginBottom: '6px' }}>{schritt}</li>)}
       </ol>
   )
 }

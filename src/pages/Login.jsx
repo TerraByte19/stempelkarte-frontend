@@ -1,10 +1,11 @@
 import { tarifVergessen } from '../tarif'
-import { useState, useRef } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useState, useRef, useEffect } from 'react'
+import { useNavigate, useLocation } from 'react-router-dom'
 import { useLang } from '../LangContext'
 import api from '../api'
 import { LogoZeichen, MARKE } from '../components/Logo'
 import { istFiliale } from '../lib/rolle'
+import { tokenAusLink } from '../lib/einrichtung'
 
 export default function Login() {
   const { t } = useLang()
@@ -19,6 +20,17 @@ export default function Login() {
   const [cameraActive, setCameraActive] = useState(false)
   const [tokenOffen, setTokenOffen] = useState(false)
   const html5QrRef = useRef(null)
+  const location = useLocation()
+
+  // Einrichtungs-Link (/scanner-setup?token=…, App.jsx leitet hierher):
+  // Geraet anmelden und gleich in den Scanner, wie frueher ScannerSetup.jsx.
+  useEffect(() => {
+    const link = tokenAusLink(location.search)
+    if (!link) return
+    localStorage.setItem('staffToken', link.token)
+    localStorage.setItem('staffTokenLabel', link.label)
+    navigate('/scanner', { replace: true })
+  }, [])  // eslint-disable-line react-hooks/exhaustive-deps
 
   async function handleLogin(e) {
     e.preventDefault()

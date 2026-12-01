@@ -43,6 +43,16 @@ function ZumDashboard() {
   return <Navigate to={{ pathname: '/', search }} replace />
 }
 
+/**
+ * Einrichtungs-Links der Mitarbeiter-Geraete (QR, Mail, gedruckt): die
+ * Seite dazu fehlt seit cc7de85, der Link zeigte eine weisse Seite.
+ * Login.jsx liest token und label und meldet das Geraet an.
+ */
+function ZumLogin() {
+  const { search } = useLocation()
+  return <Navigate to={{ pathname: '/login', search }} replace />
+}
+
 function App() {
   const token = localStorage.getItem('token')
   const staffToken = localStorage.getItem('staffToken')
@@ -79,6 +89,7 @@ function App() {
         <Route path="/register" element={<Navigate to="/login" />} />
         {/* /scanner-login entfällt — Mitarbeiter melden sich auf /login an */}
         <Route path="/scanner-login" element={<Navigate to="/login" replace />} />
+        <Route path="/scanner-setup" element={<ZumLogin />} />
         <Route path="/scanner" element={<Scanner />} />
         <Route path="/admin" element={<Admin />} />
         {/* Oeffentliche Demo-Seite fuer Besucher der Website. */}

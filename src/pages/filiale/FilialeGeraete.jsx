@@ -3,6 +3,7 @@ import { QRCodeSVG } from 'qrcode.react'
 import api from '../../api'
 import FilialeStandort from '../../components/FilialeStandort'
 import { useLang, localeTag } from '../../LangContext'
+import { einrichtungsLink } from '../../lib/website'
 
 /**
  * Unterkonto: die Scanner-Geraete der EIGENEN Filiale. Das Backend kennt
@@ -73,7 +74,7 @@ export default function FilialeGeraete() {
   }
 
   // Derselbe Aufbau wie beim Inhaber: die Anmeldeseite liest "token=" aus dem gescannten Code.
-  const link = g => `${window.location.origin}/scanner-setup?token=${encodeURIComponent(g.token)}&label=${encodeURIComponent(g.label)}`
+  const link = g => einrichtungsLink(g.token, g.label)
 
   return (
       <div style={s.page}>
