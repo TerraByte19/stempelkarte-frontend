@@ -40,6 +40,10 @@ export const app = {
     nativ_kamera_verweigert_text: 'Erlaube Stampit Business die Kamera in den Einstellungen. Bis dahin kannst du mit einem Hand-Scanner weiterarbeiten.',
     scan_cam_tap_focus: 'Zum Scharfstellen tippen',
     scan_cam_hint: 'Auf den QR-Code halten · bei Unschärfe aufs Bild tippen',
+    // Offline-Anzeige der App
+    offline_title: 'Keine Verbindung',
+    offline_text: 'Stampit Business braucht Internet. Prüfe WLAN oder mobile Daten.',
+    offline_retry: 'Erneut versuchen',
   },
   en: {
     konto_loeschen_title: 'Delete account',
@@ -73,6 +77,9 @@ export const app = {
     nativ_kamera_verweigert_text: 'Allow Stampit Business to use the camera in Settings. Until then you can keep working with a hand scanner.',
     scan_cam_tap_focus: 'Tap to focus',
     scan_cam_hint: 'Hold over the QR code · tap the image if it is blurry',
+    offline_title: 'No connection',
+    offline_text: 'Stampit Business needs the internet. Check Wi-Fi or mobile data.',
+    offline_retry: 'Try again',
   },
   ar: {
     konto_loeschen_title: 'حذف الحساب',
@@ -106,6 +113,9 @@ export const app = {
     nativ_kamera_verweigert_text: 'اسمح لـ Stampit Business باستخدام الكاميرا من الإعدادات. حتى ذلك الحين يمكنك العمل بماسح يدوي.',
     scan_cam_tap_focus: 'اضغط للتركيز',
     scan_cam_hint: 'وجّه الكاميرا إلى رمز QR · اضغط على الصورة إذا كانت غير واضحة',
+    offline_title: 'لا يوجد اتصال',
+    offline_text: 'يحتاج Stampit Business إلى الإنترنت. تحقق من شبكة Wi-Fi أو بيانات الجوال.',
+    offline_retry: 'حاول مرة أخرى',
   },
   tr: {
     konto_loeschen_title: 'Hesabı sil',
@@ -139,5 +149,8 @@ export const app = {
     nativ_kamera_verweigert_text: 'Ayarlar\'dan Stampit Business\'a kamera izni ver. O zamana kadar el tarayıcısıyla çalışmaya devam edebilirsin.',
     scan_cam_tap_focus: 'Odaklamak için dokun',
     scan_cam_hint: 'QR koduna tut · bulanıksa görüntüye dokun',
+    offline_title: 'Bağlantı yok',
+    offline_text: 'Stampit Business internete ihtiyaç duyar. Wi-Fi veya mobil veriyi kontrol et.',
+    offline_retry: 'Tekrar dene',
   },
 }

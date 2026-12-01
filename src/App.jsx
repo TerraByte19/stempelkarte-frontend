@@ -7,6 +7,7 @@ import Karten from './pages/Karten'
 import Profil from './pages/Profil'
 import Layout from './components/Layout'
 import InstallBanner from './components/InstallBanner'
+import OfflineAnzeige from './components/OfflineAnzeige'
 import Landing from './pages/Landing/Landing'
 import FilialeLayout from './components/FilialeLayout'
 import { istFiliale } from './lib/rolle'
@@ -144,6 +145,7 @@ function App() {
           Landing-Page kennt die Firma noch nicht — "App installieren" waere
           dort sinnlos, und das Banner legt sich ueber den Inhalt. */}
       {!app && (token || staffToken) && <InstallBanner />}
+      {app && <OfflineAnzeige />}
     </LangProvider>
   )
 }

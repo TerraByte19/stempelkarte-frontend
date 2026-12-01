@@ -3,6 +3,7 @@ import { istFiliale } from './lib/rolle'
 import { vergessen } from './lib/geraet/speicher'
 import { istApp } from './lib/plattform'
 import { appSperrSchluessel } from './lib/zahlung'
+import { istNetzFehler, OFFLINE_EREIGNIS } from './lib/verbindung'
 import { translations } from './i18n'
 
 const api = axios.create({
@@ -26,6 +27,7 @@ api.interceptors.response.use(
         return response
     },
     async error => {
+        if (istNetzFehler(error)) window.dispatchEvent(new Event(OFFLINE_EREIGNIS))
         // App: Sperr-Meldungen nennen "Zahlung" und "Dein Preis" (Apple 3.1.1).
         const schluessel = istApp() && error.response?.status === 402 && appSperrSchluessel(error.response.data)
         if (schluessel) {
