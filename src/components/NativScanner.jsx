@@ -27,19 +27,28 @@ export default function NativScanner({ onCode, onAbbruch, hinweis, einmal = fals
   useEffect(() => {
     let lebt = true
     let stopp = null
+    let scanFehler = false
     ;(async () => {
       try {
         const erlaubt = await kameraErlauben()
         if (!lebt) return
         if (erlaubt !== 'granted') { setZustand('verweigert'); return }
         const s = await starteDauerScan(code => {
+          // abgebautes Fenster: nichts mehr an die Seite melden
+          if (!lebt) return
           if (einmalRef.current) {
             if (gemeldet.current) return
             gemeldet.current = true
           }
           onCodeRef.current?.(code)
+        }, meldung => {
+          // scanError: nativ.js hat den Scan schon gestoppt
+          scanFehler = true
+          stopp = null
+          console.warn('BarcodeScanner', 'scanError', meldung)
+          if (lebt) setZustand('fehler')
         })
-        if (!lebt) { s(); return }
+        if (!lebt || scanFehler) { s(); return }
         stopp = s
         setZustand('laeuft')
       } catch (e) {

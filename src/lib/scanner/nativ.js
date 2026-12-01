@@ -17,9 +17,20 @@ export function ersterCode(ereignis) {
   return typeof text === 'string' && text.length > 0 ? text : null
 }
 
-function plugin() {
-  return import('@capacitor-mlkit/barcode-scanning')
+const echtesPlugin = () => import('@capacitor-mlkit/barcode-scanning')
+let plugin = echtesPlugin
+
+/** Nur fuer Tests: Attrappe { BarcodeScanner, BarcodeFormat } (null = echtes Plugin). */
+export function pluginErsetzen(attrappe) {
+  plugin = attrappe ? () => Promise.resolve(attrappe) : echtesPlugin
 }
+
+// Nummer der juengsten Sitzung, die noch laeuft (null = keine). Laeuft eine
+// neuere, darf eine alte weder die Klasse am <html> entfernen noch die Kamera
+// stoppen noch Codes melden: ein altes Fenster, dessen Start oder Stopp spaet
+// zurueckkommt, wuerde sonst den neuen Scanner abschalten.
+let zaehler = 0
+let aktuelle = null
 
 /** Kamera-Erlaubnis; fragt einmal nach, wenn noch nicht entschieden. */
 export async function kameraErlauben() {
@@ -38,28 +49,50 @@ export async function kameraErlauben() {
  * die Aufrufer sperren selbst (scanningRef) oder schliessen den Scanner.
  * Ereignis 'barcodesScanned' (Liste), weil die .d.ts von 8.2.2 nur dieses
  * fuer addListener kennt.
+ *
+ * onFehler(meldung): das Plugin meldet 'scanError' waehrend des Scans. Der
+ * Scan ist dann schon gestoppt (Seite wieder sichtbar), bevor onFehler kommt.
+ *
+ * Die Seite wird erst durchsichtig, wenn die Horcher stehen; scheitert
+ * irgendein Schritt, wird sie im catch wieder sichtbar.
  */
-export async function starteDauerScan(onCode) {
+export async function starteDauerScan(onCode, onFehler) {
   const { BarcodeScanner, BarcodeFormat } = await plugin()
-  document.documentElement.classList.add(KLASSE)
+  const meine = ++zaehler
+  aktuelle = meine
+  const html = document.documentElement
+  const horcher = []
   let aus = false
-  const horcher = await BarcodeScanner.addListener('barcodesScanned', e => {
-    const code = ersterCode(e)
-    if (code && !aus) onCode(code)
-  })
-  try {
-    await BarcodeScanner.startScan({ formats: [BarcodeFormat.QrCode] })
-  } catch (e) {
-    aus = true
-    document.documentElement.classList.remove(KLASSE)
-    await horcher.remove().catch(() => {})
-    throw e
-  }
-  return async function stopp() {
+
+  async function beenden(kameraStoppen) {
     if (aus) return
     aus = true
-    document.documentElement.classList.remove(KLASSE)
-    await horcher.remove().catch(() => {})
-    await BarcodeScanner.stopScan().catch(() => {})
+    // synchron entscheiden, bevor ein await einen neueren Start durchlaesst
+    const neuererLaeuft = aktuelle !== null && aktuelle !== meine
+    if (!neuererLaeuft) {
+      aktuelle = null
+      html.classList.remove(KLASSE)
+    }
+    await Promise.all(horcher.map(h => h.remove().catch(() => {})))
+    if (!neuererLaeuft && kameraStoppen) await BarcodeScanner.stopScan().catch(() => {})
   }
+  const aktiv = () => !aus && aktuelle === meine
+
+  try {
+    horcher.push(await BarcodeScanner.addListener('barcodesScanned', e => {
+      const code = ersterCode(e)
+      if (code && aktiv()) onCode(code)
+    }))
+    horcher.push(await BarcodeScanner.addListener('scanError', e => {
+      if (!aktiv()) return
+      beenden(true).finally(() => onFehler?.(e?.message || 'scanError'))
+    }))
+    if (aktuelle !== meine) throw new Error('von neuerem Scanner abgeloest')
+    html.classList.add(KLASSE)
+    await BarcodeScanner.startScan({ formats: [BarcodeFormat.QrCode] })
+  } catch (e) {
+    await beenden(false)
+    throw e
+  }
+  return () => beenden(true)
 }
