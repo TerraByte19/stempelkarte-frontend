@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react'
 import api from './api'
 
-// Stand des Ladens (GET /api/shop/tarif): Preis (preisCent, preisArt,
-// preisHoeherAb), Kartenzahl (karten, kartenGrenze), Testphase (testVorbei,
+// Stand des Ladens (GET /api/shop/tarif): Preis (preisCent, preisArt),
+// Testphase (testVorbei,
 // inSchonfrist, schonfristBis), tarif (nur noch KETTE wichtig) und
 // funktionen.mails (Schalter des Admins). Einmal je Seitenaufruf geladen.
 let laden = null

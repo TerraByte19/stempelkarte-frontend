@@ -6,7 +6,7 @@ import AktivitaetSection from '../components/AktivitaetSection'
 import FilialenSection from '../components/FilialenSection'
 import KundengruppenSection from '../components/KundengruppenSection'
 import { useTarif } from '../tarif'
-import { preisZeile, preisDanach } from '../lib/preis'
+import { preisZeile } from '../lib/preis'
 
 const baseUrl = import.meta.env.VITE_API_URL || 'http://localhost:8080'
 
@@ -164,7 +164,7 @@ export default function Dashboard() {
               : schon ? (standort.schonfristTage > 1
                   ? t('test_schon_text', { tage: standort.schonfristTage })
                   : t('test_schon_text_1'))
-              : preis?.betrag ? t('test_tage_text', { preis: preisDanach(preis) })
+              : preis?.betrag ? t('test_tage_text', { preis: preis.betrag })
               // Preis noch nicht geladen oder Abruf fehlgeschlagen: nichts behaupten.
               : preis ? t('test_tage_text_anfrage')
               : t('test_tage_text_ohne')

@@ -2,12 +2,12 @@ import { useState } from 'react'
 import { useLang, localeTag } from '../../../LangContext'
 import Reveal from '../components/Reveal'
 
-// Ein Tarif: 29 € im Monat bis 200 Kundenkarten, ab 201 Karten 49 €. Mit Filialen
-// 49 € fuer den ersten Standort, 29 € je weitere Filiale, ab 3 Filialen Angebot.
+// Ein Tarif: 39 € im Monat fuer alle, egal wie viele Kunden. Mit Filialen
+// 39 € fuer den ersten Standort, 29 € je weitere Filiale, ab 3 Filialen Angebot.
 // Monatspreise netto. Jaehrlich = elf Monatspreise (ein Monat gratis), auf der
 // Karte als Monatsbetrag gezeigt.
 const BEZAHLTE_MONATE = 11
-const MONAT = 29
+const MONAT = 39
 
 // Alle Funktionen zum Aufklappen, nach Gruppen. Nur Dinge, die es wirklich gibt:
 // keine Geschenkkarte, keine Kassen-Anbindung.
@@ -26,7 +26,7 @@ export default function Pricing() {
   const { t, lang } = useLang()
   const [jaehrlich, setJaehrlich] = useState(false)
 
-  // Ganze Betraege ohne Nachkommastellen, sonst zwei (26,58 €).
+  // Ganze Betraege ohne Nachkommastellen, sonst zwei (35,75 €).
   const euro = betrag => {
     const stellen = Number.isInteger(betrag) ? 0 : 2
     return new Intl.NumberFormat(localeTag(lang), {
@@ -95,7 +95,7 @@ export default function Pricing() {
               </a>
 
               <ul className="lp-tier-list">
-                <li>{t('lp_price_ein_gross')}</li>
+                <li>{t('lp_price_ein_unbegrenzt')}</li>
                 <li>{t('lp_price_ein_filiale')}</li>
                 <li>{t('lp_price_ein_anfrage')}</li>
               </ul>

@@ -417,7 +417,7 @@ Der Newsletter ist dann im Dashboard weg. Anmeldung und Bestätigungsmail der Ku
     const eingabe = prompt(
         `Fester Monatspreis für "${shop.name}" in Euro (netto).
 
-Leer lassen = Preis nach Regel (29/49 €, Filialen).`,
+Leer lassen = Preis nach Regel (39 €, Filialen extra).`,
         vorgabe)
     if (eingabe === null) return
     const roh = eingabe.trim().replace(',', '.')
@@ -431,7 +431,7 @@ Leer lassen = Preis nach Regel (29/49 €, Filialen).`,
       const res = await fetch(`${BASE_URL}/api/admin/shops/${shop.id}/preis`, {
         method: 'POST',
         headers: { 'Authorization': `Bearer ${t}`, 'Content-Type': 'application/json' },
-        body: JSON.stringify({ cent, hoeherAbLeeren: false })
+        body: JSON.stringify({ cent })
       })
       if (!res.ok) {
         const fehler = await res.json().catch(() => ({}))
@@ -1027,8 +1027,6 @@ Leer lassen = Preis nach Regel (29/49 €, Filialen).`,
     liste.push([
       shop.preisCent == null ? 'Preis: Anfrage' : `${euro(shop.preisCent)}${shop.preisArt === 'FEST' ? ' fest' : ''}`,
       shop.preisArt === 'FEST' ? 'grau' : 'blau'])
-    const heute = new Date().toISOString().slice(0, 10)
-    if (shop.preisArt !== 'FEST' && shop.preisHoeherAb && shop.preisHoeherAb > heute) liste.push([`über 200, 49 € ab ${shop.preisHoeherAb.slice(8, 10)}.${shop.preisHoeherAb.slice(5, 7)}.`, 'rot'])
     if (shop.testTage != null) liste.push(testSchild(shop))
     const abo = aboSchild(shop)
     if (abo) liste.push(abo)
