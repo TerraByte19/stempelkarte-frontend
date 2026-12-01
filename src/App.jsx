@@ -10,6 +10,8 @@ import InstallBanner from './components/InstallBanner'
 import Landing from './pages/Landing/Landing'
 import FilialeLayout from './components/FilialeLayout'
 import { istFiliale } from './lib/rolle'
+import { istApp } from './lib/plattform'
+import { startZiel } from './lib/appModus'
 
 // Nachgeladen statt mitgebundelt. Scanner zieht html5-qrcode (~3 MB) nach
 // sich, Statistik und Admin sind gross und werden selten als erstes geoeffnet.
@@ -61,9 +63,9 @@ function App() {
   // was das Konto darf, entscheidet das Backend.
   const filiale = istFiliale(token)
 
-  // Scanner-Gerät = hat staffToken, aber KEIN Besitzer-Login (token)
-  // → solche Geräte sollen direkt den Scanner sehen
-  const isScannerDevice = !token && staffToken && staffToken !== 'undefined' && staffToken !== 'null'
+  // Laden-App (Capacitor): keine Werbeseite, kein Installations-Banner,
+  // Seiten nur fuer die Website gibt es nicht (Apple 3.1.1/4.2).
+  const app = istApp()
 
   // Installierte PWA: wer ausgeloggt die App oeffnet, will sich anmelden —
   // nicht die Werbeseite sehen.
@@ -74,11 +76,13 @@ function App() {
 
   // Root-Route abhängig vom Gerätetyp bestimmen
   function rootElement() {
-    if (isScannerDevice) return <Navigate to="/scanner" replace />   // Scanner-Gerät
-    if (filiale) return <FilialeLayout />                             // Unterkonto einer Filiale
-    if (token) return <Layout />                                      // Besitzer eingeloggt
-    if (isStandalone()) return <Navigate to="/login" replace />       // installierte PWA
-    return <Landing />                                                // Besucher
+    switch (startZiel({ token, staffToken, filiale, app, standalone: isStandalone() })) {
+      case 'scanner': return <Navigate to="/scanner" replace />   // Scanner-Gerät
+      case 'filiale': return <FilialeLayout />                     // Unterkonto einer Filiale
+      case 'laden': return <Layout />                              // Besitzer eingeloggt
+      case 'login': return <Navigate to="/login" replace />        // App oder installierte PWA
+      default: return <Landing />                                  // Besucher
+    }
   }
 
   return (
@@ -92,17 +96,22 @@ function App() {
         <Route path="/scanner-login" element={<Navigate to="/login" replace />} />
         <Route path="/scanner-setup" element={<ZumLogin />} />
         <Route path="/scanner" element={<Scanner />} />
-        <Route path="/admin" element={<Admin />} />
-        {/* Oeffentliche Demo-Seite fuer Besucher der Website. */}
-        <Route path="/demo" element={<Demo />} />
-        <Route path="/branchen/:slug" element={<Branche />} />
-        <Route path="/impressum" element={<Impressum />} />
-        <Route path="/datenschutz" element={<Datenschutz />} />
-        <Route path="/vertrauen" element={<Vertrauen />} />
-        <Route path="/avv" element={<Avv />} />
-        <Route path="/konto-loeschen" element={<KontoLoeschen />} />
-        <Route path="/tools/bewertungslink" element={<BewertungslinkTool />} />
-        <Route path="/scanner-test" element={<ScannerTest />} />
+        {/* Nur auf der Website (Liste in lib/appModus.js, NUR_WEB). */}
+        {!app && (
+          <>
+            <Route path="/admin" element={<Admin />} />
+            {/* Oeffentliche Demo-Seite fuer Besucher der Website. */}
+            <Route path="/demo" element={<Demo />} />
+            <Route path="/branchen/:slug" element={<Branche />} />
+            <Route path="/impressum" element={<Impressum />} />
+            <Route path="/datenschutz" element={<Datenschutz />} />
+            <Route path="/vertrauen" element={<Vertrauen />} />
+            <Route path="/avv" element={<Avv />} />
+            <Route path="/konto-loeschen" element={<KontoLoeschen />} />
+            <Route path="/tools/bewertungslink" element={<BewertungslinkTool />} />
+            <Route path="/scanner-test" element={<ScannerTest />} />
+          </>
+        )}
         {/* Die Mails an den Laden und die Rueckkehr von der Bezahlseite fuehren auf /dashboard. */}
         <Route path="/dashboard" element={<ZumDashboard />} />
         <Route path="/" element={rootElement()}>
@@ -126,13 +135,15 @@ function App() {
             </>
           )}
         </Route>
+        {/* App: Adressen der Website (alte Links, Mails) fuehren auf den Start. */}
+        {app && <Route path="*" element={<Navigate to="/" replace />} />}
       </Routes>
       </Suspense>
 
       {/* Nur fuer Besitzer und Scanner-Geraete. Ein Besucher auf der
           Landing-Page kennt die Firma noch nicht — "App installieren" waere
           dort sinnlos, und das Banner legt sich ueber den Inhalt. */}
-      {(token || staffToken) && <InstallBanner />}
+      {!app && (token || staffToken) && <InstallBanner />}
     </LangProvider>
   )
 }
