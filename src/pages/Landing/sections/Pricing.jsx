@@ -4,7 +4,8 @@ import Reveal from '../components/Reveal'
 
 // Ein Tarif: 49 € im Monat fuer alle, egal wie viele Kunden. Mit Filialen
 // 49 € fuer den ersten Standort, 29 € je weitere Filiale, ab 3 Filialen Angebot.
-// Monatspreise netto. Jaehrlich = 11 von 12 Monaten bezahlt (1 Monat gratis),
+// Monatspreise netto (zzgl. 19 % MwSt., so steht es auch in jedem Preistext).
+// Jaehrlich = 11 von 12 Monaten bezahlt (1 Monat gratis),
 // 2 Jahre = 21 von 24 Monaten bezahlt (3 Monate gratis). Auf der Karte steht
 // der Betrag pro Monat, auf ganze Euro abgerundet (44 € statt 44,92 €, 42 €
 // statt 42,88 €) - so stimmt "gratis" weiter, der Laden zahlt eher weniger.
@@ -23,7 +24,9 @@ const FUNKTIONEN = [
   { id: 'auto', zeilen: ['nah', 'stempel', 'rueckhol'] },
   { id: 'marketing', zeilen: ['kampagnen', 'autonachr', 'baukasten', 'tagesangebot', 'newsletter', 'api'] },
 ]
-const FRAGEN = [1, 5, 3, 4]
+// 6 = Rechnung und MwSt.: Stampit ist umsatzsteuerpflichtig, alle Betraege
+// hier sind netto, abgebucht wird zzgl. 19 % (Steuersatz bei Stripe).
+const FRAGEN = [1, 5, 3, 4, 6]
 
 // Der Kontakt-Abschnitt hoert darauf und schreibt den Tarif in die Nachricht.
 export const TARIF_EVENT = 'lp:tarif'
