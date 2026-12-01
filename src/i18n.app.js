@@ -22,6 +22,8 @@ export const app = {
     scan_geo_steps_app_android: 'Tippe unten auf „Einstellungen öffnen“.|„Berechtigungen“ › „Standort“ › „Nur bei Nutzung der App zulassen“ und „Genauen Standort verwenden“ einschalten.|Zurück zu Stampit Business wechseln und auf „Erneut prüfen“ tippen.',
     scan_geo_once_app_ios: 'Bei der Abfrage „Beim Verwenden der App erlauben“ wählen, nicht „Einmal erlauben“. Dann fragt die App nicht mehr.',
     scan_geo_once_app_android: 'Bei der Abfrage „Genau“ und „Bei Nutzung der App“ wählen, nicht „Nur dieses Mal“. Dann fragt die App nicht mehr.',
+    // QR im Dashboard: in der App Teilen-Blatt statt Download und Drucken
+    app_qr_teilen: 'QR-Code teilen oder sichern',
   },
   en: {
     konto_loeschen_title: 'Delete account',
@@ -39,6 +41,7 @@ export const app = {
     scan_geo_steps_app_android: 'Tap “Open settings” below.|“Permissions” › “Location” › “Allow only while using the app” and turn on “Use precise location”.|Switch back to Stampit Business and tap “Check again”.',
     scan_geo_once_app_ios: 'When asked, choose “Allow While Using App”, not “Allow Once”. Then the app will not ask again.',
     scan_geo_once_app_android: 'When asked, choose “Precise” and “While using the app”, not “Only this time”. Then the app will not ask again.',
+    app_qr_teilen: 'Share or save QR code',
   },
   ar: {
     konto_loeschen_title: 'حذف الحساب',
@@ -56,6 +59,7 @@ export const app = {
     scan_geo_steps_app_android: 'اضغط على «فتح الإعدادات» في الأسفل.|«الأذونات» › «الموقع» › «السماح فقط أثناء استخدام التطبيق» وفعّل «استخدام الموقع الدقيق».|ارجع إلى Stampit Business واضغط على «تحقق مرة أخرى».',
     scan_geo_once_app_ios: 'عند السؤال اختر «السماح أثناء استخدام التطبيق»، وليس «السماح مرة واحدة». عندها لن يسأل التطبيق مرة أخرى.',
     scan_geo_once_app_android: 'عند السؤال اختر «دقيق» و«أثناء استخدام التطبيق»، وليس «هذه المرة فقط». عندها لن يسأل التطبيق مرة أخرى.',
+    app_qr_teilen: 'مشاركة رمز QR أو حفظه',
   },
   tr: {
     konto_loeschen_title: 'Hesabı sil',
@@ -73,5 +77,6 @@ export const app = {
     scan_geo_steps_app_android: 'Aşağıdaki “Ayarları aç”a dokun.|“İzinler” › “Konum” › “Yalnızca uygulamayı kullanırken izin ver” ve “Tam konumu kullan”ı aç.|Stampit Business\'a geri dön ve “Tekrar kontrol et”e dokun.',
     scan_geo_once_app_ios: 'Sorulduğunda “Uygulamayı Kullanırken İzin Ver”i seç, “Bir Kez İzin Ver”i değil. Böylece uygulama bir daha sormaz.',
     scan_geo_once_app_android: 'Sorulduğunda “Tam” ve “Uygulamayı kullanırken”i seç, “Yalnızca bu sefer”i değil. Böylece uygulama bir daha sormaz.',
+    app_qr_teilen: 'QR kodunu paylaş veya kaydet',
   },
 }

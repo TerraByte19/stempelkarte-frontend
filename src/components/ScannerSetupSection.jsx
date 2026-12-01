@@ -3,6 +3,7 @@ import { QRCodeCanvas } from 'qrcode.react'
 import api from '../api'
 import { useLang } from '../LangContext'
 import { einrichtungsLink } from '../lib/website'
+import { kopiere } from '../lib/geraet/kopieren'
 
 export default function ScannerSetupSection() {
   const { t } = useLang()
@@ -24,7 +25,7 @@ export default function ScannerSetupSection() {
 
   async function copyLink(url, tokenId) {
     try {
-      await navigator.clipboard.writeText(url)
+      await kopiere(url)
       setCopied(tokenId)
       setTimeout(() => setCopied(''), 2000)
     } catch {

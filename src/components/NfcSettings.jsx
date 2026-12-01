@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import api from '../api'
+import { kopiere } from '../lib/geraet/kopieren'
 
 /**
  * NFC-Karte fuer die Theke: zeigt den Link, der auf den NFC-Chip geschrieben
@@ -28,7 +29,7 @@ export default function NfcSettings({ cardId, t }) {
 
   async function kopieren() {
     try {
-      await navigator.clipboard.writeText(url)
+      await kopiere(url)
       setKopiert(true)
       setTimeout(() => setKopiert(false), 2500)
     } catch {

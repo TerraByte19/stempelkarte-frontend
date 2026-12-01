@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import api from '../api'
 import { useLang } from '../LangContext'
 import { einrichtungsLink } from '../lib/website'
+import { kopiere } from '../lib/geraet/kopieren'
 
 /**
  * Mitarbeiter-Zugaenge (Staff-Tokens) mit Name, Rolle, Filiale, zuletzt
@@ -96,7 +97,7 @@ export default function TeamSection() {
 
   async function linkKopieren(z) {
     try {
-      await navigator.clipboard.writeText(setupUrl(z))
+      await kopiere(setupUrl(z))
       setCopied(z.token)
       setTimeout(() => setCopied(''), 2000)
     } catch {

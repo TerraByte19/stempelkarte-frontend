@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import api from '../api'
 import { useTarif } from '../tarif'
 import NfcSettings from './NfcSettings'
+import { kopiere } from '../lib/geraet/kopieren'
 
 /**
  * NFC im Karten-Editor. Tarif Kette: NFC-Karten je Filiale, jede mit eigenem
@@ -81,7 +82,7 @@ function Liste({ cardId, t }) {
 
   async function kopieren(tag) {
     try {
-      await navigator.clipboard.writeText(tag.url)
+      await kopiere(tag.url)
       setKopiert(tag.id)
       setTimeout(() => setKopiert(null), 2500)
     } catch {

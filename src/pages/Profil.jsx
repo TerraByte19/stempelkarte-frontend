@@ -9,6 +9,8 @@ import PreisSection from '../components/PreisSection'
 import KontoLoeschenSection from '../components/KontoLoeschenSection'
 import { merken } from '../lib/geraet/speicher'
 import { ortAbfragen, ortVerfuegbar } from '../lib/geraet/ort'
+import { oeffneExtern } from '../lib/geraet/extern'
+import { istApp } from '../lib/plattform'
 
 export default function Profil() {
   const { t } = useLang()
@@ -724,7 +726,8 @@ function GoogleBewertung({ t, shop }) {
         {savedUrl && (
             <p style={s.hint}>
               {t('profil_review_preview')}{' '}
-              <a href={savedUrl} target="_blank" rel="noopener noreferrer" style={{ color: '#3C3489' }}>
+              <a href={savedUrl} target="_blank" rel="noopener noreferrer" style={{ color: '#3C3489' }}
+                 onClick={istApp() ? e => { e.preventDefault(); oeffneExtern(savedUrl) } : undefined}>
                 ⭐ {t('profil_review_link_text')}
               </a>
             </p>

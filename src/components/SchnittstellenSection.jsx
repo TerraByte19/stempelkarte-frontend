@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import api from '../api'
 import { useLang, localeTag } from '../LangContext'
+import { kopiere } from '../lib/geraet/kopieren'
 
 /**
  * Schnittstelle fuer Kassen, CRM, Zapier: API-Schluessel (einmal sichtbar)
@@ -57,7 +58,7 @@ export default function SchnittstellenSection() {
   }
 
   async function kopieren(text) {
-    try { await navigator.clipboard.writeText(text); setCopied(true); setTimeout(() => setCopied(false), 2000) }
+    try { await kopiere(text); setCopied(true); setTimeout(() => setCopied(false), 2000) }
     catch { alert(text) }
   }
 

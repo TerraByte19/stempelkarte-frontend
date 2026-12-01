@@ -8,6 +8,8 @@ import KundengruppenSection from '../components/KundengruppenSection'
 import { useTarif } from '../tarif'
 import { preisZeile } from '../lib/preis'
 import { datum, zahlungAnsicht, zahlungsHinweis } from '../lib/zahlung'
+import { teileVonUrl } from '../lib/geraet/teilen'
+import { istApp } from '../lib/plattform'
 
 /**
  * Rueckkehr von der Bezahlseite (Stripe): ?zahlung=ok oder ?zahlung=abbruch.
@@ -345,8 +347,12 @@ export default function Dashboard() {
                       </div>
                     </div>
                     <div style={styles.btnRow}>
-                      <button style={styles.btnPrimary} onClick={() => { const l = document.createElement('a'); l.href = `${baseUrl}/api/customer/card/${selectedCard.id}/qr-shop`; l.download = `qr-${selectedCard.name}.png`; l.click() }}>{t('dash_download_qr')}</button>
-                      <button style={styles.btnSecondary} onClick={() => window.print()}>{t('dash_print')}</button>
+                      <button style={styles.btnPrimary} onClick={() => {
+                        teileVonUrl(`${baseUrl}/api/customer/card/${selectedCard.id}/qr-shop`, `qr-${selectedCard.name}.png`)
+                            .catch(() => alert(t('common_error_generic')))
+                      }}>{istApp() ? t('app_qr_teilen') : t('dash_download_qr')}</button>
+                      {/* Drucken: in der App ueber das Teilen-Blatt, window.print() geht dort nicht. */}
+                      {!istApp() && <button style={styles.btnSecondary} onClick={() => window.print()}>{t('dash_print')}</button>}
                     </div>
                     <div style={styles.cardInfo}>
                       <div style={styles.cardInfoItem}><span style={styles.cardInfoLabel}>{t('dash_stamps_label')}</span><span style={styles.cardInfoValue}>{selectedCard.rewardThreshold}</span></div>
