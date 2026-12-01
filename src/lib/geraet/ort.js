@@ -14,7 +14,7 @@ export function ortVerfuegbar() {
  * Wie navigator.geolocation.getCurrentPosition(erfolg, fehler, optionen).
  * In der App ueber @capacitor/geolocation: sonst fragt iOS zweimal
  * ("Stampit Business" und "localhost" moechte deinen Standort verwenden).
- * fehler bekommt { code: 1 } bei verweigert, sonst { code: 2 }.
+ * fehler bekommt die Codes des Browsers: 1 verweigert, 2 kein Ort, 3 Zeit um.
  */
 export function ortAbfragen(erfolg, fehler, optionen = {}) {
   if (!istApp()) {
@@ -24,21 +24,32 @@ export function ortAbfragen(erfolg, fehler, optionen = {}) {
   import('@capacitor/geolocation').then(async ({ Geolocation }) => {
     let stand = await Geolocation.checkPermissions()
     if (stand.location !== 'granted') stand = await Geolocation.requestPermissions({ permissions: ['location'] })
-    if (stand.location !== 'granted') {
-      fehler?.({ code: 1, message: 'verweigert' })
-      return
-    }
+    if (stand.location !== 'granted') return { fehler: { code: 1, message: 'verweigert' } }
     const pos = await Geolocation.getCurrentPosition({
       enableHighAccuracy: !!optionen.enableHighAccuracy,
       timeout: optionen.timeout ?? 10000,
       maximumAge: optionen.maximumAge ?? 0,
     })
-    erfolg(alsPosition(pos))
-  }).catch(e => {
-    // z. B. Ortungsdienste am Geraet ganz aus oder Zeit abgelaufen
-    console.warn('Geolocation', 'abfragen', e?.message)
-    fehler?.({ code: 2, message: String(e?.message || e) })
-  })
+    return { pos: alsPosition(pos) }
+  }).then(
+      // Rueckrufe erst hier und mit zwei Argumenten: wirft erfolg, darf
+      // nicht zusaetzlich noch fehler laufen (der Browser tut das auch nicht).
+      ergebnis => (ergebnis.pos ? erfolg(ergebnis.pos) : fehler?.(ergebnis.fehler)),
+      e => {
+        // z. B. Ortungsdienste am Geraet ganz aus oder Zeit abgelaufen
+        console.warn('Geolocation', 'abfragen', e?.message)
+        fehler?.({ code: fehlerCode(e), message: String(e?.message || e) })
+      })
+}
+
+/**
+ * Plugin-Fehler auf die Codes von GeolocationPositionError abbilden
+ * (Codes laut README von @capacitor/geolocation 8).
+ */
+export function fehlerCode(e) {
+  if (e?.code === 'OS-PLUG-GLOC-0010') return 3
+  if (e?.code === 'OS-PLUG-GLOC-0003') return 1
+  return 2
 }
 
 /** Erlaubnis in der App: 'granted' | 'denied' | 'prompt'. Website: null. */
