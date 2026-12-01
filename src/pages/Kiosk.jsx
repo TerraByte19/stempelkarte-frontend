@@ -132,14 +132,19 @@ export default function Kiosk({ shopName, ortPflicht }) {
   }
 
   async function stempeln(payload) {
-    pausieren()
     // Dieselbe Karte kurz nach dem letzten Ergebnis: nicht noch einmal
     // schicken, der Server wuerde nur mit der Sperrzeit antworten.
     const jetzt = Date.now()
     if (payload === letzte.current.payload && jetzt < letzte.current.bis) {
+      // App: ML Kit meldet den Code in jedem Bild. Ohne setState einfach
+      // ignorieren, die Kamera laeuft weiter; sonst rendert die Seite im
+      // Takt der Bildrate, solange der Kunde die Karte hinhaelt.
+      if (istApp()) { scanningRef.current = false; return }
+      pausieren()
       weiter()
       return
     }
+    pausieren()
     setZustand('sende')
     try {
       const ort = ortPflicht ? await holeStandort(10_000) : null
