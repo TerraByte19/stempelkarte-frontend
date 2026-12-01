@@ -583,6 +583,26 @@ Leer lassen = Preis nach Regel (49 €, Filialen extra).`,
     }
   }
 
+  // Konto loeschen zuruecknehmen: der Laden hat sich vertippt und meldet sich
+  // vor dem Loeschtag. Nur die Sperre durch den Antrag faellt weg. Das Abo
+  // bleibt gekuendigt: fehlte die Zahlung schon vorher, ist der Laden wieder
+  // gesperrt, lief das Abo, bekommt er die Frist wie nach jedem Abo-Ende.
+  // Darum verspricht der Text keine Freischaltung.
+  async function loeschungZuruecknehmen(shop) {
+    if (!confirm(`Löschung von "${shop.name}" zurücknehmen?\n\nDas Konto wird nicht gelöscht. Freigeschaltet ist der Laden damit nicht: Das Abo bleibt gekündigt. Fehlte die Zahlung schon vorher, bleibt er gesperrt. Lief das Abo, hat er die übliche Frist nach Abo-Ende. Der Laden richtet die Zahlung auf der Website neu ein, oder du setzt eine Testphase.`)) return
+    const t = sessionStorage.getItem('adminToken')
+    try {
+      const res = await fetch(`${BASE_URL}/api/admin/shops/${shop.id}/loeschung-zuruecknehmen`, {
+        method: 'POST',
+        headers: { 'Authorization': `Bearer ${t}` }
+      })
+      if (!res.ok) throw new Error()
+      loadShops()
+    } catch {
+      alert('Fehler beim Zurücknehmen der Löschung')
+    }
+  }
+
   /**
    * Support-Zugang: oeffnet das Dashboard eines Ladens in einem neuen Tab.
    * Das Backend schreibt den Zugriff ins Protokoll und gibt einen Laden-Token
@@ -1043,6 +1063,7 @@ Leer lassen = Preis nach Regel (49 €, Filialen extra).`,
     if (shop.demo) liste.push(['Demo', 'orange'])
     if (shop.geoBefreit) liste.push(['Ohne Standort-Pflicht', 'orange'])
     else if (!shop.standortGesetzt) liste.push(['Standort fehlt', 'rot'])
+    if (shop.loeschungAm) liste.push([`Wird gelöscht am ${zahlungDatum(shop.loeschungAm)}`, 'rot'])
     if (!shop.active) liste.push(['Gesperrt', 'rot'])
     return liste
   }
@@ -1196,6 +1217,12 @@ Leer lassen = Preis nach Regel (49 €, Filialen extra).`,
                   {shop.active ? 'Sperren' : 'Entsperren'}
                 </button>
               </div>
+              {shop.loeschungAm && (
+                  <button style={{ ...styles.btnToggle, flex: 'none', background: '#e6f4ea', color: '#2C5F2E', marginTop: 14 }}
+                          onClick={() => loeschungZuruecknehmen(shop)}>
+                    Löschung zurücknehmen (sonst gelöscht am {zahlungDatum(shop.loeschungAm)})
+                  </button>
+              )}
               <button style={{ ...styles.btnToggle, flex: 'none', background: 'none', color: '#c00', border: '1px solid #f5c6c2', marginTop: 14 }}
                       onClick={() => deleteShop(shop.id, shop.name)}>
                 Laden löschen
