@@ -6,7 +6,8 @@ import Reveal from '../components/Reveal'
 // 49 € fuer den ersten Standort, 29 € je weitere Filiale, ab 3 Filialen Angebot.
 // Monatspreise netto. Jaehrlich = 11 von 12 Monaten bezahlt (1 Monat gratis),
 // 2 Jahre = 21 von 24 Monaten bezahlt (3 Monate gratis). Auf der Karte steht
-// immer der Betrag pro Monat.
+// der Betrag pro Monat, auf ganze Euro abgerundet (44 € statt 44,92 €, 42 €
+// statt 42,88 €) - so stimmt "gratis" weiter, der Laden zahlt eher weniger.
 const MONAT = 49
 const ZAHLWEISEN = [
   { id: 'monat', name: 'lp_price_monthly', monate: 1, bezahlt: 1 },
@@ -32,7 +33,7 @@ export default function Pricing() {
   const [zahlweiseId, setZahlweiseId] = useState('monat')
   const zahlweise = ZAHLWEISEN.find(z => z.id === zahlweiseId)
 
-  // Ganze Betraege ohne Nachkommastellen, sonst zwei (44,92 €).
+  // Ganze Betraege ohne Nachkommastellen, sonst zwei.
   const euro = betrag => {
     const stellen = Number.isInteger(betrag) ? 0 : 2
     return new Intl.NumberFormat(localeTag(lang), {
@@ -40,8 +41,8 @@ export default function Pricing() {
       minimumFractionDigits: stellen, maximumFractionDigits: stellen,
     }).format(betrag)
   }
-  // Monatsbetrag fuer die gewaehlte Zahlweise, auf Cent gerundet.
-  const proMonat = Math.round(MONAT * zahlweise.bezahlt / zahlweise.monate * 100) / 100
+  // Monatsbetrag fuer die gewaehlte Zahlweise, auf ganze Euro abgerundet.
+  const proMonat = Math.floor(MONAT * zahlweise.bezahlt / zahlweise.monate)
 
   function waehlen() {
     const nachricht = t('lp_price_msg', { zahlweise: t(zahlweise.name) })
@@ -90,7 +91,7 @@ export default function Pricing() {
                 <p className="lp-tier-hint">{t('lp_price_ein_stufe')}</p>
                 <p className="lp-tier-hint">
                   {zahlweise.hinweis
-                      ? t(zahlweise.hinweis, { summe: euro(MONAT * zahlweise.bezahlt) })
+                      ? t(zahlweise.hinweis, { summe: euro(proMonat * zahlweise.monate) })
                       : t('lp_price_vat')}
                 </p>
               </div>

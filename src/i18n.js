@@ -602,7 +602,7 @@ export const translations = {
     lp_price_faq_3_q: "Brauche ich ein Gerät oder eine App?",
     lp_price_faq_3_a: "Nein. Der Scanner läuft auf jedem Handy mit Kamera. Deine Kunden brauchen keine App, die Karte liegt in Apple Wallet oder Google Wallet.",
     lp_price_faq_4_q: "Was heißt jährlich und 2 Jahre?",
-    lp_price_faq_4_a: "Jährlich: Du bezahlst 11 Monate und bekommst 12. 2 Jahre: Du bezahlst 21 Monate und bekommst 24, also 3 Monate gratis. Die Laufzeit ist dann 12 oder 24 Monate.",
+    lp_price_faq_4_a: "Jährlich kostet Stampit 44 € im Monat statt 49 €, bei 2 Jahren 42 € im Monat. Das ist mindestens 1 Monat gratis im Jahr und 3 Monate gratis bei 2 Jahren. Die Laufzeit ist dann 12 oder 24 Monate.",
     lp_price_foot: "Alle Preise zzgl. MwSt.",
     lp_nav_pricing: "Preise",
 
@@ -1247,7 +1247,7 @@ export const translations = {
     lp_price_faq_3_q: "Do I need a device or an app?",
     lp_price_faq_3_a: "No. The scanner runs on any phone with a camera. Your customers need no app, the card sits in Apple Wallet or Google Wallet.",
     lp_price_faq_4_q: "What do yearly and 2 years mean?",
-    lp_price_faq_4_a: "Yearly: you pay for 11 months and get 12. 2 years: you pay for 21 months and get 24, so 3 months free. The term is then 12 or 24 months.",
+    lp_price_faq_4_a: "Yearly, Stampit costs €44 per month instead of €49, with 2 years €42 per month. That is at least 1 month free per year and 3 months free with 2 years. The term is then 12 or 24 months.",
     lp_price_foot: "All prices plus VAT.",
     lp_nav_pricing: "Pricing",
 
@@ -1891,7 +1891,7 @@ export const translations = {
     lp_price_faq_3_q: "هل أحتاج إلى جهاز أو تطبيق؟",
     lp_price_faq_3_a: "لا. يعمل الماسح على أي هاتف بكاميرا. لا يحتاج عملاؤك إلى تطبيق، فالبطاقة في Apple Wallet أو Google Wallet.",
     lp_price_faq_4_q: "ماذا يعني الدفع السنوي ولسنتين؟",
-    lp_price_faq_4_a: "سنويًا: تدفع 11 شهرًا وتحصل على 12. سنتان: تدفع 21 شهرًا وتحصل على 24، أي 3 أشهر مجانًا. وتكون المدة 12 أو 24 شهرًا.",
+    lp_price_faq_4_a: "سنويًا تكلفة Stampit ‏44 € شهريًا بدلًا من 49 €، ولسنتين 42 € شهريًا. أي شهر مجاني على الأقل في السنة و3 أشهر مجانًا لسنتين. وتكون المدة 12 أو 24 شهرًا.",
     lp_price_foot: "جميع الأسعار لا تشمل ضريبة القيمة المضافة.",
     lp_nav_pricing: "الأسعار",
 
@@ -2679,7 +2679,7 @@ export const translations = {
     lp_price_faq_3_q: 'Bir cihaza veya uygulamaya ihtiyacım var mı?',
     lp_price_faq_3_a: 'Hayır. Tarayıcı kameralı her telefonda çalışır. Müşterilerinin uygulamaya ihtiyacı yok, kart Apple Wallet veya Google Wallet\'ta durur.',
     lp_price_faq_4_q: 'Yıllık ve 2 yıl ne demek?',
-    lp_price_faq_4_a: 'Yıllık: 11 ay ödersin, 12 ay kullanırsın. 2 yıl: 21 ay ödersin, 24 ay kullanırsın, yani 3 ay bedava. Süre bu durumda 12 veya 24 aydır.',
+    lp_price_faq_4_a: 'Yıllık ödemede Stampit aylık 49 € yerine 44 €, 2 yıllıkta aylık 42 €. Bu, yılda en az 1 ay, 2 yılda 3 ay bedava demek. Süre bu durumda 12 veya 24 aydır.',
     lp_price_foot: 'Tüm fiyatlar KDV hariçtir.',
     lp_nav_pricing: 'Fiyatlar',
     lp_trust_eyebrow: 'Veri koruma',
