@@ -6,6 +6,7 @@ import { ApplePreview, GooglePreview } from '../components/CardPreview'
 import SchnittstellenSection from '../components/SchnittstellenSection'
 import StimmeSection from '../components/StimmeSection'
 import PreisSection from '../components/PreisSection'
+import KontoLoeschenSection from '../components/KontoLoeschenSection'
 
 export default function Profil() {
   const { t } = useLang()
@@ -74,6 +75,8 @@ export default function Profil() {
         <StimmeSection />
         {/* Nur sichtbar, wenn der Admin die Schnittstelle freigeschaltet hat (sonst Hinweis). */}
         <SchnittstellenSection />
+        {/* Ganz unten: Konto loeschen (Pflicht bei Apple und Google). */}
+        <KontoLoeschenSection loeschungAm={shop.loeschungAm} />
       </div>
   )
 }

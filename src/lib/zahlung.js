@@ -22,6 +22,8 @@ export function betrag(cent) {
  */
 export function zahlungAnsicht(stand) {
   if (!stand || !stand.zahlungStatus) return { modus: 'AUS' }
+  // Konto wird geloescht: nichts mehr anbieten (Backend lehnt checkout ab).
+  if (stand.sperrGrund === 'LOESCHUNG') return { modus: 'AUS' }
   const status = stand.zahlungStatus
   if (status === 'EINGERICHTET') {
     return {

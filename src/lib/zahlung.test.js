@@ -94,3 +94,8 @@ test('zahlungSchild im Admin-Panel', () => {
   assert.deepEqual(zahlungSchild({ zahlungStatus: 'FEHLGESCHLAGEN' }), ['Lastschrift fehlgeschlagen', 'rot'])
   assert.deepEqual(zahlungSchild({ zahlungStatus: 'BEENDET' }), ['Lastschrift beendet', 'rot'])
 })
+
+test('Konto wird geloescht: keine Zahlung anbieten', () => {
+  assert.equal(zahlungAnsicht({ zahlungStatus: 'FEHLGESCHLAGEN', sperrGrund: 'LOESCHUNG' }).modus, 'AUS')
+  assert.equal(zahlungAnsicht({ zahlungStatus: 'OHNE', zahlungMoeglich: true, zahlweisen: LISTE, sperrGrund: 'LOESCHUNG' }).modus, 'AUS')
+})

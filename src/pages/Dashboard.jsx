@@ -181,6 +181,16 @@ export default function Dashboard() {
             </div>
         )}
 
+        {/* Konto loeschen beantragt: kein Preis, keine Zahlung - nur das Datum. */}
+        {standort?.loeschungAm && (
+            <div style={styles.warnHart} role="alert">
+              <div style={styles.warnTitel}>{t('konto_loeschen_dash_title')}</div>
+              <div style={{ ...styles.warnText, marginBottom: 0 }}>
+                {t('konto_loeschen_beantragt', { datum: datum(standort.loeschungAm) })}
+              </div>
+            </div>
+        )}
+
         {/* Abbuchung fehlgeschlagen oder Lastschrift beendet: Frist (rot), danach gesperrt. */}
         {zahlungsHinweis(tarif) && (() => {
           const z = zahlungsHinweis(tarif)
@@ -201,7 +211,7 @@ export default function Dashboard() {
         {/* Gratis-Monat: Resttage mit Preis; danach 7 Tage Schonfrist (rot), dann gesperrt.
             Direkt nach der Bezahlseite nicht: die Bestaetigung von Stripe kann noch unterwegs
             sein, "Zahlung einrichten" waere dann falsch. */}
-        {typeof standort?.testTage === 'number' && !zahlungsHinweis(tarif) && zurueck !== 'ok'
+        {typeof standort?.testTage === 'number' && !zahlungsHinweis(tarif) && zurueck !== 'ok' && !standort?.loeschungAm
             // Lastschrift ist eingerichtet: nach dem Gratis-Monat wird abgebucht, nichts mehr zu mahnen.
             && zahlungAnsicht(tarif).modus !== 'LAEUFT' && (() => {
           const preis = preisZeile(tarif)
