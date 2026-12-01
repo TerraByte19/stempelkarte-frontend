@@ -6,6 +6,7 @@ import api from '../api'
 import { LogoZeichen, MARKE } from '../components/Logo'
 import { istFiliale } from '../lib/rolle'
 import { tokenAusLink } from '../lib/einrichtung'
+import { merken, vergessen } from '../lib/geraet/speicher'
 
 export default function Login() {
   const { t } = useLang()
@@ -27,8 +28,8 @@ export default function Login() {
   useEffect(() => {
     const link = tokenAusLink(location.search)
     if (!link) return
-    localStorage.setItem('staffToken', link.token)
-    localStorage.setItem('staffTokenLabel', link.label)
+    merken('staffToken', link.token)
+    merken('staffTokenLabel', link.label)
     navigate('/scanner', { replace: true })
   }, [])  // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -44,17 +45,16 @@ export default function Login() {
         return
       }
 
-      localStorage.setItem('token', res.data.token)
+      merken('token', res.data.token)
       tarifVergessen()
       // Nichts vom vorigen Konto mitnehmen: ein Scanner-Zugang eines anderen
       // Ladens wuerde sonst dort stempeln.
-      localStorage.removeItem('staffToken')
-      localStorage.removeItem('staffTokenLabel')
+      vergessen('staffToken', 'staffTokenLabel')
 
       // Unterkonto einer Filiale (Tarif Kette): eigener Bereich, eigene
       // Endpunkte. Die des Inhabers darf es nicht aufrufen (403 = Abmeldung).
       if (istFiliale(res.data.token)) {
-        localStorage.setItem('shop', JSON.stringify({
+        merken('shop', JSON.stringify({
           id: res.data.shopId, name: res.data.name, ortId: res.data.ortId, ortLabel: res.data.ortLabel,
         }))
         await filialScanner(res.data.ortLabel)
@@ -62,14 +62,14 @@ export default function Login() {
         return
       }
 
-      localStorage.setItem('shop', JSON.stringify({ id: res.data.shopId, name: res.data.name }))
+      merken('shop', JSON.stringify({ id: res.data.shopId, name: res.data.name }))
 
       try {
         const tokensRes = await api.get('/api/shop/staff-tokens', {
           headers: { Authorization: `Bearer ${res.data.token}` }
         })
         if (Array.isArray(tokensRes.data) && tokensRes.data.length > 0) {
-          localStorage.setItem('staffToken', tokensRes.data[0].token)
+          merken('staffToken', tokensRes.data[0].token)
         }
       } catch (e) {
         // Staff-Token optional — kein Fehler
@@ -94,7 +94,7 @@ export default function Login() {
         const neu = await api.post('/api/filiale/geraete', { label: ortLabel || 'Scanner', rolle: 'MITARBEITER' })
         geraet = neu.data
       }
-      if (geraet?.token) localStorage.setItem('staffToken', geraet.token)
+      if (geraet?.token) merken('staffToken', geraet.token)
     } catch { /* ohne Geraet: Scanner meldet sich, Statistik geht trotzdem */ }
   }
 
@@ -113,7 +113,7 @@ export default function Login() {
   function staffLogin(rawToken) {
     const tk = extractToken(rawToken)
     if (tk.length < 8) { setError(t('scan_login_error')); return }
-    localStorage.setItem('staffToken', tk)
+    merken('staffToken', tk)
     navigate('/scanner')
   }
 

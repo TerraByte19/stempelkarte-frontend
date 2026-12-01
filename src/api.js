@@ -1,5 +1,6 @@
 import axios from 'axios'
 import { istFiliale } from './lib/rolle'
+import { vergessen } from './lib/geraet/speicher'
 
 const api = axios.create({
     baseURL: import.meta.env.VITE_API_URL || 'http://localhost:8080',
@@ -29,11 +30,9 @@ api.interceptors.response.use(
             // Login. Bliebe er liegen, scannt das Geraet nach einer Sperre des
             // Logins als "Scanner-Geraet" einfach weiter.
             if (istFiliale(localStorage.getItem('token'))) {
-                localStorage.removeItem('staffToken')
-                localStorage.removeItem('staffTokenLabel')
+                vergessen('staffToken', 'staffTokenLabel')
             }
-            localStorage.removeItem('token')
-            localStorage.removeItem('shop')
+            vergessen('token', 'shop')
             window.location.href = '/login'
         }
         return Promise.reject(error)

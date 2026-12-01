@@ -7,6 +7,7 @@ import SchnittstellenSection from '../components/SchnittstellenSection'
 import StimmeSection from '../components/StimmeSection'
 import PreisSection from '../components/PreisSection'
 import KontoLoeschenSection from '../components/KontoLoeschenSection'
+import { merken } from '../lib/geraet/speicher'
 
 export default function Profil() {
   const { t } = useLang()
@@ -30,7 +31,7 @@ export default function Profil() {
     try {
       await api.put('/api/shop/me', { name })
       const shopLocal = JSON.parse(localStorage.getItem('shop') || '{}')
-      localStorage.setItem('shop', JSON.stringify({ ...shopLocal, name }))
+      merken('shop', JSON.stringify({ ...shopLocal, name }))
       setSaved(true)
       setTimeout(() => setSaved(false), 3000)
     } catch {

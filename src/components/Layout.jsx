@@ -5,6 +5,7 @@ import { languages } from '../i18n'
 import './Layout.css'
 import Logo from './Logo'
 import { supportAusToken, supportBeenden, uhrzeit } from '../lib/supportZugang'
+import { vergessen } from '../lib/geraet/speicher'
 
 // Strich-Symbole fuer Seitenleiste, untere Leiste und Mehr-Blatt - einmal
 // definiert, damit alle drei gleich aussehen.
@@ -60,9 +61,7 @@ export default function Layout() {
   const support = supportAusToken(localStorage.getItem('token'))
 
   function logout() {
-    localStorage.removeItem('token')
-    localStorage.removeItem('shop')
-    localStorage.removeItem('staffToken')
+    vergessen('token', 'shop', 'staffToken')
     navigate('/login')
   }
 

@@ -4,6 +4,7 @@ import { languages } from '../i18n'
 import './Layout.css'
 import Logo from './Logo'
 import { FILIALE_SEITEN } from '../lib/rolle'
+import { vergessen } from '../lib/geraet/speicher'
 
 /**
  * Rahmen fuer das Unterkonto einer Filiale (Tarif Kette): eigenes, kurzes
@@ -34,10 +35,7 @@ export default function FilialeLayout() {
   const shop = JSON.parse(localStorage.getItem('shop') || '{}')
 
   function logout() {
-    localStorage.removeItem('token')
-    localStorage.removeItem('shop')
-    localStorage.removeItem('staffToken')
-    localStorage.removeItem('staffTokenLabel')
+    vergessen('token', 'shop', 'staffToken', 'staffTokenLabel')
     navigate('/login')
   }
 

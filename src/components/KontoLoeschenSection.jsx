@@ -4,6 +4,7 @@ import { useLang } from '../LangContext'
 import { satzFuer, satzRichtig } from '../lib/loeschen'
 import { datum } from '../lib/zahlung'
 import { supportAusToken } from '../lib/supportZugang'
+import { vergessen } from '../lib/geraet/speicher'
 
 /**
  * Konto loeschen (Apple 5.1.1(v), Google Play): nur der Inhaber. Der Knopf
@@ -27,10 +28,7 @@ export default function KontoLoeschenSection({ loeschungAm }) {
     try {
       const { data } = await api.post('/api/shop/konto/loeschen', { bestaetigung: 'LOESCHEN' })
       alert(t('konto_loeschen_ok', { datum: datum(data?.loeschungAm) }))
-      localStorage.removeItem('token')
-      localStorage.removeItem('shop')
-      localStorage.removeItem('staffToken')
-      localStorage.removeItem('staffTokenLabel')
+      vergessen('token', 'shop', 'staffToken', 'staffTokenLabel')
       window.location.href = '/login'
     } catch (e) {
       setFehler(e?.response?.data?.error || t('konto_loeschen_fehler'))

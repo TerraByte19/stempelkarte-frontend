@@ -11,6 +11,7 @@ import { starteLeser, verfuegbareLeser } from '../lib/scannerLeser'
 import { beobachteLage, lageDaten } from '../lib/scannerLage'
 import { neueSperre } from '../lib/scanSperre'
 import { websiteUrl } from '../lib/website'
+import { vergessen } from '../lib/geraet/speicher'
 
 const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:8080'
 
@@ -85,8 +86,7 @@ export default function Scanner() {
   const isScannerDevice = !localStorage.getItem('token')
 
   function logout() {
-    localStorage.removeItem('staffToken')
-    localStorage.removeItem('staffTokenLabel')
+    vergessen('staffToken', 'staffTokenLabel')
     navigate('/login')
   }
 

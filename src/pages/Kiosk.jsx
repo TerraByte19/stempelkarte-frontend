@@ -4,6 +4,7 @@ import { Html5Qrcode, Html5QrcodeScannerState } from 'html5-qrcode'
 import { useLang } from '../LangContext'
 import { holeStandort } from '../lib/standort'
 import { beobachteLage } from '../lib/scannerLage'
+import { vergessen } from '../lib/geraet/speicher'
 
 const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:8080'
 
@@ -177,8 +178,7 @@ export default function Kiosk({ shopName, ortPflicht }) {
     lebt.current = false
     clearTimeout(timerRef.current)
     await stoppeKamera()
-    localStorage.removeItem('staffToken')
-    localStorage.removeItem('staffTokenLabel')
+    vergessen('staffToken', 'staffTokenLabel')
     navigate('/login')
   }
 
