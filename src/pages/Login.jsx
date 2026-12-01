@@ -7,6 +7,8 @@ import { LogoZeichen, MARKE } from '../components/Logo'
 import { istFiliale } from '../lib/rolle'
 import { tokenAusLink } from '../lib/einrichtung'
 import { merken, vergessen } from '../lib/geraet/speicher'
+import { istApp } from '../lib/plattform'
+import NativScanner from '../components/NativScanner'
 
 export default function Login() {
   const { t } = useLang()
@@ -125,6 +127,7 @@ export default function Login() {
   async function startQrSetup() {
     setError('')
     setCameraActive(true)
+    if (istApp()) return
     await new Promise(r => setTimeout(r, 300))
     try {
       // html5-qrcode ist ~3 MB und wird nur hier gebraucht. Als statischer
@@ -183,10 +186,16 @@ export default function Login() {
               Eintippen kommt erst auf Wunsch. --- */}
           <div style={styles.staff}>
             {cameraActive ? (
-                <>
-                  <div id="qr-login-reader" style={styles.qrReader} />
-                  <button style={styles.btnStop} onClick={stopQr}>{t('scan_stop_camera')}</button>
-                </>
+                istApp() ? (
+                    <NativScanner hinweis={t('login_staff_link')} einmal
+                                  onCode={text => { setCameraActive(false); staffLogin(text) }}
+                                  onAbbruch={() => setCameraActive(false)} />
+                ) : (
+                    <>
+                      <div id="qr-login-reader" style={styles.qrReader} />
+                      <button style={styles.btnStop} onClick={stopQr}>{t('scan_stop_camera')}</button>
+                    </>
+                )
             ) : tokenOffen ? (
                 <form onSubmit={handleStaffSubmit} style={{ width: '100%' }}>
                   <input

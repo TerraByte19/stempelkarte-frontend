@@ -7,6 +7,8 @@ import { beobachteLage } from '../lib/scannerLage'
 import { vergessen } from '../lib/geraet/speicher'
 import { vibriere } from '../lib/geraet/haptik'
 import { appSperrText } from '../lib/zahlung'
+import { istApp } from '../lib/plattform'
+import NativScanner from '../components/NativScanner'
 
 const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:8080'
 
@@ -68,6 +70,7 @@ export default function Kiosk({ shopName, ortPflicht }) {
   async function starteKamera() {
     setZustand('kamera')
     scanningRef.current = false
+    if (istApp()) return   // NativScanner laeuft, solange zustand === 'kamera'
     // Nacheinander, nie parallel: ein zweiter Start waehrend der erste
     // laeuft, wirft in html5-qrcode und laesst die Kamera verwaist laufen.
     startLauf.current = startLauf.current.then(async () => {
@@ -94,6 +97,7 @@ export default function Kiosk({ shopName, ortPflicht }) {
   }
 
   function pausieren() {
+    if (istApp()) return
     try {
       if (kameraZustand() === Html5QrcodeScannerState.SCANNING) qrRef.current.pause(true)
     } catch { /* lief nicht */ }
@@ -107,6 +111,7 @@ export default function Kiosk({ shopName, ortPflicht }) {
   }
 
   async function stoppeKamera() {
+    if (istApp()) return
     await startLauf.current.catch(() => {})
     const q = qrRef.current
     qrRef.current = null
@@ -190,6 +195,11 @@ export default function Kiosk({ shopName, ortPflicht }) {
         <div style={s.kopf}>{shopName}</div>
 
         <div id="kiosk-reader" style={{ ...s.kamera, display: zustand === 'kamera' ? 'block' : 'none' }} />
+        {istApp() && zustand === 'kamera' && (
+            <NativScanner hinweis={t('kiosk_prompt')}
+                          onCode={text => { if (!scanningRef.current) { scanningRef.current = true; stempeln(text) } }}
+                          onAbbruch={() => setZustand('aus')} />
+        )}
 
         {zustand === 'kamera' && <h1 style={s.prompt}>{t('kiosk_prompt')}</h1>}
         {zustand === 'aus' && (

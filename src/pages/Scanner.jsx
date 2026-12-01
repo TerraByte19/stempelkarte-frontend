@@ -16,6 +16,7 @@ import { istApp, appPlattform } from '../lib/plattform'
 import { appSperrText } from '../lib/zahlung'
 import { hapticArt, vibriere } from '../lib/geraet/haptik'
 import { einstellungenOeffnen } from '../lib/geraet/einstellungen'
+import NativScanner from '../components/NativScanner'
 
 const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:8080'
 
@@ -510,6 +511,7 @@ export default function Scanner() {
   ]
 
   async function startCamera() {
+    if (istApp()) { setCameraActive(true); return }   // NativScanner (unten) startet die Kamera
     setCameraActive(true)
     await new Promise(resolve => setTimeout(resolve, 300))
     try {
@@ -555,6 +557,7 @@ export default function Scanner() {
   // Einschalten ist fuer das iPhone eine neue Kamera-Anfrage, und in der
   // installierten App fragt es dann jedes Mal nach der Erlaubnis.
   function kameraPausieren() {
+    if (istApp()) { setCameraActive(false); return }  // Fenster weg = Kamera aus
     try {
       if (html5QrRef.current?.getState() === Html5QrcodeScannerState.SCANNING) {
         html5QrRef.current.pause(true)
@@ -564,6 +567,7 @@ export default function Scanner() {
   }
 
   async function kameraWeiter() {
+    if (istApp()) { setCameraActive(true); return }
     try {
       if (html5QrRef.current?.getState() === Html5QrcodeScannerState.PAUSED) {
         setCameraActive(true)
@@ -579,6 +583,7 @@ export default function Scanner() {
   }
 
   async function stopCamera() {
+    if (istApp()) { setCameraActive(false); return }
     // Messrunde ohne Wertung abbrechen (bewusst nicht ueber rundeBeenden,
     // das haengt an State und wuerde den Aufraeum-Effekt oben verkomplizieren).
     const runde = rundeRef.current
@@ -689,11 +694,14 @@ export default function Scanner() {
         {/* Volle Breite wie am Anfang, nur die Hoehe etwas gekuerzt -> das Video
             wird oben/unten leicht beschnitten (object-fit:cover, siehe index.css).
             Gescannt wird trotzdem das volle Kamerabild, nicht nur der Ausschnitt. */}
-        <div id="qr-reader" onClick={fokusAntippen} title="Zum Scharfstellen tippen" style={{ display: cameraActive ? 'block' : 'none', width: '100%', height: '520px', maxHeight: '70vh', marginBottom: '8px', borderRadius: '16px', overflow: 'hidden', cursor: 'pointer' }} />
+        <div id="qr-reader" onClick={fokusAntippen} title={t('scan_cam_tap_focus')} style={{ display: cameraActive ? 'block' : 'none', width: '100%', height: '520px', maxHeight: '70vh', marginBottom: '8px', borderRadius: '16px', overflow: 'hidden', cursor: 'pointer' }} />
+        {istApp() && cameraActive && (
+            <NativScanner onCode={text => { if (!scanningRef.current) treffer('nativ', text) }} onAbbruch={stopCamera} />
+        )}
 
-        {cameraActive && (
+        {cameraActive && !istApp() && (
             <>
-              <p style={styles.camHint}>Auf den QR-Code halten &middot; bei Unschaerfe aufs Bild tippen</p>
+              <p style={styles.camHint}>{t('scan_cam_hint')}</p>
               {MESSUNG_AN && (
                   <p style={{ ...styles.camHint, opacity: .6 }} title={t('scan_wahl_hint')}>{t('scan_wahl_status', { status: wahlStatus })}</p>
               )}
