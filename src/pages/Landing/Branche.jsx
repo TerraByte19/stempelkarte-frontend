@@ -6,7 +6,6 @@ import { useLang } from '../../LangContext'
 import { brancheText, branchenLabels, brancheNamen } from './branchen'
 import Header from './sections/Header'
 import HowItWorks from './sections/HowItWorks'
-import Einrichten from './sections/Einrichten'
 import Contact from './sections/Contact'
 import Footer from './sections/Footer'
 import StampCard from './components/StampCard'
@@ -16,7 +15,7 @@ import Reveal from './components/Reveal'
  * Branchenseite (/branchen/cafe, /friseur, /doener, /eiscafe): dieselbe
  * Kopf- und Fusszeile wie die Startseite, dazwischen Ueberschrift,
  * Belohnungsideen, die Buehne "So funktioniert's", drei Gruende, Fragen,
- * "Wir richten deine Karte ein" und das Kontaktformular. Texte liegen in
+ * und das Kontaktformular (mit "Karte einrichten lassen" als Auswahl). Texte liegen in
  * branchen.json, Deutsch ist der Rueckfall.
  */
 export default function Branche() {
@@ -116,7 +115,6 @@ export default function Branche() {
           </div>
         </section>
 
-        <Einrichten />
         <Contact />
 
         <section className="lp-other">

@@ -1,7 +1,7 @@
-/* ---------- Vorfuehrung buchen ----------
-   Eigene Datei statt Landing.css (kam spaeter dazu). Helle Flaeche vor dem
-   dunklen Einrichten-Block, damit nicht zwei lila Formulare aufeinander
-   folgen. Felder wie im Einrichten-Formular, dazu drei Chips fuer die Art. */
+/* ---------- Kontakt: Chips und Termin-Punkte ----------
+   Kam mit dem frueheren Abschnitt "Vorfuehrung buchen". Seit 2026-11-09
+   gibt es nur noch das Kontaktformular; es nutzt von hier die Chips
+   (.lp-termin-arten) und die Haken-Liste (.lp-termin-punkte). */
 .lp-termin { background: var(--lp-surface-2); padding-block: 90px; }
 .lp-termin-in { display: grid; grid-template-columns: 1fr 1.15fr; gap: 48px; align-items: start; }
 .lp-termin-copy h2 { font-size: clamp(26px, 4.4vw, 38px); font-weight: 700; letter-spacing: -.02em; margin-bottom: 12px; }
