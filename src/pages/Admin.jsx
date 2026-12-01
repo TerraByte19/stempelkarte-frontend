@@ -417,7 +417,7 @@ Der Newsletter ist dann im Dashboard weg. Anmeldung und Bestätigungsmail der Ku
     const eingabe = prompt(
         `Fester Monatspreis für "${shop.name}" in Euro (netto).
 
-Leer lassen = Preis nach Regel (39 €, Filialen extra).`,
+Leer lassen = Preis nach Regel (49 €, Filialen extra).`,
         vorgabe)
     if (eingabe === null) return
     const roh = eingabe.trim().replace(',', '.')

@@ -2,12 +2,12 @@ import { useState } from 'react'
 import { useLang, localeTag } from '../../../LangContext'
 import Reveal from '../components/Reveal'
 
-// Ein Tarif: 39 € im Monat fuer alle, egal wie viele Kunden. Mit Filialen
-// 39 € fuer den ersten Standort, 29 € je weitere Filiale, ab 3 Filialen Angebot.
+// Ein Tarif: 49 € im Monat fuer alle, egal wie viele Kunden. Mit Filialen
+// 49 € fuer den ersten Standort, 29 € je weitere Filiale, ab 3 Filialen Angebot.
 // Monatspreise netto. Jaehrlich = elf Monatspreise (ein Monat gratis), auf der
 // Karte als Monatsbetrag gezeigt.
 const BEZAHLTE_MONATE = 11
-const MONAT = 39
+const MONAT = 49
 
 // Alle Funktionen zum Aufklappen, nach Gruppen. Nur Dinge, die es wirklich gibt:
 // keine Geschenkkarte, keine Kassen-Anbindung.
@@ -26,7 +26,7 @@ export default function Pricing() {
   const { t, lang } = useLang()
   const [jaehrlich, setJaehrlich] = useState(false)
 
-  // Ganze Betraege ohne Nachkommastellen, sonst zwei (35,75 €).
+  // Ganze Betraege ohne Nachkommastellen, sonst zwei (44,92 €).
   const euro = betrag => {
     const stellen = Number.isInteger(betrag) ? 0 : 2
     return new Intl.NumberFormat(localeTag(lang), {
