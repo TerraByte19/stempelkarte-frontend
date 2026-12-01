@@ -22,17 +22,20 @@ api.interceptors.response.use(
         }
         return response
     },
-    error => {
+    async error => {
         // Nicht auf Login/Register-Fehler reagieren (401 = falsches Passwort)
         const isAuthRoute = error.config?.url?.includes('/api/auth/')
         if ((error.response?.status === 401 || error.response?.status === 403) && !isAuthRoute) {
             // Unterkonto einer Filiale: der Geraete-Schluessel kam ueber diesen
             // Login. Bliebe er liegen, scannt das Geraet nach einer Sperre des
             // Logins als "Scanner-Geraet" einfach weiter.
-            if (istFiliale(localStorage.getItem('token'))) {
-                vergessen('staffToken', 'staffTokenLabel')
-            }
-            vergessen('token', 'shop')
+            const filiale = istFiliale(localStorage.getItem('token'))
+            // Erst warten, bis auch die Preferences (App) geloescht sind: der
+            // Seitenwechsel wuerde das sonst abbrechen. Website: sofort.
+            await Promise.all([
+                filiale ? vergessen('staffToken', 'staffTokenLabel') : null,
+                vergessen('token', 'shop'),
+            ])
             window.location.href = '/login'
         }
         return Promise.reject(error)

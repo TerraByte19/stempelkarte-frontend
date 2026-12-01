@@ -28,7 +28,9 @@ export default function KontoLoeschenSection({ loeschungAm }) {
     try {
       const { data } = await api.post('/api/shop/konto/loeschen', { bestaetigung: 'LOESCHEN' })
       alert(t('konto_loeschen_ok', { datum: datum(data?.loeschungAm) }))
-      vergessen('token', 'shop', 'staffToken', 'staffTokenLabel')
+      // Erst warten, bis auch die Preferences (App) geloescht sind: sonst
+      // kommt das geloeschte Konto nach einem Aufraeumen der WebView wieder.
+      await vergessen('token', 'shop', 'staffToken', 'staffTokenLabel')
       window.location.href = '/login'
     } catch (e) {
       setFehler(e?.response?.data?.error || t('konto_loeschen_fehler'))
