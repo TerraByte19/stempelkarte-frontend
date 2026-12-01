@@ -538,7 +538,7 @@
 }
 
 .lp-price-switch {
-  display: inline-flex; gap: 4px; padding: 4px;
+  display: inline-flex; flex-wrap: wrap; gap: 4px; padding: 4px;
   background: var(--lp-surface-2); border: 1px solid var(--lp-line);
   border-radius: 12px;
 }
@@ -655,25 +655,21 @@
 
 /* Vergleich zum Aufklappen */
 .lp-cmp { margin-top: 28px; border: 1px solid var(--lp-line); border-radius: 14px; background: var(--lp-surface); }
-.lp-cmp > summary,
-.lp-faq summary {
+.lp-cmp > summary {
   cursor: pointer; list-style: none;
   display: flex; align-items: center; justify-content: space-between; gap: 12px;
   font-family: var(--lp-display); font-weight: 600;
 }
 .lp-cmp > summary { padding: 16px 20px; font-size: 16px; color: var(--lp-brand); }
-.lp-cmp > summary::-webkit-details-marker,
-.lp-faq summary::-webkit-details-marker { display: none; }
-.lp-cmp > summary::after,
-.lp-faq summary::after {
+.lp-cmp > summary::-webkit-details-marker { display: none; }
+.lp-cmp > summary::after {
   content: ''; flex-shrink: 0;
   width: 8px; height: 8px;
   border-right: 2px solid currentColor; border-bottom: 2px solid currentColor;
   transform: rotate(45deg) translateY(-2px);
   transition: transform .2s ease;
 }
-.lp-cmp[open] > summary::after,
-.lp-faq details[open] summary::after { transform: rotate(-135deg) translateY(-2px); }
+.lp-cmp[open] > summary::after { transform: rotate(-135deg) translateY(-2px); }
 .lp-cmp-scroll { overflow-x: auto; padding: 0 20px 18px; }
 .lp-cmp table { width: 100%; border-collapse: collapse; font-size: 14.5px; min-width: 520px; }
 .lp-cmp th, .lp-cmp td { padding: 10px 8px; border-top: 1px solid var(--lp-line); }
@@ -696,14 +692,65 @@
 }
 .lp-cmp-nein { width: 10px; height: 2px; background: #C4C3D6; }
 
-/* Fragen */
-.lp-faq { margin-top: 48px; max-width: 760px; }
-.lp-faq h3 { font-size: 22px; font-weight: 700; margin-bottom: 8px; }
-.lp-faq details { border-bottom: 1px solid var(--lp-line); }
-.lp-faq summary { padding: 16px 0; font-size: 16px; color: var(--lp-ink); }
-.lp-faq details p { padding: 0 0 16px; font-size: 15px; color: var(--lp-muted); max-width: 40em; }
+.lp-price-foot { margin-top: 14px; font-size: 14px; color: var(--lp-muted); }
 
-.lp-price-foot { margin-top: 22px; font-size: 14px; color: var(--lp-muted); }
+/* Fragen: links die Ueberschrift mit Weg zum Kontakt, rechts die Fragen als
+   Kacheln. Die offene Kachel wird weiss und hebt sich ab. */
+.lp-pfaq {
+  margin-top: 64px; padding-top: 56px; border-top: 1px solid var(--lp-line);
+  display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.7fr);
+  gap: 28px 56px; align-items: start;
+}
+.lp-pfaq-head {
+  display: flex; flex-direction: column; align-items: flex-start; gap: 10px;
+  position: sticky; top: calc(var(--lp-header-h) + 24px);
+}
+.lp-pfaq-head h3 { font-size: clamp(24px, 3.2vw, 30px); font-weight: 700; letter-spacing: -.02em; line-height: 1.15; }
+.lp-pfaq-head p { font-size: 16px; color: var(--lp-muted); }
+.lp-pfaq-head .lp-btn { margin-top: 8px; }
+
+.lp-pfaq-list { display: flex; flex-direction: column; gap: 10px; }
+.lp-pfaq-list details {
+  background: var(--lp-surface-2); border: 1px solid transparent; border-radius: 14px;
+  transition: background .2s ease, border-color .2s ease, box-shadow .2s ease;
+}
+.lp-pfaq-list details[open] {
+  background: var(--lp-surface); border-color: #D9D6F2;
+  box-shadow: 0 16px 32px -24px rgba(44, 37, 112, .5);
+}
+.lp-pfaq-list summary {
+  cursor: pointer; list-style: none;
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  padding: 18px 20px; border-radius: 14px;
+  font-family: var(--lp-display); font-weight: 600; font-size: 17px; line-height: 1.35;
+  color: var(--lp-ink);
+  transition: color .2s ease;
+}
+.lp-pfaq-list summary::-webkit-details-marker { display: none; }
+.lp-pfaq-list summary:hover,
+.lp-pfaq-list details[open] summary { color: var(--lp-brand); }
+/* Plus im Kreis, offen ein Minus auf Markenfarbe. */
+.lp-pfaq-list summary::after {
+  content: ''; flex-shrink: 0;
+  width: 30px; height: 30px; border-radius: 50%;
+  background:
+    linear-gradient(var(--lp-brand), var(--lp-brand)) center / 12px 2px no-repeat,
+    linear-gradient(var(--lp-brand), var(--lp-brand)) center / 2px 12px no-repeat,
+    var(--lp-surface);
+  box-shadow: 0 0 0 1px var(--lp-line);
+  transition: transform .25s ease;
+}
+.lp-pfaq-list details[open] summary::after {
+  background:
+    linear-gradient(#fff, #fff) center / 12px 2px no-repeat,
+    var(--lp-brand);
+  box-shadow: none;
+  transform: rotate(180deg);
+}
+.lp-pfaq-list details p {
+  padding: 0 20px 20px; padding-inline-end: 66px;
+  font-size: 15.5px; line-height: 1.6; color: var(--lp-muted); max-width: 46em;
+}
 
 .lp-sr {
   position: absolute; width: 1px; height: 1px;
@@ -712,6 +759,12 @@
 
 @media (max-width: 980px) {
   .lp-price-grid { grid-template-columns: minmax(0, 560px); justify-content: center; }
+}
+@media (max-width: 860px) {
+  .lp-pfaq { grid-template-columns: 1fr; margin-top: 48px; padding-top: 40px; }
+  .lp-pfaq-head { position: static; }
+  .lp-pfaq-list summary { font-size: 16px; padding: 16px; }
+  .lp-pfaq-list details p { padding: 0 16px 16px; }
 }
 @media (max-width: 760px) {
   .lp-pricing { padding-block: 64px; }
@@ -725,7 +778,9 @@
 @media (prefers-reduced-motion: reduce) {
   .lp-price-switch button,
   .lp-cmp > summary::after,
-  .lp-faq summary::after { transition: none; }
+  .lp-pfaq-list details,
+  .lp-pfaq-list summary,
+  .lp-pfaq-list summary::after { transition: none; }
 }
 
 /* ---------- DSGVO ---------- */

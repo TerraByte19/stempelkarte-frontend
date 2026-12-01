@@ -4,10 +4,15 @@ import Reveal from '../components/Reveal'
 
 // Ein Tarif: 49 € im Monat fuer alle, egal wie viele Kunden. Mit Filialen
 // 49 € fuer den ersten Standort, 29 € je weitere Filiale, ab 3 Filialen Angebot.
-// Monatspreise netto. Jaehrlich = elf Monatspreise (ein Monat gratis), auf der
-// Karte als Monatsbetrag gezeigt.
-const BEZAHLTE_MONATE = 11
+// Monatspreise netto. Jaehrlich = 11 von 12 Monaten bezahlt (1 Monat gratis),
+// 2 Jahre = 21 von 24 Monaten bezahlt (3 Monate gratis). Auf der Karte steht
+// immer der Betrag pro Monat.
 const MONAT = 49
+const ZAHLWEISEN = [
+  { id: 'monat', name: 'lp_price_monthly', monate: 1, bezahlt: 1 },
+  { id: 'jahr', name: 'lp_price_yearly', monate: 12, bezahlt: 11, spar: 'lp_price_save', hinweis: 'lp_price_year_hint' },
+  { id: 'zwei', name: 'lp_price_2years', monate: 24, bezahlt: 21, spar: 'lp_price_save_2', hinweis: 'lp_price_2year_hint' },
+]
 
 // Alle Funktionen zum Aufklappen, nach Gruppen. Nur Dinge, die es wirklich gibt:
 // keine Geschenkkarte, keine Kassen-Anbindung.
@@ -24,7 +29,8 @@ export const TARIF_EVENT = 'lp:tarif'
 
 export default function Pricing() {
   const { t, lang } = useLang()
-  const [jaehrlich, setJaehrlich] = useState(false)
+  const [zahlweiseId, setZahlweiseId] = useState('monat')
+  const zahlweise = ZAHLWEISEN.find(z => z.id === zahlweiseId)
 
   // Ganze Betraege ohne Nachkommastellen, sonst zwei (44,92 €).
   const euro = betrag => {
@@ -35,10 +41,10 @@ export default function Pricing() {
     }).format(betrag)
   }
   // Monatsbetrag fuer die gewaehlte Zahlweise, auf Cent gerundet.
-  const proMonat = jaehrlich ? Math.round(MONAT * BEZAHLTE_MONATE / 12 * 100) / 100 : MONAT
+  const proMonat = Math.round(MONAT * zahlweise.bezahlt / zahlweise.monate * 100) / 100
 
   function waehlen() {
-    const nachricht = t('lp_price_msg', { zahlweise: t(jaehrlich ? 'lp_price_yearly' : 'lp_price_monthly') })
+    const nachricht = t('lp_price_msg', { zahlweise: t(zahlweise.name) })
     window.dispatchEvent(new CustomEvent(TARIF_EVENT, { detail: nachricht }))
   }
 
@@ -59,13 +65,12 @@ export default function Pricing() {
               </ul>
             </div>
             <div className="lp-price-switch" role="group" aria-label={t('lp_price_billing')}>
-              <button type="button" aria-pressed={!jaehrlich} onClick={() => setJaehrlich(false)}>
-                {t('lp_price_monthly')}
-              </button>
-              <button type="button" aria-pressed={jaehrlich} onClick={() => setJaehrlich(true)}>
-                {t('lp_price_yearly')}
-                <span className="lp-price-save">{t('lp_price_save')}</span>
-              </button>
+              {ZAHLWEISEN.map(z => (
+                  <button key={z.id} type="button" aria-pressed={z.id === zahlweiseId} onClick={() => setZahlweiseId(z.id)}>
+                    {t(z.name)}
+                    {z.spar && <span className="lp-price-save">{t(z.spar)}</span>}
+                  </button>
+              ))}
             </div>
           </div>
         </Reveal>
@@ -84,8 +89,8 @@ export default function Pricing() {
                 </p>
                 <p className="lp-tier-hint">{t('lp_price_ein_stufe')}</p>
                 <p className="lp-tier-hint">
-                  {jaehrlich
-                      ? t('lp_price_year_hint', { summe: euro(MONAT * BEZAHLTE_MONATE) })
+                  {zahlweise.hinweis
+                      ? t(zahlweise.hinweis, { summe: euro(MONAT * zahlweise.bezahlt) })
                       : t('lp_price_vat')}
                 </p>
               </div>
@@ -136,17 +141,27 @@ export default function Pricing() {
           </div>
         </details>
 
-        <div className="lp-faq">
-          <h3>{t('lp_price_faq_title')}</h3>
-          {FRAGEN.map(n => (
-              <details key={n}>
-                <summary>{t(`lp_price_faq_${n}_q`)}</summary>
-                <p>{t(`lp_price_faq_${n}_a`)}</p>
-              </details>
-          ))}
-        </div>
-
         <p className="lp-price-foot">{t('lp_price_foot')}</p>
+
+        {/* Eigene Klasse lp-pfaq: lp-faq gehoert den Branchenseiten (Branchen.css),
+            deren Regeln sonst hier mitgreifen. */}
+        <Reveal>
+          <div className="lp-pfaq">
+            <div className="lp-pfaq-head">
+              <h3>{t('lp_price_faq_title')}</h3>
+              <p>{t('lp_price_faq_sub')}</p>
+              <a className="lp-btn lp-btn--ghost" href="#contact">{t('lp_price_faq_cta')}</a>
+            </div>
+            <div className="lp-pfaq-list">
+              {FRAGEN.map(n => (
+                  <details key={n} name="lp-pfaq">
+                    <summary>{t(`lp_price_faq_${n}_q`)}</summary>
+                    <p>{t(`lp_price_faq_${n}_a`)}</p>
+                  </details>
+              ))}
+            </div>
+          </div>
+        </Reveal>
       </div>
     </section>
   )
