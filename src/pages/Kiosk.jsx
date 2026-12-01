@@ -5,6 +5,7 @@ import { useLang } from '../LangContext'
 import { holeStandort } from '../lib/standort'
 import { beobachteLage } from '../lib/scannerLage'
 import { vergessen } from '../lib/geraet/speicher'
+import { vibriere } from '../lib/geraet/haptik'
 
 const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:8080'
 
@@ -117,6 +118,7 @@ export default function Kiosk({ shopName, ortPflicht }) {
 
   function zeige(zustandNeu, titel, text, ms) {
     if (!lebt.current) return
+    vibriere(zustandNeu === 'ok' ? 'erfolg' : 'fehler')
     setMeldung({ titel, text })
     setZustand(zustandNeu)
     clearTimeout(timerRef.current)

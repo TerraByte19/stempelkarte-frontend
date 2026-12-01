@@ -16,6 +16,12 @@ export const app = {
     konto_loeschen_ok: 'Dein Konto ist gesperrt und wird am {datum} gelöscht. Wir haben dir eine Bestätigung per Mail geschickt.',
     konto_loeschen_beantragt: 'Dein Konto wird am {datum} gelöscht. War das ein Versehen? Schreib bis dahin an info@stampit-app.de.',
     konto_loeschen_dash_title: 'Dein Konto wird gelöscht',
+    // Scanner in der App: Standort ueber die App-Einstellungen, nicht ueber den Browser
+    app_einstellungen_oeffnen: 'Einstellungen öffnen',
+    scan_geo_steps_app_ios: 'Tippe unten auf „Einstellungen öffnen“.|Tippe auf „Standort“ und wähle „Beim Verwenden der App“.|Zurück zu Stampit Business wechseln und auf „Erneut prüfen“ tippen.',
+    scan_geo_steps_app_android: 'Tippe unten auf „Einstellungen öffnen“.|„Berechtigungen“ › „Standort“ › „Nur bei Nutzung der App zulassen“.|Zurück zu Stampit Business wechseln und auf „Erneut prüfen“ tippen.',
+    scan_geo_once_app_ios: 'Bei der Abfrage „Beim Verwenden der App erlauben“ wählen, nicht „Einmal erlauben“. Dann fragt die App nicht mehr.',
+    scan_geo_once_app_android: 'Bei der Abfrage „Genau“ und „Bei Nutzung der App“ wählen, nicht „Nur dieses Mal“. Dann fragt die App nicht mehr.',
   },
   en: {
     konto_loeschen_title: 'Delete account',
@@ -28,6 +34,11 @@ export const app = {
     konto_loeschen_ok: 'Your account is locked and will be deleted on {datum}. We have sent you a confirmation by email.',
     konto_loeschen_beantragt: 'Your account will be deleted on {datum}. Was this a mistake? Write to info@stampit-app.de before then.',
     konto_loeschen_dash_title: 'Your account is being deleted',
+    app_einstellungen_oeffnen: 'Open settings',
+    scan_geo_steps_app_ios: 'Tap “Open settings” below.|Tap “Location” and choose “While Using the App”.|Switch back to Stampit Business and tap “Check again”.',
+    scan_geo_steps_app_android: 'Tap “Open settings” below.|“Permissions” › “Location” › “Allow only while using the app”.|Switch back to Stampit Business and tap “Check again”.',
+    scan_geo_once_app_ios: 'When asked, choose “Allow While Using App”, not “Allow Once”. Then the app will not ask again.',
+    scan_geo_once_app_android: 'When asked, choose “Precise” and “While using the app”, not “Only this time”. Then the app will not ask again.',
   },
   ar: {
     konto_loeschen_title: 'حذف الحساب',
@@ -40,6 +51,11 @@ export const app = {
     konto_loeschen_ok: 'تم قفل حسابك وسيُحذف في {datum}. أرسلنا لك تأكيدًا بالبريد الإلكتروني.',
     konto_loeschen_beantragt: 'سيُحذف حسابك في {datum}. هل كان ذلك خطأ؟ راسلنا قبل ذلك على info@stampit-app.de.',
     konto_loeschen_dash_title: 'سيتم حذف حسابك',
+    app_einstellungen_oeffnen: 'فتح الإعدادات',
+    scan_geo_steps_app_ios: 'اضغط على «فتح الإعدادات» في الأسفل.|اضغط على «الموقع» واختر «أثناء استخدام التطبيق».|ارجع إلى Stampit Business واضغط على «تحقق مرة أخرى».',
+    scan_geo_steps_app_android: 'اضغط على «فتح الإعدادات» في الأسفل.|«الأذونات» › «الموقع» › «السماح فقط أثناء استخدام التطبيق».|ارجع إلى Stampit Business واضغط على «تحقق مرة أخرى».',
+    scan_geo_once_app_ios: 'عند السؤال اختر «السماح أثناء استخدام التطبيق»، وليس «السماح مرة واحدة». عندها لن يسأل التطبيق مرة أخرى.',
+    scan_geo_once_app_android: 'عند السؤال اختر «دقيق» و«أثناء استخدام التطبيق»، وليس «هذه المرة فقط». عندها لن يسأل التطبيق مرة أخرى.',
   },
   tr: {
     konto_loeschen_title: 'Hesabı sil',
@@ -52,5 +68,10 @@ export const app = {
     konto_loeschen_ok: 'Hesabın kilitlendi ve {datum} tarihinde silinecek. Sana e-posta ile onay gönderdik.',
     konto_loeschen_beantragt: 'Hesabın {datum} tarihinde silinecek. Yanlışlıkla mı oldu? O zamana kadar info@stampit-app.de adresine yaz.',
     konto_loeschen_dash_title: 'Hesabın siliniyor',
+    app_einstellungen_oeffnen: 'Ayarları aç',
+    scan_geo_steps_app_ios: 'Aşağıdaki “Ayarları aç”a dokun.|“Konum”a dokun ve “Uygulamayı Kullanırken” seç.|Stampit Business\'a geri dön ve “Tekrar kontrol et”e dokun.',
+    scan_geo_steps_app_android: 'Aşağıdaki “Ayarları aç”a dokun.|“İzinler” › “Konum” › “Yalnızca uygulamayı kullanırken izin ver”.|Stampit Business\'a geri dön ve “Tekrar kontrol et”e dokun.',
+    scan_geo_once_app_ios: 'Sorulduğunda “Uygulamayı Kullanırken İzin Ver”i seç, “Bir Kez İzin Ver”i değil. Böylece uygulama bir daha sormaz.',
+    scan_geo_once_app_android: 'Sorulduğunda “Tam” ve “Uygulamayı kullanırken”i seç, “Yalnızca bu sefer”i değil. Böylece uygulama bir daha sormaz.',
   },
 }

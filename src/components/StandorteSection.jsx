@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import api from '../api'
 import { useLang } from '../LangContext'
+import { ortAbfragen, ortVerfuegbar } from '../lib/geraet/ort'
 
 /**
  * Standorte des Ladens: der Hauptstandort (aus dem Profil) und die weiteren
@@ -34,10 +35,10 @@ export default function StandorteSection() {
   }, [])
 
   function standortHolen() {
-    if (!navigator.geolocation) { setError(t('profil_lock_geo_unsupported')); return }
+    if (!ortVerfuegbar()) { setError(t('profil_lock_geo_unsupported')); return }
     setError('')
     setLocating(true)
-    navigator.geolocation.getCurrentPosition(
+    ortAbfragen(
         pos => {
           setLat(String(Number(pos.coords.latitude.toFixed(6))))
           setLon(String(Number(pos.coords.longitude.toFixed(6))))

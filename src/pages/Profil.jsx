@@ -8,6 +8,7 @@ import StimmeSection from '../components/StimmeSection'
 import PreisSection from '../components/PreisSection'
 import KontoLoeschenSection from '../components/KontoLoeschenSection'
 import { merken } from '../lib/geraet/speicher'
+import { ortAbfragen, ortVerfuegbar } from '../lib/geraet/ort'
 
 export default function Profil() {
   const { t } = useLang()
@@ -296,7 +297,8 @@ function NamensFarbe({ t, shop, name }) {
  * Sperrbildschirm-Erinnerung: ist die Karte voll, bietet iOS sie in Ladennaehe
  * von selbst auf dem Sperrbildschirm an.
  *
- * Der Standort kommt ueber einen Knopf aus dem Browser (navigator.geolocation)
+ * Der Standort kommt ueber einen Knopf aus dem Browser (navigator.geolocation,
+ * in der App ueber das Geolocation-Plugin)
  * - der Ladenbesitzer steht beim Einrichten ohnehin in seinem Laden. Keine
  * Adresse, keine Koordinaten zum Abtippen, kein Karten-Dienst, kein
  * API-Schluessel.
@@ -323,13 +325,13 @@ function Sperrbildschirm({ t, shop }) {
   const [radius, setRadius] = useState(shop.lockScreenRadiusMeter || 100)
 
   function standortHolen() {
-    if (!navigator.geolocation) {
+    if (!ortVerfuegbar()) {
       setError(t('profil_lock_geo_unsupported'))
       return
     }
     setError('')
     setLocating(true)
-    navigator.geolocation.getCurrentPosition(
+    ortAbfragen(
         pos => {
           setKoordinaten({
             latitude: Number(pos.coords.latitude.toFixed(6)),

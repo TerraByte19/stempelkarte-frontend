@@ -12,6 +12,9 @@ import { beobachteLage, lageDaten } from '../lib/scannerLage'
 import { neueSperre } from '../lib/scanSperre'
 import { websiteUrl } from '../lib/website'
 import { vergessen } from '../lib/geraet/speicher'
+import { istApp, appPlattform } from '../lib/plattform'
+import { hapticArt, vibriere } from '../lib/geraet/haptik'
+import { einstellungenOeffnen } from '../lib/geraet/einstellungen'
 
 const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:8080'
 
@@ -169,7 +172,14 @@ export default function Scanner() {
     return () => clearTimeout(timer)
   }, [qrInput])
 
+  // App: Ergebnis spuerbar machen (Stempel gebucht oder abgelehnt).
+  useEffect(() => {
+    const art = hapticArt(result)
+    if (art) vibriere(art)
+  }, [result])
+
   async function handleQrScanned(payload) {
+    vibriere('treffer')
     letzterTrefferRef.current = payload
     setQrInput('')
     // Kamera sofort aus: das Personal soll nicht Kamera und Stempelmaske
@@ -652,7 +662,7 @@ export default function Scanner() {
               <>
                 <h2 style={styles.popupTitle}>{t('scan_geo_title')}</h2>
                 <p style={styles.popupSubtitle}>{t('scan_geo_text')}</p>
-                <p style={styles.hinweis}>{t('scan_geo_once')}</p>
+                <p style={styles.hinweis}>{t(istApp() ? (appPlattform() === 'ios' ? 'scan_geo_once_app_ios' : 'scan_geo_once_app_android') : 'scan_geo_once')}</p>
                 <button style={styles.confirmBtn} onClick={ortFreigeben}>{t('scan_geo_btn')}</button>
               </>
           )}
@@ -1069,17 +1079,27 @@ export default function Scanner() {
  * woanders als im Browser, und eine Liste fuer alle Faelle liest niemand.
  */
 function AnleitungStandort({ t }) {
-  const os = plattform()
-  const app = alsAppInstalliert()
-  const schluessel = os === 'ios'
-      ? (app ? 'scan_geo_steps_ios_app' : 'scan_geo_steps_ios_web')
-      : os === 'android'
-          ? 'scan_geo_steps_android'
-          : 'scan_geo_steps_desktop'
+  const inApp = istApp()
+  const os = inApp ? appPlattform() : plattform()
+  const schluessel = inApp
+      ? (os === 'ios' ? 'scan_geo_steps_app_ios' : 'scan_geo_steps_app_android')
+      : os === 'ios'
+          ? (alsAppInstalliert() ? 'scan_geo_steps_ios_app' : 'scan_geo_steps_ios_web')
+          : os === 'android'
+              ? 'scan_geo_steps_android'
+              : 'scan_geo_steps_desktop'
   return (
-      <ol style={{ textAlign: 'start', fontSize: '14px', color: '#333', lineHeight: 1.5, margin: '0 0 16px', paddingInlineStart: '20px' }}>
-        {t(schluessel, { adresse: new URL(websiteUrl()).host }).split('|').map((schritt, i) => <li key={i} style={{ marginBottom: '6px' }}>{schritt}</li>)}
-      </ol>
+      <>
+        <ol style={{ textAlign: 'start', fontSize: '14px', color: '#333', lineHeight: 1.5, margin: '0 0 16px', paddingInlineStart: '20px' }}>
+          {t(schluessel, { adresse: new URL(websiteUrl()).host }).split('|').map((schritt, i) => <li key={i} style={{ marginBottom: '6px' }}>{schritt}</li>)}
+        </ol>
+        {inApp && (
+            <button type="button" onClick={einstellungenOeffnen}
+                    style={{ width: '100%', padding: '12px', marginBottom: '12px', borderRadius: '12px', border: '1.5px solid #3C3489', background: 'white', color: '#3C3489', fontWeight: 600, fontSize: '15px' }}>
+              {t('app_einstellungen_oeffnen')}
+            </button>
+        )}
+      </>
   )
 }
 
