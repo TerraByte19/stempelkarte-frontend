@@ -1,6 +1,9 @@
 import axios from 'axios'
 import { istFiliale } from './lib/rolle'
 import { vergessen } from './lib/geraet/speicher'
+import { istApp } from './lib/plattform'
+import { appSperrSchluessel } from './lib/zahlung'
+import { translations } from './i18n'
 
 const api = axios.create({
     baseURL: import.meta.env.VITE_API_URL || 'http://localhost:8080',
@@ -23,6 +26,12 @@ api.interceptors.response.use(
         return response
     },
     async error => {
+        // App: Sperr-Meldungen nennen "Zahlung" und "Dein Preis" (Apple 3.1.1).
+        const schluessel = istApp() && error.response?.status === 402 && appSperrSchluessel(error.response.data)
+        if (schluessel) {
+            const lang = localStorage.getItem('lang') || 'de'
+            error.response.data = { ...error.response.data, error: (translations[lang] || translations.de)[schluessel] }
+        }
         // Nicht auf Login/Register-Fehler reagieren (401 = falsches Passwort)
         const isAuthRoute = error.config?.url?.includes('/api/auth/')
         if ((error.response?.status === 401 || error.response?.status === 403) && !isAuthRoute) {

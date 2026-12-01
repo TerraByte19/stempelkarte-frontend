@@ -11,6 +11,7 @@ import { merken } from '../lib/geraet/speicher'
 import { ortAbfragen, ortVerfuegbar } from '../lib/geraet/ort'
 import { oeffneExtern } from '../lib/geraet/extern'
 import { istApp } from '../lib/plattform'
+import { websiteUrl } from '../lib/website'
 
 export default function Profil() {
   const { t } = useLang()
@@ -51,7 +52,7 @@ export default function Profil() {
         <h1 style={s.title}>{t('profil_title')}</h1>
         <p style={s.subtitle}>{shop.name}</p>
 
-        <PreisSection />
+        {!istApp() && <PreisSection />}
 
         <div style={s.card}>
           <h2 style={s.cardTitle}>{t('profil_shop_name')}</h2>
@@ -79,6 +80,16 @@ export default function Profil() {
         <StimmeSection />
         {/* Nur sichtbar, wenn der Admin die Schnittstelle freigeschaltet hat (sonst Hinweis). */}
         <SchnittstellenSection />
+        {/* App: Impressum und Datenschutz (Pflicht bei Apple), im Browser der App. */}
+        {istApp() && (
+            <div style={s.card}>
+              <h2 style={s.cardTitle}>{t('app_recht_title')}</h2>
+              <button type="button" style={{ ...s.btnPrimary, marginBottom: 10 }}
+                      onClick={() => oeffneExtern(`${websiteUrl()}/impressum`)}>{t('app_impressum')}</button>
+              <button type="button" style={s.btnPrimary}
+                      onClick={() => oeffneExtern(`${websiteUrl()}/datenschutz`)}>{t('app_datenschutz')}</button>
+            </div>
+        )}
         {/* Ganz unten: Konto loeschen (Pflicht bei Apple und Google). */}
         <KontoLoeschenSection loeschungAm={shop.loeschungAm} />
       </div>

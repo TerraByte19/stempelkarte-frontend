@@ -93,3 +93,21 @@ export function zahlungSchild(shop) {
   const text = wie ? `Lastschrift ${wie}` : 'Lastschrift'
   return [shop.zahlungGekuendigt ? `${text}, gekündigt` : text, shop.zahlungGekuendigt ? 'orange' : 'gruen']
 }
+
+/**
+ * Laden-App (Apple 3.1.1): kein Preis, keine Zahlung. Ist der Laden nach
+ * Testphase oder wegen der Zahlung gesperrt, zeigt die App nur "gesperrt,
+ * wende dich an Stampit". Bei einer Loeschung zeigt das Dashboard deren Kasten.
+ */
+export function appKontoGesperrt(stand) {
+  return !!stand && stand.testVorbei === true && stand.sperrGrund !== 'LOESCHUNG'
+}
+
+/**
+ * Sperr-Meldungen des Servers (402 TEST_VORBEI/TARIF) nennen "Zahlung" und
+ * "Dein Preis". In der App steht stattdessen dieser Text-Schluessel; null =
+ * Meldung unveraendert lassen.
+ */
+export function appSperrSchluessel(data) {
+  return data && (data.code === 'TEST_VORBEI' || data.code === 'TARIF') ? 'app_gesperrt_text' : null
+}

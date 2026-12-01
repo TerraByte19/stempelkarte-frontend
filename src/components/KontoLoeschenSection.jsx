@@ -5,6 +5,7 @@ import { satzFuer, satzRichtig } from '../lib/loeschen'
 import { datum } from '../lib/zahlung'
 import { supportAusToken } from '../lib/supportZugang'
 import { vergessen } from '../lib/geraet/speicher'
+import { istApp } from '../lib/plattform'
 
 /**
  * Konto loeschen (Apple 5.1.1(v), Google Play): nur der Inhaber. Der Knopf
@@ -54,7 +55,7 @@ export default function KontoLoeschenSection({ loeschungAm }) {
       <div style={s.card}>
         <h2 style={s.titel}>{t('konto_loeschen_title')}</h2>
         <p style={s.text}>{t('konto_loeschen_text')}</p>
-        <p style={s.text}>{t('konto_loeschen_abo')}</p>
+        {!istApp() && <p style={s.text}>{t('konto_loeschen_abo')}</p>}
         <label style={s.label}>
           {t('konto_loeschen_satz_label', { satz })}
           <input style={s.input} value={eingabe} onChange={e => setEingabe(e.target.value)}

@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { betrag, datum, preisDerZahlweise, zahlungAnsicht, zahlungSchild, zahlungsHinweis, zahlweisen } from './zahlung.js'
+import { appKontoGesperrt, appSperrSchluessel, betrag, datum, preisDerZahlweise, zahlungAnsicht, zahlungSchild, zahlungsHinweis, zahlweisen } from './zahlung.js'
 
 const LISTE = [
   { id: 'MONAT', monate: 1, monatCent: 4900, zeitraumCent: 4900 },
@@ -98,4 +98,20 @@ test('zahlungSchild im Admin-Panel', () => {
 test('Konto wird geloescht: keine Zahlung anbieten', () => {
   assert.equal(zahlungAnsicht({ zahlungStatus: 'FEHLGESCHLAGEN', sperrGrund: 'LOESCHUNG' }).modus, 'AUS')
   assert.equal(zahlungAnsicht({ zahlungStatus: 'OHNE', zahlungMoeglich: true, zahlweisen: LISTE, sperrGrund: 'LOESCHUNG' }).modus, 'AUS')
+})
+
+test('App: gesperrt nur nach Test/Zahlung, nicht bei Loeschung', () => {
+  assert.equal(appKontoGesperrt({ testVorbei: true, sperrGrund: 'ZAHLUNG' }), true)
+  assert.equal(appKontoGesperrt({ testVorbei: true, sperrGrund: 'TEST' }), true)
+  assert.equal(appKontoGesperrt({ testVorbei: true, sperrGrund: 'LOESCHUNG' }), false)
+  assert.equal(appKontoGesperrt({ testVorbei: false, sperrGrund: 'ZAHLUNG' }), false)
+  assert.equal(appKontoGesperrt(null), false)
+})
+
+test('App: Sperr-Meldungen des Servers bekommen den neutralen Text', () => {
+  assert.equal(appSperrSchluessel({ code: 'TEST_VORBEI', error: 'Die Zahlung für Stampit ist offen…' }), 'app_gesperrt_text')
+  assert.equal(appSperrSchluessel({ code: 'TARIF' }), 'app_gesperrt_text')
+  assert.equal(appSperrSchluessel({ code: 'MAILS_AUS' }), null)
+  assert.equal(appSperrSchluessel({ error: 'x' }), null)
+  assert.equal(appSperrSchluessel(undefined), null)
 })

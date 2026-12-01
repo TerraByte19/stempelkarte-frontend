@@ -7,7 +7,7 @@ import FilialenSection from '../components/FilialenSection'
 import KundengruppenSection from '../components/KundengruppenSection'
 import { useTarif } from '../tarif'
 import { preisZeile } from '../lib/preis'
-import { datum, zahlungAnsicht, zahlungsHinweis } from '../lib/zahlung'
+import { appKontoGesperrt, datum, zahlungAnsicht, zahlungsHinweis } from '../lib/zahlung'
 import { teileVonUrl } from '../lib/geraet/teilen'
 import { istApp } from '../lib/plattform'
 
@@ -61,6 +61,7 @@ function lesen(key) {
 export default function Dashboard() {
   const { t } = useLang()
   const tarif = useTarif()
+  const app = istApp()
   const [zurueck] = useState(zahlungRueckkehr)
   const [cards, setCards] = useState([])
   const [kartenGeladen, setKartenGeladen] = useState(false)
@@ -175,7 +176,7 @@ export default function Dashboard() {
         )}
 
         {/* Zurueck von der Bezahlseite. Bei "ok" kann die Bestaetigung von Stripe noch unterwegs sein. */}
-        {zurueck && (
+        {!app && zurueck && (
             <div style={zurueck === 'ok' ? styles.testInfo : styles.warnWeich} role="status">
               <div style={{ ...styles.warnText, marginBottom: 0 }}>
                 {t(zurueck === 'ok' ? 'zahlung_zurueck_ok' : 'zahlung_zurueck_abbruch')}
@@ -193,8 +194,17 @@ export default function Dashboard() {
             </div>
         )}
 
+        {/* App: gesperrt (Testphase/Zahlung) - ohne Preis, ohne Weg zur Zahlung (Apple 3.1.1). */}
+        {app && appKontoGesperrt(tarif) && !standort?.loeschungAm && (
+            <div style={styles.warnHart} role="alert">
+              <div style={styles.warnTitel}>{t('app_gesperrt_title')}</div>
+              <div style={styles.warnText}>{t('app_gesperrt_text')}</div>
+              <a href="mailto:info@stampit-app.de" style={styles.warnBtn}>info@stampit-app.de</a>
+            </div>
+        )}
+
         {/* Abbuchung fehlgeschlagen oder Lastschrift beendet: Frist (rot), danach gesperrt. */}
-        {zahlungsHinweis(tarif) && (() => {
+        {!app && zahlungsHinweis(tarif) && (() => {
           const z = zahlungsHinweis(tarif)
           const titel = z.gesperrt ? t('zahlung_dash_gesperrt_title')
               : z.beendet ? t('zahlung_dash_beendet_title')
@@ -213,7 +223,7 @@ export default function Dashboard() {
         {/* Gratis-Monat: Resttage mit Preis; danach 7 Tage Schonfrist (rot), dann gesperrt.
             Direkt nach der Bezahlseite nicht: die Bestaetigung von Stripe kann noch unterwegs
             sein, "Zahlung einrichten" waere dann falsch. */}
-        {typeof standort?.testTage === 'number' && !zahlungsHinweis(tarif) && zurueck !== 'ok' && !standort?.loeschungAm
+        {!app && typeof standort?.testTage === 'number' && !zahlungsHinweis(tarif) && zurueck !== 'ok' && !standort?.loeschungAm
             // Lastschrift ist eingerichtet: nach dem Gratis-Monat wird abgebucht, nichts mehr zu mahnen.
             && zahlungAnsicht(tarif).modus !== 'LAEUFT' && (() => {
           const preis = preisZeile(tarif)

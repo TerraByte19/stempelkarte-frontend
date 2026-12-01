@@ -24,6 +24,11 @@ export const app = {
     scan_geo_once_app_android: 'Bei der Abfrage „Genau“ und „Bei Nutzung der App“ wählen, nicht „Nur dieses Mal“. Dann fragt die App nicht mehr.',
     // QR im Dashboard: in der App Teilen-Blatt statt Download und Drucken
     app_qr_teilen: 'QR-Code teilen oder sichern',
+    app_gesperrt_title: 'Dein Konto ist gesperrt',
+    app_gesperrt_text: 'Bitte wende dich an Stampit.',
+    app_recht_title: 'Rechtliches',
+    app_impressum: 'Impressum',
+    app_datenschutz: 'Datenschutz',
   },
   en: {
     konto_loeschen_title: 'Delete account',
@@ -42,6 +47,11 @@ export const app = {
     scan_geo_once_app_ios: 'When asked, choose “Allow While Using App”, not “Allow Once”. Then the app will not ask again.',
     scan_geo_once_app_android: 'When asked, choose “Precise” and “While using the app”, not “Only this time”. Then the app will not ask again.',
     app_qr_teilen: 'Share or save QR code',
+    app_gesperrt_title: 'Your account is locked',
+    app_gesperrt_text: 'Please contact Stampit.',
+    app_recht_title: 'Legal',
+    app_impressum: 'Legal notice',
+    app_datenschutz: 'Privacy policy',
   },
   ar: {
     konto_loeschen_title: 'حذف الحساب',
@@ -60,6 +70,11 @@ export const app = {
     scan_geo_once_app_ios: 'عند السؤال اختر «السماح أثناء استخدام التطبيق»، وليس «السماح مرة واحدة». عندها لن يسأل التطبيق مرة أخرى.',
     scan_geo_once_app_android: 'عند السؤال اختر «دقيق» و«أثناء استخدام التطبيق»، وليس «هذه المرة فقط». عندها لن يسأل التطبيق مرة أخرى.',
     app_qr_teilen: 'مشاركة رمز QR أو حفظه',
+    app_gesperrt_title: 'حسابك مقفل',
+    app_gesperrt_text: 'يرجى التواصل مع Stampit.',
+    app_recht_title: 'معلومات قانونية',
+    app_impressum: 'بيانات الناشر',
+    app_datenschutz: 'سياسة الخصوصية',
   },
   tr: {
     konto_loeschen_title: 'Hesabı sil',
@@ -78,5 +93,10 @@ export const app = {
     scan_geo_once_app_ios: 'Sorulduğunda “Uygulamayı Kullanırken İzin Ver”i seç, “Bir Kez İzin Ver”i değil. Böylece uygulama bir daha sormaz.',
     scan_geo_once_app_android: 'Sorulduğunda “Tam” ve “Uygulamayı kullanırken”i seç, “Yalnızca bu sefer”i değil. Böylece uygulama bir daha sormaz.',
     app_qr_teilen: 'QR kodunu paylaş veya kaydet',
+    app_gesperrt_title: 'Hesabın kilitli',
+    app_gesperrt_text: 'Lütfen Stampit ile iletişime geç.',
+    app_recht_title: 'Yasal',
+    app_impressum: 'Künye',
+    app_datenschutz: 'Gizlilik politikası',
   },
 }
