@@ -149,3 +149,27 @@ test('App: scheitert ein einzelner Schluessel, kommen die anderen trotzdem zurue
   assert.equal(localStorage.getItem('shop'), null)
   assert.deepEqual(warnungen, [['Preferences', 'shop', 'Bruecke kaputt']])
 })
+
+test('App: haengt die Bruecke beim Start, rendert es nach der Frist ohne Sicherung', async t => {
+  t.mock.timers.enable({ apis: ['setTimeout'] })
+  const antworten = []
+  // haengende Attrappe: get kommt erst zurueck, wenn der Test es sagt
+  alsApp({ get: ({ key }) => new Promise(r => antworten.push(() => r({ value: 'spaet-' + key }))) })
+  let frei = false
+  const fertig = wiederherstellen().then(() => { frei = true })
+  for (let i = 0; i < 10; i++) await Promise.resolve()
+  t.mock.timers.tick(VERGESSEN_MS - 1)
+  for (let i = 0; i < 10; i++) await Promise.resolve()
+  assert.equal(frei, false)
+  t.mock.timers.tick(1)
+  await fertig
+  assert.equal(frei, true)
+  assert.equal(localStorage.getItem('token'), null)
+  assert.equal(warnungen.length, 1)
+  assert.deepEqual(warnungen[0].slice(0, 2), ['Preferences', 'wiederherstellen'])
+  // kommt die Antwort doch noch, wird sie verworfen
+  assert.equal(antworten.length, SCHLUESSEL.length)
+  antworten.forEach(f => f())
+  for (let i = 0; i < 10; i++) await Promise.resolve()
+  assert.equal(localStorage.getItem('token'), null)
+})

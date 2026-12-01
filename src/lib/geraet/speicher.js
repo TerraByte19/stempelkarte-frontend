@@ -64,16 +64,33 @@ export function vergessen(...keys) {
  */
 export async function wiederherstellen() {
   if (!istApp()) return
-  try {
-    if (SCHLUESSEL.some(key => localStorage.getItem(key) != null)) return
-    const p = await ablage()
-    const werte = await Promise.all(SCHLUESSEL.map(key =>
-      Promise.resolve().then(() => p.get({ key })).catch(e => { warnen(key, e); return null })))
-    werte.forEach((w, i) => {
-      if (w?.value != null) localStorage.setItem(SCHLUESSEL[i], w.value)
-    })
-  } catch (e) {
-    // ohne Sicherung: wie die Website
-    warnen('wiederherstellen', e)
-  }
+  // Haengt die Bruecke, bliebe der Startbildschirm weiss. Nach VERGESSEN_MS
+  // wird ohne Sicherung gerendert; was danach noch kommt, wird verworfen
+  // (sonst koennte es eine inzwischen neue Anmeldung ueberschreiben).
+  let vorbei = false
+  let uhr
+  const frist = new Promise(resolve => {
+    uhr = setTimeout(() => {
+      vorbei = true
+      console.warn('Preferences', 'wiederherstellen', `keine Antwort nach ${VERGESSEN_MS} ms, Start ohne Sicherung`)
+      resolve()
+    }, VERGESSEN_MS)
+  })
+  const holen = (async () => {
+    try {
+      if (SCHLUESSEL.some(key => localStorage.getItem(key) != null)) return
+      const p = await ablage()
+      const werte = await Promise.all(SCHLUESSEL.map(key =>
+        Promise.resolve().then(() => p.get({ key })).catch(e => { warnen(key, e); return null })))
+      if (vorbei) return
+      werte.forEach((w, i) => {
+        if (w?.value != null) localStorage.setItem(SCHLUESSEL[i], w.value)
+      })
+    } catch (e) {
+      // ohne Sicherung: wie die Website
+      warnen('wiederherstellen', e)
+    }
+  })()
+  await Promise.race([holen, frist])
+  clearTimeout(uhr)
 }
