@@ -6,9 +6,16 @@
 const AUS_ENV = (import.meta.env?.VITE_WEBSITE_URL || '').trim()
 const RUECKFALL = 'https://www.stampit-app.de'
 
+// Herkunft der App-WebView: iOS capacitor://localhost, Android
+// https://localhost (ohne Port). Dev und Preview laufen auf
+// http://localhost:<port> und bleiben bei ihrer eigenen Adresse.
+function istAppHerkunft(origin) {
+  return /^https:\/\/localhost\/?$/i.test(origin)
+}
+
 export function websiteUrl(env = AUS_ENV, origin = globalThis.location?.origin || '') {
   let basis = (env || '').trim()
-  if (!basis) basis = /^https?:\/\//.test(origin) ? origin : RUECKFALL
+  if (!basis) basis = /^https?:\/\//.test(origin) && !istAppHerkunft(origin) ? origin : RUECKFALL
   return basis.endsWith('/') ? basis.slice(0, -1) : basis
 }
 
