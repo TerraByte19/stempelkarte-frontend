@@ -1,7 +1,8 @@
-import { useEffect } from 'react'
+import { useEffect, useRef } from 'react'
 import { useLocation } from 'react-router-dom'
 import './Landing.css'
 import { ankerAusHash } from '../../lib/adressen'
+import { ankerFesthalten } from './ankerSprung'
 import Header from './sections/Header'
 import Hero from './sections/Hero'
 import ValueBand from './sections/ValueBand'
@@ -17,20 +18,27 @@ import Footer from './sections/Footer'
 
 export default function Landing() {
   const { hash } = useLocation()
+  const seite = useRef(null)
 
-  // Sprung zum Abschnitt aus dem Hash (#pricing, #contact). Bei einem
-  // frischen Seitenaufruf macht das der Browser selbst, nach einer
-  // Weiterleitung im Router (/preise -> /#pricing) oder einem Link von der
-  // Seite "nicht gefunden" aber nicht: dann stuende man oben auf der Seite.
+  // Sprung zum Abschnitt aus dem Hash (#pricing, #contact). Nach einer
+  // Weiterleitung im Router (/preise -> /#pricing) macht das der Browser
+  // nicht selbst. Und weil "Stimmen" erst nach der Server-Antwort erscheint
+  // und die Preise nach unten schiebt, haelt ankerFesthalten das Ziel, bis
+  // der Nutzer selbst scrollt (gilt auch fuer die Kopfzeilen-Links).
   useEffect(() => {
     const id = ankerAusHash(hash)
     if (!id) return
     const ziel = document.getElementById(id)
-    if (ziel) ziel.scrollIntoView()
+    if (!ziel) return
+    return ankerFesthalten(ziel, {
+      fenster: window,
+      ResizeObs: window.ResizeObserver,
+      beobachtet: seite.current,
+    })
   }, [hash])
 
   return (
-    <div className="lp">
+    <div className="lp" ref={seite}>
       <Header />
       <main>
         <Hero />

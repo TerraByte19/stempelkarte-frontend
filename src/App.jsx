@@ -1,4 +1,4 @@
-import { lazy, Suspense } from 'react'
+import { lazy, Suspense, useEffect } from 'react'
 import { Routes, Route, Navigate, useLocation } from 'react-router-dom'
 import { LangProvider } from './LangContext'
 import Login from './pages/Login'
@@ -11,7 +11,7 @@ import Landing from './pages/Landing/Landing'
 import FilialeLayout from './components/FilialeLayout'
 import { istFiliale } from './lib/rolle'
 import { rueckkehrErgebnis } from './lib/zahlung'
-import { PREIS_PFADE, PREIS_ZIEL } from './lib/adressen'
+import { PREIS_PFADE, PREIS_ZIEL, kundenZiel } from './lib/adressen'
 
 // Nachgeladen statt mitgebundelt. Scanner zieht html5-qrcode (~3 MB) nach
 // sich, Statistik und Admin sind gross und werden selten als erstes geoeffnet.
@@ -59,6 +59,30 @@ function ZumDashboard() {
 function ZuDenPreisen() {
   const { search } = useLocation()
   return <Navigate to={{ ...PREIS_ZIEL, search }} replace />
+}
+
+/**
+ * Kundenlink auf der Website-Domain (stampit-app.de/CARD-... statt
+ * karte.stampit-app.de): ganz zur Kundenadresse wechseln, das Backend
+ * bedient sie. Bis dahin nichts zeichnen.
+ */
+function ZurKundenadresse({ ziel }) {
+  useEffect(() => { window.location.replace(ziel) }, [ziel])
+  return null
+}
+
+/**
+ * Unbekannte Adresse. Ohne diese Route fand der Router nichts und zeichnete
+ * eine leere weisse Seite (Vercel liefert jeden Pfad als index.html).
+ * Eingeloggte Inhaber und Scanner-Geraete gehen zurueck in ihre App, die
+ * Werbe-Seite mit "Anmelden" waere fuer sie falsch. Besucher sehen "nicht gefunden".
+ */
+function Unbekannt({ angemeldet }) {
+  const { pathname, search } = useLocation()
+  const ziel = kundenZiel(pathname, search, window.location.host)
+  if (ziel) return <ZurKundenadresse ziel={ziel} />
+  if (angemeldet) return <Navigate to="/" replace />
+  return <NichtGefunden />
 }
 
 function App() {
@@ -134,10 +158,8 @@ function App() {
             </>
           )}
         </Route>
-        {/* Alles andere. Ohne diese Route fand der Router nichts und zeichnete
-            eine leere weisse Seite (Vercel liefert jeden Pfad als index.html).
-            Beim Unterkonto faengt die innere "*"-Route oben vorher ab. */}
-        <Route path="*" element={<NichtGefunden />} />
+        {/* Alles andere. Beim Unterkonto faengt die innere "*"-Route oben vorher ab. */}
+        <Route path="*" element={<Unbekannt angemeldet={!!token || !!isScannerDevice} />} />
       </Routes>
       </Suspense>
 

@@ -35,3 +35,28 @@ export function ankerAusHash(hash) {
 
 /** Texte der Seite "nicht gefunden" - der Test prueft, dass jede Sprache sie hat. */
 export const NICHT_GEFUNDEN_TEXTE = ['nf_eyebrow', 'nf_title', 'nf_body', 'nf_home', 'nf_contact']
+
+/**
+ * Kundenadresse (Backend, Render: APP_KUNDEN_URL). Steht im Frontend sonst
+ * nirgends, weil Kundenseiten komplett vom Backend kommen.
+ */
+export const KUNDEN_URL = 'https://karte.stampit-app.de'
+
+// Dieselben Pfade, die das Backend auf der Kundenadresse bedient
+// (KundenLink.KURZ_MUSTER, /karte-neu/..., NFC-Tag /t/...).
+const KUNDEN_PFAD = /^\/(CARD-[A-Za-z0-9]+\/?|karte-neu\/.+|t\/.+)$/
+
+// Nur die Website selbst. Lokal und in Vercel-Vorschauen nicht umleiten:
+// dort wuerde man ungefragt auf echte Kundenkarten im Live-Betrieb springen,
+// und beim Testen ist "nicht gefunden" die ehrlichere Antwort.
+const WEBSITE_HOSTS = ['stampit-app.de', 'www.stampit-app.de']
+
+/**
+ * Kundenlink auf der falschen Domain (stampit-app.de/CARD-... statt
+ * karte.stampit-app.de/CARD-...): volle Zieladresse mit Query, sonst null.
+ */
+export function kundenZiel(pathname, search, host) {
+  if (!WEBSITE_HOSTS.includes(String(host || '').toLowerCase())) return null
+  if (!KUNDEN_PFAD.test(pathname || '')) return null
+  return KUNDEN_URL + pathname + (search || '')
+}
