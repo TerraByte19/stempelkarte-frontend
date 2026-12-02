@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useLang } from '../LangContext'
 import { useTarif } from '../tarif'
 import api from '../api'
@@ -19,13 +19,16 @@ export default function PreisSection() {
   const [wahl, setWahl] = useState('MONAT')
   const [laeuft, setLaeuft] = useState(false)
   const [fehler, setFehler] = useState('')
+  // Anfrage an das Backend unterwegs: dann gibt Sichtbarwerden (Tab-Wechsel)
+  // den Knopf nicht frei, sonst entstuenden zwei Bezahlseiten.
+  const anfrage = useRef(false)
   // Zurueck von Stripe per Browser-Zurueck: die Seite kommt unveraendert aus
   // dem Zwischenspeicher, der Knopf waere sonst fuer immer gesperrt.
   // Auf dem iPhone oeffnet Stripe ausserhalb der installierten App; die App
   // bleibt stehen und wird nach dem Schliessen nur wieder sichtbar.
   useEffect(() => {
-    const frei = e => { if (e.persisted) setLaeuft(false) }
-    const sichtbar = () => { if (document.visibilityState === 'visible') setLaeuft(false) }
+    const frei = e => { if (e.persisted && !anfrage.current) setLaeuft(false) }
+    const sichtbar = () => { if (document.visibilityState === 'visible' && !anfrage.current) setLaeuft(false) }
     window.addEventListener('pageshow', frei)
     document.addEventListener('visibilitychange', sichtbar)
     return () => {
@@ -42,14 +45,17 @@ export default function PreisSection() {
   const monat = (ansicht.modus === 'LAEUFT' && preisDerZahlweise(stand)) || zeile.betrag
 
   async function weiter(pfad, daten) {
-    if (laeuft) return
+    if (laeuft || anfrage.current) return
+    anfrage.current = true
     setLaeuft(true)
     setFehler('')
     try {
       const { data } = await api.post(pfad, daten)
+      anfrage.current = false
       // Weiter zu Stripe. Der Knopf bleibt gesperrt, bis die Seite wechselt.
       window.location.assign(data.url)
     } catch (e) {
+      anfrage.current = false
       setFehler(e?.response?.data?.error || t('zahlung_fehler'))
       setLaeuft(false)
     }

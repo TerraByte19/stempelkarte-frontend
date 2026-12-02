@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { rolleAusToken, istFiliale, FILIALE_SEITEN, zeitraum } from './rolle.js'
+import { rolleAusToken, istFiliale, FILIALE_SEITEN, zeitraum, tokenAbgelaufen } from './rolle.js'
 
 function token(payload) {
   const b64 = o => Buffer.from(JSON.stringify(o)).toString('base64url')
@@ -36,4 +36,14 @@ test('Zeitraum: beide Tage zaehlen mit', () => {
   assert.deepEqual(zeitraum(7, heute), { von: '2026-11-16', bis: '2026-11-22' })
   assert.deepEqual(zeitraum(30, heute), { von: '2026-10-24', bis: '2026-11-22' })
   assert.deepEqual(zeitraum(0, heute), { von: '2026-11-22', bis: '2026-11-22' })
+})
+
+test('abgelaufenes oder kaputtes Token gilt als abgemeldet', () => {
+  const jetzt = 1_800_000_000_000
+  assert.equal(tokenAbgelaufen(token({ role: 'SHOP', exp: jetzt / 1000 + 60 }), jetzt), false)
+  assert.equal(tokenAbgelaufen(token({ role: 'SHOP', exp: jetzt / 1000 - 1 }), jetzt), true)
+  assert.equal(tokenAbgelaufen(token({ role: 'SHOP' }), jetzt), false)
+  assert.equal(tokenAbgelaufen('kaputt', jetzt), true)
+  assert.equal(tokenAbgelaufen(null, jetzt), true)
+  assert.equal(tokenAbgelaufen('undefined', jetzt), true)
 })

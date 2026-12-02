@@ -2,7 +2,7 @@ import { Link, Navigate, useLocation } from 'react-router-dom'
 import { useLang } from '../LangContext'
 import Icon from '../components/Icon'
 import Logo from '../components/Logo'
-import { istFiliale } from '../lib/rolle'
+import { istFiliale, tokenAbgelaufen } from '../lib/rolle'
 import { rueckkehrErgebnis } from '../lib/zahlung'
 
 function anmeldung() {
@@ -25,7 +25,9 @@ export default function ZahlungFertig() {
   const ergebnis = rueckkehrErgebnis(new URLSearchParams(search).get('ergebnis')) || 'portal'
   const token = anmeldung()
 
-  if (token && token !== 'undefined' && token !== 'null' && !istFiliale(token)) {
+  // Abgelaufenes Token (alter Login in diesem Fenster) zaehlt als abgemeldet,
+  // sonst landete der Laden ueber /profil doch wieder auf der Anmeldung.
+  if (token && !tokenAbgelaufen(token) && !istFiliale(token)) {
     return <Navigate to={{ pathname: '/profil', search: `?zahlung=${ergebnis}` }} replace />
   }
 

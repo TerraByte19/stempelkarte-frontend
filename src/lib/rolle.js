@@ -23,6 +23,23 @@ export function rolleAusToken(token) {
   }
 }
 
+/**
+ * true, wenn das Token kaputt ist oder sein Ablauf (exp) vorbei ist. Ohne
+ * exp gilt es als gueltig; das Backend prueft ohnehin selbst.
+ */
+export function tokenAbgelaufen(token, jetzt = Date.now()) {
+  if (typeof token !== 'string') return true
+  const teile = token.split('.')
+  if (teile.length !== 3) return true
+  try {
+    const b64 = teile[1].replace(/-/g, '+').replace(/_/g, '/')
+    const daten = JSON.parse(atob(b64 + '='.repeat((4 - (b64.length % 4)) % 4)))
+    return typeof daten?.exp === 'number' && daten.exp * 1000 <= jetzt
+  } catch {
+    return true
+  }
+}
+
 export function istFiliale(token) {
   return rolleAusToken(token) === 'FILIALE'
 }
