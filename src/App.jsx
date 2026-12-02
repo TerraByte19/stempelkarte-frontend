@@ -11,6 +11,7 @@ import Landing from './pages/Landing/Landing'
 import FilialeLayout from './components/FilialeLayout'
 import { istFiliale } from './lib/rolle'
 import { rueckkehrErgebnis } from './lib/zahlung'
+import { PREIS_PFADE, PREIS_ZIEL } from './lib/adressen'
 
 // Nachgeladen statt mitgebundelt. Scanner zieht html5-qrcode (~3 MB) nach
 // sich, Statistik und Admin sind gross und werden selten als erstes geoeffnet.
@@ -39,6 +40,8 @@ const BewertungslinkTool = lazy(() => import('./pages/Landing/BewertungslinkTool
 const ScannerTest = lazy(() => import('./pages/ScannerTest'))
 // Rueckkehr von Stripe (Bezahlseite, Kundenportal), ohne Login-Pflicht.
 const ZahlungFertig = lazy(() => import('./pages/ZahlungFertig'))
+// Unbekannte Adresse. Selten, deshalb nachgeladen.
+const NichtGefunden = lazy(() => import('./pages/Landing/NichtGefunden'))
 
 /**
  * /dashboard gibt es nicht als eigene Seite: das Dashboard liegt auf "/".
@@ -50,6 +53,12 @@ function ZumDashboard() {
   const alt = rueckkehrErgebnis(new URLSearchParams(search).get('zahlung'))
   if (alt) return <Navigate to={{ pathname: '/zahlung/fertig', search: `?ergebnis=${alt}` }} replace />
   return <Navigate to={{ pathname: '/', search }} replace />
+}
+
+/** /preise und Varianten: die Preise stehen auf der Startseite. Zusaetze wie ?utm=... bleiben erhalten. */
+function ZuDenPreisen() {
+  const { search } = useLocation()
+  return <Navigate to={{ ...PREIS_ZIEL, search }} replace />
 }
 
 function App() {
@@ -103,6 +112,7 @@ function App() {
         <Route path="/dashboard" element={<ZumDashboard />} />
         {/* Rueckkehr von Stripe: angemeldet weiter ins Profil, sonst "Fenster schliessen". */}
         <Route path="/zahlung/fertig" element={<ZahlungFertig />} />
+        {PREIS_PFADE.map(p => <Route key={p} path={p} element={<ZuDenPreisen />} />)}
         <Route path="/" element={rootElement()}>
           {filiale ? (
             <>
@@ -124,6 +134,10 @@ function App() {
             </>
           )}
         </Route>
+        {/* Alles andere. Ohne diese Route fand der Router nichts und zeichnete
+            eine leere weisse Seite (Vercel liefert jeden Pfad als index.html).
+            Beim Unterkonto faengt die innere "*"-Route oben vorher ab. */}
+        <Route path="*" element={<NichtGefunden />} />
       </Routes>
       </Suspense>
 

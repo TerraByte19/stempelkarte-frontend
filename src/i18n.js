@@ -651,6 +651,12 @@ export const translations = {
     lp_proof_app_b: 'Eine App muss gefunden, geladen, erlaubt und geöffnet werden. Eine Wallet-Karte liegt da, wo das Handy beim Bezahlen ohnehin hinschaut, und meldet sich von selbst, wenn sie voll ist.',
     lp_proof_app_src: 'workinghead mit YouGov, 2.048 Befragte, April 2025, Wert für die Kaufland-App',
     lp_contact_preview: 'Das ist eine Vorschau. Hier ist noch kein Versand angeschlossen.',
+    // Seite "nicht gefunden" (unbekannte Adresse, NichtGefunden.jsx)
+    nf_eyebrow: 'Fehler 404',
+    nf_title: 'Seite nicht gefunden',
+    nf_body: 'Diese Adresse gibt es bei Stampit nicht. Vielleicht ist der Link veraltet oder hat einen Tippfehler.',
+    nf_home: 'Zur Startseite',
+    nf_contact: 'Kontakt aufnehmen',
   },
   en: {
     ...ausbau.en,
@@ -1298,6 +1304,11 @@ export const translations = {
     lp_proof_app_b: 'An app has to be found, downloaded, permitted and opened. A wallet card sits where the phone already looks when paying, and speaks up on its own once it is full.',
     lp_proof_app_src: 'workinghead with YouGov, 2,048 respondents, April 2025, figure for the Kaufland app',
     lp_contact_preview: 'This is a preview. Sending is not connected here yet.',
+    nf_eyebrow: 'Error 404',
+    nf_title: 'Page not found',
+    nf_body: "This address doesn't exist on Stampit. The link may be outdated or contain a typo.",
+    nf_home: 'Go to homepage',
+    nf_contact: 'Get in touch',
   },
   ar: {
     ...ausbau.ar,
@@ -1944,6 +1955,11 @@ export const translations = {
     lp_proof_app_b: 'التطبيق يحتاج بحثاً وتنزيلاً وأذونات وفتحاً. بطاقة المحفظة موجودة حيث ينظر الهاتف عند الدفع أصلاً، وتُنبّه بنفسها حين تمتلئ.',
     lp_proof_app_src: 'workinghead مع YouGov، ٢٠٤٨ مشاركاً، أبريل ٢٠٢٥، الرقم يخصّ تطبيق Kaufland',
     lp_contact_preview: 'هذه معاينة، الإرسال غير مُفعَّل هنا بعد.',
+    nf_eyebrow: 'خطأ 404',
+    nf_title: 'الصفحة غير موجودة',
+    nf_body: 'هذا العنوان غير موجود على Stampit. ربما الرابط قديم أو فيه خطأ في الكتابة.',
+    nf_home: 'إلى الصفحة الرئيسية',
+    nf_contact: 'تواصل معنا',
   },
   tr: {
     ...ausbau.tr,
@@ -2737,6 +2753,11 @@ export const translations = {
     lp_proof_app_b: 'Bir uygulamanın bulunması, indirilmesi, izin verilmesi ve açılması gerekir. Wallet kartı ise telefonun ödeme sırasında zaten baktığı yerde durur ve dolunca kendiliğinden haber verir.',
     lp_proof_app_src: 'workinghead ve YouGov, 2.048 katılımcı, Nisan 2025, Kaufland uygulaması verisi',
     lp_contact_preview: 'Bu bir önizleme. Burada henüz gönderim bağlı değil.',
+    nf_eyebrow: 'Hata 404',
+    nf_title: 'Sayfa bulunamadı',
+    nf_body: "Bu adres Stampit'te yok. Bağlantı eski olabilir ya da bir yazım hatası içeriyor olabilir.",
+    nf_home: 'Ana sayfaya git',
+    nf_contact: 'İletişime geç',
   },
 }
 

@@ -367,6 +367,12 @@
   .lp-hero-card .lp-card-loc { font-size: 8.5px; }
 }
 
+/* Seite "nicht gefunden" (NichtGefunden.jsx): nutzt den Hero-Aufbau. Fuellt
+   den Bildschirm, sonst steht die Fusszeile mitten im Bild. Die leere Karte
+   ist nur Deko und tritt zurueck. */
+.lp-nf { min-height: calc(100svh - var(--lp-header-h) - 80px); display: grid; align-items: center; }
+.lp-nf .lp-card { opacity: .8; transform: rotate(-3deg); }
+
 /* ---------- Value-Band ---------- */
 .lp-value { background: var(--lp-brand); color: #fff; }
 .lp-value-in {
