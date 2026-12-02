@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { betrag, datum, preisDerZahlweise, zahlungAnsicht, zahlungSchild, zahlungsHinweis, zahlweisen } from './zahlung.js'
+import { betrag, datum, preisDerZahlweise, rechnungsBetrag, rechnungZeilen, rueckkehrErgebnis, tagDatum, zahlungAnsicht, zahlungSchild, zahlungsHinweis, zahlweisen, zeigtRechnungen } from './zahlung.js'
 
 const LISTE = [
   { id: 'MONAT', monate: 1, monatCent: 4900, zeitraumCent: 4900 },
@@ -93,4 +93,52 @@ test('zahlungSchild im Admin-Panel', () => {
       ['Lastschrift monatlich, gekündigt', 'orange'])
   assert.deepEqual(zahlungSchild({ zahlungStatus: 'FEHLGESCHLAGEN' }), ['Lastschrift fehlgeschlagen', 'rot'])
   assert.deepEqual(zahlungSchild({ zahlungStatus: 'BEENDET' }), ['Lastschrift beendet', 'rot'])
+})
+
+test('rueckkehrErgebnis: nur ok, abbruch und portal', () => {
+  assert.equal(rueckkehrErgebnis('ok'), 'ok')
+  assert.equal(rueckkehrErgebnis('abbruch'), 'abbruch')
+  assert.equal(rueckkehrErgebnis('portal'), 'portal')
+  assert.equal(rueckkehrErgebnis('OK'), null)
+  assert.equal(rueckkehrErgebnis(null), null)
+  assert.equal(rueckkehrErgebnis('<script>'), null)
+})
+
+test('zeigtRechnungen: nur wenn je eine Lastschrift lief', () => {
+  assert.equal(zeigtRechnungen(null), false)
+  assert.equal(zeigtRechnungen({ zahlungStatus: 'OHNE' }), false)
+  assert.equal(zeigtRechnungen({ zahlungStatus: 'EINGERICHTET' }), true)
+  assert.equal(zeigtRechnungen({ zahlungStatus: 'FEHLGESCHLAGEN' }), true)
+  assert.equal(zeigtRechnungen({ zahlungStatus: 'BEENDET' }), true)
+})
+
+test('rechnungsBetrag und tagDatum', () => {
+  assert.equal(rechnungsBetrag(5831, 'eur'), '58,31 €')
+  assert.equal(rechnungsBetrag(4900), '49,00 €')
+  assert.equal(rechnungsBetrag(119952, 'EUR'), '1.199,52 €')
+  assert.equal(rechnungsBetrag(1000, 'usd'), '10,00 USD')
+  assert.equal(tagDatum('2026-12-01'), '01.12.2026')
+  assert.equal(tagDatum('2026-12-01T10:00:00Z'), '')
+  assert.equal(tagDatum(null), '')
+})
+
+test('rechnungZeilen: Status als Wort, Entwuerfe weg, nur https-Links', () => {
+  const zeilen = rechnungZeilen([
+    { nummer: 'A-2', datum: '2027-01-01', betragCent: 5831, waehrung: 'eur', status: 'open',
+      pdfUrl: 'https://pay.stripe.com/a2.pdf', ansehenUrl: 'https://invoice.stripe.com/a2' },
+    { nummer: null, datum: '2027-01-02', betragCent: 5831, waehrung: 'eur', status: 'draft' },
+    { nummer: 'A-1', datum: '2026-12-01', betragCent: 5831, waehrung: 'eur', status: 'paid',
+      pdfUrl: null, ansehenUrl: 'https://invoice.stripe.com/a1' },
+    { nummer: 'A-0', datum: '2026-11-01', betragCent: 4900, waehrung: 'eur', status: 'uncollectible',
+      pdfUrl: 'javascript:alert(1)' },
+    { nummer: 'A-x', datum: '2026-10-01', betragCent: 4900, waehrung: 'eur', status: 'void' },
+  ])
+  assert.deepEqual(zeilen.map(z => z.nummer), ['A-2', 'A-1', 'A-0', 'A-x'])
+  assert.deepEqual(zeilen.map(z => z.status), ['OFFEN', 'BEZAHLT', 'FEHLGESCHLAGEN', 'STORNIERT'])
+  assert.equal(zeilen[0].datum, '01.01.2027')
+  assert.equal(zeilen[0].betrag, '58,31 €')
+  assert.equal(zeilen[0].pdf, 'https://pay.stripe.com/a2.pdf')
+  assert.equal(zeilen[1].pdf, 'https://invoice.stripe.com/a1')
+  assert.equal(zeilen[2].pdf, null)
+  assert.deepEqual(rechnungZeilen(null), [])
 })

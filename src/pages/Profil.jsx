@@ -6,6 +6,20 @@ import { ApplePreview, GooglePreview } from '../components/CardPreview'
 import SchnittstellenSection from '../components/SchnittstellenSection'
 import StimmeSection from '../components/StimmeSection'
 import PreisSection from '../components/PreisSection'
+import { rueckkehrErgebnis } from '../lib/zahlung'
+import { tarifNeuLaden } from '../tarif'
+
+/**
+ * Rueckkehr von Stripe: /zahlung/fertig leitet angemeldet hierher weiter,
+ * mit ?zahlung=ok, abbruch oder portal.
+ */
+function zahlungZurueck() {
+  try {
+    return rueckkehrErgebnis(new URLSearchParams(window.location.search).get('zahlung'))
+  } catch {
+    return null
+  }
+}
 
 export default function Profil() {
   const { t } = useLang()
@@ -13,6 +27,22 @@ export default function Profil() {
   const [loading, setLoading] = useState(false)
   const [saved, setSaved] = useState(false)
   const [name, setName] = useState('')
+  const [zurueck] = useState(zahlungZurueck)
+
+  useEffect(() => {
+    if (!zurueck) return undefined
+    // Zusatz aus der Adresse nehmen, damit die Meldung beim Neuladen nicht
+    // wiederkommt. Den Stand des Routers behalten, sonst stimmt "Zurueck" nicht.
+    try {
+      const url = new URL(window.location.href)
+      url.searchParams.delete('zahlung')
+      window.history.replaceState(window.history.state, '', url.pathname + url.search + url.hash)
+    } catch { /* Adresse bleibt, nur die Meldung kaeme beim Neuladen wieder */ }
+    if (zurueck === 'abbruch') return undefined
+    // Die Meldung von Stripe kann ein paar Sekunden nach der Rueckkehr kommen.
+    const spaeter = setTimeout(() => { tarifNeuLaden() }, 4000)
+    return () => clearTimeout(spaeter)
+  }, [zurueck])
 
   useEffect(() => {
     api.get('/api/shop/me')
@@ -45,6 +75,12 @@ export default function Profil() {
       <div style={s.page}>
         <h1 style={s.title}>{t('profil_title')}</h1>
         <p style={s.subtitle}>{shop.name}</p>
+
+        {zurueck && (
+            <div style={zurueck === 'abbruch' ? s.zurueckLeise : s.zurueckOk} role="status">
+              {t(`zahlung_zurueck_${zurueck}`)}
+            </div>
+        )}
 
         <PreisSection />
 
@@ -827,6 +863,9 @@ const s = {
   loading: { color: '#888', padding: 40 },
   title: { fontSize: 24, fontWeight: 700, margin: '0 0 4px', color: '#1a1a1a' },
   subtitle: { fontSize: 14, color: '#888', margin: '0 0 24px' },
+  // Rueckkehr von Stripe, gleiche Farben wie die Hinweise auf dem Dashboard.
+  zurueckOk: { background: '#EEF2FF', border: '1.5px solid #C7CCF5', borderRadius: 12, padding: '14px 18px', marginBottom: 16, fontSize: 14, color: '#555', lineHeight: 1.5 },
+  zurueckLeise: { background: '#FFF7E6', border: '1.5px solid #E3B77E', borderRadius: 12, padding: '14px 18px', marginBottom: 16, fontSize: 14, color: '#555', lineHeight: 1.5 },
   card: { background: 'white', borderRadius: 12, padding: 20, marginBottom: 16, boxShadow: '0 2px 8px rgba(0,0,0,0.06)' },
   cardTitle: { fontSize: 16, fontWeight: 600, margin: '0 0 16px', color: '#1a1a1a' },
   success: { background: '#f0fff4', color: '#2C5F2E', padding: '10px 14px', borderRadius: 8, fontSize: 14, marginBottom: 14 },

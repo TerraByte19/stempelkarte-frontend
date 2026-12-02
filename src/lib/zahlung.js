@@ -91,3 +91,66 @@ export function zahlungSchild(shop) {
   const text = wie ? `Lastschrift ${wie}` : 'Lastschrift'
   return [shop.zahlungGekuendigt ? `${text}, gekündigt` : text, shop.zahlungGekuendigt ? 'orange' : 'gruen']
 }
+
+// ── Rueckkehr von Stripe ────────────────────────────────────────────
+
+/**
+ * Stripe schickt den Laden nach der Bezahlseite oder dem Kundenportal auf
+ * /zahlung/fertig?ergebnis=ok|abbruch|portal. Alles andere: null.
+ */
+export function rueckkehrErgebnis(wert) {
+  return wert === 'ok' || wert === 'abbruch' || wert === 'portal' ? wert : null
+}
+
+// ── Rechnungen ──────────────────────────────────────────────────────
+
+/** Eine Rechnungsliste gibt es nur, wenn je eine Lastschrift lief. */
+export function zeigtRechnungen(stand) {
+  const s = stand?.zahlungStatus
+  return s === 'EINGERICHTET' || s === 'FEHLGESCHLAGEN' || s === 'BEENDET'
+}
+
+const RECHNUNG_STATUS = {
+  paid: 'BEZAHLT',
+  open: 'OFFEN',
+  uncollectible: 'FEHLGESCHLAGEN',
+  void: 'STORNIERT',
+}
+
+/** 5831, 'eur' -> "58,31 €". Rechnungsbetraege immer mit Cent. */
+export function rechnungsBetrag(cent, waehrung = 'eur') {
+  const zahl = new Intl.NumberFormat('de-DE', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
+      .format((Number(cent) || 0) / 100)
+  const w = String(waehrung || 'eur').toLowerCase()
+  return w === 'eur' ? `${zahl} €` : `${zahl} ${w.toUpperCase()}`
+}
+
+/** "2026-12-01" -> "01.12.2026". Leer bei Unsinn. */
+export function tagDatum(iso) {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso || '')
+  return m ? `${m[3]}.${m[2]}.${m[1]}` : ''
+}
+
+/** Nur Adressen von Stripe ueber https in einen Link. */
+function sicher(url) {
+  return typeof url === 'string' && url.startsWith('https://') ? url : null
+}
+
+/**
+ * Antwort von GET /api/shop/zahlung/rechnungen fuer die Anzeige:
+ * [{ key, datum, betrag, status (BEZAHLT|OFFEN|FEHLGESCHLAGEN|STORNIERT|null), pdf }].
+ * Entwuerfe fallen weg (das Backend filtert sie schon).
+ */
+export function rechnungZeilen(liste) {
+  if (!Array.isArray(liste)) return []
+  return liste
+      .filter(r => r && r.status !== 'draft')
+      .map((r, i) => ({
+        key: r.nummer || `${r.datum}-${i}`,
+        nummer: r.nummer || '',
+        datum: tagDatum(r.datum),
+        betrag: rechnungsBetrag(r.betragCent, r.waehrung),
+        status: RECHNUNG_STATUS[r.status] || null,
+        pdf: sicher(r.pdfUrl) || sicher(r.ansehenUrl),
+      }))
+}

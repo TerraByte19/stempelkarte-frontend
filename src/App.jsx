@@ -10,6 +10,7 @@ import InstallBanner from './components/InstallBanner'
 import Landing from './pages/Landing/Landing'
 import FilialeLayout from './components/FilialeLayout'
 import { istFiliale } from './lib/rolle'
+import { rueckkehrErgebnis } from './lib/zahlung'
 
 // Nachgeladen statt mitgebundelt. Scanner zieht html5-qrcode (~3 MB) nach
 // sich, Statistik und Admin sind gross und werden selten als erstes geoeffnet.
@@ -36,10 +37,18 @@ const Avv = lazy(() => import('./pages/Landing/Avv'))
 const BewertungslinkTool = lazy(() => import('./pages/Landing/BewertungslinkTool'))
 // Testseite zum Vergleich der Scanner (liest nur, stempelt nichts).
 const ScannerTest = lazy(() => import('./pages/ScannerTest'))
+// Rueckkehr von Stripe (Bezahlseite, Kundenportal), ohne Login-Pflicht.
+const ZahlungFertig = lazy(() => import('./pages/ZahlungFertig'))
 
-/** /dashboard gibt es nicht als eigene Seite: das Dashboard liegt auf "/". Zusaetze wie ?zahlung=ok bleiben erhalten. */
+/**
+ * /dashboard gibt es nicht als eigene Seite: das Dashboard liegt auf "/".
+ * Alte Rueckkehr-Adressen von Stripe (?zahlung=ok|abbruch, vor
+ * /zahlung/fertig) gehen auf die neue Rueckkehr-Seite.
+ */
 function ZumDashboard() {
   const { search } = useLocation()
+  const alt = rueckkehrErgebnis(new URLSearchParams(search).get('zahlung'))
+  if (alt) return <Navigate to={{ pathname: '/zahlung/fertig', search: `?ergebnis=${alt}` }} replace />
   return <Navigate to={{ pathname: '/', search }} replace />
 }
 
@@ -90,8 +99,10 @@ function App() {
         <Route path="/avv" element={<Avv />} />
         <Route path="/tools/bewertungslink" element={<BewertungslinkTool />} />
         <Route path="/scanner-test" element={<ScannerTest />} />
-        {/* Die Mails an den Laden und die Rueckkehr von der Bezahlseite fuehren auf /dashboard. */}
+        {/* Die Mails an den Laden fuehren auf /dashboard. */}
         <Route path="/dashboard" element={<ZumDashboard />} />
+        {/* Rueckkehr von Stripe: angemeldet weiter ins Profil, sonst "Fenster schliessen". */}
+        <Route path="/zahlung/fertig" element={<ZahlungFertig />} />
         <Route path="/" element={rootElement()}>
           {filiale ? (
             <>

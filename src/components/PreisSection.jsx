@@ -3,7 +3,7 @@ import { useLang } from '../LangContext'
 import { useTarif } from '../tarif'
 import api from '../api'
 import { preisZeile } from '../lib/preis'
-import { datum, preisDerZahlweise, zahlungAnsicht, zahlweisen } from '../lib/zahlung'
+import { datum, preisDerZahlweise, rechnungZeilen, zahlungAnsicht, zahlweisen, zeigtRechnungen } from '../lib/zahlung'
 
 /**
  * Profil: was der Laden zahlt und wie. Gerechnet wird im Backend; solange
@@ -21,10 +21,17 @@ export default function PreisSection() {
   const [fehler, setFehler] = useState('')
   // Zurueck von Stripe per Browser-Zurueck: die Seite kommt unveraendert aus
   // dem Zwischenspeicher, der Knopf waere sonst fuer immer gesperrt.
+  // Auf dem iPhone oeffnet Stripe ausserhalb der installierten App; die App
+  // bleibt stehen und wird nach dem Schliessen nur wieder sichtbar.
   useEffect(() => {
     const frei = e => { if (e.persisted) setLaeuft(false) }
+    const sichtbar = () => { if (document.visibilityState === 'visible') setLaeuft(false) }
     window.addEventListener('pageshow', frei)
-    return () => window.removeEventListener('pageshow', frei)
+    document.addEventListener('visibilitychange', sichtbar)
+    return () => {
+      window.removeEventListener('pageshow', frei)
+      document.removeEventListener('visibilitychange', sichtbar)
+    }
   }, [])
   const zeile = preisZeile(stand)
   if (!zeile) return null
@@ -136,9 +143,66 @@ export default function PreisSection() {
             </div>
         )}
 
+        {/* Neu laden, wenn sich der Status aendert (z. B. nach der Rueckkehr von Stripe). */}
+        {zeigtRechnungen(stand) && <Rechnungen key={stand.zahlungStatus} t={t} />}
+
         {fehler && <p style={s.fehler} role="alert">{fehler}</p>}
       </div>
   )
+}
+
+/**
+ * Die letzten Rechnungen von Stripe (GET /api/shop/zahlung/rechnungen).
+ * Unauffaellig: ohne Rechnungen steht hier nichts.
+ */
+function Rechnungen({ t }) {
+  // null = laedt
+  const [liste, setListe] = useState(null)
+  const [fehler, setFehler] = useState(false)
+  useEffect(() => {
+    let aktiv = true
+    api.get('/api/shop/zahlung/rechnungen')
+        .then(r => { if (aktiv) setListe(rechnungZeilen(r.data)) })
+        .catch(() => { if (aktiv) setFehler(true) })
+    return () => { aktiv = false }
+  }, [])
+
+  if (!fehler && liste && liste.length === 0) return null
+  return (
+      <div style={s.zahlung}>
+        <h3 style={s.unterTitel}>{t('zahlung_rechnungen')}</h3>
+        {fehler ? <p style={s.klein}>{t('zahlung_rechnungen_fehler')}</p>
+            : !liste ? <p style={s.klein}>{t('zahlung_rechnungen_laedt')}</p>
+            : (
+                <ul style={s.rechnungsListe}>
+                  {liste.map(r => (
+                      <li key={r.key} style={s.rechnung}>
+                        <span style={s.rechnungDatum}>{r.datum}</span>
+                        <span style={s.rechnungBetrag}>{r.betrag}</span>
+                        {r.status && (
+                            <span style={{ ...s.rechnungStatus, ...(STATUS_FARBE[r.status] || null) }}>
+                              {t(`zahlung_rechnung_${r.status}`)}
+                            </span>
+                        )}
+                        {r.pdf && (
+                            <a href={r.pdf} target="_blank" rel="noopener noreferrer" style={s.rechnungPdf}
+                               aria-label={`${t('zahlung_rechnung_pdf')} ${r.nummer || r.datum}`}>
+                              {t('zahlung_rechnung_pdf')}
+                            </a>
+                        )}
+                      </li>
+                  ))}
+                </ul>
+            )}
+      </div>
+  )
+}
+
+const STATUS_FARBE = {
+  BEZAHLT: { background: '#E8F3E8', color: '#2C5F2E' },
+  OFFEN: { background: '#FFF4E0', color: '#8A5A00' },
+  FEHLGESCHLAGEN: { background: '#FDECEA', color: '#8A2B1A' },
+  STORNIERT: { background: '#F1F1F1', color: '#666' },
 }
 
 const s = {
@@ -165,4 +229,10 @@ const s = {
   knopfLeise: { display: 'inline-block', marginTop: 4, padding: '9px 16px', borderRadius: 10, border: '1.5px solid #3C3489', background: 'white', color: '#3C3489', fontSize: 14, fontWeight: 600, fontFamily: 'inherit', cursor: 'pointer' },
   ok: { color: '#2C5F2E', fontWeight: 600 },
   fehler: { fontSize: 14, color: '#c5221f', margin: '12px 0 0' },
+  rechnungsListe: { listStyle: 'none', padding: 0, margin: '6px 0 0' },
+  rechnung: { display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap', padding: '8px 0', borderTop: '1px solid #F1F0F7', fontSize: 14, color: '#1a1a1a' },
+  rechnungDatum: { minWidth: 86, color: '#666', fontVariantNumeric: 'tabular-nums' },
+  rechnungBetrag: { fontWeight: 600, fontVariantNumeric: 'tabular-nums' },
+  rechnungStatus: { fontSize: 12, fontWeight: 600, padding: '2px 8px', borderRadius: 999 },
+  rechnungPdf: { marginInlineStart: 'auto', color: '#3C3489', fontWeight: 600, textDecoration: 'none' },
 }
