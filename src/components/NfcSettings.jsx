@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import api from '../api'
-import { darfNfcErneuern, neuerNfcLink, nfcNeuFehlerKey } from '../lib/nfcLink'
+import { darfNfcErneuern, nfcLinkErneuern, nfcNeuFehlerKey } from '../lib/nfcLink'
 
 /**
  * NFC-Karte fuer die Theke: zeigt den Link, der auf den NFC-Chip geschrieben
@@ -39,11 +39,13 @@ export default function NfcSettings({ cardId, t }) {
   async function erneuern() {
     setBusy(true); setFehler('')
     try {
-      setUrl(await neuerNfcLink(api, cardId))
-      setErneuert(true)
+      // Gleicht nach einem Fehler mit dem Server ab: url ist dann der
+      // wirklich gueltige Link oder null (unbekannt, Feld leeren).
+      const r = await nfcLinkErneuern(api, cardId, url)
+      setUrl(r.url || '')
       setKopiert(false)
-    } catch (e) {
-      setFehler(t(nfcNeuFehlerKey(e?.art)))
+      if (r.erneuert) setErneuert(true)
+      else setFehler(t(nfcNeuFehlerKey(r.art)))
     } finally {
       setBusy(false); setFrage(false)
     }

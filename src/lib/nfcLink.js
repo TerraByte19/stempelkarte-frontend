@@ -20,26 +20,62 @@ export function darfNfcErneuern(token) {
 
 /**
  * Fordert den neuen Link an und gibt die Adresse zurueck. Fehler tragen
- * `art`: 'alt' (404, Backend-Deploy laeuft noch), 'verboten' (401/403)
- * oder 'fehler' (alles andere, auch kein Netz).
+ * `art`: 'alt' oder 'fehler'.
+ *
+ * 401/403 tauchen hier nie auf: der Interceptor in api.js meldet vorher ab
+ * und leitet auf /login.
  */
 export async function neuerNfcLink(api, cardId) {
   let r
   try {
     r = await api.post(`/api/shop/cards/${encodeURIComponent(cardId)}/nfc/neu`)
   } catch (e) {
-    const status = e?.response?.status
-    throw fehler(status === 404 ? 'alt' : status === 401 || status === 403 ? 'verboten' : 'fehler')
+    throw fehler(serverKenntWegNicht(e) ? 'alt' : 'fehler')
   }
   const url = r?.data?.url
   if (typeof url !== 'string' || !url) throw fehler('fehler')
   return url
 }
 
+/**
+ * 404 ohne Meldung = den Weg gibt es auf dem Server (noch) nicht, meist
+ * laeuft gerade ein Backend-Deploy. Ein 404 MIT Meldung kommt vom Backend
+ * selbst (z. B. Karte inzwischen geloescht) und ist ein normaler Fehler.
+ */
+function serverKenntWegNicht(e) {
+  if (e?.response?.status !== 404) return false
+  const d = e.response.data
+  return !(d && typeof d === 'object' && (d.error || d.message))
+}
+
+/**
+ * Erneuern mit Abgleich. Bei Netzfehler oder Zeitueberschreitung kann der
+ * Server den Schluessel schon getauscht haben, nur die Antwort kam nicht an.
+ * Deshalb nach jedem Fehler den aktuellen Link per GET nachladen: weicht er
+ * vom alten ab, hat das Erneuern geklappt. (Das GET legt nur dann einen
+ * Schluessel an, wenn keiner da ist - hier ist immer einer da.)
+ *
+ * Ergebnis: { url, erneuert, art }. url ist null, wenn der aktuelle Link
+ * unbekannt ist - dann darf kein moeglicherweise toter Link im Feld stehen.
+ */
+export async function nfcLinkErneuern(api, cardId, alteUrl) {
+  try {
+    return { url: await neuerNfcLink(api, cardId), erneuert: true }
+  } catch (e) {
+    let aktuell = null
+    try {
+      const r = await api.get(`/api/shop/cards/${encodeURIComponent(cardId)}/nfc`)
+      if (typeof r?.data?.url === 'string' && r.data.url) aktuell = r.data.url
+    } catch {
+      // Auch das GET klappt nicht: Stand unbekannt.
+    }
+    if (aktuell && aktuell !== alteUrl) return { url: aktuell, erneuert: true }
+    return { url: aktuell, erneuert: false, art: e.art || 'fehler' }
+  }
+}
+
 export function nfcNeuFehlerKey(art) {
-  if (art === 'alt') return 'nfc_neu_err_alt'
-  if (art === 'verboten') return 'nfc_neu_err_verboten'
-  return 'nfc_neu_err'
+  return art === 'alt' ? 'nfc_neu_err_alt' : 'nfc_neu_err'
 }
 
 function fehler(art) {

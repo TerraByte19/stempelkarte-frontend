@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import api from '../api'
-import { useTarif } from '../tarif'
+import { useTarifGeladen } from '../tarif'
 import NfcSettings from './NfcSettings'
 
 /**
@@ -9,8 +9,21 @@ import NfcSettings from './NfcSettings'
  * Alle anderen Laeden: der eine Link je Stempelkarte wie bisher (NfcSettings).
  */
 export default function NfcFilialen({ cardId, t }) {
-  const tarif = useTarif()
-  if (tarif?.tarif !== 'KETTE') return <NfcSettings cardId={cardId} t={t} />
+  const tarif = useTarifGeladen()
+  // Erst entscheiden, wenn der Tarif da ist: sonst saehe ein Kettenladen im
+  // ersten Moment (oder bei einem Fehler) den Einzel-Link, und "Link anzeigen"
+  // legte einen Schluessel an, den die Kette gar nicht nutzen soll.
+  if (tarif === undefined || tarif === null) {
+    return (
+        <div style={s.card}>
+          <div style={s.titel}>📶 {t('nfc_title')}</div>
+          <p style={{ ...s.hint, margin: 0, ...(tarif === null ? { color: '#b3261e' } : null) }}>
+            {tarif === null ? t('nfc_err') : t('common_loading')}
+          </p>
+        </div>
+    )
+  }
+  if (tarif.tarif !== 'KETTE') return <NfcSettings cardId={cardId} t={t} />
   return <Liste cardId={cardId} t={t} />
 }
 

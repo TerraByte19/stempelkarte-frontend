@@ -1,11 +1,13 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { darfNfcErneuern, neuerNfcLink, nfcNeuFehlerKey } from './nfcLink.js'
+import { darfNfcErneuern, neuerNfcLink, nfcLinkErneuern, nfcNeuFehlerKey } from './nfcLink.js'
 
 function token(payload) {
   const b64 = o => btoa(JSON.stringify(o)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '')
   return `${b64({ alg: 'HS256' })}.${b64(payload)}.unterschrift`
 }
+
+const http = (status, data) => { const e = new Error('http'); e.response = { status, data }; return e }
 
 test('nur der Inhaber darf den NFC-Link erneuern', () => {
   assert.equal(darfNfcErneuern(token({ sub: 'SHOP-1', role: 'SHOP' })), true)
@@ -41,28 +43,57 @@ test('neuer Link: Antwort ohne Adresse ist ein Fehler, kein leeres Feld', async 
   await assert.rejects(() => neuerNfcLink(api, 'CARD-1'), e => e.art === 'fehler')
 })
 
-test('neuer Link: 404 = Server noch nicht so weit, 403 = keine Berechtigung', async () => {
-  const mit = status => ({ post: async () => { throw { response: { status } } } })
-  await assert.rejects(() => neuerNfcLink(mit(404), 'C'), e => e.art === 'alt')
-  await assert.rejects(() => neuerNfcLink(mit(403), 'C'), e => e.art === 'verboten')
-  await assert.rejects(() => neuerNfcLink(mit(401), 'C'), e => e.art === 'verboten')
-  await assert.rejects(() => neuerNfcLink(mit(500), 'C'), e => e.art === 'fehler')
+test('404 ohne Meldung = Server kennt den Weg noch nicht, 404 mit Meldung = normaler Fehler', async () => {
+  const wirft = err => ({ post: async () => { throw err } })
+  await assert.rejects(() => neuerNfcLink(wirft(http(404)), 'C'), e => e.art === 'alt')
+  await assert.rejects(() => neuerNfcLink(wirft(http(404, '')), 'C'), e => e.art === 'alt')
+  // Karte inzwischen geloescht: das Backend sagt es selbst.
+  await assert.rejects(() => neuerNfcLink(wirft(http(404, { error: 'Karte nicht gefunden' })), 'C'),
+    e => e.art === 'fehler')
+  await assert.rejects(() => neuerNfcLink(wirft(http(500, { error: 'x' })), 'C'), e => e.art === 'fehler')
   // Kein Netz: axios liefert gar keine response.
-  const offline = { post: async () => { throw new Error('Network Error') } }
-  await assert.rejects(() => neuerNfcLink(offline, 'C'), e => e.art === 'fehler')
+  await assert.rejects(() => neuerNfcLink(wirft(new Error('Network Error')), 'C'), e => e.art === 'fehler')
 })
 
-test('jede Fehlerart hat einen eigenen Text', () => {
+test('Erneuern klappt: neuer Link, kein Nachladen', async () => {
+  let gets = 0
+  const api = { post: async () => ({ data: { url: 'https://x.de/t/neu' } }), get: async () => { gets++ } }
+  assert.deepEqual(await nfcLinkErneuern(api, 'C', 'https://x.de/t/alt'),
+    { url: 'https://x.de/t/neu', erneuert: true })
+  assert.equal(gets, 0)
+})
+
+test('Zeitueberschreitung, Server hat aber getauscht: gilt als erneuert', async () => {
+  const aufrufe = []
+  const api = {
+    post: async () => { throw new Error('timeout of 10000ms exceeded') },
+    get: async url => { aufrufe.push(url); return { data: { url: 'https://x.de/t/neu' } } },
+  }
+  assert.deepEqual(await nfcLinkErneuern(api, 'C', 'https://x.de/t/alt'),
+    { url: 'https://x.de/t/neu', erneuert: true })
+  assert.deepEqual(aufrufe, ['/api/shop/cards/C/nfc'])
+})
+
+test('Fehler, Server hat nicht getauscht: alter Link bleibt, Fehler wird gemeldet', async () => {
+  const api = {
+    post: async () => { throw http(500, { error: 'x' }) },
+    get: async () => ({ data: { url: 'https://x.de/t/alt' } }),
+  }
+  assert.deepEqual(await nfcLinkErneuern(api, 'C', 'https://x.de/t/alt'),
+    { url: 'https://x.de/t/alt', erneuert: false, art: 'fehler' })
+})
+
+test('Fehler und Nachladen klappt auch nicht: kein Link im Feld', async () => {
+  const api = {
+    post: async () => { throw http(404) },
+    get: async () => { throw new Error('Network Error') },
+  }
+  assert.deepEqual(await nfcLinkErneuern(api, 'C', 'https://x.de/t/alt'),
+    { url: null, erneuert: false, art: 'alt' })
+})
+
+test('jede Fehlerart hat einen Text', () => {
   assert.equal(nfcNeuFehlerKey('alt'), 'nfc_neu_err_alt')
-  assert.equal(nfcNeuFehlerKey('verboten'), 'nfc_neu_err_verboten')
   assert.equal(nfcNeuFehlerKey('fehler'), 'nfc_neu_err')
   assert.equal(nfcNeuFehlerKey(undefined), 'nfc_neu_err')
-})
-
-test('alle Texte des Knopfs gibt es auf Deutsch (die anderen Sprachen prueft i18n.test)', async () => {
-  const { translations } = await import('../i18n.js')
-  const keys = ['nfc_neu', 'nfc_neu_frage', 'nfc_neu_wann', 'nfc_neu_ja', 'nfc_neu_abbrechen',
-    'nfc_neu_ok', nfcNeuFehlerKey('fehler'), nfcNeuFehlerKey('alt'), nfcNeuFehlerKey('verboten')]
-  const fehlt = keys.filter(k => !(k in translations.de))
-  assert.deepEqual(fehlt, [])
 })

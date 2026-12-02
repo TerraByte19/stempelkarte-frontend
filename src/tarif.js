@@ -80,6 +80,22 @@ export function useTarif() {
   return stand
 }
 
+/**
+ * Wie useTarif, trennt aber Laden von Fehlschlag: undefined, solange
+ * geladen wird, null, wenn es nicht klappt. Fuer Stellen, an denen ein
+ * falscher Zwischenstand etwas anrichtet (NFC: Kettenladen bekaeme sonst
+ * den Einzel-Link angeboten).
+ */
+export function useTarifGeladen() {
+  const [stand, setStand] = useState(undefined)
+  useEffect(() => {
+    let aktiv = true
+    holen().then(s => { if (aktiv) setStand(s) })
+    return () => { aktiv = false }
+  }, [])
+  return stand
+}
+
 /** Antwort des Backends auf eine Funktion, die der Tarif nicht hat (HTTP 402). */
 export function istTarifSperre(err) {
   return err?.response?.status === 402 && err?.response?.data?.code === 'TARIF'
