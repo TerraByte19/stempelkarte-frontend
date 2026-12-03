@@ -1,4 +1,4 @@
-﻿import { useState, useEffect, Fragment } from 'react'
+﻿import { useState, useEffect, useRef, Fragment } from 'react'
 import StatsView from '../components/StatsView'
 import { LogoZeichen } from '../components/Logo'
 import { ALLE, OHNE, auswahlOrdner, benutzteOrdner, imOrdner } from '../lib/adminOrdner'
@@ -7,7 +7,7 @@ import { datum as zahlungDatum, zahlungSchild } from '../lib/zahlung'
 import { supportStarten } from '../lib/supportZugang'
 import AdminKette from '../components/AdminKette'
 import { euro } from '../lib/preis'
-import { LEER as KEINE_HINWEISE, hinweiseAusAntwort, alsGelesen, alleAlsGelesen, ladenText, zeitpunkt } from '../lib/betreiberHinweise'
+import { LEER as KEINE_HINWEISE, hinweiseAusAntwort, alsGelesen, alleAlsGelesen, mitServerZahl, ladenText, zeitpunkt } from '../lib/betreiberHinweise'
 
 const BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:8080'
 
@@ -42,6 +42,8 @@ export default function Admin() {
   // Zahlungs-Hinweise (Abbuchung fehlgeschlagen, Rueckbuchung, Abo beendet).
   const [hinweise, setHinweise] = useState(KEINE_HINWEISE)
   const [hinweisFehler, setHinweisFehler] = useState('')
+  // Zaehlt die "gelesen"-Anfragen; nur die zuletzt gestartete setzt die Ungelesen-Zahl.
+  const gelesenAnfrage = useRef(0)
   // Reiter oben und Ordner-Filter im Reiter Laeden. Bleibt beim Neuladen der Seite.
   const [reiter, setReiterState] = useState(() => sessionStorage.getItem('adminReiter') || 'laeden')
   const [ordnerFilter, setOrdnerFilterState] = useState(() => sessionStorage.getItem('adminOrdner') || ALLE)
@@ -649,6 +651,7 @@ Leer lassen = Preis nach Regel (49 €, Filialen extra).`,
   // id = ein Hinweis, null = alle. Sofort sichtbar; schlaegt es fehl, gilt wieder der Stand vom Server.
   async function hinweiseGelesen(id) {
     setHinweise(h => (id ? alsGelesen(h, id) : alleAlsGelesen(h)))
+    const nr = ++gelesenAnfrage.current
     const t = sessionStorage.getItem('adminToken')
     try {
       const res = await fetch(`${BASE_URL}/api/admin/hinweise/${id ? `${encodeURIComponent(id)}/` : ''}gelesen`, {
@@ -657,8 +660,9 @@ Leer lassen = Preis nach Regel (49 €, Filialen extra).`,
       })
       if (!res.ok) throw new Error()
       const data = await res.json()
-      if (Number.isInteger(data?.ungelesen)) setHinweise(h => ({ ...h, ungelesen: data.ungelesen }))
-      setHinweisFehler('')
+      // Ueberholte Antworten (eine neuere Anfrage laeuft schon) lassen die Zahl in Ruhe.
+      setHinweise(h => mitServerZahl(h, data, nr, gelesenAnfrage.current))
+      if (nr === gelesenAnfrage.current) setHinweisFehler('')
     } catch {
       setHinweisFehler('Konnte nicht als gelesen markiert werden.')
       loadHinweise(t)
@@ -671,6 +675,7 @@ Leer lassen = Preis nach Regel (49 €, Filialen extra).`,
     setSecret('')
     setShops([])
     setHinweise(KEINE_HINWEISE)
+    setHinweisFehler('')
   }
 
   if (!loggedIn) {

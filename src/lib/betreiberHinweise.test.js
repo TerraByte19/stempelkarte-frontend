@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { LEER, hinweiseAusAntwort, alsGelesen, alleAlsGelesen, ladenText, zeitpunkt } from './betreiberHinweise.js'
+import { LEER, hinweiseAusAntwort, alsGelesen, alleAlsGelesen, mitServerZahl, ladenText, zeitpunkt } from './betreiberHinweise.js'
 
 const A = { id: 'BH-1', shopName: 'Café Mond', betreff: 'Abo beendet: Café Mond', gelesen: false }
 const B = { id: 'BH-2', shopName: 'Laden B', betreff: 'Abbuchung fehlgeschlagen: Laden B', gelesen: true }
@@ -60,4 +60,19 @@ test('Zeitpunkt in Berliner Zeit', () => {
   assert.equal(zeitpunkt('2026-07-01T22:30:00Z'), '02.07.2026, 00:30')
   assert.equal(zeitpunkt(null), '')
   assert.equal(zeitpunkt('quatsch'), '')
+})
+
+test('Server-Zahl nur von der zuletzt gestarteten Anfrage', () => {
+  const stand = { ungelesen: 1, hinweise: [A, B, C] }
+  // Anfrage 2 ist die neueste: ihre Zahl gilt.
+  assert.deepEqual(mitServerZahl(stand, { ungelesen: 0 }, 2, 2), { ungelesen: 0, hinweise: [A, B, C] })
+  // Anfrage 1 kommt danach an, ist aber ueberholt: nichts aendert sich.
+  assert.equal(mitServerZahl(stand, { ungelesen: 5 }, 1, 2), stand)
+})
+
+test('Kaputte Server-Zahl aendert nichts', () => {
+  const stand = { ungelesen: 1, hinweise: [A] }
+  for (const kaputt of [null, {}, { ungelesen: 'x' }, { ungelesen: -1 }, { ungelesen: 1.5 }]) {
+    assert.equal(mitServerZahl(stand, kaputt, 1, 1), stand)
+  }
 })

@@ -29,6 +29,17 @@ export function alleAlsGelesen(stand) {
   return { ungelesen: 0, hinweise: stand.hinweise.map(h => (h.gelesen ? h : { ...h, gelesen: true })) }
 }
 
+/**
+ * Ungelesen-Zahl aus der Server-Antwort auf "gelesen" uebernehmen - aber nur
+ * von der zuletzt gestarteten Anfrage. Kommen Antworten in anderer
+ * Reihenfolge an, wuerde sonst eine aeltere die neuere Zahl ueberschreiben.
+ */
+export function mitServerZahl(stand, antwort, anfrage, letzteAnfrage) {
+  if (anfrage !== letzteAnfrage) return stand
+  const zahl = antwort?.ungelesen
+  return Number.isInteger(zahl) && zahl >= 0 ? { ...stand, ungelesen: zahl } : stand
+}
+
 /** Was als Laden dasteht: Name, sonst Kennung, sonst Strich. */
 export function ladenText(h) {
   return h?.shopName || h?.shopId || '–'
