@@ -7,6 +7,7 @@ import { datum as zahlungDatum, zahlungSchild } from '../lib/zahlung'
 import { supportStarten } from '../lib/supportZugang'
 import AdminKette from '../components/AdminKette'
 import { euro } from '../lib/preis'
+import { LEER as KEINE_HINWEISE, hinweiseAusAntwort, alsGelesen, alleAlsGelesen, ladenText, zeitpunkt } from '../lib/betreiberHinweise'
 
 const BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:8080'
 
@@ -38,6 +39,9 @@ export default function Admin() {
   const [filialAnfragen, setFilialAnfragen] = useState([])
   // Terminanfragen fuer Vorfuehrungen von der Startseite.
   const [termine, setTermine] = useState([])
+  // Zahlungs-Hinweise (Abbuchung fehlgeschlagen, Rueckbuchung, Abo beendet).
+  const [hinweise, setHinweise] = useState(KEINE_HINWEISE)
+  const [hinweisFehler, setHinweisFehler] = useState('')
   // Reiter oben und Ordner-Filter im Reiter Laeden. Bleibt beim Neuladen der Seite.
   const [reiter, setReiterState] = useState(() => sessionStorage.getItem('adminReiter') || 'laeden')
   const [ordnerFilter, setOrdnerFilterState] = useState(() => sessionStorage.getItem('adminOrdner') || ALLE)
@@ -256,6 +260,7 @@ export default function Admin() {
       loadStimmen(t)
       loadTermine(t)
       loadFilialAnfragen(t)
+      loadHinweise(t)
     } catch (e) {
       setError('Fehler beim Laden')
     } finally {
@@ -627,11 +632,45 @@ Leer lassen = Preis nach Regel (49 €, Filialen extra).`,
     }
   }
 
+  async function loadHinweise(token) {
+    const t = token || sessionStorage.getItem('adminToken')
+    try {
+      const res = await fetch(`${BASE_URL}/api/admin/hinweise`, {
+        headers: { 'Authorization': `Bearer ${t}` }
+      })
+      if (!res.ok) { setHinweisFehler('Hinweise konnten nicht geladen werden.'); return }
+      setHinweise(hinweiseAusAntwort(await res.json()))
+      setHinweisFehler('')
+    } catch {
+      setHinweisFehler('Hinweise konnten nicht geladen werden.')
+    }
+  }
+
+  // id = ein Hinweis, null = alle. Sofort sichtbar; schlaegt es fehl, gilt wieder der Stand vom Server.
+  async function hinweiseGelesen(id) {
+    setHinweise(h => (id ? alsGelesen(h, id) : alleAlsGelesen(h)))
+    const t = sessionStorage.getItem('adminToken')
+    try {
+      const res = await fetch(`${BASE_URL}/api/admin/hinweise/${id ? `${encodeURIComponent(id)}/` : ''}gelesen`, {
+        method: 'POST',
+        headers: { 'Authorization': `Bearer ${t}` }
+      })
+      if (!res.ok) throw new Error()
+      const data = await res.json()
+      if (Number.isInteger(data?.ungelesen)) setHinweise(h => ({ ...h, ungelesen: data.ungelesen }))
+      setHinweisFehler('')
+    } catch {
+      setHinweisFehler('Konnte nicht als gelesen markiert werden.')
+      loadHinweise(t)
+    }
+  }
+
   function logout() {
     sessionStorage.removeItem('adminToken')
     setLoggedIn(false)
     setSecret('')
     setShops([])
+    setHinweise(KEINE_HINWEISE)
   }
 
   if (!loggedIn) {
@@ -675,6 +714,52 @@ Leer lassen = Preis nach Regel (49 €, Filialen extra).`,
             <p style={styles.subtitle}>{shops.length} Laden registriert</p>
           </div>
           <button style={styles.btnLogout} onClick={logout}>Ausloggen</button>
+        </div>
+
+        <div style={{ background: '#FFFFFF', border: `1px solid ${hinweise.ungelesen > 0 ? '#E3B77E' : '#DDD9EE'}`,
+                      borderRadius: 12, padding: '16px 18px', marginBottom: 20 }}>
+          <div style={{ display: 'flex', alignItems: 'baseline', gap: 10, marginBottom: 4 }}>
+            <div style={{ fontWeight: 700 }}>
+              Zahlungs-Hinweise ({hinweise.ungelesen} ungelesen)
+            </div>
+            {hinweise.ungelesen > 0 && (
+              <button onClick={() => hinweiseGelesen(null)}
+                      style={{ marginLeft: 'auto', fontSize: 12, padding: '3px 10px', borderRadius: 6, cursor: 'pointer',
+                               border: '1px solid #DDD9EE', background: '#F3F1FA' }}>
+                Alle gelesen
+              </button>
+            )}
+          </div>
+          <div style={{ fontSize: 13, color: '#6B6678', marginBottom: 10 }}>
+            Abbuchung fehlgeschlagen, Lastschrift zurückgeholt, Abo beendet. Die neuesten 100.
+          </div>
+          {hinweisFehler && (
+            <div style={{ fontSize: 13, color: '#A32015', marginBottom: 8 }}>{hinweisFehler}</div>
+          )}
+          {hinweise.hinweise.length === 0 && (
+            <div style={{ fontSize: 13, color: '#9A94A8' }}>Keine Hinweise</div>
+          )}
+          <div style={{ maxHeight: 320, overflowY: 'auto' }}>
+            {hinweise.hinweise.map(h => (
+              <div key={h.id} style={{ padding: '8px 10px', borderTop: '1px solid rgba(0,0,0,0.06)', fontSize: 13,
+                                       background: h.gelesen ? 'transparent' : '#FBF3E2',
+                                       opacity: h.gelesen ? 0.6 : 1 }}>
+                <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'baseline' }}>
+                  <span style={{ color: '#9A94A8' }}>{zeitpunkt(h.erstelltAm)}</span>
+                  <span style={{ fontWeight: 700, minWidth: 140 }}>{ladenText(h)}</span>
+                  <span style={{ fontWeight: h.gelesen ? 400 : 600 }}>{h.betreff}</span>
+                  {!h.gelesen && (
+                    <button onClick={() => hinweiseGelesen(h.id)}
+                            style={{ marginLeft: 'auto', fontSize: 12, padding: '3px 10px', borderRadius: 6, cursor: 'pointer',
+                                     border: '1px solid #BFE0C5', background: '#EAF3EA', color: '#2C5F2E' }}>
+                      Gelesen
+                    </button>
+                  )}
+                </div>
+                <div style={{ color: '#6B6678', marginTop: 4, whiteSpace: 'pre-line' }}>{h.text}</div>
+              </div>
+            ))}
+          </div>
         </div>
 
         <div style={styles.reiterLeiste}>
