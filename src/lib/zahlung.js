@@ -13,12 +13,14 @@ export function betrag(cent) {
 
 /**
  * Was der Abschnitt "Dein Preis" zur Zahlung zeigt:
- *   AUS         nichts (Zahlung nicht moeglich: fester Preis, Kette, Stripe aus)
- *   EINRICHTEN  Zahlweise waehlen und zur Bezahlseite
+ *   AUS         nichts (Zahlung nicht moeglich: Kette/auf Anfrage, fester
+ *               Preis 0 €, Stripe aus)
+ *   EINRICHTEN  Zahlweise waehlen und zur Bezahlseite - auch bei festem
+ *               Preis (die Zahlweisen nennen dann dessen Betraege)
  *   LAEUFT      eingerichtet, naechste Abbuchung, Kundenportal
  *   FEHLER      Abbuchung fehlgeschlagen, Kundenportal
  *   KONTAKT     Frist oder Sperre wegen der Zahlung, aber online nicht
- *               einrichtbar (fester Preis, Kette): der Laden soll schreiben
+ *               einrichtbar (Kette, auf Anfrage): der Laden soll schreiben
  */
 export function zahlungAnsicht(stand) {
   if (!stand || !stand.zahlungStatus) return { modus: 'AUS' }
@@ -80,6 +82,24 @@ export function datum(iso) {
   return new Intl.DateTimeFormat('de-DE', {
     timeZone: 'Europe/Berlin', day: '2-digit', month: '2-digit', year: 'numeric',
   }).format(d)
+}
+
+/**
+ * Promo-Code (oder Gutschein) am Abo des Ladens fuer das Admin-Panel:
+ * "Code: HERBST20" oder null. Angelegt werden die Codes im Stripe-Dashboard.
+ */
+export function promoText(shop) {
+  const code = typeof shop?.promoCode === 'string' ? shop.promoCode.trim() : ''
+  return code ? `Code: ${code}` : null
+}
+
+/** Frage beim Setzen des festen Preises im Admin-Panel. */
+export function festpreisFrage(name) {
+  return `Fester Monatspreis für "${name}" in Euro (netto). Gilt dauerhaft.
+
+Zahlt der Laden per Lastschrift, gilt der neue Preis ab der nächsten Abbuchung (keine anteilige Verrechnung).
+
+Leer lassen = Preis nach Regel (49 €, Filialen extra).`
 }
 
 /** Schild fuer die Ladenzeile im Admin-Panel: [Text, Farbe] oder null. */

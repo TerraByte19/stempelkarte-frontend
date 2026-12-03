@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { betrag, datum, preisDerZahlweise, rechnungsBetrag, rechnungZeilen, rueckkehrErgebnis, tagDatum, zahlungAnsicht, zahlungSchild, zahlungsHinweis, zahlweisen, zeigtRechnungen } from './zahlung.js'
+import { betrag, datum, festpreisFrage, preisDerZahlweise, promoText, rechnungsBetrag, rechnungZeilen, rueckkehrErgebnis, tagDatum, zahlungAnsicht, zahlungSchild, zahlungsHinweis, zahlweisen, zeigtRechnungen } from './zahlung.js'
 
 const LISTE = [
   { id: 'MONAT', monate: 1, monatCent: 4900, zeitraumCent: 4900 },
@@ -141,4 +141,36 @@ test('rechnungZeilen: Status als Wort, Entwuerfe weg, nur https-Links', () => {
   assert.equal(zeilen[1].pdf, 'https://invoice.stripe.com/a1')
   assert.equal(zeilen[2].pdf, null)
   assert.deepEqual(rechnungZeilen(null), [])
+})
+
+test('fester Preis: einrichtbar wie der Listenpreis, mit den Betraegen des festen Preises', () => {
+  const FEST = [
+    { id: 'MONAT', monate: 1, monatCent: 3900, zeitraumCent: 3900 },
+    { id: 'JAHR', monate: 12, monatCent: 3500, zeitraumCent: 42000 },
+    { id: 'ZWEI_JAHRE', monate: 24, monatCent: 3400, zeitraumCent: 81600 },
+  ]
+  const stand = { preisArt: 'FEST', preisCent: 3900, zahlungStatus: 'OHNE', zahlungMoeglich: true, zahlweisen: FEST }
+  assert.equal(zahlungAnsicht(stand).modus, 'EINRICHTEN')
+  assert.deepEqual(zahlweisen(stand).map(z => [z.id, z.monat, z.zeitraum]), [
+    ['MONAT', '39 €', '39 €'], ['JAHR', '35 €', '420 €'], ['ZWEI_JAHRE', '34 €', '816 €'],
+  ])
+  assert.equal(preisDerZahlweise({ ...stand, zahlweise: 'JAHR' }), '35 €')
+  // Kette / auf Anfrage bleibt ohne Selbstzahlen.
+  assert.equal(zahlungAnsicht({ preisArt: 'ANFRAGE', zahlungStatus: 'OHNE', zahlungMoeglich: false, zahlweisen: [] }).modus, 'AUS')
+})
+
+test('promoText: Code des Ladens fuers Admin-Panel', () => {
+  assert.equal(promoText({ promoCode: 'HERBST20' }), 'Code: HERBST20')
+  assert.equal(promoText({ promoCode: '  ' }), null)
+  assert.equal(promoText({ promoCode: null }), null)
+  assert.equal(promoText({}), null)
+  assert.equal(promoText(null), null)
+})
+
+test('festpreisFrage: nennt Laden, Dauer und ab wann', () => {
+  const f = festpreisFrage('Café Test')
+  assert.match(f, /"Café Test"/)
+  assert.match(f, /dauerhaft/)
+  assert.match(f, /ab der nächsten Abbuchung/)
+  assert.match(f, /Leer lassen/)
 })

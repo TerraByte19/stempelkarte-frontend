@@ -3,7 +3,7 @@ import StatsView from '../components/StatsView'
 import { LogoZeichen } from '../components/Logo'
 import { ALLE, OHNE, auswahlOrdner, benutzteOrdner, imOrdner } from '../lib/adminOrdner'
 import { aboReferenz, aboSchild } from '../lib/adminAbo'
-import { datum as zahlungDatum, zahlungSchild } from '../lib/zahlung'
+import { datum as zahlungDatum, festpreisFrage, promoText, zahlungSchild } from '../lib/zahlung'
 import { supportStarten } from '../lib/supportZugang'
 import AdminKette from '../components/AdminKette'
 import { euro } from '../lib/preis'
@@ -425,11 +425,7 @@ Der Newsletter ist dann im Dashboard weg. Anmeldung und Bestätigungsmail der Ku
   // Fester Monatspreis fuer Bestandslaeden. Leer = die Rechnung gilt wieder.
   async function setPreis(shop) {
     const vorgabe = shop.festerPreisCent != null ? String(shop.festerPreisCent / 100).replace('.', ',') : ''
-    const eingabe = prompt(
-        `Fester Monatspreis für "${shop.name}" in Euro (netto).
-
-Leer lassen = Preis nach Regel (49 €, Filialen extra).`,
-        vorgabe)
+    const eingabe = prompt(festpreisFrage(shop.name), vorgabe)
     if (eingabe === null) return
     const roh = eingabe.trim().replace(',', '.')
     const cent = roh === '' ? null : Math.round(Number(roh) * 100)
@@ -449,6 +445,9 @@ Leer lassen = Preis nach Regel (49 €, Filialen extra).`,
         alert(fehler.error || 'Preis konnte nicht gespeichert werden.')
         return
       }
+      // Laufende Lastschrift: Stripe ist umgestellt, gilt ab der naechsten Abbuchung.
+      const antwort = await res.json().catch(() => null)
+      if (antwort?.stripeHinweis) alert(antwort.stripeHinweis)
       loadShops()
     } catch {
       alert('Fehler beim Speichern des Preises')
@@ -1128,6 +1127,8 @@ Leer lassen = Preis nach Regel (49 €, Filialen extra).`,
     const abo = aboSchild(shop)
     if (lastschrift) liste.push(lastschrift)
     else if (abo) liste.push(abo)
+    const promo = promoText(shop)
+    if (promo) liste.push([promo, 'grau'])
     if (shop.mailsAus) liste.push(['Newsletter aus', 'rot'])
     if (shop.apiFreigeschaltet) liste.push(['API', 'gruen'])
     if (shop.demo) liste.push(['Demo', 'orange'])
@@ -1145,7 +1146,16 @@ Leer lassen = Preis nach Regel (49 €, Filialen extra).`,
             <div style={styles.gruppe}>
               <div style={styles.gruppeTitel}>Tarif</div>
               <label style={styles.zeile}>
-                <span>Tarif</span>
+                <span>
+                  Tarif
+                  {shop.festerPreisCent != null && (
+                      <span style={styles.klein}>
+                        fester Preis gilt dauerhaft
+                        {shop.zahlungStatus === 'EINGERICHTET' || shop.zahlungStatus === 'FEHLGESCHLAGEN'
+                            ? ', Änderung gilt ab der nächsten Abbuchung' : ''}
+                      </span>
+                  )}
+                </span>
                 <select value={shop.tarif === 'KETTE' ? 'KETTE' : 'PRO'} onChange={e => setTarif(shop, e.target.value)} style={feld}>
                   <option value="PRO">Einzelner Laden</option>
                   <option value="KETTE">Kette (Filial-Zugänge)</option>
@@ -1189,6 +1199,7 @@ Leer lassen = Preis nach Regel (49 €, Filialen extra).`,
                         {shop.zahlungStatus === 'EINGERICHTET' && !shop.zahlungGekuendigt && shop.naechsteAbbuchung
                             ? `, nächste Abbuchung ${zahlungDatum(shop.naechsteAbbuchung)}` : ''}
                         {shop.zahlungGesperrtAb ? `, gesperrt ab ${zahlungDatum(shop.zahlungGesperrtAb)}` : ''}
+                        {promoText(shop) ? `, ${promoText(shop)}` : ''}
                       </span>
                     </span>
                     {shop.stripeCustomerId && (
