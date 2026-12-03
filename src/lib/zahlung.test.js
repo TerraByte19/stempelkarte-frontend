@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { betrag, datum, festpreisFrage, preisDerZahlweise, promoText, rechnungsBetrag, rechnungZeilen, rueckkehrErgebnis, tagDatum, zahlungAnsicht, zahlungSchild, zahlungsHinweis, zahlweisen, zeigtRechnungen } from './zahlung.js'
+import { betrag, datum, festpreisFrage, festpreisGueltig, preisDerZahlweise, promoText, rechnungsBetrag, rechnungZeilen, rueckkehrErgebnis, tagDatum, zahlungAnsicht, zahlungSchild, zahlungsHinweis, zahlweisen, zeigtRechnungen } from './zahlung.js'
 
 const LISTE = [
   { id: 'MONAT', monate: 1, monatCent: 4900, zeitraumCent: 4900 },
@@ -173,4 +173,24 @@ test('festpreisFrage: nennt Laden, Dauer und ab wann', () => {
   assert.match(f, /dauerhaft/)
   assert.match(f, /ab der nächsten Abbuchung/)
   assert.match(f, /Leer lassen/)
+})
+
+test('festpreisGueltig: leer, 0 oder ab 1 € bis 1000 €', () => {
+  assert.equal(festpreisGueltig(null), true)
+  assert.equal(festpreisGueltig(0), true)
+  assert.equal(festpreisGueltig(100), true)
+  assert.equal(festpreisGueltig(3950), true)
+  assert.equal(festpreisGueltig(100000), true)
+  assert.equal(festpreisGueltig(50), false)
+  assert.equal(festpreisGueltig(99), false)
+  assert.equal(festpreisGueltig(-100), false)
+  assert.equal(festpreisGueltig(100001), false)
+  assert.equal(festpreisGueltig(Number.NaN), false)
+})
+
+test('fester Preis mit Cent: Betrag centgenau (39,50 €)', () => {
+  const stand = { preisArt: 'FEST', preisCent: 3950, zahlungStatus: 'OHNE', zahlungMoeglich: true,
+    zahlweisen: [{ id: 'MONAT', monate: 1, monatCent: 3950, zeitraumCent: 3950 },
+      { id: 'JAHR', monate: 12, monatCent: 3600, zeitraumCent: 43200 }] }
+  assert.deepEqual(zahlweisen(stand).map(z => [z.monat, z.zeitraum]), [['39,50 €', '39,50 €'], ['36 €', '432 €']])
 })

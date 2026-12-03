@@ -3,7 +3,7 @@ import StatsView from '../components/StatsView'
 import { LogoZeichen } from '../components/Logo'
 import { ALLE, OHNE, auswahlOrdner, benutzteOrdner, imOrdner } from '../lib/adminOrdner'
 import { aboReferenz, aboSchild } from '../lib/adminAbo'
-import { datum as zahlungDatum, festpreisFrage, promoText, zahlungSchild } from '../lib/zahlung'
+import { datum as zahlungDatum, festpreisFrage, festpreisGueltig, promoText, zahlungSchild } from '../lib/zahlung'
 import { supportStarten } from '../lib/supportZugang'
 import AdminKette from '../components/AdminKette'
 import { euro } from '../lib/preis'
@@ -429,8 +429,8 @@ Der Newsletter ist dann im Dashboard weg. Anmeldung und Bestätigungsmail der Ku
     if (eingabe === null) return
     const roh = eingabe.trim().replace(',', '.')
     const cent = roh === '' ? null : Math.round(Number(roh) * 100)
-    if (cent !== null && (!Number.isFinite(cent) || cent < 0)) {
-      alert('Bitte einen Betrag wie 39 oder 39,50 eingeben.')
+    if (!festpreisGueltig(cent)) {
+      alert('Bitte 0 oder einen Betrag ab 1 € eingeben, z. B. 39 oder 39,50.')
       return
     }
     const t = sessionStorage.getItem('adminToken')
@@ -1199,7 +1199,6 @@ Der Newsletter ist dann im Dashboard weg. Anmeldung und Bestätigungsmail der Ku
                         {shop.zahlungStatus === 'EINGERICHTET' && !shop.zahlungGekuendigt && shop.naechsteAbbuchung
                             ? `, nächste Abbuchung ${zahlungDatum(shop.naechsteAbbuchung)}` : ''}
                         {shop.zahlungGesperrtAb ? `, gesperrt ab ${zahlungDatum(shop.zahlungGesperrtAb)}` : ''}
-                        {promoText(shop) ? `, ${promoText(shop)}` : ''}
                       </span>
                     </span>
                     {shop.stripeCustomerId && (
