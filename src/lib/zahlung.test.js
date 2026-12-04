@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { betrag, datum, festpreisFrage, festpreisGueltig, preisDerZahlweise, promoText, rechnungsBetrag, rechnungZeilen, rueckkehrErgebnis, tagDatum, zahlungAnsicht, zahlungSchild, zahlungsHinweis, zahlweisen, zeigtRechnungen } from './zahlung.js'
+import { anlageMeldung, betrag, datum, festpreisFrage, festpreisGueltig, preisDerZahlweise, promoText, rechnungsBetrag, rechnungZeilen, rueckkehrErgebnis, tagDatum, zahlungAnsicht, zahlungSchild, zahlungsHinweis, zahlweisen, zeigtRechnungen } from './zahlung.js'
 
 const LISTE = [
   { id: 'MONAT', monate: 1, monatCent: 4900, zeitraumCent: 4900 },
@@ -193,4 +193,11 @@ test('fester Preis mit Cent: Betrag centgenau (39,50 €)', () => {
     zahlweisen: [{ id: 'MONAT', monate: 1, monatCent: 3950, zeitraumCent: 3950 },
       { id: 'JAHR', monate: 12, monatCent: 3600, zeitraumCent: 43200 }] }
   assert.deepEqual(zahlweisen(stand).map(z => [z.monat, z.zeitraum]), [['39,50 €', '39,50 €'], ['36 €', '432 €']])
+})
+
+test('anlageMeldung: ohne Gratis-Monat steht der Hinweis des Backends dabei', () => {
+  assert.equal(anlageMeldung({ name: 'Café', maxTokens: 3, gratisMonat: true }), 'Laden "Café" erstellt! Max Tokens: 3')
+  assert.equal(anlageMeldung({ name: 'Café', maxTokens: 3 }), 'Laden "Café" erstellt! Max Tokens: 3')
+  assert.equal(anlageMeldung({ name: 'Café', maxTokens: 3, gratisMonat: false, hinweis: 'Schon gehabt.' }),
+    'Laden "Café" erstellt! Max Tokens: 3\n\nSchon gehabt.')
 })

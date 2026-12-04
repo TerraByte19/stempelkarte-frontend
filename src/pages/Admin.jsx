@@ -3,7 +3,7 @@ import StatsView from '../components/StatsView'
 import { LogoZeichen } from '../components/Logo'
 import { ALLE, OHNE, auswahlOrdner, benutzteOrdner, imOrdner } from '../lib/adminOrdner'
 import { aboReferenz, aboSchild } from '../lib/adminAbo'
-import { datum as zahlungDatum, festpreisFrage, festpreisGueltig, promoText, zahlungSchild } from '../lib/zahlung'
+import { anlageMeldung, datum as zahlungDatum, festpreisFrage, festpreisGueltig, promoText, zahlungSchild } from '../lib/zahlung'
 import { supportStarten } from '../lib/supportZugang'
 import AdminKette from '../components/AdminKette'
 import { euro } from '../lib/preis'
@@ -1638,7 +1638,7 @@ function CreateShop({ onCreated }) {
       })
       const data = await res.json()
       if (res.ok) {
-        setSuccess(`Laden "${data.name}" erstellt! Max Tokens: ${data.maxTokens}`)
+        setSuccess(anlageMeldung(data))
         setForm({ name: '', email: '', password: '', maxTokens: 3, language: 'de' })
         onCreated()
       } else {
@@ -1843,7 +1843,7 @@ const createStyles = {
   card: { background: 'white', borderRadius: '12px', padding: '24px', marginBottom: '24px', boxShadow: '0 2px 8px rgba(0,0,0,0.06)' },
   title: { fontSize: '18px', fontWeight: '600', margin: '0 0 16px', color: '#1a1a1a' },
   error: { background: '#fff0f0', color: '#c00', padding: '10px', borderRadius: '8px', fontSize: '14px', marginBottom: '12px' },
-  success: { background: '#f0fff4', color: '#2C5F2E', padding: '10px', borderRadius: '8px', fontSize: '14px', marginBottom: '12px' },
+  success: { background: '#f0fff4', color: '#2C5F2E', padding: '10px', borderRadius: '8px', fontSize: '14px', marginBottom: '12px', whiteSpace: 'pre-line' },
   form: { display: 'flex', flexDirection: 'column', gap: '10px' },
   input: { padding: '10px 14px', borderRadius: '8px', border: '1.5px solid #e0e0e0', fontSize: '14px', outline: 'none' },
   btn: { padding: '12px', background: '#3C3489', color: 'white', border: 'none', borderRadius: '10px', fontSize: '14px', fontWeight: '600', cursor: 'pointer' },

@@ -111,6 +111,17 @@ export function festpreisGueltig(cent) {
   return Number.isInteger(cent) && (cent === 0 || (cent >= 100 && cent <= 100000))
 }
 
+/**
+ * Meldung nach "Laden erstellen" im Admin-Panel. Hatte die E-Mail schon
+ * einmal den Gratis-Monat, startet der Laden ohne (Backend, ShopService);
+ * dann steht der Hinweis des Backends dabei.
+ */
+export function anlageMeldung(data) {
+  const basis = `Laden "${data?.name}" erstellt! Max Tokens: ${data?.maxTokens}`
+  if (data?.gratisMonat === false && data?.hinweis) return `${basis}\n\n${data.hinweis}`
+  return basis
+}
+
 /** Schild fuer die Ladenzeile im Admin-Panel: [Text, Farbe] oder null. */
 export function zahlungSchild(shop) {
   if (!shop || !shop.zahlungStatus || shop.zahlungStatus === 'OHNE') return null
