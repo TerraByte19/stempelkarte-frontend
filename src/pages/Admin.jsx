@@ -6,6 +6,7 @@ import { aboReferenz, aboSchild } from '../lib/adminAbo'
 import { anlageMeldung, datum as zahlungDatum, festpreisFrage, festpreisGueltig, promoText, zahlungSchild } from '../lib/zahlung'
 import { supportStarten } from '../lib/supportZugang'
 import AdminKette from '../components/AdminKette'
+import AdminMitteilungen from '../components/AdminMitteilungen'
 import { euro } from '../lib/preis'
 import { LEER as KEINE_HINWEISE, hinweiseAusAntwort, alsGelesen, alleAlsGelesen, mitServerZahl, ladenText, zeitpunkt } from '../lib/betreiberHinweise'
 
@@ -773,6 +774,7 @@ Der Newsletter ist dann im Dashboard weg. Anmeldung und Bestätigungsmail der Ku
             ['vorfuehrungen', 'Vorführungen', termine.filter(x => x.status === 'OFFEN').length],
             ['stimmen', 'Stimmen', stimmen.filter(x => x.status === 'OFFEN').length],
             ['technik', 'Technik', geoVorfaelle.length],
+            ['mitteilungen', 'Mitteilungen', 0],
           ].map(([id, label, n]) => (
             <button key={id} onClick={() => setReiter(id)}
                     style={{ ...styles.reiter, ...(reiter === id ? styles.reiterAktiv : {}) }}>
@@ -1057,6 +1059,8 @@ Der Newsletter ist dann im Dashboard weg. Anmeldung und Bestätigungsmail der Ku
             </div>
           </>
         )}
+
+        {reiter === 'mitteilungen' && <AdminMitteilungen shops={shops} onAbmelden={logout} />}
 
         {reiter === 'technik' && (
           <>

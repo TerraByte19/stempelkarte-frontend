@@ -5,6 +5,7 @@ import api from '../api'
 import AktivitaetSection from '../components/AktivitaetSection'
 import FilialenSection from '../components/FilialenSection'
 import KundengruppenSection from '../components/KundengruppenSection'
+import MitteilungBalken from '../components/MitteilungBalken'
 import { useTarif } from '../tarif'
 import { preisZeile } from '../lib/preis'
 import { datum, zahlungAnsicht, zahlungsHinweis } from '../lib/zahlung'
@@ -151,6 +152,8 @@ export default function Dashboard() {
 
   return (
       <div>
+        {/* Mitteilungen von Stampit (z. B. geplante Wartung) ganz oben. */}
+        <MitteilungBalken />
         <h1 style={styles.title}>{t('dash_welcome')}, {shop.name}!</h1>
         <p style={styles.subtitle}>{t('dash_subtitle')}</p>
 
