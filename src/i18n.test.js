@@ -90,3 +90,19 @@ test('die Altlast-Liste ist nicht laenger noetig als sie muss', () => {
       `${key} traegt keinen Geviertstrich mehr - bitte aus ALTLAST_GEVIERTSTRICH streichen`)
   }
 })
+
+test('Zahlungs-Hinweise nennen die echten Knoepfe', () => {
+  // Die Hinweise nach einer geplatzten Abbuchung erklaeren den Weg zum
+  // Nachzahlen ("Dein Preis" -> "Zahlung pruefen" -> "Jetzt zahlen" bei
+  // Stripe). Wird ein Knopf umbenannt, muss der Hinweis mitziehen.
+  for (const [lang, t] of Object.entries(translations)) {
+    for (const key of ['zahlung_fehlgeschlagen_text', 'zahlung_fehlgeschlagen_gesperrt',
+      'zahlung_fehlgeschlagen_ohne', 'zahlung_dash_frist_text']) {
+      assert.ok(t[key].includes(t.zahlung_pruefen), `${lang}.${key} nennt "${t.zahlung_pruefen}" nicht`)
+    }
+    assert.ok(t.zahlung_dash_frist_text.includes(t.preis_title), `${lang}.zahlung_dash_frist_text nennt "${t.preis_title}" nicht`)
+    for (const key of ['zahlung_fehlgeschlagen_text', 'zahlung_dash_frist_text']) {
+      assert.ok(t[key].includes('{datum}'), `${lang}.${key} ohne {datum}`)
+    }
+  }
+})
