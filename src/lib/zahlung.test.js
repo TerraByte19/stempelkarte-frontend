@@ -173,6 +173,9 @@ test('festpreisFrage: nennt Laden, Dauer und ab wann', () => {
   assert.match(f, /dauerhaft/)
   assert.match(f, /ab der nächsten Abbuchung/)
   assert.match(f, /Leer lassen/)
+  // Sonderpreis 0 €: Abo endet mit dem bezahlten Zeitraum, Laden bleibt frei (Backend).
+  assert.match(f, /0 € = dauerhaft frei/)
+  assert.match(f, /Ende des bezahlten Zeitraums gekündigt/)
 })
 
 test('festpreisGueltig: leer, 0 oder ab 1 € bis 1000 €', () => {

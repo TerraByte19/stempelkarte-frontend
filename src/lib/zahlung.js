@@ -99,6 +99,8 @@ export function festpreisFrage(name) {
 
 Zahlt der Laden per Lastschrift, gilt der neue Preis ab der nächsten Abbuchung (keine anteilige Verrechnung).
 
+0 € = dauerhaft frei, nie gesperrt. Eine laufende Lastschrift wird zum Ende des bezahlten Zeitraums gekündigt.
+
 Leer lassen = Preis nach Regel (49 €, Filialen extra).`
 }
 
