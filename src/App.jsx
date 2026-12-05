@@ -34,6 +34,8 @@ const Impressum = lazy(() => import('./pages/Landing/Impressum'))
 const Datenschutz = lazy(() => import('./pages/Landing/Datenschutz'))
 const Vertrauen = lazy(() => import('./pages/Landing/Vertrauen'))
 const Avv = lazy(() => import('./pages/Landing/Avv'))
+// AGB (Text in src/legal/agb.de.js). Oeffentlich, auch ohne Login.
+const Agb = lazy(() => import('./pages/Landing/Agb'))
 // Gratis-Tool fuer Laeden: Google-Bewertungslink und QR-Code.
 const BewertungslinkTool = lazy(() => import('./pages/Landing/BewertungslinkTool'))
 // Testseite zum Vergleich der Scanner (liest nur, stempelt nichts).
@@ -130,6 +132,7 @@ function App() {
         <Route path="/datenschutz" element={<Datenschutz />} />
         <Route path="/vertrauen" element={<Vertrauen />} />
         <Route path="/avv" element={<Avv />} />
+        <Route path="/agb" element={<Agb />} />
         <Route path="/tools/bewertungslink" element={<BewertungslinkTool />} />
         <Route path="/scanner-test" element={<ScannerTest />} />
         {/* Die Mails an den Laden fuehren auf /dashboard. */}

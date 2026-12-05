@@ -1,6 +1,7 @@
 import { ausbau } from './i18n.ausbau.js'
 import { kette } from './i18n.kette.js'
 import { konto } from './i18n.konto.js'
+import { agb } from './i18n.agb.js'
 
 // Die Texte des Ausbau-Durchgangs (i18n.ausbau.js) werden je Sprache
 // eingemischt; sie liegen in einer eigenen Datei, damit diese hier nicht
@@ -10,6 +11,7 @@ export const translations = {
     ...ausbau.de,
     ...kette.de,
     ...konto.de,
+    ...agb.de,
     // Navigation
     nav_scanner: 'Scanner', nav_dashboard: 'Dashboard', nav_cards: 'Karten',
     nav_stats: 'Statistik', nav_customers: 'Kunden',
@@ -664,6 +666,7 @@ export const translations = {
     ...ausbau.en,
     ...kette.en,
     ...konto.en,
+    ...agb.en,
     // Navigation
     nav_scanner: 'Scanner', nav_dashboard: 'Dashboard', nav_cards: 'Cards',
     nav_stats: 'Statistics', nav_customers: 'Customers',
@@ -1317,6 +1320,7 @@ export const translations = {
     ...ausbau.ar,
     ...kette.ar,
     ...konto.ar,
+    ...agb.ar,
     // التنقل
     nav_scanner: 'الماسح الضوئي', nav_dashboard: 'لوحة التحكم', nav_cards: 'البطاقات',
     nav_stats: 'الإحصائيات', nav_customers: 'العملاء',
@@ -1969,6 +1973,7 @@ export const translations = {
     ...ausbau.tr,
     ...kette.tr,
     ...konto.tr,
+    ...agb.tr,
     nav_scanner: 'Tarayıcı',
     nav_dashboard: 'Panel',
     nav_cards: 'Kartlar',

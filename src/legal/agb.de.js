@@ -1,0 +1,279 @@
+/**
+ * Text der AGB fuer die Seite /agb. Nur Deutsch: die AGB gelten in
+ * deutscher Fassung.
+ *
+ * Grundlage: Entwurf im Vault (Projects/Stampit/AGB-Entwurf.md, Stand
+ * 04.12.2026), OHNE interne Notizen, Entscheidungsvermerke und offene
+ * Fragen. Noch NICHT vom Anwalt geprueft. Kommt die gepruefte Fassung, hier
+ * den Text ersetzen, AGB_FASSUNG anpassen und im Backend AGB_VERSION auf
+ * denselben Wert setzen (dann muessen alle Laeden neu zustimmen).
+ *
+ * Aufbau, damit node --test den Text pruefen kann (agb.test.js):
+ * - Abschnitt: { nr, titel, absaetze, liste? }  liste = Aufzaehlung statt Nummern
+ * - Absatz: Text, oder { fett?, text, punkte?, tabelle? }
+ */
+
+/** Anzeige "Fassung" auf der Seite. Soll zu AGB_VERSION im Backend passen. */
+export const AGB_FASSUNG = 'Entwurf Dezember 2026'
+
+export const AGB_ABSCHNITTE = [
+  {
+    nr: 1, titel: 'Anbieter und Geltungsbereich',
+    absaetze: [
+      { text: 'Anbieter ist:', anbieter: true },
+      'Diese AGB gelten für alle Verträge über die Nutzung von Stampit zwischen Stampit und dem Kunden.',
+      'Stampit schließt Verträge nur mit Unternehmern im Sinne von § 14 BGB, mit juristischen Personen des öffentlichen Rechts und mit öffentlich-rechtlichen Sondervermögen. Mit Verbrauchern (§ 13 BGB) schließt Stampit keine Verträge. Mit dem Vertragsschluss bestätigt der Kunde, dass er in Ausübung seiner gewerblichen oder selbstständigen beruflichen Tätigkeit handelt. Stampit prüft das nicht gesondert. Die Bestätigung erfolgt über das Häkchen beim Vertragsschluss.',
+      'Stampit schließt Verträge über die Website nur mit Kunden, die ihren Sitz in Deutschland haben. Kunden mit Sitz in einem anderen Land können Stampit per E-Mail an info@stampit-app.de anfragen; dafür wird ein eigener Vertrag geschlossen.',
+      'Allgemeine Geschäftsbedingungen des Kunden gelten nicht, auch dann nicht, wenn Stampit ihnen nicht ausdrücklich widerspricht.',
+      'Einzelne Vereinbarungen mit dem Kunden, zum Beispiel ein Sonderpreis, gehen diesen AGB vor.',
+    ],
+  },
+  {
+    nr: 2, titel: 'Begriffe', liste: true,
+    absaetze: [
+      { fett: 'Kunde:', text: 'der Laden oder das Unternehmen, das Stampit nutzt.' },
+      { fett: 'Endkunden:', text: 'die Kunden des Kunden, die sich eine Karte des Ladens holen.' },
+      { fett: 'App:', text: 'die Web-Anwendung von Stampit für den Kunden und sein Personal (Dashboard, Scanner, Einstellungen).' },
+      { fett: 'Abrechnungszeitraum:', text: 'der Zeitraum, für den im Voraus bezahlt wird: 1 Monat, 12 Monate oder 24 Monate, je nach Zahlweise.' },
+    ],
+  },
+  {
+    nr: 3, titel: 'Leistungen von Stampit',
+    absaetze: [
+      'Stampit ist eine Software, die über das Internet bereitgestellt wird (Software as a Service). Mit ihr gibt der Kunde digitale Kundenkarten für Apple Wallet und Google Wallet aus und verwaltet sie.',
+      {
+        text: 'Geschuldet ist die Nutzung der App mit den Funktionen, die in der App jeweils angeboten werden. Die folgende Übersicht beschreibt den Stand im Dezember 2026. Sie ist eine Beschreibung, keine Zusage, dass jede einzelne Funktion unverändert bleibt (siehe Abs. 7):',
+        punkte: [
+          'Kartenarten: Stempelkarte, Punktekarte, Mitgliedskarte und 10er-Karte',
+          'Karten für Apple Wallet und Google Wallet, dazu eine Anmeldeseite für Endkunden auf Deutsch, Englisch, Arabisch und Türkisch',
+          'Design-Editor mit Logo, Farben und eigenem Stempelbild, Willkommensgeschenk für neue Endkunden, Stufen für Stammkunden, QR-Aufkleber zum Ausdrucken',
+          'Scanner auf Smartphones mit Kamera, Zugänge für Mitarbeiter und Aushilfen',
+          'Kundenliste mit Stempel-Korrektur, Kundengruppen, Statistik, Erinnerung an die Google-Bewertung',
+          'Mitteilungen über die Wallet-Karte: in der Nähe des Ladens, nach jedem Stempel und an Endkunden, die länger nicht da waren',
+          'Push-Kampagnen mit Planung und Vorlagen, automatische Nachrichten (zum Beispiel zum Geburtstag), eigene Automationen, Tagesangebot auf der Karte',
+          'Newsletter per E-Mail, nur an Endkunden mit Einwilligung',
+          'Schnittstelle (API und Webhooks), wenn Stampit sie für den Kunden freischaltet',
+        ],
+      },
+      'Es gibt einen Tarif. Alle Funktionen sind im Preis enthalten. Stampit berechnet keinen Aufpreis nach der Zahl der Endkunden oder Karten. Eine feste Obergrenze gibt es nicht. Übersteigt die Nutzung des Kunden das übliche Maß deutlich (zum Beispiel bei sehr vielen Endkunden oder Mitteilungen), können Stampit und der Kunde einen angepassten Preis vereinbaren.',
+      {
+        text: 'Stampit darf die Nutzung technisch begrenzen, wenn das dem Schutz der Endkunden oder dem stabilen Betrieb dient. Heute gilt zum Beispiel:',
+        punkte: [
+          'Mitteilungen erreichen nur Endkunden, die die Karte in Apple Wallet oder Google Wallet gespeichert haben. Ob und wie das Handy eine Mitteilung anzeigt, bestimmen der Endkunde und der Hersteller des Handys.',
+          'Bei Kampagnen, Tagesangebot und automatischen Nachrichten bekommt ein Endkunde von einem Laden in der Regel höchstens eine Nachricht am Tag. Ausgenommen sind heute die Erinnerung an die Google-Bewertung und Mitteilungen zu einem Stempel. Diese Grenze kann sich ändern.',
+          'Ist die Standort-Pflicht für den Laden aktiv, kann der Scanner nur innerhalb von 100 Metern um den hinterlegten Ladenstandort stempeln. Dafür muss das Gerät seinen Standort freigeben.',
+        ],
+      },
+      'Apple Wallet und Google Wallet sind Dienste von Apple und Google. Stampit steht in keiner Verbindung zu diesen Unternehmen und hat keinen Einfluss auf ihre Verfügbarkeit, ihre Regeln oder die Anzeige auf den Geräten. Ändern Apple oder Google ihre Dienste, können einzelne Funktionen eingeschränkt sein.',
+      'Der Kunde braucht für die Nutzung ein Smartphone oder Tablet mit Kamera, einen aktuellen Browser und eine Internetverbindung. Dafür sorgt er selbst.',
+      'Stampit darf die Software weiterentwickeln und Funktionen ändern oder ersetzen, solange der Kern der Leistung erhalten bleibt: digitale Karte im Wallet, Scanner und Mitteilungen.',
+    ],
+  },
+  {
+    nr: 4, titel: 'Verfügbarkeit',
+    absaetze: [
+      'Stampit bemüht sich, die App und die Karten ständig erreichbar zu halten. Eine bestimmte Verfügbarkeit sagt Stampit nicht zu.',
+      'Für Wartung und Updates kann die App kurz nicht erreichbar sein. Geplante Wartung kündigt Stampit vorher per Mitteilung im Konto des Kunden (in der App) an.',
+      'Stampit setzt Dienstleister ein, unter anderem: Render Services, Inc. (Server und Datenbank), Vercel Inc. (Website und App-Oberfläche), Cloudflare, Inc. (Netz vor dem Server), Brevo (Versand von E-Mails), Cloudinary Ltd. (Speichern und Zuschneiden von Bildern), Apple und Google (Wallet-Karten) und Stripe (Zahlung). Die vollständige Liste der Dienste, die Daten der Endkunden verarbeiten, steht im AVV.',
+    ],
+  },
+  {
+    nr: 5, titel: 'Vertragsschluss',
+    absaetze: [
+      'Die Darstellung von Stampit auf der Website ist kein bindendes Angebot.',
+      'Der Kunde meldet sich über das Kontaktformular. Stampit legt danach das Konto des Kunden an. Eine Selbst-Anmeldung auf der Website gibt es derzeit nicht. Mit dem Konto beginnt der kostenlose Testmonat (§ 6). Beim ersten Anmelden in der App stimmt der Kunde diesen AGB per Häkchen zu. Ab dann gelten sie auch für den Gratismonat.',
+      {
+        text: 'Der kostenpflichtige Vertrag kommt so zustande:',
+        punkte: [
+          'Der Kunde wählt in der App unter „Dein Preis“ eine Zahlweise und klickt auf „Zahlung einrichten“.',
+          'Er kommt auf die Bezahlseite des Zahlungsdienstes Stripe. Dort gibt er seine Rechnungsanschrift und seine IBAN ein und erteilt das SEPA-Lastschriftmandat.',
+          'Er setzt das Pflicht-Häkchen „Ich akzeptiere die AGB“. Ohne das Häkchen lässt sich die Bezahlseite nicht abschließen.',
+          'Mit dem Abschluss der Bezahlseite ist der Vertrag geschlossen. Stampit bestätigt das per E-Mail („Deine Zahlung ist eingerichtet“).',
+        ],
+      },
+      'Die Bezahlseite nennt den Preis, der beim Öffnen der Seite gilt. Eine Bezahlseite ist 35 Minuten gültig, danach muss der Kunde neu beginnen. Hat sich der Preis des Kunden bis zum Abschluss geändert (zum Beispiel ein neuer Sonderpreis), stellt Stampit das neue Abo automatisch auf den aktuellen Preis um. Der aktuelle Preis gilt dann ab der nächsten Abbuchung.',
+      'Vertragssprache ist Deutsch. Die AGB sind jederzeit auf der Website unter https://www.stampit-app.de/agb abrufbar.',
+    ],
+  },
+  {
+    nr: 6, titel: 'Gratismonat',
+    absaetze: [
+      'Neue Kunden nutzen Stampit 30 Tage ab Anlage des Kontos kostenlos, mit allen Funktionen.',
+      'Vor dem Ende des Gratismonats erinnert Stampit den Kunden per E-Mail.',
+      'Richtet der Kunde die Zahlung während des Gratismonats ein, wird in der Regel erst nach dessen Ende abgebucht. Ausnahme: Endet der Gratismonat in weniger als 49 Stunden, bucht Stripe sofort ab. Grund: Stripe verlangt für einen Gratiszeitraum mindestens 48 Stunden.',
+      'Kündigt der Kunde während des Gratismonats, entstehen keine Kosten.',
+      'Richtet der Kunde bis zum Ende des Gratismonats keine Zahlung ein, entsteht kein kostenpflichtiger Vertrag. Stampit läuft dann noch 7 Tage weiter. Danach ist gesperrt, was § 11 Abs. 3 nennt, bis die Zahlung eingerichtet ist. Was mit den Daten geschieht, regelt § 12 Abs. 7.',
+      'Den Gratismonat gibt es je Kunde nur einmal.',
+    ],
+  },
+  {
+    nr: 7, titel: 'Preise',
+    absaetze: [
+      'Alle Preise sind Nettopreise zuzüglich der gesetzlichen Umsatzsteuer, derzeit 19 %. Stripe schlägt die 19 % auf jede Rechnung auf.',
+      {
+        text: 'Listenpreise:',
+        tabelle: {
+          kopf: ['Zahlweise', 'Stampit, ein Standort', 'je weitere Filiale', 'Abbuchung'],
+          zeilen: [
+            ['Monatlich', '49 € im Monat', '29 € im Monat', 'jeden Monat im Voraus'],
+            ['Jährlich', '44 € im Monat (528 € im Jahr)', '26 € im Monat (312 € im Jahr)', 'einmal im Jahr im Voraus'],
+            ['2 Jahre', '42 € im Monat (1.008 € für 2 Jahre)', '25 € im Monat (600 € für 2 Jahre)', 'alle 2 Jahre im Voraus'],
+          ],
+        },
+      },
+      'Der Preis hängt nicht von der Zahl der Endkunden oder Karten ab.',
+      'Ab 3 Standorten, den Hauptstandort mitgezählt (also ab 2 weiteren Filialen), und für Ketten gibt es keinen Listenpreis. Stampit macht dann ein eigenes Angebot. Diese Kunden können die Zahlung nicht selbst online einrichten, außer es ist ein Sonderpreis vereinbart (§ 8).',
+      'Die Zahl der weiteren Filialen schaltet Stampit frei. Ändert sie sich während eines laufenden Abrechnungszeitraums, wird der Unterschied anteilig verrechnet und steht auf der nächsten Rechnung.',
+    ],
+  },
+  {
+    nr: 8, titel: 'Sonderpreise, Promo-Codes und Empfehlungen',
+    absaetze: [
+      { fett: 'Sonderpreis:', text: 'Stampit kann mit einem Kunden einen festen Monatspreis vereinbaren. Er gilt dauerhaft, bis Stampit und der Kunde etwas anderes vereinbaren, und deckt alle Standorte ab. Eine Änderung des Sonderpreises gilt ab der nächsten Abbuchung. Für den laufenden Abrechnungszeitraum wird nichts anteilig verrechnet. Bei jährlicher Zahlweise und alle 2 Jahre gilt dieselbe Rabatt-Regel wie beim Listenpreis.' },
+      { fett: 'Sonderpreis 0 €:', text: 'Ist ein Preis von 0 € vereinbart, kann der Kunde keine Zahlung einrichten, denn es gibt nichts zu zahlen. Läuft schon ein Abo, läuft es bei Stripe mit 0 € weiter, bis Stampit oder der Kunde es kündigt.' },
+      { fett: 'Promo-Codes:', text: 'Der Kunde kann auf der Bezahlseite einen Promo-Code eingeben. Höhe, Dauer und Bedingungen des Rabatts ergeben sich aus der jeweiligen Aktion. Ein Code lässt sich nicht bar auszahlen und nicht nachträglich auf schon bezahlte Zeiträume anrechnen.' },
+      { fett: 'Empfehlungen („Laden wirbt Laden“):', text: 'Stampit kann Empfehlungsaktionen anbieten. Ob es eine gibt und was sie bringt, regeln eigene Aktionsbedingungen. Ein Anspruch besteht nur, solange die Aktion läuft und ihre Bedingungen erfüllt sind.' },
+    ],
+  },
+  {
+    nr: 9, titel: 'Preisänderungen',
+    absaetze: [
+      'Stampit kann die Listenpreise für die Zukunft ändern. Stampit kündigt eine Änderung mindestens 6 Wochen vorher per E-Mail an. Sie gilt ab dem ersten Abrechnungszeitraum, der nach Ablauf dieser Frist beginnt.',
+      'Bei einer Preiserhöhung kann der Kunde den Vertrag zu dem Tag kündigen, an dem der neue Preis gilt. Darauf weist Stampit in der Ankündigung hin.',
+      'Für einen schon bezahlten Abrechnungszeitraum (zum Beispiel ein Jahr im Voraus) bleibt der alte Preis.',
+      'Ändert sich der gesetzliche Umsatzsteuersatz, ändert sich der Bruttobetrag entsprechend.',
+    ],
+  },
+  {
+    nr: 10, titel: 'Zahlung per SEPA-Lastschrift',
+    absaetze: [
+      'Der Kunde zahlt per SEPA-Basislastschrift über den Zahlungsdienst Stripe (Sitz in Irland). Die IBAN gibt der Kunde nur bei Stripe ein. Stampit sieht und speichert sie nicht.',
+      'Der Kunde erteilt das SEPA-Lastschriftmandat auf der Bezahlseite von Stripe. Stripe speichert das Mandat.',
+      { fett: 'Fälligkeit:', text: 'Das Entgelt für jeden Abrechnungszeitraum ist zu dessen Beginn im Voraus fällig. Die erste Abbuchung erfolgt nach dem Ende des Gratismonats (Ausnahme § 6 Abs. 3) oder nach dem Ende eines schon bezahlten Zeitraums, sonst sofort.' },
+      { fett: 'Vorabankündigung (Pre-Notification):', text: 'Jede Lastschrift wird mindestens 1 Kalendertag vor dem Fälligkeitstag per E-Mail an die hinterlegte E-Mail-Adresse des Kunden angekündigt. Die Ankündigung schickt der Zahlungsdienst Stripe im Auftrag von Stampit. Der Kunde ist damit einverstanden, dass die Frist für die Vorabankündigung von 14 Tagen auf 1 Kalendertag verkürzt wird.' },
+      'Der Kunde sorgt dafür, dass sein Konto am Fälligkeitstag gedeckt ist. Ändert sich seine Bankverbindung, trägt er die neue IBAN im Kundenportal ein („Zahlung verwalten“ in der App unter „Dein Preis“).',
+      { fett: 'Kosten für Rücklastschriften:', text: 'Schlägt eine Lastschrift fehl oder wird sie zurückgebucht und hat der Kunde das zu vertreten (zum Beispiel fehlende Deckung, falsche IBAN, Rückbuchung ohne Grund), erstattet er Stampit die tatsächlich entstandenen Kosten. Dazu gehören die Gebühren des Zahlungsdienstes und der Banken.' },
+      { fett: 'Rechnungen:', text: 'Zu jeder Abbuchung bekommt der Kunde von Stripe per E-Mail eine Rechnung mit ausgewiesener Umsatzsteuer. In der App unter „Dein Preis“ stehen die letzten 24 Rechnungen als PDF. Der Kunde ist mit Rechnungen in elektronischer Form einverstanden.' },
+    ],
+  },
+  {
+    nr: 11, titel: 'Zahlungsverzug und Sperre',
+    absaetze: [
+      'Schlägt eine Abbuchung fehl, informiert Stampit den Kunden per E-Mail und mit einem Hinweis in der App. Die E-Mail geht beim ersten Fehlschlag raus. Läuft schon eine Frist, kommt bei weiteren Fehlschlägen keine neue E-Mail und die Frist verlängert sich nicht. Holt der Kunde eine Lastschrift bei seiner Bank zurück, schickt Stampit ebenfalls eine E-Mail.',
+      'Danach läuft Stampit noch 7 Tage normal weiter.',
+      {
+        text: 'Ist die Zahlung nach 7 Tagen nicht da, sperrt Stampit in der App:',
+        punkte: [
+          'den Scanner (Stempel, Punkte, Aufladen, Willkommensgeschenk), auch Stempeln per NFC',
+          'alle Nachrichten an Endkunden: Kampagnen, automatische Nachrichten, Geburtstagsgrüße, Automationen, Tagesangebot, Newsletter, Erinnerung an die Google-Bewertung und Mitteilungen an Endkunden, die länger nicht da waren',
+          'das Anlegen neuer API-Schlüssel und das Einrichten von Webhooks',
+        ],
+      },
+      'Auch während der Sperre funktionieren: Anmelden in der App, Dashboard, Kundenliste und das Einlösen von Prämien, damit Endkunden nicht leer ausgehen. Die Wallet-Karten der Endkunden bleiben bestehen. Die Mitteilung in der Nähe des Ladens steckt in der Wallet-Karte selbst und erscheint deshalb weiter. Während der Sperre löscht Stampit keine Daten.',
+      'Die Sperre nach einer fehlgeschlagenen Abbuchung endet von selbst, sobald die offene Rechnung bezahlt ist, zum Beispiel über „Nachzahlen“ im Kundenportal. Bei einer Lastschrift kann es einige Werktage dauern, bis die Zahlung bestätigt ist. Ein neu abgeschlossenes Abo allein hebt die Sperre nicht auf, nur die Zahlung.',
+      { fett: 'Zurückgeholte Lastschrift:', text: 'Holt der Kunde eine Lastschrift zurück, läuft ab dann eine Frist von höchstens 7 Tagen. Eine schon laufende kürzere Frist bleibt. Die Rechnung bleibt bei Stripe als „bezahlt“ stehen, der Kunde kann sie im Kundenportal also nicht neu bezahlen. Die Frist fällt erst mit der nächsten bezahlten Rechnung weg oder wenn Stampit sie von Hand aufhebt. Der bezahlte Zeitraum („bezahlt bis“) wird dabei nicht zurückgesetzt. Will der Kunde die Sperre vermeiden, meldet er sich bei Stampit.' },
+      'Nach einer fehlgeschlagenen Abbuchung versucht Stripe den Einzug einmal erneut. Scheitert auch dieser Versuch, gilt die Rechnung als nicht bezahlt.',
+      'Weitere Rechte von Stampit, etwa Verzugszinsen oder eine Kündigung aus wichtigem Grund (§ 12 Abs. 6), bleiben unberührt.',
+      { fett: 'Sperre aus anderen Gründen:', text: 'Stampit kann das Konto eines Kunden ganz sperren, wenn er die App missbraucht, gegen § 13 verstößt oder gegen Gesetze verstößt, oder wenn eine Behörde oder ein Gericht das verlangt. Dann ist auch das Anmelden nicht mehr möglich. Stampit informiert den Kunden darüber. Die Sperre ist nur so lange zulässig, wie der Grund besteht.' },
+    ],
+  },
+  {
+    nr: 12, titel: 'Laufzeit und Kündigung',
+    absaetze: [
+      'Der Vertrag wird auf unbestimmte Zeit geschlossen. Abgerechnet wird je Abrechnungszeitraum (1, 12 oder 24 Monate). Nach dessen Ende beginnt von selbst der nächste Abrechnungszeitraum gleicher Länge, solange der Kunde nicht kündigt.',
+      'Der Kunde kann jederzeit kündigen. Die Kündigung wirkt zum Ende des laufenden, bezahlten Abrechnungszeitraums. Bei monatlicher Zahlweise ist Stampit damit monatlich kündbar. Bei jährlicher Zahlweise oder alle 2 Jahre läuft der Vertrag bis zum Ende der 12 oder 24 Monate.',
+      'Der Kunde kündigt in der App unter „Dein Preis“ → „Zahlung verwalten“. Das öffnet das Kundenportal von Stripe.',
+      'Bis zum Ende des bezahlten Zeitraums bleibt alles aktiv. Ab dem Folgetag, 0 Uhr (Berliner Zeit), ist gesperrt, was § 11 Abs. 3 nennt. Was mit den Daten geschieht, regelt Abs. 7.',
+      'Bei einer Kündigung zum Ende des Zeitraums erstattet Stampit schon gezahlte Entgelte nicht, auch nicht anteilig.',
+      {
+        text: 'Kündigung durch Stampit:',
+        punkte: [
+          'ordentlich mit einer Frist von 3 Monaten zum Ende eines Abrechnungszeitraums. Kündigt Stampit ordentlich, erstattet Stampit bei Vorauszahlung den nicht genutzten Teil anteilig.',
+          'Das Recht beider Seiten zur Kündigung aus wichtigem Grund bleibt. Ein wichtiger Grund für Stampit ist insbesondere ein Zahlungsverzug von mehr als 2 Monaten oder ein schwerer Verstoß gegen die Pflichten aus § 13.',
+        ],
+      },
+      { fett: 'Daten nach Vertragsende:', text: 'Stampit löscht die Daten des Kunden und seiner Endkunden 30 Tage nach Vertragsende, soweit keine gesetzlichen Aufbewahrungspflichten entgegenstehen. Mit der Löschung werden die Wallet-Karten der Endkunden ungültig. Dasselbe gilt für Kunden, die nach dem Gratismonat keine Zahlung einrichten.' },
+      { fett: 'Herausgabe der Daten:', text: 'Auf Anfrage vor der Löschung stellt Stampit dem Kunden die Daten seiner Endkunden bereit.' },
+    ],
+  },
+  {
+    nr: 13, titel: 'Pflichten des Kunden',
+    absaetze: [
+      { fett: 'Zugänge:', text: 'Der Kunde hält seine Zugangsdaten geheim. Er sichert die Zugänge seines Personals und sperrt sie, wenn Mitarbeitende ausscheiden.' },
+      { fett: 'Inhalte:', text: 'Der Kunde ist für alle Inhalte verantwortlich, die er in Stampit einstellt oder über Stampit versendet: Ladenname, Logo, Bilder, Texte, Prämien, Angebote und Nachrichten. Die Inhalte dürfen nicht gegen geltendes Recht oder Rechte Dritter verstoßen.' },
+      { fett: 'Rechte an Logos und Bildern:', text: 'Der Kunde versichert, dass er an allen hochgeladenen Logos, Bildern und Marken die nötigen Rechte hat. Er räumt Stampit das einfache Recht ein, diese Inhalte für die Dauer des Vertrags zu speichern, zuzuschneiden, auf den Karten anzuzeigen und an die Dienste weiterzugeben, die dafür nötig sind (Apple, Google, Cloudinary). Macht ein Dritter wegen dieser Inhalte Ansprüche gegen Stampit geltend, stellt der Kunde Stampit davon frei.' },
+      {
+        fett: 'Werbung an Endkunden:',
+        text: 'Der Kunde ist dafür verantwortlich, dass seine Nachrichten an Endkunden rechtmäßig sind, insbesondere nach dem Gesetz gegen den unlauteren Wettbewerb (UWG) und der DSGVO. Das gilt für Push-Mitteilungen über die Wallet-Karte, Kampagnen, Tagesangebote, Geburtstagsgrüße, automatische Nachrichten und Newsletter. Wo eine Einwilligung der Endkunden nötig ist, holt der Kunde sie ein.',
+        punkte: [
+          'Den Newsletter per E-Mail verschickt Stampit nur an Endkunden, die eingewilligt und ihre E-Mail-Adresse bestätigt haben.',
+          'Mitteilungen über die Wallet-Karte gehen technisch an alle Endkunden, die die Karte im Wallet haben, unabhängig von einer Werbe-Einwilligung.',
+        ],
+      },
+      { fett: 'Datenschutz:', text: 'Für die Daten seiner Endkunden ist der Kunde Verantwortlicher im Sinne der DSGVO. Er informiert seine Endkunden nach Art. 13 DSGVO und fragt nur Daten ab, die er braucht. Geburtstag und Telefonnummer schaltet er nur ein, wenn er dafür einen Zweck hat.' },
+      { fett: 'Prämien:', text: 'Die Prämien und Angebote auf seinen Karten gewährt der Kunde selbst. Stampit ist nicht Vertragspartner der Endkunden.' },
+      { fett: 'Ladenstandort:', text: 'Der Kunde hinterlegt den Standort seines Ladens richtig. Davon hängen die Standortprüfung beim Scannen und die Mitteilung in der Nähe des Ladens ab.' },
+      { fett: 'E-Mail-Adresse:', text: 'Der Kunde hält seine E-Mail-Adresse aktuell. Vorabankündigungen, Rechnungen und Hinweise zur Zahlung gehen an diese Adresse.' },
+      { fett: 'Missbrauch:', text: 'Der Kunde umgeht keine Schutzmaßnahmen (zum Beispiel die Standortprüfung), greift die Dienste nicht an und fragt sie nicht automatisiert ab, außer über die Schnittstelle (API).' },
+    ],
+  },
+  {
+    nr: 14, titel: 'Datenschutz und Auftragsverarbeitung',
+    absaetze: [
+      'Stampit verarbeitet die Daten der Endkunden im Auftrag des Kunden (Art. 28 DSGVO). Dafür gilt der Vertrag zur Auftragsverarbeitung (AVV), abrufbar unter https://www.stampit-app.de/avv. Er ist Teil jedes Vertrags über Stampit.',
+      'Wie Stampit die Daten des Kunden selbst verarbeitet, steht in der Datenschutzerklärung unter https://www.stampit-app.de/datenschutz.',
+    ],
+  },
+  {
+    nr: 15, titel: 'Haftung',
+    absaetze: [
+      'Stampit haftet unbeschränkt bei Vorsatz und grober Fahrlässigkeit, bei Verletzung von Leben, Körper oder Gesundheit, bei Übernahme einer Garantie und nach dem Produkthaftungsgesetz.',
+      'Bei leichter Fahrlässigkeit haftet Stampit nur, wenn eine wesentliche Vertragspflicht verletzt ist. Wesentlich ist eine Pflicht, deren Erfüllung den Vertrag erst möglich macht und auf die der Kunde regelmäßig vertrauen darf. Die Haftung ist dann auf den vertragstypischen, vorhersehbaren Schaden begrenzt.',
+      'Stampit haftet nicht für Ausfälle oder Änderungen bei Apple, Google, Internet- und Mobilfunkanbietern oder auf den Geräten der Endkunden, soweit Stampit sie nicht zu vertreten hat.',
+      'Diese Regeln gelten auch für die Haftung von Mitarbeitern, Vertretern und Erfüllungsgehilfen von Stampit.',
+      'Ansprüche des Kunden auf Schadensersatz verjähren in einem Jahr ab dem gesetzlichen Verjährungsbeginn, außer in den Fällen von Abs. 1.',
+    ],
+  },
+  {
+    nr: 16, titel: 'Nutzungsrecht an der Software', ohneNummern: true,
+    absaetze: [
+      'Der Kunde erhält für die Dauer des Vertrags das einfache, nicht übertragbare Recht, die App für seinen Laden zu nutzen. Sein Personal darf die App im Rahmen der Zugänge nutzen, die der Kunde einrichtet. Ein Recht auf den Quellcode besteht nicht.',
+    ],
+  },
+  {
+    nr: 17, titel: 'Änderung dieser AGB',
+    absaetze: [
+      'Stampit kann diese AGB für die Zukunft ändern, wenn es dafür einen sachlichen Grund gibt, zum Beispiel neue Gesetze oder neue Funktionen. Stampit schickt die neue Fassung mindestens 6 Wochen vor dem Wirksamwerden per E-Mail.',
+      'Widerspricht der Kunde nicht innerhalb dieser Frist, gilt die neue Fassung. Auf diese Folge weist Stampit in der E-Mail hin. Widerspricht der Kunde, können beide Seiten zum Wirksamwerden der Änderung kündigen.',
+      'Preise und der Kern der Leistung werden nicht auf diesem Weg geändert. Dafür gelten § 9 und § 3 Abs. 7.',
+    ],
+  },
+  {
+    nr: 18, titel: 'Schlussbestimmungen',
+    absaetze: [
+      'Es gilt das Recht der Bundesrepublik Deutschland unter Ausschluss des UN-Kaufrechts.',
+      'Erklärungen zum Vertrag genügen in Textform, eine E-Mail reicht.',
+      'Der Kunde darf nur mit Forderungen aufrechnen, die unbestritten oder rechtskräftig festgestellt sind.',
+      'Ist eine Bestimmung dieser AGB unwirksam, bleiben die übrigen wirksam. An die Stelle der unwirksamen Bestimmung tritt die gesetzliche Regelung.',
+    ],
+  },
+]
+
+/** Der ganze Text als eine Zeichenkette (fuer Tests und Suche). */
+export function agbVolltext(abschnitte = AGB_ABSCHNITTE) {
+  const teile = []
+  for (const a of abschnitte) {
+    teile.push(`§ ${a.nr} ${a.titel}`)
+    for (const x of a.absaetze) {
+      if (typeof x === 'string') { teile.push(x); continue }
+      if (x.fett) teile.push(x.fett)
+      if (x.text) teile.push(x.text)
+      for (const p of x.punkte || []) teile.push(p)
+      if (x.tabelle) {
+        teile.push(x.tabelle.kopf.join(' | '))
+        for (const z of x.tabelle.zeilen) teile.push(z.join(' | '))
+      }
+    }
+  }
+  return teile.join('\n')
+}

@@ -5,6 +5,7 @@ import { languages } from '../i18n'
 import './Layout.css'
 import Logo from './Logo'
 import { supportAusToken, supportBeenden, uhrzeit } from '../lib/supportZugang'
+import AgbDialog from './AgbDialog'
 
 // Strich-Symbole fuer Seitenleiste, untere Leiste und Mehr-Blatt - einmal
 // definiert, damit alle drei gleich aussehen.
@@ -122,6 +123,9 @@ export default function Layout() {
         )}
         <Outlet />
       </main>
+
+      {/* AGB-Zustimmung: nur bei AGB_PFLICHT im Backend, nie im Support-Zugang. */}
+      <AgbDialog support={!!support} />
 
       <nav className="bottom-nav">
         <NavLink to="/scanner" style={bottomNavStyle}>
