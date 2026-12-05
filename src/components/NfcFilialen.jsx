@@ -1,7 +1,8 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import api from '../api'
 import { useTarifGeladen } from '../tarif'
 import NfcSettings from './NfcSettings'
+import { einzelLinkAbschalten, einzelLinkLaden } from '../lib/einzelLink'
 
 /**
  * NFC im Karten-Editor. Tarif Kette: NFC-Karten je Filiale, jede mit eigenem
@@ -35,9 +36,16 @@ function Liste({ cardId, t }) {
   const [fehler, setFehler] = useState('')
   const [laeuft, setLaeuft] = useState(false)
   const [kopiert, setKopiert] = useState(null)
+  // Alter Einzel-Link: true/false/null (null = unbekannt, dann kein Hinweis).
+  const [einzel, setEinzel] = useState(null)
+  const [frage, setFrage] = useState(false)
+  const [einzelLaeuft, setEinzelLaeuft] = useState(false)
+  const [einzelFehler, setEinzelFehler] = useState('')
+  const [einzelFertig, setEinzelFertig] = useState(false)
 
   useEffect(() => {
     let aktuell = true
+    einzelLinkLaden(api, cardId).then(v => { if (aktuell) setEinzel(v) })
     api.get(`/api/shop/cards/${cardId}/nfc-tags`)
         .then(r => { if (aktuell) setTags(Array.isArray(r.data) ? r.data : []) })
         .catch(() => { if (aktuell) { setTags([]); setFehler(t('kette_nfc_ladefehler')) } })
@@ -89,6 +97,20 @@ function Liste({ cardId, t }) {
       setTags(liste => liste.filter(x => x.id !== tag.id))
     } catch (err) {
       setFehler(meldung(err))
+    }
+  }
+
+  async function einzelAbschalten() {
+    if (einzelLaeuft) return
+    setEinzelLaeuft(true); setEinzelFehler('')
+    const r = await einzelLinkAbschalten(api, cardId)
+    setEinzelLaeuft(false)
+    setFrage(false)
+    if (r.aus) {
+      setEinzel(false)
+      setEinzelFertig(true)
+    } else {
+      setEinzelFehler(r.meldung || t('kette_einzel_fehler'))
     }
   }
 
@@ -145,6 +167,66 @@ function Liste({ cardId, t }) {
         </form>
         {fehler && <p style={{ ...s.hint, color: '#b3261e', margin: '8px 0 0' }}>{fehler}</p>}
         <p style={{ ...s.hint, margin: '12px 0 0' }}>{t('nfc_steps')}</p>
+
+        {/* Nur wenn der Server sicher meldet, dass es ihn gibt. */}
+        {einzel === true && (
+            <div style={s.einzel}>
+              <p style={{ ...s.hint, color: '#5f4b00', margin: '0 0 10px' }}>{t('kette_einzel_hinweis')}</p>
+              <button type="button" style={s.gefahr} onClick={() => { setEinzelFehler(''); setFrage(true) }}>
+                {t('kette_einzel_aus')}
+              </button>
+            </div>
+        )}
+        {einzelFertig && <p style={{ ...s.hint, color: '#1b6e3a', margin: '12px 0 0' }}>{t('kette_einzel_fertig')}</p>}
+        {einzelFehler && <p style={{ ...s.hint, color: '#b3261e', margin: '8px 0 0' }}>{einzelFehler}</p>}
+
+        {frage && (
+            <EinzelDialog t={t} laeuft={einzelLaeuft} onJa={einzelAbschalten}
+                          onNein={() => { if (!einzelLaeuft) setFrage(false) }} />
+        )}
+      </div>
+  )
+}
+
+/**
+ * Eigener Bestaetigungsdialog statt window.confirm: der Hinweis, dass
+ * Aufkleber mit dem alten Link danach nicht mehr stempeln, soll gut lesbar
+ * in der Sprache des Ladens dastehen. confirm() setzt je nach Browser den
+ * Seitennamen davor, kennt kein RTL und wird in manchen App-Ansichten
+ * (PWA, eingebettete Browser) gar nicht angezeigt.
+ */
+function EinzelDialog({ t, laeuft, onJa, onNein }) {
+  const abbrechenRef = useRef(null)
+  // onNein ist bei jedem Rendern neu; ueber die Ref bleibt der Tasten-Hoerer
+  // einmal angemeldet und ruft trotzdem die aktuelle Fassung.
+  const neinRef = useRef(onNein)
+  useEffect(() => { neinRef.current = onNein })
+  useEffect(() => {
+    // Fokus auf "Abbrechen": ein versehentliches Enter schaltet nichts ab.
+    abbrechenRef.current?.focus()
+    const taste = e => { if (e.key === 'Escape') neinRef.current() }
+    window.addEventListener('keydown', taste)
+    return () => window.removeEventListener('keydown', taste)
+  }, [])
+
+  return (
+      <div style={s.overlay} onClick={() => onNein()}>
+        <div style={s.dialog} role="alertdialog" aria-modal="true"
+             aria-labelledby="einzel-frage" aria-describedby="einzel-warnung"
+             onClick={e => e.stopPropagation()}>
+          <div id="einzel-frage" style={{ ...s.titel, marginBottom: 8 }}>{t('kette_einzel_frage')}</div>
+          <p id="einzel-warnung" style={{ fontSize: 14, color: '#333', lineHeight: 1.5, margin: '0 0 18px' }}>
+            {t('kette_einzel_warnung')}
+          </p>
+          <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end', flexWrap: 'wrap' }}>
+            <button ref={abbrechenRef} type="button" style={s.zweit} onClick={() => onNein()} disabled={laeuft}>
+              {t('kette_einzel_abbrechen')}
+            </button>
+            <button type="button" style={{ ...s.gefahr, opacity: laeuft ? 0.5 : 1 }} onClick={onJa} disabled={laeuft}>
+              {t('kette_einzel_ja')}
+            </button>
+          </div>
+        </div>
       </div>
   )
 }
@@ -161,4 +243,9 @@ const s = {
   form: { display: 'flex', gap: 8, flexWrap: 'wrap', marginTop: 12, paddingTop: 12, borderTop: '1px solid #f0f0f0' },
   btn: { background: '#3C3489', color: 'white', border: 'none', borderRadius: 8, padding: '8px 14px', fontSize: 13, fontWeight: 600, cursor: 'pointer' },
   klein: { background: '#f3f1fa', color: '#3C3489', border: 'none', borderRadius: 6, padding: '4px 9px', fontSize: 12, fontWeight: 600, cursor: 'pointer' },
+  einzel: { marginTop: 14, padding: 12, borderRadius: 8, background: '#fff8e1', border: '1px solid #f3dd8b' },
+  gefahr: { background: '#b3261e', color: 'white', border: 'none', borderRadius: 8, padding: '8px 14px', fontSize: 13, fontWeight: 600, cursor: 'pointer' },
+  zweit: { background: '#f3f1fa', color: '#3C3489', border: 'none', borderRadius: 8, padding: '8px 14px', fontSize: 13, fontWeight: 600, cursor: 'pointer' },
+  overlay: { position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.45)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 16, zIndex: 1000 },
+  dialog: { background: 'white', borderRadius: 12, padding: 20, maxWidth: 420, width: '100%', boxSizing: 'border-box', boxShadow: '0 8px 30px rgba(0,0,0,0.2)' },
 }
