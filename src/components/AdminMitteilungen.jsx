@@ -106,7 +106,7 @@ export default function AdminMitteilungen({ shops, onAbmelden }) {
         <div style={s.titel}>Mitteilungen an die Läden</div>
         <div style={s.unter}>
           Erscheint als schließbarer Balken oben im Dashboard. Geplante Wartung laut AGB vorher hier ankündigen.
-          Der Text geht genau so raus (eine Sprache), Zeiten in deiner Ortszeit.
+          Der Text geht genau so raus (eine Sprache). Zeiten gelten als deutsche Zeit (Berlin), wie in der Liste.
         </div>
 
         <div style={s.reihe}>
@@ -125,11 +125,11 @@ export default function AdminMitteilungen({ shops, onAbmelden }) {
             </select>
           </label>
           <label style={s.feld}>
-            <span style={s.label}>Sichtbar von (leer = sofort)</span>
+            <span style={s.label}>Sichtbar von, Berlin (leer = sofort)</span>
             <input style={s.input} type="datetime-local" value={von} onChange={e => setVon(e.target.value)} />
           </label>
           <label style={s.feld}>
-            <span style={s.label}>Sichtbar bis</span>
+            <span style={s.label}>Sichtbar bis, Berlin</span>
             <input style={s.input} type="datetime-local" value={bis} onChange={e => setBis(e.target.value)} />
           </label>
         </div>

@@ -46,7 +46,7 @@ export default function MitteilungBalken() {
                 </div>
                 <button type="button" style={s.zu} aria-label={t('mitteilung_schliessen')}
                         title={t('mitteilung_schliessen')}
-                        onClick={() => setZu(schliessen(speicher(), m.id, liste))}>
+                        onClick={() => setZu(schliessen(speicher(), m))}>
                   ×
                 </button>
               </div>

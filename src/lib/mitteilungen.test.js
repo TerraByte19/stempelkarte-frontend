@@ -16,7 +16,7 @@ function speicher(start = {}) {
 test('Antwort absichern: kaputte Eintraege fallen raus, Art nur WARTUNG oder INFO', () => {
   const liste = mitteilungenAusAntwort({
     mitteilungen: [
-      { id: 'LM-1', text: 'Wartung', art: 'WARTUNG' },
+      { id: 'LM-1', text: 'Wartung', art: 'WARTUNG', sichtbarBis: '2026-12-11T10:00:00Z' },
       { id: 'LM-2', text: 'Info', art: 'QUATSCH' },
       { id: 'LM-3', text: '   ' },
       { text: 'ohne id' },
@@ -24,33 +24,50 @@ test('Antwort absichern: kaputte Eintraege fallen raus, Art nur WARTUNG oder INF
     ],
   })
   assert.deepEqual(liste, [
-    { id: 'LM-1', text: 'Wartung', art: 'WARTUNG' },
-    { id: 'LM-2', text: 'Info', art: 'INFO' },
+    { id: 'LM-1', text: 'Wartung', art: 'WARTUNG', sichtbarBis: '2026-12-11T10:00:00Z' },
+    { id: 'LM-2', text: 'Info', art: 'INFO', sichtbarBis: null },
   ])
   assert.deepEqual(mitteilungenAusAntwort(undefined), [])
   assert.deepEqual(mitteilungenAusAntwort({ mitteilungen: 'kaputt' }), [])
 })
 
+const JETZT = new Date('2026-12-05T12:00:00Z')
+
 test('geschlossen bleibt geschlossen - pro Mitteilung', () => {
   const sp = speicher()
-  const liste = [{ id: 'LM-1', text: 'a', art: 'INFO' }, { id: 'LM-2', text: 'b', art: 'WARTUNG' }]
-  const zu = schliessen(sp, 'LM-1', liste)
+  const liste = [
+    { id: 'LM-1', text: 'a', art: 'INFO', sichtbarBis: '2026-12-10T00:00:00Z' },
+    { id: 'LM-2', text: 'b', art: 'WARTUNG', sichtbarBis: '2026-12-10T00:00:00Z' },
+  ]
+  const zu = schliessen(sp, liste[0], JETZT)
   assert.deepEqual(offene(liste, zu).map(m => m.id), ['LM-2'])
   // Nach dem Neuladen aus dem Speicher gelesen:
   assert.deepEqual(offene(liste, geschlosseneLesen(sp)).map(m => m.id), ['LM-2'])
 })
 
-test('abgelaufene IDs fallen beim naechsten Schliessen aus dem Speicher', () => {
-  const sp = speicher({ [GESCHLOSSEN_KEY]: JSON.stringify(['LM-alt', 'LM-1']) })
-  const neu = schliessen(sp, 'LM-2', [{ id: 'LM-1' }, { id: 'LM-2' }])
-  assert.deepEqual(neu, ['LM-1', 'LM-2'])
+test('Aufraeumen: nur Abgelaufenes fliegt raus, nicht die Mitteilungen eines anderen Ladens', () => {
+  // LM-fremd gehoert einem anderen Laden, der vorher an diesem Geraet
+  // eingeloggt war - der Server liefert sie uns nicht, sie laeuft aber noch.
+  const sp = speicher({ [GESCHLOSSEN_KEY]: JSON.stringify({
+    'LM-alt': '2026-12-01T00:00:00Z',
+    'LM-fremd': '2026-12-20T00:00:00Z',
+    'LM-ohne': null,
+  }) })
+  const neu = schliessen(sp, { id: 'LM-2', sichtbarBis: '2026-12-09T00:00:00Z' }, JETZT)
+  assert.deepEqual(neu, {
+    'LM-fremd': '2026-12-20T00:00:00Z',
+    'LM-ohne': null,
+    'LM-2': '2026-12-09T00:00:00Z',
+  })
+  assert.deepEqual(geschlosseneLesen(sp), neu)
 })
 
 test('kaputter oder fehlender Speicher = nichts geschlossen, kein Absturz', () => {
-  assert.deepEqual(geschlosseneLesen(speicher({ [GESCHLOSSEN_KEY]: '{kaputt' })), [])
-  assert.deepEqual(geschlosseneLesen(null), [])
+  assert.deepEqual(geschlosseneLesen(speicher({ [GESCHLOSSEN_KEY]: '{kaputt' })), {})
+  assert.deepEqual(geschlosseneLesen(speicher({ [GESCHLOSSEN_KEY]: '["LM-1"]' })), {})
+  assert.deepEqual(geschlosseneLesen(null), {})
   const voll = { getItem: () => null, setItem: () => { throw new Error('QuotaExceeded') } }
-  assert.deepEqual(schliessen(voll, 'LM-1', [{ id: 'LM-1' }]), ['LM-1'])
+  assert.deepEqual(schliessen(voll, { id: 'LM-1', sichtbarBis: null }, JETZT), { 'LM-1': null })
 })
 
 test('der Balken setzt den Text nie als HTML (XSS)', () => {
@@ -64,12 +81,20 @@ test('der Balken setzt den Text nie als HTML (XSS)', () => {
   assert.ok(!admin.includes('dangerouslySetInnerHTML'), 'AdminMitteilungen nutzt dangerouslySetInnerHTML')
 })
 
-test('Admin: datetime-local wird ISO, leer bleibt leer', () => {
+test('Admin: datetime-local gilt als Berliner Zeit, Sommer wie Winter', () => {
   assert.equal(alsInstant(''), null)
   assert.equal(alsInstant('kaputt'), null)
-  const iso = alsInstant('2026-12-10T22:00')
-  assert.equal(new Date(iso).getTime(), new Date('2026-12-10T22:00').getTime())
-  assert.ok(iso.endsWith('Z'))
+  assert.equal(alsInstant('2026-13-01T10:00'), null)
+  assert.equal(alsInstant('2026-02-30T10:00'), null)
+  // Winter: Berlin = UTC+1
+  assert.equal(alsInstant('2026-12-10T22:00'), '2026-12-10T21:00:00.000Z')
+  // Sommer: Berlin = UTC+2
+  assert.equal(alsInstant('2026-07-10T22:00'), '2026-07-10T20:00:00.000Z')
+  // Tag der Umstellung (29.03.2026, 2 Uhr -> 3 Uhr): kurz davor und danach.
+  assert.equal(alsInstant('2026-03-29T01:30'), '2026-03-29T00:30:00.000Z')
+  assert.equal(alsInstant('2026-03-29T03:30'), '2026-03-29T01:30:00.000Z')
+  // Zurueck am 25.10.2026
+  assert.equal(alsInstant('2026-10-25T04:00'), '2026-10-25T03:00:00.000Z')
 })
 
 test('Admin: Status geplant, aktiv, vorbei', () => {
