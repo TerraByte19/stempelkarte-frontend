@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react'
 import api from '../api'
 import { useLang } from '../LangContext'
-import { geschlosseneLesen, mitteilungenAusAntwort, offene, schliessen } from '../lib/mitteilungen'
+import { MITTEILUNGEN_LADEN, geschlosseneLesen, mitteilungenAusAntwort, offene, schliessen } from '../lib/mitteilungen'
+import { STILL_BEI_FEHLER } from '../lib/apiFehler'
 
 function speicher() {
   try { return window.localStorage } catch { return null }
@@ -17,18 +18,23 @@ function speicher() {
  * mitteilungen.test.js haelt das fest.
  *
  * Fehler (aelteres Backend ohne Endpunkt, Netz) zeigen nichts an: ein
- * fehlender Hinweis ist besser als ein roter Fehlerkasten ganz oben.
+ * fehlender Hinweis ist besser als ein roter Fehlerkasten ganz oben. Auch
+ * ein 403 loggt hier NICHT aus (STILL_BEI_FEHLER) - der Balken ist
+ * Nebensache, ueber das Login entscheiden die Anfragen der Seite.
+ *
+ * pfad: Laden-Dashboard /api/shop/mitteilungen (Standard), Filial-Layout
+ * /api/filiale/mitteilungen. Beide liefern dasselbe fuer denselben Laden.
  */
-export default function MitteilungBalken() {
+export default function MitteilungBalken({ pfad = MITTEILUNGEN_LADEN }) {
   const { t } = useLang()
   const [liste, setListe] = useState([])
   const [zu, setZu] = useState(() => geschlosseneLesen(speicher()))
 
   useEffect(() => {
-    api.get('/api/shop/mitteilungen')
+    api.get(pfad, STILL_BEI_FEHLER)
         .then(r => setListe(mitteilungenAusAntwort(r.data)))
         .catch(() => setListe([]))
-  }, [])
+  }, [pfad])
 
   const sichtbar = offene(liste, zu)
   if (sichtbar.length === 0) return null

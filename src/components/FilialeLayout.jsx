@@ -4,6 +4,8 @@ import { languages } from '../i18n'
 import './Layout.css'
 import Logo from './Logo'
 import { FILIALE_SEITEN } from '../lib/rolle'
+import MitteilungBalken from './MitteilungBalken'
+import { MITTEILUNGEN_FILIALE } from '../lib/mitteilungen'
 
 /**
  * Rahmen fuer das Unterkonto einer Filiale (Tarif Kette): eigenes, kurzes
@@ -92,6 +94,8 @@ export default function FilialeLayout() {
               </button>
             </div>
           </div>
+          {/* Wartung/Info von Stampit - dieselben wie im Dashboard des Inhabers. */}
+          <MitteilungBalken pfad={MITTEILUNGEN_FILIALE} />
           <Outlet />
         </main>
 

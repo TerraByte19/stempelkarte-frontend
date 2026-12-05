@@ -1,10 +1,15 @@
 // Mitteilungen von Stampit an den Laden (Wartung, Info), als Balken oben im
-// Dashboard. Backend: GET /api/shop/mitteilungen, angelegt im Admin-Panel.
+// Dashboard und im Filial-Layout. Backend: GET /api/shop/mitteilungen bzw.
+// /api/filiale/mitteilungen (gleiche Liste fuer den Laden des Logins),
+// angelegt im Admin-Panel.
 //
 // Weggeklickt bleibt weggeklickt - gemerkt pro Mitteilung im localStorage
 // dieses Geraets. Reine Logik ohne React, damit node --test sie prueft.
 
 export const GESCHLOSSEN_KEY = 'sk_mitteilungen_zu'
+
+export const MITTEILUNGEN_LADEN = '/api/shop/mitteilungen'
+export const MITTEILUNGEN_FILIALE = '/api/filiale/mitteilungen'
 
 /** Antwort absichern: nur Eintraege mit id und Text, Art WARTUNG oder INFO. */
 export function mitteilungenAusAntwort(daten) {

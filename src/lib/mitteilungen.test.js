@@ -1,7 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
-import { GESCHLOSSEN_KEY, alsInstant, geschlosseneLesen, mitteilungenAusAntwort, offene, schliessen, zeitraumStatus } from './mitteilungen.js'
+import { GESCHLOSSEN_KEY, MITTEILUNGEN_FILIALE, MITTEILUNGEN_LADEN, alsInstant, geschlosseneLesen, mitteilungenAusAntwort, offene, schliessen, zeitraumStatus } from './mitteilungen.js'
 
 /** localStorage-Ersatz fuer node. */
 function speicher(start = {}) {
@@ -79,6 +79,21 @@ test('der Balken setzt den Text nie als HTML (XSS)', () => {
   assert.ok(quelle.includes('{m.text}'), 'Text wird nicht als React-Kind gesetzt')
   const admin = readFileSync(new URL('../components/AdminMitteilungen.jsx', import.meta.url), 'utf8')
   assert.ok(!admin.includes('dangerouslySetInnerHTML'), 'AdminMitteilungen nutzt dangerouslySetInnerHTML')
+})
+
+test('Filial-Layout zeigt den Balken mit dem Filial-Endpunkt', () => {
+  assert.equal(MITTEILUNGEN_LADEN, '/api/shop/mitteilungen')
+  assert.equal(MITTEILUNGEN_FILIALE, '/api/filiale/mitteilungen')
+  const layout = readFileSync(new URL('../components/FilialeLayout.jsx', import.meta.url), 'utf8')
+  assert.ok(layout.includes('<MitteilungBalken pfad={MITTEILUNGEN_FILIALE} />'), 'FilialeLayout ohne Balken')
+  // Das Unterkonto kommt an /api/shop nicht heran: der Standard-Pfad wuerde nur 403 liefern.
+  assert.ok(!layout.includes('<MitteilungBalken />'), 'FilialeLayout ruft den Laden-Endpunkt')
+})
+
+test('der Balken loggt bei Fehlern nicht aus', () => {
+  const quelle = readFileSync(new URL('../components/MitteilungBalken.jsx', import.meta.url), 'utf8')
+  assert.ok(quelle.includes('api.get(pfad, STILL_BEI_FEHLER)'), 'Balken-Anfrage ist nicht still')
+  assert.ok(quelle.includes('.catch('), 'Balken faengt Fehler nicht ab')
 })
 
 test('Admin: datetime-local gilt als Berliner Zeit, Sommer wie Winter', () => {
