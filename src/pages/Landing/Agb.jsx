@@ -1,8 +1,8 @@
 import { Fragment, useEffect } from 'react'
 import RechtSeite from './RechtSeite'
 import { BETREIBER } from './rechtliches'
-import { AGB_ABSCHNITTE, AGB_FASSUNG } from '../../legal/agb.de'
-import { agbInKraft, agbSprachHinweis } from '../../lib/agb'
+import { AGB_ABSCHNITTE, AGB_ENTWURF_STAND, AGB_FASSUNG } from '../../legal/agb.de'
+import { agbFassungsAnzeige, agbInKraft, agbSprachHinweis } from '../../lib/agb'
 import useAgbOeffentlich from '../../hooks/useAgbOeffentlich'
 import { useLang } from '../../LangContext'
 
@@ -13,8 +13,19 @@ import { useLang } from '../../LangContext'
  */
 export default function Agb() {
   const { lang } = useLang()
-  const inKraft = agbInKraft(useAgbOeffentlich())
+  const oeffentlich = useAgbOeffentlich()
+  const inKraft = agbInKraft(oeffentlich)
   const sprachHinweis = agbSprachHinweis(lang)
+  const fassung = agbFassungsAnzeige(oeffentlich, AGB_FASSUNG, AGB_ENTWURF_STAND)
+
+  // Text in agb.de.js und AGB_VERSION im Backend passen nicht zusammen:
+  // die Laeden stimmen dann womoeglich einem anderen Text zu.
+  useEffect(() => {
+    if (fassung.abweichung) {
+      console.warn(`AGB: AGB_VERSION im Backend (${oeffentlich?.version}) passt nicht zu AGB_FASSUNG `
+        + `in src/legal/agb.de.js (${AGB_FASSUNG}).`)
+    }
+  }, [fassung.abweichung, oeffentlich?.version])
 
   // Entwurf nicht in Suchmaschinen: noindex, bis die AGB in Kraft sind.
   useEffect(() => {
@@ -49,7 +60,7 @@ export default function Agb() {
         <button type="button" className="lp-btn lp-btn--ghost" onClick={() => window.print()}>Drucken oder als PDF speichern</button>
       </div>
 
-      <p className="lp-recht-meta">Fassung: {AGB_FASSUNG}</p>
+      <p className="lp-recht-meta">{fassung.text}</p>
 
       {AGB_ABSCHNITTE.map(a => (
         <Fragment key={a.nr}>

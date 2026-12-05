@@ -2,6 +2,26 @@ import { useEffect, useRef, useState } from 'react'
 import api from '../api'
 import { useLang } from '../LangContext'
 import { agbDialogNoetig, agbFehlertext, agbNeueFassung } from '../lib/agb'
+import { STILL_BEI_FEHLER } from '../lib/apiFehler'
+
+/**
+ * Alles ausser dem Dialog wird inert: nicht fokussierbar, nicht klickbar,
+ * fuer Screenreader weg. Von der Dialog-Flaeche aus nach oben bis <body>
+ * bekommt jedes Geschwister-Element inert. Gibt die Aufhebung zurueck.
+ */
+function hintergrundSperren(el) {
+  const gesetzt = []
+  for (let knoten = el; knoten && knoten.parentElement; knoten = knoten.parentElement) {
+    for (const geschwister of knoten.parentElement.children) {
+      if (geschwister === knoten || geschwister.hasAttribute('inert')) continue
+      if (geschwister.tagName === 'SCRIPT' || geschwister.tagName === 'STYLE') continue
+      geschwister.setAttribute('inert', '')
+      gesetzt.push(geschwister)
+    }
+    if (knoten.parentElement === document.body) break
+  }
+  return () => gesetzt.forEach(g => g.removeAttribute('inert'))
+}
 
 /**
  * AGB-Zustimmung nach dem Login (nur Inhaber, nur im Layout des Inhabers).
@@ -22,10 +42,14 @@ export default function AgbDialog({ support = false }) {
   const [fertig, setFertig] = useState(false)
   const hakenRef = useRef(null)
 
+  const flaecheRef = useRef(null)
+
   useEffect(() => {
     if (support) return
     let aktiv = true
-    api.get('/api/shop/me')
+    // STILL_BEI_FEHLER: der Dialog ist eine Nebensache. Ein Fehler hier
+    // (Netz, aelteres Backend) darf den Inhaber nicht ausloggen.
+    api.get('/api/shop/me', STILL_BEI_FEHLER)
       .then(r => { if (aktiv) setMe(r.data) })
       .catch(() => {})   // ohne Antwort kein Dialog - nichts blockieren
     return () => { aktiv = false }
@@ -36,10 +60,15 @@ export default function AgbDialog({ support = false }) {
   useEffect(() => {
     if (!offen) return
     hakenRef.current?.focus()
-    // Hintergrund nicht scrollen, solange der Dialog steht.
+    // Hintergrund nicht scrollen und nicht per Tastatur erreichbar (inert),
+    // solange der Dialog steht: der Fokus bleibt im Dialog.
     const alt = document.body.style.overflow
     document.body.style.overflow = 'hidden'
-    return () => { document.body.style.overflow = alt }
+    const freigeben = hintergrundSperren(flaecheRef.current)
+    return () => {
+      document.body.style.overflow = alt
+      freigeben()
+    }
   }, [offen])
 
   if (!offen) return null
@@ -49,13 +78,13 @@ export default function AgbDialog({ support = false }) {
     setSendet(true)
     setFehler('')
     try {
-      await api.post('/api/shop/agb', { version: me.agb.version })
+      await api.post('/api/shop/agb', { version: me.agb.version }, STILL_BEI_FEHLER)
       setFertig(true)
     } catch (err) {
       setFehler(agbFehlertext(err, t('agb_dialog_fehler')))
       // Fassung inzwischen geaendert (409): neu laden, dann zeigt der Dialog die neue.
       if (err?.response?.status === 409) {
-        api.get('/api/shop/me').then(r => { setMe(r.data); setHaken(false) }).catch(() => {})
+        api.get('/api/shop/me', STILL_BEI_FEHLER).then(r => { setMe(r.data); setHaken(false) }).catch(() => {})
       }
     } finally {
       setSendet(false)
@@ -63,11 +92,11 @@ export default function AgbDialog({ support = false }) {
   }
 
   return (
-    <div style={s.overlay} role="dialog" aria-modal="true" aria-labelledby="agb-titel"
-         onKeyDown={e => { if (e.key === 'Escape') e.preventDefault() }}>
+    <div ref={flaecheRef} style={s.overlay} role="dialog" aria-modal="true"
+         aria-labelledby="agb-titel" aria-describedby="agb-text">
       <div style={s.karte}>
         <h2 id="agb-titel" style={s.titel}>{t('agb_dialog_titel')}</h2>
-        <p style={s.text}>{t(agbNeueFassung(me) ? 'agb_dialog_text_neu' : 'agb_dialog_text')}</p>
+        <p id="agb-text" style={s.text}>{t(agbNeueFassung(me) ? 'agb_dialog_text_neu' : 'agb_dialog_text')}</p>
         <p style={s.text}>
           <a href="/agb" target="_blank" rel="noopener" style={s.link}>{t('agb_dialog_link')}</a>
         </p>
@@ -91,10 +120,12 @@ const s = {
     position: 'fixed', inset: 0, zIndex: 5000,
     background: 'rgba(10,12,14,0.6)', backdropFilter: 'blur(2px)',
     display: 'grid', placeItems: 'center', padding: 16,
+    overflowY: 'auto',   // kleines Handy, grosse Schrift: trotzdem bis "Weiter" scrollen
   },
   karte: {
     background: 'white', color: '#1a1a1a', borderRadius: 16,
     padding: '22px 22px 20px', width: 440, maxWidth: '94vw',
+    maxHeight: 'calc(100dvh - 32px)', overflowY: 'auto', boxSizing: 'border-box',
     boxShadow: '0 24px 70px rgba(0,0,0,0.35)',
   },
   titel: { fontSize: 20, fontWeight: 700, margin: '0 0 10px' },

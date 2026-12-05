@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { AGB_ABSCHNITTE, AGB_FASSUNG, agbVolltext } from './agb.de.js'
+import { AGB_ABSCHNITTE, AGB_ENTWURF_STAND, AGB_FASSUNG, agbVolltext } from './agb.de.js'
 
 /**
  * Der AGB-Text auf /agb kommt aus dem Entwurf im Vault. Dort stehen
@@ -66,6 +66,9 @@ test('keine Geviertstriche (Hausregel)', () => {
   assert.doesNotMatch(text, /—/)
 })
 
-test('Fassung ist gesetzt', () => {
-  assert.ok(typeof AGB_FASSUNG === 'string' && AGB_FASSUNG.trim())
+test('Fassung: Kennung passt in die Backend-Spalte, Entwurfs-Stand ist gesetzt', () => {
+  // null = Entwurf. Sonst dieselbe Kennung wie AGB_VERSION (max. 40 Zeichen).
+  assert.ok(AGB_FASSUNG === null || (typeof AGB_FASSUNG === 'string'
+    && AGB_FASSUNG.trim() === AGB_FASSUNG && AGB_FASSUNG.length > 0 && AGB_FASSUNG.length <= 40))
+  assert.ok(typeof AGB_ENTWURF_STAND === 'string' && AGB_ENTWURF_STAND.includes('Entwurf'))
 })

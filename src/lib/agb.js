@@ -32,6 +32,19 @@ export function agbInKraft(oeffentlich) {
 }
 
 /**
+ * Zeile "Fassung" auf /agb.
+ * - nicht in Kraft: der Entwurfs-Stand (nie eine Kennung).
+ * - in Kraft: die Kennung vom Backend (AGB_VERSION), denn ihr hat der Laden
+ *   zugestimmt. abweichung = sie passt nicht zu AGB_FASSUNG in der Textdatei,
+ *   d. h. Text und Backend-Kennung laufen auseinander.
+ */
+export function agbFassungsAnzeige(oeffentlich, fassungImText, entwurfStand) {
+  if (!agbInKraft(oeffentlich)) return { text: entwurfStand, abweichung: false }
+  const version = oeffentlich.version || ''
+  return { text: `Fassung ${version}`, abweichung: version !== fassungImText }
+}
+
+/**
  * Hinweis auf der Seite /agb bei anderer Oberflaechen-Sprache. Die AGB
  * selbst gibt es nur auf Deutsch. null bei Deutsch.
  */

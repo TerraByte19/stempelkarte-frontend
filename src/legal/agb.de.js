@@ -5,16 +5,24 @@
  * Grundlage: Entwurf im Vault (Projects/Stampit/AGB-Entwurf.md, Stand
  * 04.12.2026), OHNE interne Notizen, Entscheidungsvermerke und offene
  * Fragen. Noch NICHT vom Anwalt geprueft. Kommt die gepruefte Fassung, hier
- * den Text ersetzen, AGB_FASSUNG anpassen und im Backend AGB_VERSION auf
- * denselben Wert setzen (dann muessen alle Laeden neu zustimmen).
+ * den Text ersetzen, AGB_FASSUNG auf eine Kennung setzen (z. B.
+ * '2027-01-15') und im Backend AGB_VERSION auf GENAU denselben Wert (dann
+ * muessen alle Laeden neu zustimmen). Weichen beide ab, warnt /agb in der
+ * Browser-Konsole.
  *
  * Aufbau, damit node --test den Text pruefen kann (agb.test.js):
  * - Abschnitt: { nr, titel, absaetze, liste? }  liste = Aufzaehlung statt Nummern
  * - Absatz: Text, oder { fett?, text, punkte?, tabelle? }
  */
 
-/** Anzeige "Fassung" auf der Seite. Soll zu AGB_VERSION im Backend passen. */
-export const AGB_FASSUNG = 'Entwurf Dezember 2026'
+/**
+ * Kennung der Fassung, die in dieser Datei steht. Muss AGB_VERSION im
+ * Backend entsprechen. null = noch keine gepruefte Fassung (Entwurf).
+ */
+export const AGB_FASSUNG = null
+
+/** Anzeige, solange die AGB nicht in Kraft sind (Schalter aus). */
+export const AGB_ENTWURF_STAND = 'Entwurf, Stand Dezember 2026'
 
 export const AGB_ABSCHNITTE = [
   {

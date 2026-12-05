@@ -2,8 +2,20 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import {
   agbDialogNoetig, agbNeueFassung, agbInKraft, agbSprachHinweis, agbFehlertext,
-  ladeAgbOeffentlich, agbZwischenspeicherLeeren,
+  ladeAgbOeffentlich, agbZwischenspeicherLeeren, agbFassungsAnzeige,
 } from './agb.js'
+
+test('Fassungs-Zeile: Entwurf ohne Kennung, in Kraft mit Backend-Kennung', () => {
+  const ENTWURF = 'Entwurf, Stand Dezember 2026'
+  assert.deepEqual(agbFassungsAnzeige(null, null, ENTWURF), { text: ENTWURF, abweichung: false })
+  assert.deepEqual(agbFassungsAnzeige({ inKraft: false }, '2027-01', ENTWURF), { text: ENTWURF, abweichung: false })
+  // Schalter an: nie "Entwurf", sondern die Kennung, der der Laden zustimmt.
+  assert.deepEqual(agbFassungsAnzeige({ inKraft: true, version: '2027-01' }, '2027-01', ENTWURF),
+    { text: 'Fassung 2027-01', abweichung: false })
+  // Text-Datei und Backend laufen auseinander -> Warnung.
+  assert.equal(agbFassungsAnzeige({ inKraft: true, version: '2027-07' }, '2027-01', ENTWURF).abweichung, true)
+  assert.equal(agbFassungsAnzeige({ inKraft: true, version: '2027-01' }, null, ENTWURF).abweichung, true)
+})
 
 const me = agb => ({ id: 'SHOP-1', agb })
 
