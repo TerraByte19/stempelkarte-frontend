@@ -1,7 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import {
-  passwortFehler, fehlerSchluessel, assistentZeigen, linkFuehrtZumLogin, linkToken, anmeldungAktiv,
+  passwortFehler, fehlerSchluessel, fehlerWerte, deckelAb, assistentZeigen, linkFuehrtZumLogin, linkToken, anmeldungAktiv,
   startSchritt, vorlageFuer, checkliste, farbeOk, SCHRITTE, BRANCHEN,
 } from './anmeldung.js'
 
@@ -37,6 +37,43 @@ test('Fehler des Backends werden zu Texten', () => {
   assert.equal(fehlerSchluessel(new Error('Netz')), 'anm_err_allg')
   assert.ok(linkFuehrtZumLogin('anm_link_konto'))
   assert.ok(!linkFuehrtZumLogin('anm_link_abgelaufen'))
+})
+
+/**
+ * MAIL_DECKEL (5 Links an dieselbe Adresse) kam bisher als "warte ein paar
+ * Minuten" an - stimmte nicht, es geht erst wieder, wenn der letzte Link
+ * abgelaufen ist. Die Uhrzeit steht nur im Text des Backends. 503 heisst:
+ * Tageskontingent der Anmelde-Mails voll.
+ */
+test('MAIL_DECKEL mit Uhrzeit, 503 als volles Tageskontingent', () => {
+  const deckel = (error, extra = {}) => ({
+    response: { status: 429, data: { fehler: 'MAIL_DECKEL', error, ...extra } },
+  })
+  const text = 'Für diese E-Mail haben wir schon 5 Links verschickt. Nimm bitte den Link aus der neuesten Mail. '
+    + 'Ab 08.12. um 14:30 Uhr kannst du dich hier neu anmelden. Kommt keine Mail an? Schreib uns an info@stampit-app.de.'
+  assert.equal(fehlerSchluessel(deckel(text)), 'anm_err_deckel_ab')
+  assert.deepEqual(fehlerWerte(deckel(text)), { ab: '08.12., 14:30' })
+  // Eigenes Feld hat Vorrang (falls das Backend es spaeter schickt).
+  assert.equal(deckelAb(deckel(text, { ab: '09.12., 08:00' })), '09.12., 08:00')
+  // Ohne erkennbare Zeit: Text ohne Uhrzeit, keine Platzhalter.
+  assert.equal(fehlerSchluessel(deckel('Zu viele Links.')), 'anm_err_deckel')
+  assert.equal(fehlerWerte(deckel('Zu viele Links.')), undefined)
+  // Andere Fehler bekommen keine Werte, normales 429 bleibt "zu oft".
+  const e = (status, fehler) => ({ response: { status, data: fehler ? { fehler } : {} } })
+  assert.equal(fehlerWerte(e(429, 'ZU_OFT')), undefined)
+  assert.equal(fehlerSchluessel(e(429, 'ZU_OFT')), 'anm_err_oft')
+  assert.equal(fehlerSchluessel(e(503, 'MAIL')), 'anm_err_mail')
+  assert.equal(fehlerSchluessel(e(503)), 'anm_err_mail')
+})
+
+test('Texte zu MAIL_DECKEL und 503 in allen vier Sprachen, mit Kontaktadresse', async () => {
+  const { anmeldung } = await import('../i18n.anmeldung.js')
+  for (const sprache of ['de', 'en', 'tr', 'ar']) {
+    for (const k of ['anm_err_deckel', 'anm_err_deckel_ab', 'anm_err_mail']) {
+      assert.ok(anmeldung[sprache][k]?.includes('info@stampit-app.de'), `${sprache}.${k}`)
+    }
+    assert.ok(anmeldung[sprache].anm_err_deckel_ab.includes('{ab}'), `${sprache}: {ab} fehlt`)
+  }
 })
 
 test('Token aus dem Link lesen', () => {

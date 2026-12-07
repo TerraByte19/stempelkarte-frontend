@@ -31,7 +31,9 @@ export const anmeldung = {
     anm_err_email: 'Bitte gib eine gültige E-Mail-Adresse ein.',
     anm_err_pw: 'Das Passwort muss mindestens 8 Zeichen haben (höchstens 72).',
     anm_err_oft: 'Zu viele Versuche. Bitte warte ein paar Minuten.',
-    anm_err_mail: 'Gerade können wir keine Mail verschicken. Bitte versuch es später noch einmal.',
+    anm_err_mail: 'Gerade gibt es zu viele Anmeldungen. Bitte versuch es später noch einmal oder schreib uns an info@stampit-app.de.',
+    anm_err_deckel: 'An diese E-Mail haben wir schon mehrere Links geschickt. Nimm bitte den Link aus der neuesten Mail. Kommt keine Mail an? Schreib uns an info@stampit-app.de.',
+    anm_err_deckel_ab: 'An diese E-Mail haben wir schon mehrere Links geschickt. Nimm bitte den Link aus der neuesten Mail. Ab {ab} Uhr kannst du dich hier neu anmelden. Kommt keine Mail an? Schreib uns an info@stampit-app.de.',
     anm_err_aus: 'Die Anmeldung ist gerade nicht möglich. Schreib uns gern über das Kontaktformular.',
     anm_err_allg: 'Das hat nicht geklappt. Bitte versuch es noch einmal.',
 
@@ -126,7 +128,9 @@ export const anmeldung = {
     anm_err_email: 'Please enter a valid email address.',
     anm_err_pw: 'The password must have at least 8 characters (at most 72).',
     anm_err_oft: 'Too many attempts. Please wait a few minutes.',
-    anm_err_mail: 'We cannot send emails right now. Please try again later.',
+    anm_err_mail: 'Too many sign-ups right now. Please try again later or email us at info@stampit-app.de.',
+    anm_err_deckel: 'We have already sent several links to this email. Please use the link from the latest email. No email arriving? Write to us at info@stampit-app.de.',
+    anm_err_deckel_ab: 'We have already sent several links to this email. Please use the link from the latest email. From {ab} you can sign up here again. No email arriving? Write to us at info@stampit-app.de.',
     anm_err_aus: 'Signing up is not possible right now. Feel free to write to us via the contact form.',
     anm_err_allg: 'That did not work. Please try again.',
 
@@ -221,7 +225,9 @@ export const anmeldung = {
     anm_err_email: 'يرجى إدخال بريد إلكتروني صحيح.',
     anm_err_pw: 'يجب أن تتكون كلمة المرور من 8 أحرف على الأقل (72 كحد أقصى).',
     anm_err_oft: 'محاولات كثيرة. يرجى الانتظار بضع دقائق.',
-    anm_err_mail: 'لا يمكننا إرسال رسائل الآن. يرجى المحاولة لاحقًا.',
+    anm_err_mail: 'هناك الكثير من التسجيلات الآن. يرجى المحاولة لاحقًا أو مراسلتنا على info@stampit-app.de.',
+    anm_err_deckel: 'أرسلنا بالفعل عدة روابط إلى هذا البريد الإلكتروني. يرجى استخدام الرابط من أحدث رسالة. لم تصلك رسالة؟ راسلنا على info@stampit-app.de.',
+    anm_err_deckel_ab: 'أرسلنا بالفعل عدة روابط إلى هذا البريد الإلكتروني. يرجى استخدام الرابط من أحدث رسالة. يمكنك التسجيل هنا من جديد ابتداءً من {ab}. لم تصلك رسالة؟ راسلنا على info@stampit-app.de.',
     anm_err_aus: 'التسجيل غير ممكن حاليًا. يمكنك مراسلتنا عبر نموذج التواصل.',
     anm_err_allg: 'لم ينجح ذلك. يرجى المحاولة مرة أخرى.',
 
@@ -316,7 +322,9 @@ export const anmeldung = {
     anm_err_email: 'Lütfen geçerli bir e-posta adresi gir.',
     anm_err_pw: 'Şifre en az 8 karakter olmalı (en fazla 72).',
     anm_err_oft: 'Çok fazla deneme. Lütfen birkaç dakika bekle.',
-    anm_err_mail: 'Şu anda e-posta gönderemiyoruz. Lütfen daha sonra tekrar dene.',
+    anm_err_mail: 'Şu anda çok fazla kayıt var. Lütfen daha sonra tekrar dene veya bize info@stampit-app.de adresinden yaz.',
+    anm_err_deckel: 'Bu e-postaya zaten birkaç bağlantı gönderdik. Lütfen en son e-postadaki bağlantıyı kullan. E-posta gelmiyor mu? Bize info@stampit-app.de adresinden yaz.',
+    anm_err_deckel_ab: 'Bu e-postaya zaten birkaç bağlantı gönderdik. Lütfen en son e-postadaki bağlantıyı kullan. {ab} itibarıyla burada yeniden kaydolabilirsin. E-posta gelmiyor mu? Bize info@stampit-app.de adresinden yaz.',
     anm_err_aus: 'Kayıt şu anda mümkün değil. İletişim formundan bize yazabilirsin.',
     anm_err_allg: 'Olmadı. Lütfen tekrar dene.',
 

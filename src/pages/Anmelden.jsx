@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom'
 import { useLang } from '../LangContext'
 import api from '../api'
 import { LogoZeichen, MARKE } from '../components/Logo'
-import { fehlerSchluessel } from '../lib/anmeldung'
+import { fehlerSchluessel, fehlerWerte } from '../lib/anmeldung'
 import { s } from './anmeldungStil'
 
 /**
@@ -23,6 +23,8 @@ export default function Anmelden() {
   const [website, setWebsite] = useState('')
   const [laeuft, setLaeuft] = useState(false)
   const [fehler, setFehler] = useState('')
+  // Platzhalter zur Meldung (Uhrzeit bei MAIL_DECKEL), gilt fuer fehler und erneutStand.
+  const [fehlerVars, setFehlerVars] = useState(undefined)
   const [gesendetAn, setGesendetAn] = useState(null)
   const [erneutStand, setErneutStand] = useState(null) // null | 'laeuft' | 'ok' | Fehlerschluessel
 
@@ -35,6 +37,7 @@ export default function Anmelden() {
       setGesendetAn(email.trim())
     } catch (err) {
       setFehler(fehlerSchluessel(err))
+      setFehlerVars(fehlerWerte(err))
     } finally {
       setLaeuft(false)
     }
@@ -47,6 +50,7 @@ export default function Anmelden() {
       setErneutStand('ok')
     } catch (err) {
       setErneutStand(fehlerSchluessel(err))
+      setFehlerVars(fehlerWerte(err))
     }
   }
 
@@ -61,7 +65,7 @@ export default function Anmelden() {
                 <p style={s.leise}>{t('anm_post_spam')}</p>
                 {erneutStand === 'ok' && <div style={s.ok} role="status">{t('anm_erneut_ok')}</div>}
                 {erneutStand && erneutStand !== 'ok' && erneutStand !== 'laeuft' && (
-                    <div style={s.error} role="alert">{t(erneutStand)}</div>
+                    <div style={s.error} role="alert">{t(erneutStand, fehlerVars)}</div>
                 )}
                 <button type="button" style={s.btnZweit} onClick={erneut} disabled={erneutStand === 'laeuft'}>
                   {erneutStand === 'laeuft' ? t('anm_laeuft') : t('anm_erneut')}
@@ -77,7 +81,7 @@ export default function Anmelden() {
                 <p style={s.subtitle}>{t('anm_sub')}</p>
                 {fehler && (
                     <div style={s.error} role="alert">
-                      {t(fehler)}
+                      {t(fehler, fehlerVars)}
                       {fehler === 'anm_err_aus' && <> <Link to="/#contact">{t('anm_kontakt')}</Link></>}
                     </div>
                 )}

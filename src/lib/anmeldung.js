@@ -31,6 +31,9 @@ export function passwortFehler(pw) {
 export function fehlerSchluessel(error) {
   const status = error?.response?.status
   const code = error?.response?.data?.fehler
+  // Deckel fuer Mails an eine Adresse: eigener Text mit Uhrzeit, ab wann es
+  // wieder geht - "warte ein paar Minuten" (ZU_OFT) stimmte hier nicht.
+  if (code === 'MAIL_DECKEL') return deckelAb(error) ? 'anm_err_deckel_ab' : 'anm_err_deckel'
   const nachCode = {
     NAME: 'anm_err_name', EMAIL: 'anm_err_email', PASSWORT: 'anm_err_pw',
     ZU_OFT: 'anm_err_oft', MAIL: 'anm_err_mail', AUS: 'anm_err_aus',
@@ -46,6 +49,25 @@ export function fehlerSchluessel(error) {
   // Mail-Scanner hat ihn vorher geoeffnet). Dann hilft nur der Login.
   if (status === 409) return 'anm_link_schon'
   return 'anm_err_allg'
+}
+
+/**
+ * Ab wann geht die Anmeldung nach MAIL_DECKEL wieder? Das Backend schickt
+ * die Zeit nur im deutschen Text ("Ab 08.12. um 14:30 Uhr kannst du ...");
+ * ein eigenes Feld "ab" hat Vorrang, falls es spaeter dazukommt. Liefert
+ * "08.12., 14:30" oder null.
+ */
+export function deckelAb(error) {
+  const data = error?.response?.data
+  if (typeof data?.ab === 'string' && data.ab.trim()) return data.ab.trim()
+  const m = /(\d{1,2}\.\d{1,2}\.)\s*um\s*(\d{1,2}:\d{2})/.exec(String(data?.error ?? ''))
+  return m ? `${m[1]}, ${m[2]}` : null
+}
+
+/** Platzhalter fuer t() zum Schluessel aus fehlerSchluessel, sonst undefined. */
+export function fehlerWerte(error) {
+  const ab = deckelAb(error)
+  return error?.response?.data?.fehler === 'MAIL_DECKEL' && ab ? { ab } : undefined
 }
 
 /** Bei diesen Link-Fehlern hilft nur der Login, nicht eine neue Anmeldung. */
