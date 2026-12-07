@@ -143,10 +143,6 @@ export default function Dashboard() {
     setAushangErledigt(true)
   }
 
-  function zumQrCode() {
-    document.getElementById('dash-qr')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
-  }
-
   function nachrichtenAbhaken() {
     try { localStorage.setItem(NACHRICHTEN_GESEHEN, 'true') } catch { /* nur Komfort */ }
     setNachrichtenGesehen(true)
@@ -173,7 +169,8 @@ export default function Dashboard() {
       key: 'aushang', titel: t('setup_aushang_title'), text: t('setup_aushang_text'),
       aktion: (
           <span style={{ display: 'inline-flex', gap: 6, flexWrap: 'wrap' }}>
-            <button type="button" style={styles.btnSchritt} onClick={zumQrCode}>{t('setup_aushang_btn')}</button>
+            {/* Zur Druckseite (Aufkleber, Aufsteller) statt nur zum nackten QR im Dashboard */}
+            <Link to={`/drucken?karte=${encodeURIComponent(selectedCard?.id || cards[0].id)}`} style={styles.btnSchritt}>{t('setup_aushang_btn')}</Link>
             <button type="button" style={styles.btnSchrittLeise} onClick={aushangAbhaken}>{t('setup_aushang_erledigt')}</button>
           </span>
       ),
