@@ -1,6 +1,8 @@
 import { useState } from 'react'
 import { useLang, localeTag } from '../../../LangContext'
+import { Link } from 'react-router-dom'
 import Reveal from '../components/Reveal'
+import useSelbstAnmeldung from '../../../hooks/useSelbstAnmeldung'
 
 // Ein Tarif: 49 € im Monat fuer alle, egal wie viele Kunden. Mit Filialen
 // 49 € fuer den ersten Standort, 29 € je weitere Filiale, ab 3 Filialen Angebot.
@@ -33,6 +35,8 @@ export const TARIF_EVENT = 'lp:tarif'
 
 export default function Pricing() {
   const { t, lang } = useLang()
+  // Selbst-Anmeldung an: der Knopf fuehrt zur Anmeldung, Kontakt bleibt darunter.
+  const selbst = useSelbstAnmeldung()
   const [zahlweiseId, setZahlweiseId] = useState('monat')
   const zahlweise = ZAHLWEISEN.find(z => z.id === zahlweiseId)
 
@@ -99,9 +103,17 @@ export default function Pricing() {
                 </p>
               </div>
 
-              <a className="lp-btn lp-tier-btn" href="#contact" onClick={waehlen}>
-                {t('lp_price_cta')}
-              </a>
+              {selbst ? (
+                  <>
+                    <Link className="lp-btn lp-tier-btn" to="/anmelden">{t('lp_price_cta')}</Link>
+                    <a className="lp-tier-hint" href="#contact" onClick={waehlen}
+                       style={{ display: 'block', textAlign: 'center', marginTop: 8 }}>{t('lp_signup_or')}</a>
+                  </>
+              ) : (
+                  <a className="lp-btn lp-tier-btn" href="#contact" onClick={waehlen}>
+                    {t('lp_price_cta')}
+                  </a>
+              )}
 
               <ul className="lp-tier-list">
                 <li>{t('lp_price_ein_unbegrenzt')}</li>

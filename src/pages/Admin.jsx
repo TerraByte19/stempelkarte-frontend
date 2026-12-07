@@ -1165,6 +1165,12 @@ Der Newsletter ist dann im Dashboard weg. Anmeldung und Bestätigungsmail der Ku
   function schilder(shop) {
     const liste = []
     if (shop.tarif === 'KETTE') liste.push(['Kette', 'orange'])
+    // Hat sich ueber die Website selbst angemeldet (Baustein 2), mit Datum.
+    if (shop.selbstAngemeldetAm) {
+      const tag = new Date(shop.selbstAngemeldetAm)
+      liste.push([Number.isNaN(tag.getTime()) ? 'Selbst angemeldet'
+          : `Selbst angemeldet ${tag.toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric' })}`, 'gruen'])
+    }
     liste.push([
       shop.preisCent == null ? 'Preis: Anfrage' : `${euro(shop.preisCent)}${shop.preisArt === 'FEST' ? ' fest' : ''}`,
       shop.preisArt === 'FEST' ? 'grau' : 'blau'])
