@@ -42,6 +42,9 @@ export function fehlerSchluessel(error) {
   if (status === 503) return 'anm_err_mail'
   if (status === 404 || status === 403) return 'anm_err_aus'
   if (status === 410) return 'anm_link_abgelaufen'
+  // 409 ohne bekannte Kennung: der Link wurde schon benutzt (zweiter Klick,
+  // Mail-Scanner hat ihn vorher geoeffnet). Dann hilft nur der Login.
+  if (status === 409) return 'anm_link_schon'
   return 'anm_err_allg'
 }
 

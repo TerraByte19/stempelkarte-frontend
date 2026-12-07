@@ -25,6 +25,10 @@ test('Fehler des Backends werden zu Texten', () => {
   assert.equal(fehlerSchluessel(e(400, 'EMAIL')), 'anm_err_email')
   assert.equal(fehlerSchluessel(e(410, 'ABGELAUFEN')), 'anm_link_abgelaufen')
   assert.equal(fehlerSchluessel(e(409, 'SCHON_BESTAETIGT')), 'anm_link_schon')
+  // 409 ohne Kennung (oder nur mit Text): auch "schon bestaetigt", mit Login-Knopf.
+  assert.equal(fehlerSchluessel(e(409)), 'anm_link_schon')
+  assert.equal(linkFuehrtZumLogin(fehlerSchluessel(e(409))), true)
+  assert.equal(fehlerSchluessel(e(409, 'KONTO_GIBT_ES')), 'anm_link_konto')
   assert.equal(fehlerSchluessel(e(429)), 'anm_err_oft')
   assert.equal(fehlerSchluessel(e(503)), 'anm_err_mail')
   // Aelteres Backend ohne Endpunkt oder Schalter aus.

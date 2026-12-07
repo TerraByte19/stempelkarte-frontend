@@ -69,7 +69,10 @@ export default function AnmeldungBestaetigen() {
           <Link to="/" style={s.logo} aria-label={MARKE}><LogoZeichen size={48} /></Link>
           {linkFehler ? (
               <>
-                <div style={s.error} role="alert">{t(linkFehler)}</div>
+                {/* Schon bestaetigt / Konto gibt es: kein Fehler, nur der Weg zum Login. */}
+                {linkFuehrtZumLogin(linkFehler)
+                    ? <div style={s.ok} role="status">{t(linkFehler)}</div>
+                    : <div style={s.error} role="alert">{t(linkFehler)}</div>}
                 {linkFuehrtZumLogin(linkFehler)
                     ? <Link to="/login" style={{ ...s.button, display: 'block', textDecoration: 'none' }}>{t('anm_zum_login')}</Link>
                     : <Link to="/anmelden" style={{ ...s.button, display: 'block', textDecoration: 'none' }}>{t('anm_neu_anmelden')}</Link>}
