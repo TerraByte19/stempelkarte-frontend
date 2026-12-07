@@ -32,6 +32,12 @@ export const ausbau2 = {
     lp_fx_team_b: 'Jeder Mitarbeiter bekommt einen eigenen Zugang. Aushilfen dürfen nur stempeln, keine Prämien einlösen.',
     lp_fx_sprachen_t: 'In vier Sprachen',
     lp_fx_sprachen_b: 'Dashboard, Scanner und Kundenseite auf Deutsch, Englisch, Türkisch und Arabisch.',
+    // Scanner: Rueckfrage vor "Karte zuruecksetzen"
+    scan_reset_frage: 'Karte wirklich zurücksetzen?',
+    scan_reset_text_name: 'Alle Stempel von {name} gehen auf 0, auch die Zahl der geholten Prämien. Das lässt sich nicht rückgängig machen.',
+    scan_reset_text: 'Alle Stempel dieses Kunden gehen auf 0, auch die Zahl der geholten Prämien. Das lässt sich nicht rückgängig machen.',
+    scan_reset_stand: 'Jetzt: {n} von {total} Stempeln.',
+    scan_reset_ja: 'Ja, auf 0 setzen',
   },
   en: {
     lp_fx_wallet_t: 'A card without an app',
@@ -58,6 +64,11 @@ export const ausbau2 = {
     lp_fx_team_b: 'Every staff member gets their own login. Helpers can only stamp, not redeem rewards.',
     lp_fx_sprachen_t: 'In four languages',
     lp_fx_sprachen_b: 'Dashboard, scanner and customer page in German, English, Turkish and Arabic.',
+    scan_reset_frage: 'Really reset this card?',
+    scan_reset_text_name: 'All stamps of {name} go back to 0, and so does the number of rewards collected. This cannot be undone.',
+    scan_reset_text: 'All stamps of this customer go back to 0, and so does the number of rewards collected. This cannot be undone.',
+    scan_reset_stand: 'Now: {n} of {total} stamps.',
+    scan_reset_ja: 'Yes, set to 0',
   },
   ar: {
     lp_fx_wallet_t: 'بطاقة بدون تطبيق',
@@ -84,6 +95,11 @@ export const ausbau2 = {
     lp_fx_team_b: 'كل موظف يحصل على دخول خاص به. المساعدون يختمون فقط ولا يصرفون المكافآت.',
     lp_fx_sprachen_t: 'بأربع لغات',
     lp_fx_sprachen_b: 'لوحة التحكم والماسح وصفحة العميل بالألمانية والإنجليزية والتركية والعربية.',
+    scan_reset_frage: 'هل تريد فعلاً إعادة تعيين البطاقة؟',
+    scan_reset_text_name: 'كل أختام {name} تعود إلى 0، وكذلك عدد المكافآت التي حصل عليها. لا يمكن التراجع عن ذلك.',
+    scan_reset_text: 'كل أختام هذا العميل تعود إلى 0، وكذلك عدد المكافآت التي حصل عليها. لا يمكن التراجع عن ذلك.',
+    scan_reset_stand: 'الآن: {n} من {total} أختام.',
+    scan_reset_ja: 'نعم، إلى 0',
   },
   tr: {
     lp_fx_wallet_t: 'Uygulamasız kart',
@@ -110,5 +126,10 @@ export const ausbau2 = {
     lp_fx_team_b: 'Her çalışan kendi erişimini alır. Yardımcılar sadece damga basabilir, ödül veremez.',
     lp_fx_sprachen_t: 'Dört dilde',
     lp_fx_sprachen_b: 'Panel, tarayıcı ve müşteri sayfası Almanca, İngilizce, Türkçe ve Arapça.',
+    scan_reset_frage: 'Kart gerçekten sıfırlansın mı?',
+    scan_reset_text_name: '{name} adlı müşterinin tüm damgaları 0 olur, alınan ödül sayısı da. Bu geri alınamaz.',
+    scan_reset_text: 'Bu müşterinin tüm damgaları 0 olur, alınan ödül sayısı da. Bu geri alınamaz.',
+    scan_reset_stand: 'Şu an: {total} damgadan {n}.',
+    scan_reset_ja: 'Evet, 0 yap',
   },
 }

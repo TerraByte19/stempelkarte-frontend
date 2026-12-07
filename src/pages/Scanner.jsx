@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom'
 import { Html5Qrcode, Html5QrcodeScannerState } from 'html5-qrcode'
 import { useLang, localeTag } from '../LangContext'
 import Icon from '../components/Icon'
+import BestaetigenDialog from '../components/BestaetigenDialog'
 import { punkteFuer, formatierePunkte, centsAusEingabe } from '../lib/pointsOf'
 import { holeStandort, erlaubnisStatus, warSchonFreigegeben, merkeFreigabe, plattform, alsAppInstalliert } from '../lib/standort'
 import Kiosk from './Kiosk'
@@ -10,6 +11,7 @@ import { lade as ladeWahl, speichere as speichereWahl, rundeHinzu, naechsterGegn
 import { starteLeser, verfuegbareLeser } from '../lib/scannerLeser'
 import { beobachteLage, lageDaten } from '../lib/scannerLage'
 import { neueSperre } from '../lib/scanSperre'
+import { resetText } from '../lib/resetFrage'
 
 const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:8080'
 
@@ -37,6 +39,9 @@ export default function Scanner() {
   const [cameraActive, setCameraActive] = useState(false)
   const [pendingScan, setPendingScan] = useState(null)
   const [selectedCount, setSelectedCount] = useState(1)
+  // Rueckfrage vor "Karte zuruecksetzen": der Knopf sitzt direkt unter
+  // "Stempel bestaetigen", ein Fehltipp loeschte sonst alle Stempel.
+  const [resetFrage, setResetFrage] = useState(false)
 
   // Punktekarten: was der Server nach dem Scan ueber die Karte sagt.
   const [scanState, setScanState] = useState(null)
@@ -463,6 +468,7 @@ export default function Scanner() {
   }
 
   async function resetCard() {
+    setResetFrage(false)
     if (!pendingScan) return
     setLoading(true)
     setResult(null)
@@ -595,6 +601,7 @@ export default function Scanner() {
   }
 
   function cancelScan() {
+    setResetFrage(false)
     setPendingScan(null)
     punkteZustandZuruecksetzen()
     sperreRef.current.setze(letzterTrefferRef.current, performance.now())
@@ -933,10 +940,17 @@ export default function Scanner() {
               <button style={styles.confirmBtn} onClick={confirmScan} disabled={loading}>
                 {loading ? t('scan_processing') : `${selectedCount} ${t('scan_confirm')}`}
               </button>
-              <button style={styles.resetBtn} onClick={resetCard} disabled={loading}>
+              <button style={styles.resetBtn} onClick={() => setResetFrage(true)} disabled={loading}>
                 {t('scan_reset')}
               </button>
               <button style={styles.cancelBtn} onClick={cancelScan}>{t('scan_cancel')}</button>
+              {resetFrage && (
+                  <BestaetigenDialog id="reset-frage" laeuft={loading}
+                                     titel={t('scan_reset_frage')}
+                                     text={resetText(t, scanState)}
+                                     ja={t('scan_reset_ja')} nein={t('scan_cancel')}
+                                     onJa={resetCard} onNein={() => setResetFrage(false)} />
+              )}
             </div>
           )
 
