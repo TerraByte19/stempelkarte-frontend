@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import { useLang } from '../LangContext'
 import api from '../api'
 import AktivitaetSection from '../components/AktivitaetSection'
@@ -9,6 +9,8 @@ import MitteilungBalken from '../components/MitteilungBalken'
 import { useTarif } from '../tarif'
 import { preisZeile } from '../lib/preis'
 import { datum, zahlungAnsicht, zahlungsHinweis } from '../lib/zahlung'
+import { STILL_BEI_FEHLER } from '../lib/apiFehler'
+import { AUSHANG_ERLEDIGT, checkliste } from '../lib/anmeldung'
 
 /**
  * Rueckkehr von der Bezahlseite (Stripe): ?zahlung=ok oder ?zahlung=abbruch.
@@ -73,6 +75,11 @@ export default function Dashboard() {
   // Standort-Pflicht: ohne hinterlegten Ladenort laeuft die Geo-Pruefung
   // ins Leere, deshalb sperrt das Backend irgendwann das Scannen.
   const [standort, setStandort] = useState(null)
+  // Selbst angemeldete Laeden: Stand des Assistenten (null = unbekannt oder
+  // aelteres Backend) und zwei Zusatzpunkte in der Einrichtungs-Liste.
+  const [einrichtung, setEinrichtung] = useState(null)
+  const [aushangErledigt, setAushangErledigt] = useState(() => lesen(AUSHANG_ERLEDIGT) === 'true')
+  const navigate = useNavigate()
   const shop = JSON.parse(localStorage.getItem('shop') || '{}')
   const printStyle = `@media print { body * { visibility: hidden; } #print-qr, #print-qr * { visibility: visible; } #print-qr { position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); text-align: center; } }`
 
@@ -121,7 +128,24 @@ export default function Dashboard() {
     api.get('/api/shop/me')
         .then(res => setStandort(res.data))
         .catch(() => setStandort(null))
-  }, [])
+
+    // Assistent noch offen (Adresse fehlt, nicht abgeschlossen): dorthin.
+    api.get('/api/shop/me/einrichtung', STILL_BEI_FEHLER)
+        .then(res => {
+          if (res.data?.assistentOffen === true) navigate('/einrichtung', { replace: true })
+          else setEinrichtung(res.data)
+        })
+        .catch(() => setEinrichtung(null))
+  }, [navigate])
+
+  function aushangAbhaken() {
+    try { localStorage.setItem(AUSHANG_ERLEDIGT, 'true') } catch { /* nur Komfort */ }
+    setAushangErledigt(true)
+  }
+
+  function zumQrCode() {
+    document.getElementById('dash-qr')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+  }
 
   function nachrichtenAbhaken() {
     try { localStorage.setItem(NACHRICHTEN_GESEHEN, 'true') } catch { /* nur Komfort */ }
@@ -141,6 +165,24 @@ export default function Dashboard() {
     schritte.push({
       key: 'scanner', titel: t('setup_scanner_title'), text: t('setup_scanner_text'),
       aktion: <Link to="/team" style={styles.btnSchritt}>{t('setup_scanner_btn')}</Link>,
+    })
+  }
+  const zusatz = checkliste({ selbstAngemeldet: einrichtung?.selbstAngemeldet, aushangErledigt, statistik: stats })
+  if (zusatz.includes('aushang') && cards.length > 0) {
+    schritte.push({
+      key: 'aushang', titel: t('setup_aushang_title'), text: t('setup_aushang_text'),
+      aktion: (
+          <span style={{ display: 'inline-flex', gap: 6, flexWrap: 'wrap' }}>
+            <button type="button" style={styles.btnSchritt} onClick={zumQrCode}>{t('setup_aushang_btn')}</button>
+            <button type="button" style={styles.btnSchrittLeise} onClick={aushangAbhaken}>{t('setup_aushang_erledigt')}</button>
+          </span>
+      ),
+    })
+  }
+  if (zusatz.includes('test') && cards.length > 0) {
+    schritte.push({
+      key: 'test', titel: t('setup_test_title'), text: t('setup_test_text'),
+      aktion: <Link to="/scanner" style={styles.btnSchritt}>{t('setup_test_btn')}</Link>,
     })
   }
   if (!nachrichtenGesehen) {
@@ -327,7 +369,7 @@ export default function Dashboard() {
               </div>
 
               {selectedCard && (
-                  <div style={styles.card}>
+                  <div style={styles.card} id="dash-qr">
                     <h2 style={styles.cardTitle}>{t('dash_qr_title')}</h2>
                     <p style={styles.hint}>{t('dash_qr_hint')}</p>
                     <div style={styles.qrContainer}>
@@ -338,8 +380,8 @@ export default function Dashboard() {
                       </div>
                     </div>
                     <div style={styles.btnRow}>
-                      <button style={styles.btnPrimary} onClick={() => { const l = document.createElement('a'); l.href = `${baseUrl}/api/customer/card/${selectedCard.id}/qr-shop`; l.download = `qr-${selectedCard.name}.png`; l.click() }}>{t('dash_download_qr')}</button>
-                      <button style={styles.btnSecondary} onClick={() => window.print()}>{t('dash_print')}</button>
+                      <button style={styles.btnPrimary} onClick={() => { const l = document.createElement('a'); l.href = `${baseUrl}/api/customer/card/${selectedCard.id}/qr-shop`; l.download = `qr-${selectedCard.name}.png`; l.click(); aushangAbhaken() }}>{t('dash_download_qr')}</button>
+                      <button style={styles.btnSecondary} onClick={() => { window.print(); aushangAbhaken() }}>{t('dash_print')}</button>
                     </div>
                     {/* Druckvorlagen mit Logo und Text: Aufkleber, Aufsteller */}
                     <Link to={`/drucken?karte=${encodeURIComponent(selectedCard.id)}`} style={styles.druckLink}>{t('dash_druck_link')}</Link>
@@ -384,6 +426,7 @@ const styles = {
   schrittHinweis: { fontSize: '12px', color: '#888', lineHeight: '1.5', marginTop: '4px', maxWidth: '62ch' },
   schrittAktion: { flexShrink: 0, marginInlineStart: '32px' },
   btnSchritt: { display: 'inline-block', background: '#f0eeff', color: '#3C3489', border: 'none', padding: '8px 14px', borderRadius: '9px', fontSize: '13px', fontWeight: '600', textDecoration: 'none', cursor: 'pointer', whiteSpace: 'nowrap' },
+  btnSchrittLeise: { display: 'inline-block', background: 'none', color: 'var(--sk-muted)', border: 'none', padding: '8px 6px', fontSize: '13px', cursor: 'pointer', whiteSpace: 'nowrap' },
 
   statsGrid: { display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))', gap: '16px', marginBottom: '28px' },
   statCard: { background: 'white', borderRadius: '12px', padding: '20px', boxShadow: '0 2px 8px rgba(0,0,0,0.06)' },
