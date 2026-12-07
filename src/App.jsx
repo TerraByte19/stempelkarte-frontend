@@ -43,6 +43,11 @@ const BewertungslinkTool = lazy(() => import('./pages/Landing/BewertungslinkTool
 const ScannerTest = lazy(() => import('./pages/ScannerTest'))
 // Rueckkehr von Stripe (Bezahlseite, Kundenportal), ohne Login-Pflicht.
 const ZahlungFertig = lazy(() => import('./pages/ZahlungFertig'))
+// Selbst-Anmeldung (Baustein 2). Ist der Schalter im Backend aus, antworten
+// die Endpunkte 404 und die Seite zeigt den Weg zum Kontaktformular.
+const Anmelden = lazy(() => import('./pages/Anmelden'))
+const AnmeldungBestaetigen = lazy(() => import('./pages/AnmeldungBestaetigen'))
+const Einrichtung = lazy(() => import('./pages/Einrichtung'))
 // Unbekannte Adresse. Selten, deshalb nachgeladen.
 const NichtGefunden = lazy(() => import('./pages/Landing/NichtGefunden'))
 
@@ -122,6 +127,8 @@ function App() {
         <Route path="/login" element={<Login />} />
         {/* /register deaktiviert — Läden werden nur über Admin-Panel angelegt */}
         <Route path="/register" element={<Navigate to="/login" />} />
+        <Route path="/anmelden" element={<Anmelden />} />
+        <Route path="/anmeldung/bestaetigen" element={<AnmeldungBestaetigen />} />
         {/* /scanner-login entfällt — Mitarbeiter melden sich auf /login an */}
         <Route path="/scanner-login" element={<Navigate to="/login" replace />} />
         <Route path="/scanner" element={<Scanner />} />
@@ -160,6 +167,7 @@ function App() {
               <Route path="statistik" element={<Statistik />} />
               <Route path="profil" element={<Profil />} />
               <Route path="drucken" element={<Drucken />} />
+              <Route path="einrichtung" element={<Einrichtung />} />
             </>
           )}
         </Route>
