@@ -1,0 +1,72 @@
+/* Druckvorlagen (pages/Drucken.jsx).
+   Der Bogen liegt zweimal im DOM: verkleinert als Vorschau in der Seite und
+   in Originalgroesse in .druck-portal direkt unter <body>. Am Bildschirm ist
+   das Portal versteckt, beim Drucken ist es das Einzige, was sichtbar ist -
+   so druckt weder die Seitenleiste mit noch entsteht eine leere zweite
+   Seite aus dem versteckten Rest. */
+
+@media screen {
+  .druck-portal { display: none; }
+}
+
+@media print {
+  html, body { margin: 0 !important; padding: 0 !important; background: #fff !important; }
+  body > *:not(.druck-portal) { display: none !important; }
+  .druck-portal { display: block; }
+}
+
+/* Farben drucken, auch wenn "Hintergrundgrafiken" aus ist (Chrome, Edge,
+   Safari halten sich daran; Firefox nicht immer, daher der Tipp in der Seite). */
+.druck-bogen, .druck-bogen * {
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+
+.druck-bogen {
+  position: relative;
+  overflow: hidden;
+  background: #fff;
+  color: #1a1a1a;
+  font-family: var(--sk-display);
+  line-height: 1.15;
+  /* Positionen sind in mm gerechnet und links/rechts symmetrisch; die
+     Schreibrichtung (Arabisch) setzt erst der Inhalt. */
+  direction: ltr;
+}
+
+.druck-bogen img.druck-qr {
+  display: block;
+  /* Der QR kommt als PNG mit 600 px. Pixelgenau vergroessern statt
+     weichzeichnen: die Kanten bleiben scharf, auch beim grossen Aufsteller. */
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+  background: #fff;
+}
+
+.druck-name {
+  font-weight: 700;
+  overflow-wrap: anywhere;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.druck-vorschau-rahmen {
+  background: #e9e8f0;
+  border-radius: 12px;
+  padding: 16px;
+  overflow: hidden;
+}
+
+.druck-vorschau-blatt {
+  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.18);
+  transform-origin: top left;
+}
+
+.druck-raster {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 16px;
+  align-items: start;
+}

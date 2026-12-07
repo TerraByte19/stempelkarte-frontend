@@ -341,6 +341,8 @@ export default function Dashboard() {
                       <button style={styles.btnPrimary} onClick={() => { const l = document.createElement('a'); l.href = `${baseUrl}/api/customer/card/${selectedCard.id}/qr-shop`; l.download = `qr-${selectedCard.name}.png`; l.click() }}>{t('dash_download_qr')}</button>
                       <button style={styles.btnSecondary} onClick={() => window.print()}>{t('dash_print')}</button>
                     </div>
+                    {/* Druckvorlagen mit Logo und Text: Aufkleber, Aufsteller */}
+                    <Link to={`/drucken?karte=${encodeURIComponent(selectedCard.id)}`} style={styles.druckLink}>{t('dash_druck_link')}</Link>
                     <div style={styles.cardInfo}>
                       <div style={styles.cardInfoItem}><span style={styles.cardInfoLabel}>{t('dash_stamps_label')}</span><span style={styles.cardInfoValue}>{selectedCard.rewardThreshold}</span></div>
                       <div style={styles.cardInfoItem}><span style={styles.cardInfoLabel}>{t('dash_reward_label')}</span><span style={styles.cardInfoValue}>{selectedCard.rewardText}</span></div>
@@ -403,6 +405,7 @@ const styles = {
   qrImage: { width: '200px', height: '200px', borderRadius: '8px' },
   btnRow: { display: 'flex', gap: '10px', marginBottom: '16px' },
   btnPrimary: { background: '#3C3489', color: 'white', border: 'none', borderRadius: '10px', padding: '10px 16px', fontSize: '14px', fontWeight: '600', cursor: 'pointer', flex: 1 },
+  druckLink: { display: 'block', textAlign: 'center', background: 'white', color: '#3C3489', border: '1.5px solid #C9C5E8', borderRadius: '10px', padding: '10px 16px', fontSize: '14px', fontWeight: '600', textDecoration: 'none', marginBottom: '16px' },
   btnSecondary: { background: '#f0eeff', color: '#3C3489', border: 'none', borderRadius: '10px', padding: '10px 16px', fontSize: '14px', fontWeight: '600', cursor: 'pointer', flex: 1 },
   cardInfo: { borderTop: '1px solid #f0f0f0', paddingTop: '16px' },
   cardInfoItem: { display: 'flex', justifyContent: 'space-between', padding: '6px 0', fontSize: '13px' },

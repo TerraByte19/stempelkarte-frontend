@@ -22,6 +22,7 @@ const Admin = lazy(() => import('./pages/Admin'))
 const Kunden = lazy(() => import('./pages/Kunden'))
 const Nachrichten = lazy(() => import('./pages/Nachrichten'))
 const Team = lazy(() => import('./pages/Team'))
+const Drucken = lazy(() => import('./pages/Drucken'))
 const Demo = lazy(() => import('./pages/Demo'))
 // Unterkonto einer Filiale (Tarif Kette): eigene, kleine Seiten.
 const FilialeStatistik = lazy(() => import('./pages/filiale/FilialeStatistik'))
@@ -158,6 +159,7 @@ function App() {
               <Route path="team" element={<Team />} />
               <Route path="statistik" element={<Statistik />} />
               <Route path="profil" element={<Profil />} />
+              <Route path="drucken" element={<Drucken />} />
             </>
           )}
         </Route>
