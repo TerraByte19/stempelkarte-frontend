@@ -1,5 +1,5 @@
 import { useEffect } from 'react'
-import { Link, Navigate, useParams } from 'react-router-dom'
+import { Link, useParams } from 'react-router-dom'
 import './Landing.css'
 import './Branchen.css'
 import { useLang } from '../../LangContext'
@@ -10,13 +10,14 @@ import Contact from './sections/Contact'
 import Footer from './sections/Footer'
 import StampCard from './components/StampCard'
 import Reveal from './components/Reveal'
+import NichtGefunden from './NichtGefunden'
 
 /**
  * Branchenseite (/branchen/cafe, /friseur, /doener, /eiscafe): dieselbe
  * Kopf- und Fusszeile wie die Startseite, dazwischen Ueberschrift,
  * Belohnungsideen, die Buehne "So funktioniert's", drei Gruende, Fragen,
  * und das Kontaktformular (mit "Karte einrichten lassen" als Auswahl). Texte liegen in
- * branchen.json, Deutsch ist der Rueckfall.
+ * branchen.json, Deutsch ist der Rueckfall. Unbekannter Slug: NichtGefunden.
  */
 export default function Branche() {
   const { slug } = useParams()
@@ -45,7 +46,10 @@ export default function Branche() {
     }
   }, [b])
 
-  if (!b) return <Navigate to="/" replace />
+  // Unbekannte Branche (/branchen/baeckerei, Tippfehler, alter Link): dieselbe
+  // "Seite nicht gefunden" wie bei jeder anderen unbekannten Adresse. Vorher
+  // ging es still auf die Startseite, und niemand merkte den kaputten Link.
+  if (!b) return <NichtGefunden />
 
   const andere = brancheNamen(lang).filter(x => x.slug !== slug)
 
