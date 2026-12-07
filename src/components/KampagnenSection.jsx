@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import api from '../api'
 import { useLang, localeTag } from '../LangContext'
+import { offenePlatzhalter } from '../lib/platzhalter'
 
 /**
  * Push-Kampagne fuers Dashboard: ein kurzer Text, der als Mitteilung auf
@@ -44,6 +45,9 @@ export default function KampagnenSection() {
     const [feedback, setFeedback] = useState(null)      // {ok, text}
     const [open, setOpen] = useState(false)
     const [historyOpen, setHistoryOpen] = useState(false)
+    // Text, fuer den der Laden "Trotzdem senden" schon einmal angetippt hat.
+    // Aendert er danach etwas, wird wieder gefragt.
+    const [lueckenOkFuer, setLueckenOkFuer] = useState(null)
 
     const pollRef = useRef(null)
     useEffect(() => () => clearTimeout(pollRef.current), [])
@@ -116,6 +120,13 @@ export default function KampagnenSection() {
             }
             geplantAm = d.toISOString()
         }
+        // Uebrige [Luecken] aus einer Vorlage: erster Klick zeigt die Frage
+        // und macht den Knopf zu "Trotzdem senden", erst der zweite sendet.
+        // Kein Sperren: eckige Klammern koennen auch gewollt sein.
+        if (offenePlatzhalter(text).length > 0 && lueckenOkFuer !== text) {
+            setLueckenOkFuer(text)
+            return
+        }
         const n = zahl(gruppe).empfaenger
         const frage = spaeter
             ? t('kamp_confirm_plan', { gruppe: gruppenName(gruppe), wann: formatDate(geplantAm) })
@@ -128,6 +139,7 @@ export default function KampagnenSection() {
             await api.post('/api/shop/kampagnen', { text: entwurf, gruppe, geplantAm, kontrollgruppe: kontrolle })
             setFeedback({ ok: true, text: spaeter ? t('kamp_planned') : t('kamp_queued') })
             setText('')
+            setLueckenOkFuer(null)
             setSpaeter(false)
             setWann('')
             setOpen(false)
@@ -161,6 +173,8 @@ export default function KampagnenSection() {
     // Geplant darf auch bei 0 raus: zum Zeitpunkt kann die Gruppe voll sein.
     const darfSenden = geladen && (spaeter || gewaehlt.empfaenger > 0)
     const vorschau = text.trim() || t('kamp_preview_ph')
+    const luecken = offenePlatzhalter(text)
+    const lueckenFrage = luecken.length > 0 && lueckenOkFuer === text
     // Backend-Gruppen zuerst in bekannter Reihenfolge, dann unbekannte hinten dran.
     const gruppenKeys = geladen
         ? [...GRUPPEN.filter(k => stand.gruppen.some(g => g.gruppe === k)),
@@ -268,6 +282,11 @@ export default function KampagnenSection() {
                             {text.length} / {textMax}
                         </span>
                     </div>
+                    {luecken.length > 0 && (
+                        <div role="status" style={s.luecken}>
+                            {t('kamp_luecken_warnung', { liste: luecken.join(', ') })}
+                        </div>
+                    )}
 
                     {/* Vorschau: so sieht die Mitteilung auf dem Sperrbildschirm aus. */}
                     <label style={s.label}>{t('kamp_preview_label')}</label>
@@ -310,16 +329,21 @@ export default function KampagnenSection() {
 
                     <p style={s.legal}>{t('kamp_legal')}</p>
 
+                    {lueckenFrage && (
+                        <div role="alert" style={s.lueckenFrage}>{t('kamp_luecken_frage')}</div>
+                    )}
                     <button
-                        style={{ ...s.send, opacity: (sending || !darfSenden) ? 0.6 : 1 }}
+                        style={{ ...s.send, ...(lueckenFrage ? s.sendTrotzdem : {}), opacity: (sending || !darfSenden) ? 0.6 : 1 }}
                         onClick={send}
                         disabled={sending || !darfSenden}
                     >
                         {sending
                             ? t('kamp_sending')
-                            : spaeter
-                                ? t('kamp_plan_btn')
-                                : t('kamp_send_btn', { n: geladen ? gewaehlt.empfaenger : 0 })}
+                            : lueckenFrage
+                                ? t(spaeter ? 'kamp_luecken_planen' : 'kamp_luecken_senden')
+                                : spaeter
+                                    ? t('kamp_plan_btn')
+                                    : t('kamp_send_btn', { n: geladen ? gewaehlt.empfaenger : 0 })}
                     </button>
                 </div>
             )}
@@ -406,6 +430,9 @@ const s = {
     textarea: { width: '100%', padding: '10px 14px', borderRadius: 8, border: '1.5px solid #e0e0e0', fontSize: 14, outline: 'none', boxSizing: 'border-box', resize: 'vertical', fontFamily: 'inherit', lineHeight: 1.5 },
     unterText: { display: 'flex', justifyContent: 'space-between', gap: 8, margin: '4px 0 0' },
     counter: { fontSize: 12 },
+    luecken: { fontSize: 13, lineHeight: 1.45, color: '#7A5200', background: '#FBF3E2', border: '1px solid #E3B77E', borderRadius: 8, padding: '8px 12px', marginTop: 8, wordBreak: 'break-word' },
+    lueckenFrage: { fontSize: 13.5, lineHeight: 1.45, fontWeight: 600, color: '#9c2a1e', background: '#fff0f0', border: '1px solid #f5c6c2', borderRadius: 8, padding: '10px 12px', marginBottom: 10 },
+    sendTrotzdem: { background: '#b3261e' },
     input: { width: '100%', padding: '10px 14px', borderRadius: 8, border: '1.5px solid #e0e0e0', fontSize: 14, outline: 'none', boxSizing: 'border-box', fontFamily: 'inherit' },
     switchRow: { display: 'flex', alignItems: 'center', gap: 8, marginTop: 14, cursor: 'pointer' },
     switchLabel: { fontSize: 14, fontWeight: 600, color: '#1a1a1a' },
