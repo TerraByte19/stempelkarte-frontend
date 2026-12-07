@@ -76,6 +76,21 @@ test('Texte zu MAIL_DECKEL und 503 in allen vier Sprachen, mit Kontaktadresse', 
   }
 })
 
+/**
+ * Tagesgrenze je IP (Backend: 429 IP_TAG). Lief vorher als ZU_OFT mit
+ * "warte ein paar Minuten" - es geht aber erst am naechsten Tag wieder.
+ */
+test('IP_TAG hat einen eigenen Text in allen vier Sprachen', async () => {
+  const e = { response: { status: 429, data: { fehler: 'IP_TAG' } } }
+  assert.equal(fehlerSchluessel(e), 'anm_err_ip_tag')
+  assert.equal(fehlerWerte(e), undefined)
+  const { anmeldung } = await import('../i18n.anmeldung.js')
+  for (const sprache of ['de', 'en', 'tr', 'ar']) {
+    assert.ok(anmeldung[sprache].anm_err_ip_tag?.includes('info@stampit-app.de'), sprache)
+    assert.notEqual(anmeldung[sprache].anm_err_ip_tag, anmeldung[sprache].anm_err_oft, sprache)
+  }
+})
+
 test('Token aus dem Link lesen', () => {
   assert.equal(linkToken('?token=abc_DEF-123'), 'abc_DEF-123')
   assert.equal(linkToken(''), null)

@@ -37,6 +37,8 @@ export function fehlerSchluessel(error) {
   const nachCode = {
     NAME: 'anm_err_name', EMAIL: 'anm_err_email', PASSWORT: 'anm_err_pw',
     ZU_OFT: 'anm_err_oft', MAIL: 'anm_err_mail', AUS: 'anm_err_aus',
+    // Tagesgrenze je IP: geht erst morgen wieder, nicht "in ein paar Minuten".
+    IP_TAG: 'anm_err_ip_tag',
     UNGUELTIG: 'anm_link_ungueltig', ABGELAUFEN: 'anm_link_abgelaufen',
     SCHON_BESTAETIGT: 'anm_link_schon', KONTO_GIBT_ES: 'anm_link_konto',
   }
