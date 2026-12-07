@@ -8,6 +8,7 @@ import { supportStarten } from '../lib/supportZugang'
 import AdminKette from '../components/AdminKette'
 import AdminMitteilungen from '../components/AdminMitteilungen'
 import AdminLadenLoeschen from '../components/AdminLadenLoeschen'
+import { archivAusAntwort, archivDatum, archivFrage, ohneArchivierte } from '../lib/adminArchiv'
 import { euro } from '../lib/preis'
 import { LEER as KEINE_HINWEISE, hinweiseAusAntwort, alsGelesen, alleAlsGelesen, mitServerZahl, ladenText, zeitpunkt } from '../lib/betreiberHinweise'
 
@@ -52,6 +53,10 @@ export default function Admin() {
   const [neuerLadenOffen, setNeuerLadenOffen] = useState(false)
   const [aboLaeuft, setAboLaeuft] = useState(null)   // Laden, dessen Abo gerade verlaengert wird
   const [loeschenFuer, setLoeschenFuer] = useState(null)   // Laden im Loeschen-Dialog
+  // Archivierte Laeden: nur im Reiter "Archiviert", sonst nirgends im Panel.
+  const [archiv, setArchiv] = useState([])
+  const [archivFehler, setArchivFehler] = useState('')
+  const [archivLaeuft, setArchivLaeuft] = useState(null)   // Laden, der gerade (ent)archiviert wird
   function setReiter(r) { setReiterState(r); sessionStorage.setItem('adminReiter', r) }
   function setOrdnerFilter(o) { setOrdnerFilterState(o); sessionStorage.setItem('adminOrdner', o) }
 
@@ -259,7 +264,8 @@ export default function Admin() {
       })
       if (res.status === 401) { logout(); return }
       const data = await res.json()
-      setShops(Array.isArray(data) ? data : [])
+      setShops(ohneArchivierte(data))
+      loadArchiv(t)
       loadGeoVorfaelle(t)
       loadAnfragen(t)
       loadStimmen(t)
@@ -615,6 +621,52 @@ Der Newsletter ist dann im Dashboard weg. Anmeldung und Bestätigungsmail der Ku
     }
   }
 
+  async function loadArchiv(token) {
+    const t = token || sessionStorage.getItem('adminToken')
+    try {
+      const res = await fetch(`${BASE_URL}/api/admin/shops/archiviert`, {
+        headers: { 'Authorization': `Bearer ${t}` }
+      })
+      if (res.status === 401) { logout(); return }
+      const { liste, fehler } = archivAusAntwort(res.status, res.ok ? await res.json() : null)
+      setArchiv(liste)
+      setArchivFehler(fehler)
+    } catch {
+      setArchivFehler('Archiv konnte nicht geladen werden. Keine Verbindung zum Server.')
+    }
+  }
+
+  /**
+   * Laden archivieren (ja) oder zurueckholen (nein). Wirkt nur im Admin-Panel.
+   * Danach alles neu laden: Zahlen, Zahlungs-Hinweise, Filial-Anfragen und
+   * Technik zaehlen archivierte Laeden nicht mit.
+   */
+  async function setArchiviert(shop, ja) {
+    if (ja && !confirm(archivFrage(shop))) return
+    const t = sessionStorage.getItem('adminToken')
+    setArchivLaeuft(shop.id)
+    try {
+      const res = await fetch(`${BASE_URL}/api/admin/shops/${encodeURIComponent(shop.id)}/archiv`, {
+        method: 'POST',
+        headers: { 'Authorization': `Bearer ${t}`, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ archiviert: ja })
+      })
+      if (res.status === 401) { logout(); return }
+      if (!res.ok) {
+        const data = await res.json().catch(() => ({}))
+        throw new Error(res.status === 404 && !data.error
+            ? 'Der Server kennt das Archiv noch nicht (404). Das Backend-Deploy ist noch nicht durch.'
+            : (data.error || `Fehler ${res.status}`))
+      }
+      if (ja && verwaltenId === shop.id) setVerwaltenId(null)
+      await loadShops(t)
+    } catch (e) {
+      alert((ja ? 'Archivieren' : 'Zurückholen') + ' hat nicht geklappt. ' + (e.message || ''))
+    } finally {
+      setArchivLaeuft(null)
+    }
+  }
+
   async function loadHinweise(token) {
     const t = token || sessionStorage.getItem('adminToken')
     try {
@@ -657,6 +709,8 @@ Der Newsletter ist dann im Dashboard weg. Anmeldung und Bestätigungsmail der Ku
     setShops([])
     setHinweise(KEINE_HINWEISE)
     setHinweisFehler('')
+    setArchiv([])
+    setArchivFehler('')
   }
 
   if (!loggedIn) {
@@ -756,11 +810,12 @@ Der Newsletter ist dann im Dashboard weg. Anmeldung und Bestätigungsmail der Ku
             ['stimmen', 'Stimmen', stimmen.filter(x => x.status === 'OFFEN').length],
             ['technik', 'Technik', geoVorfaelle.length],
             ['mitteilungen', 'Mitteilungen', 0],
+            ['archiv', 'Archiviert', archiv.length],
           ].map(([id, label, n]) => (
             <button key={id} onClick={() => setReiter(id)}
                     style={{ ...styles.reiter, ...(reiter === id ? styles.reiterAktiv : {}) }}>
               {label}
-              {n > 0 && <span style={{ ...styles.reiterZahl, ...(id !== 'laeden' ? styles.reiterZahlOffen : {}),
+              {n > 0 && <span style={{ ...styles.reiterZahl, ...(id !== 'laeden' && id !== 'archiv' ? styles.reiterZahlOffen : {}),
                                         ...(reiter === id ? styles.reiterZahlAktiv : {}) }}>{n}</span>}
             </button>
           ))}
@@ -1078,6 +1133,8 @@ Der Newsletter ist dann im Dashboard weg. Anmeldung und Bestätigungsmail der Ku
           </>
         )}
 
+        {reiter === 'archiv' && renderArchiv()}
+
         {loeschenFuer && (
             <AdminLadenLoeschen shop={loeschenFuer} baseUrl={BASE_URL}
                                 onSchliessen={() => setLoeschenFuer(null)}
@@ -1287,6 +1344,12 @@ Der Newsletter ist dann im Dashboard weg. Anmeldung und Bestätigungsmail der Ku
                   {shop.active ? 'Sperren' : 'Entsperren'}
                 </button>
               </div>
+              <button title="Nur im Admin-Panel ausblenden, am Laden ändert sich nichts"
+                      disabled={archivLaeuft === shop.id}
+                      style={{ ...styles.btnToggle, flex: 'none', background: '#F3F1FA', color: '#6B6678', marginTop: 14, width: '100%' }}
+                      onClick={() => setArchiviert(shop, true)}>
+                {archivLaeuft === shop.id ? 'Archiviere…' : 'Archivieren'}
+              </button>
               <button style={{ ...styles.btnToggle, flex: 'none', background: 'none', color: '#c00', border: '1px solid #f5c6c2', marginTop: 14 }}
                       onClick={() => setLoeschenFuer(shop)}>
                 Laden löschen
@@ -1307,6 +1370,58 @@ Der Newsletter ist dann im Dashboard weg. Anmeldung und Bestätigungsmail der Ku
                 <AdminKette shop={shop} onChange={loadShops} />
               </>
           )}
+        </div>
+    )
+  }
+
+  // Reiter "Archiviert": nur Name, ID, Datum und die Knoepfe, die man hier
+  // noch braucht (zurueckholen, Laden oeffnen, loeschen). Alles andere erst
+  // nach dem Zurueckholen.
+  function renderArchiv() {
+    return (
+        <div style={{ background: '#FFFFFF', border: '1px solid #DDD9EE', borderRadius: 12, padding: '16px 18px', marginBottom: 20 }}>
+          <div style={{ fontWeight: 700, marginBottom: 4 }}>Archiviert ({archiv.length})</div>
+          <div style={{ fontSize: 13, color: '#6B6678', marginBottom: 10 }}>
+            Nur im Admin-Panel ausgeblendet: diese Läden fehlen in allen Listen und Zahlen hier. Am Laden ändert sich nichts,
+            Login, Stempeln, Wallet und Zahlung laufen normal. Die automatische Löschung nach Vertragsende gilt weiter.
+          </div>
+          {archivFehler && <div style={{ fontSize: 13, color: '#A32015', marginBottom: 8 }}>{archivFehler}</div>}
+          {!archivFehler && archiv.length === 0 && (
+              <div style={{ fontSize: 13, color: '#9A94A8' }}>Kein Laden archiviert. Archivieren unter „Verwalten“ im Reiter Läden.</div>
+          )}
+          {archiv.map(shop => (
+              <div key={shop.id} style={{ display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'center',
+                                          padding: '10px 0', borderTop: '1px solid rgba(0,0,0,0.06)', fontSize: 13,
+                                          opacity: shop.active === false ? 0.7 : 1 }}>
+                <span style={{ fontWeight: 700, minWidth: 160 }}>{shop.name}</span>
+                <code style={{ color: '#6B6678' }}>{shop.id}</code>
+                {shop.active === false && <span style={{ ...styles.schild, ...SCHILD_FARBEN.rot }}>Gesperrt</span>}
+                <span style={{ color: '#9A94A8', marginLeft: 'auto' }}>
+                  archiviert am {archivDatum(shop.archiviertAm) || '-'}
+                </span>
+                <button disabled={archivLaeuft === shop.id}
+                        style={{ fontSize: 12, padding: '4px 12px', borderRadius: 6, cursor: 'pointer', fontWeight: 600,
+                                 border: '1px solid #BFE0C5', background: '#EAF3EA', color: '#2C5F2E' }}
+                        onClick={() => setArchiviert(shop, false)}>
+                  {archivLaeuft === shop.id ? 'Hole zurück…' : 'Zurückholen'}
+                </button>
+                <button title={shop.active !== false
+                            ? 'Dashboard dieses Ladens öffnen (1 Stunde, wird protokolliert)'
+                            : 'Gesperrt - erst zurückholen und entsperren, dann öffnen'}
+                        disabled={shop.active === false}
+                        style={{ fontSize: 12, padding: '4px 12px', borderRadius: 6, cursor: 'pointer',
+                                 border: '1px solid #F1D3A8', background: '#fff4e5', color: '#b35c00',
+                                 ...(shop.active === false ? { opacity: 0.45, cursor: 'not-allowed' } : {}) }}
+                        onClick={() => oeffneLaden(shop)}>
+                  Öffnen
+                </button>
+                <button style={{ fontSize: 12, padding: '4px 12px', borderRadius: 6, cursor: 'pointer',
+                                 border: '1px solid #E8C4BE', background: '#FBEDEB', color: '#A32015' }}
+                        onClick={() => setLoeschenFuer(shop)}>
+                  Löschen
+                </button>
+              </div>
+          ))}
         </div>
     )
   }
