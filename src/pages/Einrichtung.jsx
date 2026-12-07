@@ -6,7 +6,8 @@ import BildCropper from '../components/BildCropper'
 import { ApplePreview } from '../components/CardPreview'
 import { blobZuBase64 } from '../lib/bild'
 import { STILL_BEI_FEHLER } from '../lib/apiFehler'
-import { BRANCHEN, SCHRITTE, farbeOk, startSchritt, vorlageFuer } from '../lib/anmeldung'
+import { supportAusToken } from '../lib/supportZugang'
+import { BRANCHEN, SCHRITTE, assistentZeigen, farbeOk, startSchritt, vorlageFuer } from '../lib/anmeldung'
 
 /**
  * Einrichtungs-Assistent nach der Selbst-Anmeldung (Baustein 2).
@@ -24,6 +25,8 @@ export default function Einrichtung() {
   const [fertig, setFertig] = useState(false)
   const [laeuft, setLaeuft] = useState(false)
   const [fehler, setFehler] = useState('')
+  // Backend sagt 409: Assistent inzwischen zu (z.B. in einem anderen Tab fertig).
+  const [geschlossen, setGeschlossen] = useState(false)
 
   // Schritt 1
   const [strasse, setStrasse] = useState('')
@@ -51,22 +54,33 @@ export default function Einrichtung() {
   }
 
   useEffect(() => {
+    const zumDashboard = () => navigate('/', { replace: true })
+    // Support-Zugang: gar nicht erst laden, der Assistent ist nur fuer den Laden selbst.
+    const support = supportAusToken(localStorage.getItem('token'))
+    if (support) { zumDashboard(); return }
     api.get('/api/shop/me/einrichtung', STILL_BEI_FEHLER)
         .then(res => {
+          // Schon fertig, nie selbst angemeldet oder aelteres Backend: hier gibt es nichts zu tun.
+          if (!assistentZeigen(res.data, support)) { zumDashboard(); return }
           setStand(res.data)
           karteUebernehmen(res.data?.karte)
           setSchritt(startSchritt(res.data))
         })
-        .catch(() => setLadeFehler(true))
-  }, [])
+        .catch(err => {
+          if (err?.response?.status === 409) zumDashboard()
+          else setLadeFehler(true)
+        })
+  }, [navigate])
 
   async function speichern(aufruf) {
     setFehler('')
     setLaeuft(true)
     try {
       return await aufruf()
-    } catch {
-      setFehler(t('einr_fehler'))
+    } catch (err) {
+      // 409: Assistent ist zu. Keine Vorlage mehr anwenden, sondern sagen, wo es weitergeht.
+      if (err?.response?.status === 409) setGeschlossen(true)
+      else setFehler(t('einr_fehler'))
       return null
     } finally {
       setLaeuft(false)
@@ -139,6 +153,10 @@ export default function Einrichtung() {
   if (ladeFehler) {
     return <div style={st.wrap}><div style={st.card}><p style={st.fehler}>{t('einr_fehler')}</p>
       <Link to="/" style={st.btn}>{t('einr_zum_dashboard')}</Link></div></div>
+  }
+  if (geschlossen) {
+    return <div style={st.wrap}><div style={st.card}><p style={st.text} role="status">{t('einr_geschlossen')}</p>
+      <button type="button" style={st.btn} onClick={() => navigate('/', { replace: true })}>{t('einr_zum_dashboard')}</button></div></div>
   }
   if (!stand) return <div className="route-loading">{t('common_loading')}</div>
 

@@ -91,6 +91,7 @@ export const anmeldung = {
     einr_fertig_titel: 'Geschafft!',
     einr_fertig_text: 'Deine Karte ist bereit. Auf dem Dashboard findest du den QR-Code für deinen Aushang. Alles andere änderst du unter „Karten“ und „Profil“.',
     einr_zum_dashboard: 'Zum Dashboard',
+    einr_geschlossen: 'Die Einrichtung ist schon abgeschlossen. Alles Weitere stellst du im Dashboard ein.',
 
     setup_aushang_title: 'Aushang drucken und aufhängen',
     setup_aushang_text: 'Druck den QR-Code aus und häng ihn an die Kasse. Darüber holen sich deine Kunden die Karte.',
@@ -185,6 +186,7 @@ export const anmeldung = {
     einr_fertig_titel: 'Done!',
     einr_fertig_text: 'Your card is ready. On the dashboard you find the QR code for your counter sign. You can change everything else under "Cards" and "Profile".',
     einr_zum_dashboard: 'Go to dashboard',
+    einr_geschlossen: 'Setup is already finished. You can change everything else from the dashboard.',
 
     setup_aushang_title: 'Print and hang up the sign',
     setup_aushang_text: 'Print the QR code and put it up at the counter. That is where your customers get the card.',
@@ -279,6 +281,7 @@ export const anmeldung = {
     einr_fertig_titel: 'تم!',
     einr_fertig_text: 'بطاقتك جاهزة. في لوحة التحكم تجد رمز QR للافتة عند الكاشير. يمكنك تغيير كل شيء آخر في «البطاقات» و«الملف الشخصي».',
     einr_zum_dashboard: 'إلى لوحة التحكم',
+    einr_geschlossen: 'تم إنهاء الإعداد بالفعل. يمكنك تعديل كل شيء آخر من لوحة التحكم.',
 
     setup_aushang_title: 'اطبع اللافتة وعلّقها',
     setup_aushang_text: 'اطبع رمز QR وعلّقه عند الكاشير. من خلاله يحصل عملاؤك على البطاقة.',
@@ -373,6 +376,7 @@ export const anmeldung = {
     einr_fertig_titel: 'Tamam!',
     einr_fertig_text: 'Kartın hazır. Panelde kasa için QR kodunu bulursun. Diğer her şeyi "Kartlar" ve "Profil" altında değiştirirsin.',
     einr_zum_dashboard: 'Panele git',
+    einr_geschlossen: 'Kurulum zaten tamamlandı. Geri kalan her şeyi panelden ayarlayabilirsin.',
 
     setup_aushang_title: 'Afişi yazdır ve as',
     setup_aushang_text: 'QR kodunu yazdır ve kasaya as. Müşterilerin kartı buradan alır.',

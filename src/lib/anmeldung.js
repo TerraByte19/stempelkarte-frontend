@@ -82,6 +82,17 @@ export function standHolen(basis) {
   }
 }
 
+/**
+ * Assistent zeigen? Nur wenn das Backend ihn ausdruecklich offen meldet
+ * (aelteres Backend ohne Feld: nein) und es kein Support-Zugang aus dem
+ * Admin-Panel ist - der Betreiber soll dem Laden nicht versehentlich eine
+ * Vorlage ueber die Karte legen. Dashboard und /einrichtung fragen beide
+ * hier, sonst schicken sie sich im Support-Zugang gegenseitig hin und her.
+ */
+export function assistentZeigen(stand, support) {
+  return !support && stand?.assistentOffen === true
+}
+
 /** Erster offener Schritt: ohne Adresse immer die Adresse. */
 export function startSchritt(stand) {
   return stand?.adresse ? 1 : 0

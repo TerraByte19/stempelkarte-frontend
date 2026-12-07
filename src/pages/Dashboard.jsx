@@ -10,7 +10,8 @@ import { useTarif } from '../tarif'
 import { preisZeile } from '../lib/preis'
 import { datum, zahlungAnsicht, zahlungsHinweis } from '../lib/zahlung'
 import { STILL_BEI_FEHLER } from '../lib/apiFehler'
-import { AUSHANG_ERLEDIGT, checkliste } from '../lib/anmeldung'
+import { supportAusToken } from '../lib/supportZugang'
+import { AUSHANG_ERLEDIGT, assistentZeigen, checkliste } from '../lib/anmeldung'
 
 /**
  * Rueckkehr von der Bezahlseite (Stripe): ?zahlung=ok oder ?zahlung=abbruch.
@@ -129,10 +130,11 @@ export default function Dashboard() {
         .then(res => setStandort(res.data))
         .catch(() => setStandort(null))
 
-    // Assistent noch offen (Adresse fehlt, nicht abgeschlossen): dorthin.
+    // Assistent noch offen (nicht abgeschlossen): dorthin. Im Support-Zugang
+    // nicht - der Betreiber bleibt auf dem Dashboard.
     api.get('/api/shop/me/einrichtung', STILL_BEI_FEHLER)
         .then(res => {
-          if (res.data?.assistentOffen === true) navigate('/einrichtung', { replace: true })
+          if (assistentZeigen(res.data, supportAusToken(localStorage.getItem('token')))) navigate('/einrichtung', { replace: true })
           else setEinrichtung(res.data)
         })
         .catch(() => setEinrichtung(null))

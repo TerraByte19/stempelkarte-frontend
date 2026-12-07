@@ -1,7 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import {
-  passwortFehler, fehlerSchluessel, linkFuehrtZumLogin, linkToken, anmeldungAktiv,
+  passwortFehler, fehlerSchluessel, assistentZeigen, linkFuehrtZumLogin, linkToken, anmeldungAktiv,
   startSchritt, vorlageFuer, checkliste, farbeOk, SCHRITTE, BRANCHEN,
 } from './anmeldung.js'
 
@@ -75,4 +75,14 @@ test('Farben nur als #RRGGBB', () => {
   assert.ok(farbeOk('#3C3489'))
   assert.ok(!farbeOk('red'))
   assert.ok(!farbeOk('#fff'))
+})
+
+test('assistentZeigen: nur wenn offen gemeldet und kein Support-Zugang', () => {
+  assert.equal(assistentZeigen({ assistentOffen: true }, null), true)
+  assert.equal(assistentZeigen({ assistentOffen: false }, null), false)
+  // Aelteres Backend ohne Feld, oder gar keine Antwort: nein.
+  assert.equal(assistentZeigen({}, null), false)
+  assert.equal(assistentZeigen(null, null), false)
+  // Support-Zugang aus dem Admin-Panel: nie, auch wenn offen.
+  assert.equal(assistentZeigen({ assistentOffen: true }, { bis: Date.now() + 1000 }), false)
 })
