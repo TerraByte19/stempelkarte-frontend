@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { archivAusAntwort, ohneArchivierte, archivDatum, archivFrage } from './adminArchiv.js'
+import { archivAusAntwort, ohneArchivierte, archivDatum, archivPunkte, archivAktionFehler } from './adminArchiv.js'
 
 test('Archiv-Antwort: Liste, 404/405 = Backend noch alt, sonst Fehler', () => {
   assert.deepEqual(archivAusAntwort(200, [{ id: 'A' }]), { liste: [{ id: 'A' }], fehler: '' })
@@ -30,9 +30,17 @@ test('archivDatum: deutsches Datum in Berliner Zeit, leer ohne Wert', () => {
   assert.equal(archivDatum('kein Datum'), '')
 })
 
-test('archivFrage: nennt den Laden und sagt, dass am Laden nichts passiert', () => {
-  const t = archivFrage({ name: 'Café Nord' })
-  assert.match(t, /Café Nord/)
+test('archivPunkte: sagt, dass am Laden nichts passiert, ohne Geviertstrich', () => {
+  const t = archivPunkte().join(' ')
   assert.match(t, /Am Laden ändert sich nichts/)
+  assert.match(t, /zurückholen/)
   assert.ok(!t.includes('—'))
+})
+
+test('archivAktionFehler: 404/405 = Backend alt, sonst Meldung vom Server', () => {
+  assert.match(archivAktionFehler(true, 404, {}), /^Archivieren hat nicht geklappt\..*Backend-Deploy/)
+  assert.match(archivAktionFehler(false, 405, null), /^Zurückholen.*\(405\).*Backend-Deploy/)
+  assert.equal(archivAktionFehler(true, 404, { error: 'Laden nicht gefunden' }),
+      'Archivieren hat nicht geklappt. Laden nicht gefunden')
+  assert.equal(archivAktionFehler(true, 500, {}), 'Archivieren hat nicht geklappt. Fehler 500')
 })

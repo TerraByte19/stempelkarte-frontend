@@ -34,11 +34,24 @@ export function archivDatum(iso) {
   return d.toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric', timeZone: 'Europe/Berlin' })
 }
 
-/** Rueckfrage vor dem Archivieren: sagt, was passiert und was nicht. */
-export function archivFrage(shop) {
-  return `Laden "${shop?.name ?? ''}" archivieren?\n\n`
-    + '- Er verschwindet aus allen Listen und Zahlen im Admin-Panel und steht nur noch unter „Archiviert“.\n'
-    + '- Am Laden ändert sich nichts: Login, Stempeln, Wallet und Zahlung laufen normal weiter.\n'
-    + '- Die automatische Löschung nach Vertragsende gilt weiter.\n'
-    + '- Unter „Archiviert“ jederzeit zurückholen.'
+/** Rueckfrage vor dem Archivieren: sagt, was passiert und was nicht (Punkte im Dialog). */
+export function archivPunkte() {
+  return [
+    'Er verschwindet aus allen Listen und Zahlen im Admin-Panel und steht nur noch unter „Archiviert“.',
+    'Am Laden ändert sich nichts: Login, Stempeln, Wallet und Zahlung laufen normal weiter.',
+    'Die automatische Löschung nach Vertragsende gilt weiter.',
+    'Unter „Archiviert“ jederzeit zurückholen.',
+  ]
+}
+
+/**
+ * Fehlertext fuer Archivieren/Zurueckholen. 404/405 ohne eigene Meldung vom
+ * Server heisst: Backend kennt den Aufruf noch nicht (Deploy laeuft).
+ */
+export function archivAktionFehler(ja, status, data) {
+  const was = ja ? 'Archivieren' : 'Zurückholen'
+  if ((status === 404 || status === 405) && !data?.error) {
+    return `${was} hat nicht geklappt. Der Server kennt das Archiv noch nicht (${status}). Das Backend-Deploy ist noch nicht durch.`
+  }
+  return `${was} hat nicht geklappt. ${data?.error || `Fehler ${status}`}`
 }

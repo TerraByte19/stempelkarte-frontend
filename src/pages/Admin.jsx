@@ -8,7 +8,8 @@ import { supportStarten } from '../lib/supportZugang'
 import AdminKette from '../components/AdminKette'
 import AdminMitteilungen from '../components/AdminMitteilungen'
 import AdminLadenLoeschen from '../components/AdminLadenLoeschen'
-import { archivAusAntwort, archivDatum, archivFrage, ohneArchivierte } from '../lib/adminArchiv'
+import AdminArchivieren from '../components/AdminArchivieren'
+import { archivAktionFehler, archivAusAntwort, archivDatum, ohneArchivierte } from '../lib/adminArchiv'
 import { euro } from '../lib/preis'
 import { LEER as KEINE_HINWEISE, hinweiseAusAntwort, alsGelesen, alleAlsGelesen, mitServerZahl, ladenText, zeitpunkt } from '../lib/betreiberHinweise'
 
@@ -57,6 +58,10 @@ export default function Admin() {
   const [archiv, setArchiv] = useState([])
   const [archivFehler, setArchivFehler] = useState('')
   const [archivLaeuft, setArchivLaeuft] = useState(null)   // Laden, der gerade (ent)archiviert wird
+  const [archivFrageFuer, setArchivFrageFuer] = useState(null)   // Laden im Archivieren-Dialog
+  // Fehler von Archivieren/Zurueckholen: im Dialog bzw. ueber der Archiv-Liste,
+  // nicht in error (das steht nur auf dem Login-Bildschirm).
+  const [archivAktionText, setArchivAktionText] = useState('')
   function setReiter(r) { setReiterState(r); sessionStorage.setItem('adminReiter', r) }
   function setOrdnerFilter(o) { setOrdnerFilterState(o); sessionStorage.setItem('adminOrdner', o) }
 
@@ -642,9 +647,9 @@ Der Newsletter ist dann im Dashboard weg. Anmeldung und Bestätigungsmail der Ku
    * Technik zaehlen archivierte Laeden nicht mit.
    */
   async function setArchiviert(shop, ja) {
-    if (ja && !confirm(archivFrage(shop))) return
     const t = sessionStorage.getItem('adminToken')
     setArchivLaeuft(shop.id)
+    setArchivAktionText('')
     try {
       const res = await fetch(`${BASE_URL}/api/admin/shops/${encodeURIComponent(shop.id)}/archiv`, {
         method: 'POST',
@@ -654,14 +659,14 @@ Der Newsletter ist dann im Dashboard weg. Anmeldung und Bestätigungsmail der Ku
       if (res.status === 401) { logout(); return }
       if (!res.ok) {
         const data = await res.json().catch(() => ({}))
-        throw new Error(res.status === 404 && !data.error
-            ? 'Der Server kennt das Archiv noch nicht (404). Das Backend-Deploy ist noch nicht durch.'
-            : (data.error || `Fehler ${res.status}`))
+        setArchivAktionText(archivAktionFehler(ja, res.status, data))
+        return
       }
       if (ja && verwaltenId === shop.id) setVerwaltenId(null)
+      if (ja) setArchivFrageFuer(null)
       await loadShops(t)
-    } catch (e) {
-      alert((ja ? 'Archivieren' : 'Zurückholen') + ' hat nicht geklappt. ' + (e.message || ''))
+    } catch {
+      setArchivAktionText((ja ? 'Archivieren' : 'Zurückholen') + ' hat nicht geklappt. Keine Verbindung zum Server.')
     } finally {
       setArchivLaeuft(null)
     }
@@ -1135,6 +1140,13 @@ Der Newsletter ist dann im Dashboard weg. Anmeldung und Bestätigungsmail der Ku
 
         {reiter === 'archiv' && renderArchiv()}
 
+        {archivFrageFuer && (
+            <AdminArchivieren shop={archivFrageFuer} laeuft={archivLaeuft === archivFrageFuer.id}
+                              fehler={archivAktionText}
+                              onJa={() => setArchiviert(archivFrageFuer, true)}
+                              onSchliessen={() => { setArchivFrageFuer(null); setArchivAktionText('') }} />
+        )}
+
         {loeschenFuer && (
             <AdminLadenLoeschen shop={loeschenFuer} baseUrl={BASE_URL}
                                 onSchliessen={() => setLoeschenFuer(null)}
@@ -1353,7 +1365,7 @@ Der Newsletter ist dann im Dashboard weg. Anmeldung und Bestätigungsmail der Ku
               <button title="Nur im Admin-Panel ausblenden, am Laden ändert sich nichts"
                       disabled={archivLaeuft === shop.id}
                       style={{ ...styles.btnToggle, flex: 'none', background: '#F3F1FA', color: '#6B6678', marginTop: 14, width: '100%' }}
-                      onClick={() => setArchiviert(shop, true)}>
+                      onClick={() => { setArchivAktionText(''); setArchivFrageFuer(shop) }}>
                 {archivLaeuft === shop.id ? 'Archiviere…' : 'Archivieren'}
               </button>
               <button style={{ ...styles.btnToggle, flex: 'none', background: 'none', color: '#c00', border: '1px solid #f5c6c2', marginTop: 14 }}
@@ -1392,6 +1404,12 @@ Der Newsletter ist dann im Dashboard weg. Anmeldung und Bestätigungsmail der Ku
             Login, Stempeln, Wallet und Zahlung laufen normal. Die automatische Löschung nach Vertragsende gilt weiter.
           </div>
           {archivFehler && <div style={{ fontSize: 13, color: '#A32015', marginBottom: 8 }}>{archivFehler}</div>}
+          {archivAktionText && !archivFrageFuer && (
+              <div role="alert" style={styles.sortError}>
+                {archivAktionText}
+                <button style={styles.sortErrorClose} onClick={() => setArchivAktionText('')}>✕</button>
+              </div>
+          )}
           {!archivFehler && archiv.length === 0 && (
               <div style={{ fontSize: 13, color: '#9A94A8' }}>Kein Laden archiviert. Archivieren unter „Verwalten“ im Reiter Läden.</div>
           )}
