@@ -60,6 +60,57 @@ export function namenFaktor(name) {
   return 0.56
 }
 
+/**
+ * Geschaetzte Zeilenzahl eines Texts, hoechstens max (so viele zeigt die
+ * Vorlage, Rest wird mit "…" abgeschnitten). 0,6 em je Zeichen ist fuer die
+ * fette Display-Schrift eher zu breit gerechnet: lieber eine Zeile zu viel
+ * einplanen als unten aus dem Blatt laufen.
+ */
+export function zeilen(text, schriftMm, breiteMm, max = 2) {
+  const n = Array.from(String(text ?? '').trim()).length
+  if (!n) return 0
+  return Math.min(max, Math.max(1, Math.ceil((n * 0.6 * schriftMm) / breiteMm)))
+}
+
+/**
+ * QR-Groesse fuer den A5-/A6-Aufsteller. Ladenname (2 Zeilen), Belohnung
+ * (2 Zeilen) und Wallet-Satz koennen zusammen mehr Hoehe brauchen, als der
+ * Aufsteller hat (.druck-bogen schneidet ab). Dann gibt der QR-Code nach,
+ * aber nie unter QR_MIN_MM. Masse wie in Aufsteller() in Drucken.jsx.
+ */
+export function aufstellerQr(format, { name, logo, texte } = {}) {
+  const f = FORMATE[format]
+  const voll = qrGroesse(format)
+  if (!f?.breite || !f?.hoehe) return voll
+  const b = f.breite
+  const pad = b * 0.08
+  const innen = b - 2 * pad
+  const t = texte || {}
+  let rest = f.hoehe - 2 * pad
+  // Kopf: Logo, Name
+  if (logo) rest -= b * 0.14
+  if (name) {
+    const fs = b * 0.07 * namenFaktor(name)
+    rest -= zeilen(name, fs, innen) * fs * 1.15
+    if (logo) rest -= b * 0.025
+  }
+  // Mitte: Titel, Satz, QR, Belohnung
+  rest -= zeilen(t.titel, b * 0.095, innen) * b * 0.095 * 1.05
+  rest -= b * 0.01 + zeilen(t.cta, b * 0.05, innen) * b * 0.05 * 1.15
+  rest -= b * 0.03
+  if (t.belohnung) {
+    const fs = b * 0.045
+    rest -= b * 0.03 + zeilen(t.belohnung, fs, innen - 2 * b * 0.04) * fs * 1.25 + 2 * b * 0.015
+  }
+  // Fuss: Wallet-Satz
+  rest -= zeilen(t.wallet, b * 0.032, innen) * b * 0.032 * 1.15
+  // Luft fuer Schrift-Metriken (Arabisch, Ersatzschrift)
+  rest -= b * 0.04
+  // Der weisse Rahmen um den QR ist 2 % je Seite.
+  const q = Math.floor((rest / 1.04) * 10) / 10
+  return Math.max(QR_MIN_MM, Math.min(voll, q))
+}
+
 /** Text in einer bestimmten Sprache, unabhaengig von der Sprache des Panels. */
 export function textIn(lang, key, vars) {
   let str = translations[lang]?.[key] ?? translations.de[key] ?? key

@@ -5,7 +5,7 @@ import { useLang } from '../LangContext'
 import { languages } from '../i18n'
 import api from '../api'
 import {
-  FORMATE, SPRACHEN, qrGroesse, seitenRegel, namenFaktor, druckTexte,
+  FORMATE, SPRACHEN, qrGroesse, aufstellerQr, seitenRegel, namenFaktor, druckTexte,
   druckFarben, startSprache,
 } from '../lib/druck'
 import './Drucken.css'
@@ -366,7 +366,8 @@ function Aufkleber({ d, rund, v }) {
 
 function Aufsteller({ format, b, v }) {
   const { hintergrund, schrift, akzent } = v.farben
-  const q = qrGroesse(format)
+  // Lange Namen und Belohnungen kosten Hoehe; dann wird der QR kleiner (nie unter 3 cm).
+  const q = aufstellerQr(format, { name: v.name, logo: !!v.logo, texte: v.texte })
   const pad = b * 0.08
   return (
       <div dir={v.texte.dir} lang={v.lang} style={{
@@ -381,15 +382,15 @@ function Aufsteller({ format, b, v }) {
         </div>
         <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: `${b * 0.03}mm` }}>
           <div>
-            <div style={{ fontSize: `${b * 0.095}mm`, fontWeight: 700, color: akzent, lineHeight: 1.05 }}>{v.texte.titel}</div>
-            <div style={{ fontSize: `${b * 0.05}mm`, fontWeight: 600, marginTop: `${b * 0.01}mm` }}>{v.texte.cta}</div>
+            <div className="druck-zeilen2" style={{ fontSize: `${b * 0.095}mm`, fontWeight: 700, color: akzent, lineHeight: 1.05 }}>{v.texte.titel}</div>
+            <div className="druck-zeilen2" style={{ fontSize: `${b * 0.05}mm`, fontWeight: 600, marginTop: `${b * 0.01}mm` }}>{v.texte.cta}</div>
           </div>
           <Qr v={v} mm={q} />
           {v.texte.belohnung && (
-              <div style={s.belohnung(b, hintergrund, schrift)}>{v.texte.belohnung}</div>
+              <div className="druck-zeilen2" style={s.belohnung(b, hintergrund, schrift)}>{v.texte.belohnung}</div>
           )}
         </div>
-        <div style={{ fontSize: `${b * 0.032}mm`, opacity: 0.85, fontFamily: 'var(--sk-body)' }}>{v.texte.wallet}</div>
+        <div className="druck-zeilen2" style={{ fontSize: `${b * 0.032}mm`, opacity: 0.85, fontFamily: 'var(--sk-body)' }}>{v.texte.wallet}</div>
       </div>
   )
 }
@@ -410,8 +411,8 @@ function Zeltseite({ v }) {
             {v.name && <div className="druck-name" style={{ fontSize: `${8 * namenFaktor(v.name)}mm`, color: akzent }}>{v.name}</div>}
           </div>
           <div style={{ fontSize: '13mm', fontWeight: 700, color: akzent, lineHeight: 1.05 }}>{v.texte.titel}</div>
-          <div style={{ fontSize: '7mm', fontWeight: 600, lineHeight: 1.2 }}>{v.texte.cta}</div>
-          {v.texte.belohnung && <div style={{ ...s.belohnung(b * 0.62, hintergrund, schrift), alignSelf: 'flex-start' }}>{v.texte.belohnung}</div>}
+          <div className="druck-zeilen2" style={{ fontSize: '7mm', fontWeight: 600, lineHeight: 1.2 }}>{v.texte.cta}</div>
+          {v.texte.belohnung && <div className="druck-zeilen2" style={{ ...s.belohnung(b * 0.62, hintergrund, schrift), alignSelf: 'flex-start' }}>{v.texte.belohnung}</div>}
           <div style={{ fontSize: '4.2mm', opacity: 0.85, fontFamily: 'var(--sk-body)' }}>{v.texte.wallet}</div>
         </div>
       </div>

@@ -1,7 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import {
-  FORMATE, QR_MIN_MM, qrGroesse, seitenRegel, namenFaktor, textIn,
+  FORMATE, SPRACHEN, QR_MIN_MM, qrGroesse, aufstellerQr, zeilen, seitenRegel, namenFaktor, textIn,
   startSprache, druckTexte, druckFarben, dunkelGenug,
 } from './druck.js'
 
@@ -99,4 +99,31 @@ test('Farbe sparen: weisser Grund, helle Kartenfarbe nicht als Schrift', () => {
   assert.equal(dunkelGenug('#000000'), true)
   assert.equal(dunkelGenug('#FFFFFF'), false)
   assert.equal(dunkelGenug('kaputt'), false)
+})
+
+test('zeilen: leer 0, kurz 1, lang hoechstens max', () => {
+  assert.equal(zeilen('', 5, 80), 0)
+  assert.equal(zeilen(null, 5, 80), 0)
+  assert.equal(zeilen('Kaffee', 5, 80), 1)
+  assert.equal(zeilen('x'.repeat(500), 5, 80), 2)
+  assert.equal(zeilen('x'.repeat(500), 5, 80, 3), 3)
+})
+
+test('aufstellerQr: kurze Texte = volle Groesse, lange = kleiner, nie unter 3 cm', () => {
+  for (const format of ['a5', 'a6']) {
+    for (const lang of SPRACHEN) {
+      const kurz = druckTexte(lang, { type: 'MEMBER' })
+      assert.equal(aufstellerQr(format, { name: 'Rose', texte: kurz }), qrGroesse(format), `${format} ${lang} kurz`)
+      const lang2 = druckTexte(lang, { type: 'STAMP', rewardThreshold: 10, rewardText: 'Ein großer Cappuccino nach Wahl und ein Stück hausgemachter Kuchen aus der Vitrine' })
+      const q = aufstellerQr(format, { name: 'Friseursalon Bella Capelli am Marktplatz Nord', logo: true, texte: lang2 })
+      assert.ok(q < qrGroesse(format), `${format} ${lang} lang wird kleiner`)
+      assert.ok(q >= QR_MIN_MM, `${format} ${lang} lang >= 30 mm`)
+    }
+    // Schlimmster Fall (alles zweizeilig, riesige Texte): QR bleibt bei mindestens 30 mm.
+    const riesig = { titel: 'x'.repeat(300), cta: 'x'.repeat(300), belohnung: 'x'.repeat(300), wallet: 'x'.repeat(300) }
+    assert.ok(aufstellerQr(format, { name: 'x'.repeat(300), logo: true, texte: riesig }) >= QR_MIN_MM)
+  }
+  // Andere Formate: wie bisher
+  assert.equal(aufstellerQr('zelt', {}), qrGroesse('zelt'))
+  assert.equal(aufstellerQr('gibtsnicht'), QR_MIN_MM)
 })
