@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import useDialogFokus from '../hooks/useDialogFokus'
 import { aboLaeuftNoch, loeschenFreigegeben } from '../lib/ladenLoeschen'
 
 /**
@@ -20,22 +21,11 @@ export default function AdminLadenLoeschen({ shop, baseUrl, onGeloescht, onSchli
   const [fehler, setFehler] = useState('')
   const eingabeRef = useRef(null)
 
-  // Escape schliesst, aber nicht waehrend die Anfrage laeuft. Ueber die Ref
-  // bleibt der Tasten-Hoerer einmal angemeldet und sieht trotzdem den
-  // aktuellen Stand.
+  // Schliessen geht nicht, waehrend die Anfrage laeuft (Escape, Klick daneben,
+  // Abbrechen). Fokus-Falle, Scroll-Sperre, Fokus zurueck: useDialogFokus.
   const schliessenRef = useRef(null)
   useEffect(() => { schliessenRef.current = () => { if (!laeuft) onSchliessen() } })
-  useEffect(() => {
-    eingabeRef.current?.focus()
-    const taste = e => { if (e.key === 'Escape') schliessenRef.current() }
-    window.addEventListener('keydown', taste)
-    const altScroll = document.body.style.overflow
-    document.body.style.overflow = 'hidden'
-    return () => {
-      window.removeEventListener('keydown', taste)
-      document.body.style.overflow = altScroll
-    }
-  }, [])
+  const dialogRef = useDialogFokus({ startRef: eingabeRef, onEscape: () => schliessenRef.current() })
 
   const frei = loeschenFreigegeben(eingabe, shop) && !laeuft
   const abo = aboLaeuftNoch(shop)
@@ -64,7 +54,7 @@ export default function AdminLadenLoeschen({ shop, baseUrl, onGeloescht, onSchli
 
   return (
       <div style={s.overlay} onClick={() => schliessenRef.current()}>
-        <form style={s.dialog} role="alertdialog" aria-modal="true"
+        <form ref={dialogRef} tabIndex={-1} style={s.dialog} role="alertdialog" aria-modal="true"
               aria-labelledby="loeschen-titel" aria-describedby="loeschen-text"
               onClick={e => e.stopPropagation()} onSubmit={loeschen}>
           <div id="loeschen-titel" style={s.titel}>Laden „{shop.name}“ löschen?</div>
@@ -123,7 +113,7 @@ export default function AdminLadenLoeschen({ shop, baseUrl, onGeloescht, onSchli
 
 const s = {
   overlay: { position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.45)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 16, zIndex: 1000, overflowY: 'auto' },
-  dialog: { background: 'white', borderRadius: 12, padding: 20, maxWidth: 460, width: '100%', boxSizing: 'border-box', boxShadow: '0 8px 30px rgba(0,0,0,0.2)', maxHeight: 'calc(100dvh - 32px)', overflowY: 'auto' },
+  dialog: { outline: 'none', background: 'white', borderRadius: 12, padding: 20, maxWidth: 460, width: '100%', boxSizing: 'border-box', boxShadow: '0 8px 30px rgba(0,0,0,0.2)', maxHeight: 'calc(100dvh - 32px)', overflowY: 'auto' },
   titel: { fontSize: 17, fontWeight: 700, color: '#1a1a1a', marginBottom: 10, overflowWrap: 'anywhere' },
   text: { fontSize: 14, color: '#333', lineHeight: 1.5 },
   absatz: { margin: '0 0 8px' },

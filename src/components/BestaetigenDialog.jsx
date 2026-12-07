@@ -1,4 +1,5 @@
-import { useEffect, useRef } from 'react'
+import { useRef } from 'react'
+import useDialogFokus from '../hooks/useDialogFokus'
 
 /**
  * Rueckfrage vor einer Aktion, die sich nicht zuruecknehmen laesst.
@@ -13,20 +14,13 @@ import { useEffect, useRef } from 'react'
  */
 export default function BestaetigenDialog({ id, titel, text, ja, nein, laeuft, onJa, onNein }) {
   const abbrechenRef = useRef(null)
-  // onNein ist bei jedem Rendern neu; ueber die Ref bleibt der Tasten-Hoerer
-  // einmal angemeldet und ruft trotzdem die aktuelle Fassung.
-  const neinRef = useRef(onNein)
-  useEffect(() => { neinRef.current = onNein })
-  useEffect(() => {
-    abbrechenRef.current?.focus()
-    const taste = e => { if (e.key === 'Escape') neinRef.current() }
-    window.addEventListener('keydown', taste)
-    return () => window.removeEventListener('keydown', taste)
-  }, [])
+  // Fokus-Falle, Escape, Scroll-Sperre, Fokus zurueck: siehe useDialogFokus.
+  // Waehrend die Aktion laeuft, schliesst Escape nicht (wie der Klick daneben).
+  const dialogRef = useDialogFokus({ startRef: abbrechenRef, onEscape: () => { if (!laeuft) onNein() } })
 
   return (
       <div style={s.overlay} onClick={() => { if (!laeuft) onNein() }}>
-        <div style={s.dialog} role="alertdialog" aria-modal="true"
+        <div ref={dialogRef} tabIndex={-1} style={s.dialog} role="alertdialog" aria-modal="true"
              aria-labelledby={`${id}-titel`} aria-describedby={`${id}-text`}
              onClick={e => e.stopPropagation()}>
           <div id={`${id}-titel`} style={s.titel}>{titel}</div>
@@ -46,7 +40,7 @@ export default function BestaetigenDialog({ id, titel, text, ja, nein, laeuft, o
 
 const s = {
   overlay: { position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.45)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 16, zIndex: 1000 },
-  dialog: { background: 'white', borderRadius: 14, padding: 22, maxWidth: 420, width: '100%', boxSizing: 'border-box', boxShadow: '0 8px 30px rgba(0,0,0,0.2)', textAlign: 'start' },
+  dialog: { outline: 'none', background: 'white', borderRadius: 14, padding: 22, maxWidth: 420, width: '100%', boxSizing: 'border-box', boxShadow: '0 8px 30px rgba(0,0,0,0.2)', textAlign: 'start' },
   titel: { fontSize: 18, fontWeight: 700, color: '#1a1a1a', marginBottom: 8 },
   text: { fontSize: 15, color: '#333', lineHeight: 1.5, margin: '0 0 20px' },
   // Grosse Knoepfe: im Laden wird mit dem Daumen getippt.

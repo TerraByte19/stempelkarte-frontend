@@ -1,4 +1,5 @@
-import { useEffect, useRef } from 'react'
+import { useRef } from 'react'
+import useDialogFokus from '../hooks/useDialogFokus'
 import { archivPunkte } from '../lib/adminArchiv'
 
 /**
@@ -17,19 +18,14 @@ import { archivPunkte } from '../lib/adminArchiv'
 export default function AdminArchivieren({ shop, laeuft, fehler, onJa, onSchliessen }) {
   const abbrechenRef = useRef(null)
 
-  // Escape schliesst, aber nicht waehrend die Anfrage laeuft.
-  const schliessenRef = useRef(null)
-  useEffect(() => { schliessenRef.current = () => { if (!laeuft) onSchliessen() } })
-  useEffect(() => {
-    abbrechenRef.current?.focus()
-    const taste = e => { if (e.key === 'Escape') schliessenRef.current() }
-    window.addEventListener('keydown', taste)
-    return () => window.removeEventListener('keydown', taste)
-  }, [])
+  // Schliessen geht nicht, waehrend die Anfrage laeuft. Fokus-Falle, Escape,
+  // Scroll-Sperre, Fokus zurueck auf "Archivieren": useDialogFokus.
+  const schliessen = () => { if (!laeuft) onSchliessen() }
+  const dialogRef = useDialogFokus({ startRef: abbrechenRef, onEscape: schliessen })
 
   return (
-      <div style={s.overlay} onClick={() => schliessenRef.current()}>
-        <div style={s.dialog} role="alertdialog" aria-modal="true"
+      <div style={s.overlay} onClick={schliessen}>
+        <div ref={dialogRef} tabIndex={-1} style={s.dialog} role="alertdialog" aria-modal="true"
              aria-labelledby="archiv-titel" aria-describedby="archiv-text"
              onClick={e => e.stopPropagation()}>
           <div id="archiv-titel" style={s.titel}>Laden „{shop.name}“ archivieren?</div>
@@ -41,7 +37,7 @@ export default function AdminArchivieren({ shop, laeuft, fehler, onJa, onSchlies
 
           <div style={s.knoepfe}>
             <button ref={abbrechenRef} type="button" style={s.zweit}
-                    onClick={() => schliessenRef.current()} disabled={laeuft}>
+                    onClick={schliessen} disabled={laeuft}>
               Abbrechen
             </button>
             <button type="button" style={{ ...s.haupt, opacity: laeuft ? 0.5 : 1 }}
@@ -56,7 +52,7 @@ export default function AdminArchivieren({ shop, laeuft, fehler, onJa, onSchlies
 
 const s = {
   overlay: { position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.45)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 16, zIndex: 1000, overflowY: 'auto' },
-  dialog: { background: 'white', borderRadius: 12, padding: 20, maxWidth: 460, width: '100%', boxSizing: 'border-box', boxShadow: '0 8px 30px rgba(0,0,0,0.2)', maxHeight: 'calc(100dvh - 32px)', overflowY: 'auto' },
+  dialog: { outline: 'none', background: 'white', borderRadius: 12, padding: 20, maxWidth: 460, width: '100%', boxSizing: 'border-box', boxShadow: '0 8px 30px rgba(0,0,0,0.2)', maxHeight: 'calc(100dvh - 32px)', overflowY: 'auto' },
   titel: { fontSize: 17, fontWeight: 700, color: '#1a1a1a', marginBottom: 10, overflowWrap: 'anywhere' },
   liste: { fontSize: 14, color: '#333', lineHeight: 1.5, margin: '0 0 10px', paddingInlineStart: 20 },
   fehler: { color: '#b3261e', fontSize: 13, margin: '10px 0 0' },
