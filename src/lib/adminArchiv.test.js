@@ -2,12 +2,17 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { archivAusAntwort, ohneArchivierte, archivDatum, archivFrage } from './adminArchiv.js'
 
-test('Archiv-Antwort: Liste, 404 = Backend noch alt, sonst Fehler', () => {
+test('Archiv-Antwort: Liste, 404/405 = Backend noch alt, sonst Fehler', () => {
   assert.deepEqual(archivAusAntwort(200, [{ id: 'A' }]), { liste: [{ id: 'A' }], fehler: '' })
   assert.deepEqual(archivAusAntwort(200, { kaputt: true }), { liste: [], fehler: '' })
   const alt = archivAusAntwort(404, null)
   assert.deepEqual(alt.liste, [])
   assert.match(alt.fehler, /Backend-Deploy/)
+  // Der alte Server antwortet auf GET /shops/archiviert mit 405.
+  const alt405 = archivAusAntwort(405, null)
+  assert.deepEqual(alt405.liste, [])
+  assert.match(alt405.fehler, /Backend-Deploy/)
+  assert.match(alt405.fehler, /405/)
   assert.match(archivAusAntwort(500, null).fehler, /500/)
 })
 

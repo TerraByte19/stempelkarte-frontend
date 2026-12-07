@@ -6,12 +6,14 @@
 
 /**
  * Antwort von GET /api/admin/shops/archiviert lesen.
- * 404 heisst fast immer: das Backend kennt das Archiv noch nicht (Deploy
- * laeuft noch). Das ist kein Fehler im Panel und wird auch so gesagt.
+ * 404 oder 405 heisst fast immer: das Backend kennt das Archiv noch nicht
+ * (Deploy laeuft noch). 405, weil der alte Server "/shops/archiviert" als
+ * "/shops/{id}" liest und dort kein GET hat. Das ist kein Fehler im Panel
+ * und wird auch so gesagt.
  */
 export function archivAusAntwort(status, data) {
-  if (status === 404) {
-    return { liste: [], fehler: 'Der Server kennt das Archiv noch nicht (404). Das Backend-Deploy ist noch nicht durch.' }
+  if (status === 404 || status === 405) {
+    return { liste: [], fehler: `Der Server kennt das Archiv noch nicht (${status}). Das Backend-Deploy ist noch nicht durch.` }
   }
   if (status < 200 || status >= 300) {
     return { liste: [], fehler: `Archiv konnte nicht geladen werden (Fehler ${status}).` }
