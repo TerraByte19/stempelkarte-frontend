@@ -1,7 +1,16 @@
 import { useLang } from '../../../LangContext'
 import Reveal from '../components/Reveal'
 
-const IDS = [1, 2, 3, 4, 5]
+// Sortiert nach Nutzen fuer den Laden: erst was Kunden bringt und das
+// Stempeln leicht macht, dann was sie wiederkommen laesst, zuletzt
+// Verwaltung. Nur Funktionen, die es im Produkt wirklich gibt (siehe
+// Preisliste lp_price_f_*); zwoelf Kacheln, damit das Raster bei 3, 2 und
+// 1 Spalte ohne angebrochene Zeile aufgeht.
+const IDS = [
+  'wallet', 'scanner', 'nfc', 'push',
+  'geburtstag', 'willkommen', 'google', 'statistik',
+  'design', 'filialen', 'team', 'sprachen',
+]
 
 export default function Features() {
   const { t } = useLang()
@@ -15,10 +24,10 @@ export default function Features() {
         </Reveal>
         <div className="lp-feat-grid">
           {IDS.map((id, i) => (
-            <Reveal key={id} delay={i * 40}>
+            <Reveal key={id} delay={(i % 3) * 40}>
               <article className="lp-feat">
-                <h3>{t(`lp_feat_${id}_t`)}</h3>
-                <p>{t(`lp_feat_${id}_b`)}</p>
+                <h3>{t(`lp_fx_${id}_t`)}</h3>
+                <p>{t(`lp_fx_${id}_b`)}</p>
               </article>
             </Reveal>
           ))}

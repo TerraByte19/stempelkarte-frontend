@@ -2,6 +2,7 @@ import { ausbau } from './i18n.ausbau.js'
 import { kette } from './i18n.kette.js'
 import { konto } from './i18n.konto.js'
 import { agb } from './i18n.agb.js'
+import { ausbau2 } from './i18n.ausbau2.js'
 
 // Die Texte des Ausbau-Durchgangs (i18n.ausbau.js) werden je Sprache
 // eingemischt; sie liegen in einer eigenen Datei, damit diese hier nicht
@@ -12,6 +13,7 @@ export const translations = {
     ...kette.de,
     ...konto.de,
     ...agb.de,
+    ...ausbau2.de,
     // Navigation
     nav_scanner: 'Scanner', nav_dashboard: 'Dashboard', nav_cards: 'Karten',
     nav_stats: 'Statistik', nav_customers: 'Kunden',
@@ -541,11 +543,6 @@ export const translations = {
     // Landing — Funktionen
     lp_feat_eyebrow: 'Funktionen',
     lp_feat_title: 'Alles für den kleinen Laden, nichts was ihn erschlägt',
-    lp_feat_1_t: 'Apple & Google Wallet', lp_feat_1_b: 'Die Karte liegt dort, wo das Handy sie ohnehin sucht.',
-    lp_feat_2_t: 'Design-Editor', lp_feat_2_b: 'Farben, Banner, eigenes Stempel-Symbol, Zuschnitt mit Live-Vorschau.',
-    lp_feat_3_t: 'Tiefe Statistik', lp_feat_3_b: 'Stoßzeiten, Neukunden, 2-Wochen-Verlauf, Tagesdetail per Klick.',
-    lp_feat_4_t: 'Newsletter', lp_feat_4_b: 'Mit Bildern, Versand-Verlauf, nur an Kunden mit Einwilligung.',
-    lp_feat_5_t: 'Mehrsprachig', lp_feat_5_b: 'Deutsch, Englisch und Arabisch.',
     lp_price_title: "Der passende Tarif für deinen Laden",
     lp_price_body: "Ein Tarif für alles: Karten, Scanner und Nachrichten. 49 € im Monat zzgl. MwSt.",
     lp_price_trust_1: "1 Monat gratis",
@@ -670,6 +667,7 @@ export const translations = {
     ...kette.en,
     ...konto.en,
     ...agb.en,
+    ...ausbau2.en,
     // Navigation
     nav_scanner: 'Scanner', nav_dashboard: 'Dashboard', nav_cards: 'Cards',
     nav_stats: 'Statistics', nav_customers: 'Customers',
@@ -1199,11 +1197,6 @@ export const translations = {
     // Landing — features
     lp_feat_eyebrow: 'Features',
     lp_feat_title: 'Everything a small shop needs, nothing that buries it',
-    lp_feat_1_t: 'Apple & Google Wallet', lp_feat_1_b: 'The card sits where the phone already looks for it.',
-    lp_feat_2_t: 'Design editor', lp_feat_2_b: 'Colours, banner, your own stamp icon, cropping with live preview.',
-    lp_feat_3_t: 'Deep statistics', lp_feat_3_b: 'Peak hours, new customers, two-week trend, daily detail on click.',
-    lp_feat_4_t: 'Newsletter', lp_feat_4_b: 'With images, send history, only to customers who opted in.',
-    lp_feat_5_t: 'Multilingual', lp_feat_5_b: 'German, English and Arabic.',
     lp_price_title: "The right plan for your shop",
     lp_price_body: "One plan for everything: cards, scanner and messages. €49 per month plus VAT.",
     lp_price_trust_1: "1 month free",
@@ -1327,6 +1320,7 @@ export const translations = {
     ...kette.ar,
     ...konto.ar,
     ...agb.ar,
+    ...ausbau2.ar,
     // التنقل
     nav_scanner: 'الماسح الضوئي', nav_dashboard: 'لوحة التحكم', nav_cards: 'البطاقات',
     nav_stats: 'الإحصائيات', nav_customers: 'العملاء',
@@ -1855,11 +1849,6 @@ export const translations = {
     // صفحة التعريف — المزايا
     lp_feat_eyebrow: 'المزايا',
     lp_feat_title: 'كل ما يحتاجه متجرك الصغير، دون تعقيد',
-    lp_feat_1_t: 'Apple و Google Wallet', lp_feat_1_b: 'البطاقة حيث يبحث عنها الهاتف أصلاً.',
-    lp_feat_2_t: 'محرّر التصميم', lp_feat_2_b: 'ألوان ولافتة ورمز ختم خاص وقصّ مع معاينة حيّة.',
-    lp_feat_3_t: 'إحصاءات معمّقة', lp_feat_3_b: 'ساعات الذروة والعملاء الجدد ومنحنى أسبوعين وتفاصيل اليوم بنقرة.',
-    lp_feat_4_t: 'النشرة البريدية', lp_feat_4_b: 'بالصور وسجلّ الإرسال، وفقط لمن وافق.',
-    lp_feat_5_t: 'متعدّد اللغات', lp_feat_5_b: 'الألمانية والإنجليزية والعربية.',
     lp_price_title: "الباقة المناسبة لمتجرك",
     lp_price_body: "باقة واحدة لكل شيء: البطاقات والماسح والرسائل. 49 € شهريًا + ضريبة القيمة المضافة.",
     lp_price_trust_1: "شهر مجاني",
@@ -1983,6 +1972,7 @@ export const translations = {
     ...kette.tr,
     ...konto.tr,
     ...agb.tr,
+    ...ausbau2.tr,
     nav_scanner: 'Tarayıcı',
     nav_dashboard: 'Panel',
     nav_cards: 'Kartlar',
@@ -2650,16 +2640,6 @@ export const translations = {
     lp_lock_body: '6/6, kahven seni bekliyor',
     lp_feat_eyebrow: 'Özellikler',
     lp_feat_title: 'Küçük işletmen için her şey, seni boğan hiçbir şey yok',
-    lp_feat_1_t: 'Apple & Google Wallet',
-    lp_feat_1_b: 'Kart, telefonun zaten baktığı yerde durur.',
-    lp_feat_2_t: 'Tasarım editörü',
-    lp_feat_2_b: 'Renkler, banner, kendi damga simgen, canlı önizlemeyle kırpma.',
-    lp_feat_3_t: 'Detaylı istatistik',
-    lp_feat_3_b: 'Yoğun saatler, yeni müşteriler, 2 haftalık gidişat, tek tıkla günlük detay.',
-    lp_feat_4_t: 'Bülten',
-    lp_feat_4_b: 'Görsellerle, gönderim geçmişiyle, sadece izin veren müşterilere.',
-    lp_feat_5_t: 'Çok dilli',
-    lp_feat_5_b: 'Almanca, İngilizce ve Arapça.',
     lp_price_title: 'İşletmene uygun paket',
     lp_price_body: 'Her şey için tek paket: kartlar, tarayıcı ve mesajlar. Aylık 49 € + KDV.',
     lp_price_trust_1: '1 ay ücretsiz',
