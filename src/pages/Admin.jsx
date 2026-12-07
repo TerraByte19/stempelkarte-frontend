@@ -7,6 +7,7 @@ import { anlageMeldung, datum as zahlungDatum, festpreisFrage, festpreisGueltig,
 import { supportStarten } from '../lib/supportZugang'
 import AdminKette from '../components/AdminKette'
 import AdminMitteilungen from '../components/AdminMitteilungen'
+import AdminLadenLoeschen from '../components/AdminLadenLoeschen'
 import { euro } from '../lib/preis'
 import { LEER as KEINE_HINWEISE, hinweiseAusAntwort, alsGelesen, alleAlsGelesen, mitServerZahl, ladenText, zeitpunkt } from '../lib/betreiberHinweise'
 
@@ -50,6 +51,7 @@ export default function Admin() {
   const [ordnerFilter, setOrdnerFilterState] = useState(() => sessionStorage.getItem('adminOrdner') || ALLE)
   const [neuerLadenOffen, setNeuerLadenOffen] = useState(false)
   const [aboLaeuft, setAboLaeuft] = useState(null)   // Laden, dessen Abo gerade verlaengert wird
+  const [loeschenFuer, setLoeschenFuer] = useState(null)   // Laden im Loeschen-Dialog
   function setReiter(r) { setReiterState(r); sessionStorage.setItem('adminReiter', r) }
   function setOrdnerFilter(o) { setOrdnerFilterState(o); sessionStorage.setItem('adminOrdner', o) }
 
@@ -569,27 +571,6 @@ Der Newsletter ist dann im Dashboard weg. Anmeldung und Bestätigungsmail der Ku
 
   // Sprache wird beim Erstellen festgelegt und ist danach fix - kein Umschalten.
 
-  async function deleteShop(shopId, shopName) {
-    if (!confirm(`ACHTUNG - Shop "${shopName}" wirklich KOMPLETT löschen?\n\nDas löscht:\n- Den Shop-Account\n- Alle Stempelkarten\n- Alle Kundendaten\n- Alle Staff-Tokens\n\nDas kann NICHT rückgängig gemacht werden!`)) return
-    if (!confirm(`Letzter Check: "${shopName}" endgültig löschen?`)) return
-
-    const t = sessionStorage.getItem('adminToken')
-    try {
-      const res = await fetch(`${BASE_URL}/api/admin/shops/${shopId}`, {
-        method: 'DELETE',
-        headers: { 'Authorization': `Bearer ${t}` }
-      })
-      if (res.ok) {
-        loadShops()
-      } else {
-        const data = await res.json()
-        alert('Fehler: ' + (data.error || 'Unbekannter Fehler'))
-      }
-    } catch (e) {
-      alert('Fehler beim Löschen')
-    }
-  }
-
   /**
    * Support-Zugang: oeffnet das Dashboard eines Ladens in einem neuen Tab.
    * Das Backend schreibt den Zugriff ins Protokoll und gibt einen Laden-Token
@@ -1096,6 +1077,12 @@ Der Newsletter ist dann im Dashboard weg. Anmeldung und Bestätigungsmail der Ku
             <ZugriffProtokoll />
           </>
         )}
+
+        {loeschenFuer && (
+            <AdminLadenLoeschen shop={loeschenFuer} baseUrl={BASE_URL}
+                                onSchliessen={() => setLoeschenFuer(null)}
+                                onGeloescht={() => { setLoeschenFuer(null); loadShops() }} />
+        )}
       </div>
   )
 
@@ -1301,7 +1288,7 @@ Der Newsletter ist dann im Dashboard weg. Anmeldung und Bestätigungsmail der Ku
                 </button>
               </div>
               <button style={{ ...styles.btnToggle, flex: 'none', background: 'none', color: '#c00', border: '1px solid #f5c6c2', marginTop: 14 }}
-                      onClick={() => deleteShop(shop.id, shop.name)}>
+                      onClick={() => setLoeschenFuer(shop)}>
                 Laden löschen
               </button>
             </div>
