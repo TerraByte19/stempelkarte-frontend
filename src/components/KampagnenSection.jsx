@@ -416,14 +416,16 @@ const s = {
     label: { display: 'block', fontSize: 13, fontWeight: 500, color: '#444', marginBottom: 6, marginTop: 12 },
     // Zielgruppen als Liste mit Zahl rechts, wie eine Kontaktauswahl.
     gruppen: { display: 'flex', flexDirection: 'column', gap: 6, marginBottom: 4 },
-    gruppe: { display: 'flex', alignItems: 'center', gap: 10, padding: '9px 12px', border: '1.5px solid #e8e8ee', borderRadius: 10, cursor: 'pointer', background: 'white' },
+    gruppe: { display: 'flex', alignItems: 'center', gap: 10, padding: '9px 12px', border: '1.5px solid #e8e8ee', borderRadius: 10, cursor: 'pointer', background: 'white', minWidth: 0, boxSizing: 'border-box' },
     gruppeAktiv: { borderColor: '#3C3489', background: '#f7f6ff' },
     radio: { margin: 0, accentColor: '#3C3489', flexShrink: 0 },
     gruppeText: { display: 'flex', flexDirection: 'column', minWidth: 0, flex: 1 },
-    gruppeName: { fontSize: 14, fontWeight: 600, color: '#1a1a1a' },
-    gruppeBeschr: { fontSize: 12, color: '#888', lineHeight: 1.35 },
-    gruppeZahl: { display: 'flex', flexDirection: 'column', alignItems: 'flex-end', flexShrink: 0, fontSize: 14 },
-    gruppeHeute: { fontSize: 11, color: '#999', whiteSpace: 'nowrap' },
+    gruppeName: { fontSize: 14, fontWeight: 600, color: '#1a1a1a', overflowWrap: 'anywhere' },
+    gruppeBeschr: { fontSize: 12, color: '#888', lineHeight: 1.35, overflowWrap: 'anywhere' },
+    // Die Zahl bleibt rechts, "… heute schon benachrichtigt" darf umbrechen:
+    // mit nowrap und flexShrink 0 lief der Satz auf dem Handy aus der Kachel.
+    gruppeZahl: { display: 'flex', flexDirection: 'column', alignItems: 'flex-end', flexShrink: 1, minWidth: 0, maxWidth: '45%', fontSize: 14, textAlign: 'end' },
+    gruppeHeute: { fontSize: 11, color: '#999', lineHeight: 1.3, overflowWrap: 'anywhere' },
     // Vorlagen als Chips: ein Tipp fuellt das Textfeld, danach frei aenderbar.
     vorlagen: { display: 'flex', flexWrap: 'wrap', gap: 6 },
     vorlage: { background: '#f0eeff', color: '#3C3489', border: 'none', borderRadius: 999, padding: '6px 12px', fontSize: 12.5, fontWeight: 600, cursor: 'pointer' },
