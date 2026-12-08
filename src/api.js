@@ -6,6 +6,7 @@ import { appSperrSchluessel } from './lib/zahlung'
 import { istNetzFehler, OFFLINE_EREIGNIS } from './lib/verbindung'
 import { translations } from './i18n'
 import { sollAbmelden } from './lib/apiFehler'
+import { geraetSprachen, startSprache } from './lib/sprache'
 
 const api = axios.create({
     baseURL: import.meta.env.VITE_API_URL || 'http://localhost:8080',
@@ -32,7 +33,8 @@ api.interceptors.response.use(
         // App: Sperr-Meldungen nennen "Zahlung" und "Dein Preis" (Apple 3.1.1).
         const schluessel = istApp() && error.response?.status === 402 && appSperrSchluessel(error.response.data)
         if (schluessel) {
-            const lang = localStorage.getItem('lang') || 'de'
+            // Dieselbe Sprache wie die Oberflaeche (LangContext).
+            const lang = startSprache({ gespeichert: localStorage.getItem('lang'), app: true, geraetListe: geraetSprachen() })
             error.response.data = { ...error.response.data, error: (translations[lang] || translations.de)[schluessel] }
         }
         // 401/403 = Login vorbei. Nicht bei Login/Register (401 = falsches
