@@ -1,6 +1,7 @@
-// Konto loeschen: der Inhaber tippt den Satz in seiner Sprache. Erst dann
-// geht der Knopf an, und das Frontend schickt {"bestaetigung":"LOESCHEN"}.
-// Das Backend prueft nur dieses Wort, der Satz ist die Huerde fuer Menschen.
+// Konto loeschen: der Inhaber tippt den Satz in seiner Sprache und sein
+// Passwort. Erst dann geht der Knopf an, und das Frontend schickt
+// {"bestaetigung":"LOESCHEN","passwort":"..."}. Das Backend prueft das Wort
+// und das Passwort, der Satz ist die Huerde fuer Menschen.
 export const SATZ = {
   de: 'Ja, ich will löschen',
   en: 'Yes, I want to delete',
@@ -23,4 +24,25 @@ export function satzRichtig(eingabe, lang) {
   const e = glatt(eingabe)
   if (!e) return false
   return e === glatt(satzFuer(lang)) || e === glatt(SATZ.de)
+}
+
+/** Knopf an: Satz richtig und ein Passwort eingetippt (geprueft wird es im Backend). */
+export function loeschenBereit(eingabe, passwort, lang) {
+  return satzRichtig(eingabe, lang) && typeof passwort === 'string' && passwort.length > 0
+}
+
+/** Body fuer POST /api/shop/konto/loeschen. */
+export function loeschenBody(passwort) {
+  return { bestaetigung: 'LOESCHEN', passwort }
+}
+
+/**
+ * Text-Schluessel fuer eine Ablehnung des Backends: 400 = Passwort falsch
+ * (den Satz prueft schon der Knopf), 429 = zu viele Fehlversuche. Sonst
+ * null (dann die Meldung des Backends oder der allgemeine Text).
+ */
+export function loeschFehlerSchluessel(status) {
+  if (status === 400) return 'konto_loeschen_passwort_falsch'
+  if (status === 429) return 'konto_loeschen_zu_viele'
+  return null
 }

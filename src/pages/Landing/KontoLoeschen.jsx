@@ -17,7 +17,7 @@ export default function KontoLoeschen() {
       <ol>
         <li>In der App oder auf der Website als Inhaber anmelden (nicht mit einem Mitarbeiter-Gerät).</li>
         <li>„Profil“ öffnen und ganz nach unten zu „Konto löschen“ gehen.</li>
-        <li>Den Satz „Ja, ich will löschen“ eintippen und auf „Konto endgültig löschen“ tippen.</li>
+        <li>Den Satz „Ja, ich will löschen“ und dein Passwort eintippen, dann auf „Konto endgültig löschen“ tippen.</li>
       </ol>
       <h2>Was dann passiert</h2>
       <ul>

@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import api from '../api'
 import { useLang } from '../LangContext'
-import { satzFuer, satzRichtig } from '../lib/loeschen'
+import { loeschenBereit, loeschenBody, loeschFehlerSchluessel, satzFuer } from '../lib/loeschen'
 import { datum } from '../lib/zahlung'
 import { supportAusToken } from '../lib/supportZugang'
 import { vergessen } from '../lib/geraet/speicher'
@@ -9,32 +9,37 @@ import { istApp } from '../lib/plattform'
 
 /**
  * Konto loeschen (Apple 5.1.1(v), Google Play): nur der Inhaber. Der Knopf
- * geht erst an, wenn der Satz in der gewaehlten Sprache dasteht - ein
- * versehentlicher Tipp schaltet sonst einen ganzen Laden ab. Wirkt sofort
+ * geht erst an, wenn der Satz in der gewaehlten Sprache und das Passwort
+ * dastehen - ein versehentlicher Tipp oder ein fremdes Handy schaltet sonst
+ * einen ganzen Laden ab. Das Passwort prueft das Backend. Wirkt sofort
  * (Sperre), endgueltig nach 30 Tagen (Backend: KontoLoeschung).
  */
 export default function KontoLoeschenSection({ loeschungAm }) {
   const { t, lang } = useLang()
   const [eingabe, setEingabe] = useState('')
+  const [passwort, setPasswort] = useState('')
   const [laeuft, setLaeuft] = useState(false)
   const [fehler, setFehler] = useState('')
 
   const satz = satzFuer(lang)
-  const bereit = satzRichtig(eingabe, lang) && !laeuft
+  const bereit = loeschenBereit(eingabe, passwort, lang) && !laeuft
 
   async function loeschen() {
     if (!bereit) return
     setLaeuft(true)
     setFehler('')
     try {
-      const { data } = await api.post('/api/shop/konto/loeschen', { bestaetigung: 'LOESCHEN' })
+      const { data } = await api.post('/api/shop/konto/loeschen', loeschenBody(passwort))
       alert(t('konto_loeschen_ok', { datum: datum(data?.loeschungAm) }))
       // Erst warten, bis auch die Preferences (App) geloescht sind: sonst
       // kommt das geloeschte Konto nach einem Aufraeumen der WebView wieder.
       await vergessen('token', 'shop', 'staffToken', 'staffTokenLabel')
       window.location.href = '/login'
     } catch (e) {
-      setFehler(e?.response?.data?.error || t('konto_loeschen_fehler'))
+      const schluessel = loeschFehlerSchluessel(e?.response?.status)
+      setFehler(schluessel ? t(schluessel) : (e?.response?.data?.error || t('konto_loeschen_fehler')))
+      // Falsches Passwort: Feld leeren, der Satz bleibt stehen.
+      if (schluessel) setPasswort('')
       setLaeuft(false)
     }
   }
@@ -60,6 +65,11 @@ export default function KontoLoeschenSection({ loeschungAm }) {
           {t('konto_loeschen_satz_label', { satz })}
           <input style={s.input} value={eingabe} onChange={e => setEingabe(e.target.value)}
                  autoComplete="off" autoCorrect="off" autoCapitalize="off" spellCheck="false" />
+        </label>
+        <label style={s.label}>
+          {t('konto_loeschen_passwort_label')}
+          <input style={s.input} type="password" value={passwort} onChange={e => setPasswort(e.target.value)}
+                 autoComplete="current-password" />
         </label>
         {fehler && <p style={s.fehler} role="alert">{fehler}</p>}
         <button type="button" style={{ ...s.knopf, ...(bereit ? null : s.knopfAus) }}
