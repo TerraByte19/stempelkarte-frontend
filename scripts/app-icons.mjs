@@ -2,6 +2,9 @@
 // (public/favicon.svg ohne den lila Untergrund). Aufruf: node scripts/app-icons.mjs
 // Wer ein gestaltetes Icon hat, legt es als assets/icon-only.png (1024 px,
 // ohne Transparenz) ab und laesst diesen Schritt weg.
+// ACHTUNG: Seit 08.12.2026 kommen Icon und Startbild aus dem gestalteten
+// Stampit-Logo (lila Verlauf, Schriftzug StampIT). Dieses Skript wuerde sie
+// mit dem alten Zeichen auf #3C3489 ueberschreiben - nicht mehr ausfuehren.
 import sharp from 'sharp'
 import { mkdirSync } from 'node:fs'
 
