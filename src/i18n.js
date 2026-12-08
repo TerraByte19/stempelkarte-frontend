@@ -1,5 +1,7 @@
 import { ausbau } from './i18n.ausbau.js'
 import { kette } from './i18n.kette.js'
+import { konto } from './i18n.konto.js'
+import { agb } from './i18n.agb.js'
 import { app } from './i18n.app.js'
 
 // Die Texte des Ausbau-Durchgangs (i18n.ausbau.js) werden je Sprache
@@ -9,6 +11,8 @@ export const translations = {
   de: {
     ...ausbau.de,
     ...kette.de,
+    ...konto.de,
+    ...agb.de,
     ...app.de,
     // Navigation
     nav_scanner: 'Scanner', nav_dashboard: 'Dashboard', nav_cards: 'Karten',
@@ -78,7 +82,7 @@ export const translations = {
     cards_create_subtitle: 'Infos + vollständiges Design',
     cards_name: 'Kartenname', cards_name_ph: 'z.B. Kaffee-Karte',
     cards_name_ph_points: 'z.B. Bonuskarte',
-    cards_name_android_hint: 'Diesen Namen zeigt Android (Google Wallet) groß auf der Karte, unter deinem Ladennamen. Bei Apple Wallet steht oben der Ladenname.',
+    cards_name_android_hint: 'Diesen Namen zeigt Android (Google Wallet) groß auf der Karte, unter deinem Ladennamen. Bei Apple Wallet steht oben der Ladenname oder der Name auf dem iPhone.',
     cards_name_edit_note: 'Gilt auch für Karten, die Kunden schon gespeichert haben.',
     cards_name_backend_old: 'Gespeichert, nur der neue Name noch nicht: der Server wird gerade aktualisiert. In ein paar Minuten nochmal speichern.',
     cards_desc: 'Beschreibung', cards_desc_ph: 'z.B. 10 Stempel = 1 Gratis-Kaffee',
@@ -653,10 +657,18 @@ export const translations = {
     lp_proof_app_b: 'Eine App muss gefunden, geladen, erlaubt und geöffnet werden. Eine Wallet-Karte liegt da, wo das Handy beim Bezahlen ohnehin hinschaut, und meldet sich von selbst, wenn sie voll ist.',
     lp_proof_app_src: 'workinghead mit YouGov, 2.048 Befragte, April 2025, Wert für die Kaufland-App',
     lp_contact_preview: 'Das ist eine Vorschau. Hier ist noch kein Versand angeschlossen.',
+    // Seite "nicht gefunden" (unbekannte Adresse, NichtGefunden.jsx)
+    nf_eyebrow: 'Fehler 404',
+    nf_title: 'Seite nicht gefunden',
+    nf_body: 'Diese Adresse gibt es bei Stampit nicht. Vielleicht ist der Link veraltet oder hat einen Tippfehler.',
+    nf_home: 'Zur Startseite',
+    nf_contact: 'Kontakt aufnehmen',
   },
   en: {
     ...ausbau.en,
     ...kette.en,
+    ...konto.en,
+    ...agb.en,
     ...app.en,
     // Navigation
     nav_scanner: 'Scanner', nav_dashboard: 'Dashboard', nav_cards: 'Cards',
@@ -726,7 +738,7 @@ export const translations = {
     cards_create_subtitle: 'Info + full design',
     cards_name: 'Card name', cards_name_ph: 'e.g. Coffee card',
     cards_name_ph_points: 'e.g. Bonus card',
-    cards_name_android_hint: 'Android (Google Wallet) shows this name in large type on the card, below your shop name. Apple Wallet shows your shop name at the top.',
+    cards_name_android_hint: 'Android (Google Wallet) shows this name in large type on the card, below your shop name. Apple Wallet shows your shop name or the name on the iPhone at the top.',
     cards_name_edit_note: 'Also applies to cards your customers have already saved.',
     cards_name_backend_old: 'Saved, except for the new name: the server is being updated. Please save again in a few minutes.',
     cards_desc: 'Description', cards_desc_ph: 'e.g. 10 stamps = 1 free coffee',
@@ -1301,10 +1313,17 @@ export const translations = {
     lp_proof_app_b: 'An app has to be found, downloaded, permitted and opened. A wallet card sits where the phone already looks when paying, and speaks up on its own once it is full.',
     lp_proof_app_src: 'workinghead with YouGov, 2,048 respondents, April 2025, figure for the Kaufland app',
     lp_contact_preview: 'This is a preview. Sending is not connected here yet.',
+    nf_eyebrow: 'Error 404',
+    nf_title: 'Page not found',
+    nf_body: "This address doesn't exist on Stampit. The link may be outdated or contain a typo.",
+    nf_home: 'Go to homepage',
+    nf_contact: 'Get in touch',
   },
   ar: {
     ...ausbau.ar,
     ...kette.ar,
+    ...konto.ar,
+    ...agb.ar,
     ...app.ar,
     // التنقل
     nav_scanner: 'الماسح الضوئي', nav_dashboard: 'لوحة التحكم', nav_cards: 'البطاقات',
@@ -1374,7 +1393,7 @@ export const translations = {
     cards_create_subtitle: 'المعلومات + التصميم الكامل',
     cards_name: 'اسم البطاقة', cards_name_ph: 'مثال: بطاقة القهوة',
     cards_name_ph_points: 'مثال: بطاقة مكافآت',
-    cards_name_android_hint: 'يعرض Android (Google Wallet) هذا الاسم بخط كبير على البطاقة، تحت اسم متجرك. في Apple Wallet يظهر اسم المتجر في الأعلى.',
+    cards_name_android_hint: 'يعرض Android (Google Wallet) هذا الاسم بخط كبير على البطاقة، تحت اسم متجرك. في Apple Wallet يظهر في الأعلى اسم المتجر أو الاسم على iPhone.',
     cards_name_edit_note: 'ينطبق أيضاً على البطاقات التي حفظها عملاؤك بالفعل.',
     cards_name_backend_old: 'تم الحفظ، باستثناء الاسم الجديد: الخادم قيد التحديث. يرجى الحفظ مرة أخرى بعد بضع دقائق.',
     cards_desc: 'الوصف', cards_desc_ph: 'مثال: 10 أختام = قهوة مجانية',
@@ -1948,10 +1967,17 @@ export const translations = {
     lp_proof_app_b: 'التطبيق يحتاج بحثاً وتنزيلاً وأذونات وفتحاً. بطاقة المحفظة موجودة حيث ينظر الهاتف عند الدفع أصلاً، وتُنبّه بنفسها حين تمتلئ.',
     lp_proof_app_src: 'workinghead مع YouGov، ٢٠٤٨ مشاركاً، أبريل ٢٠٢٥، الرقم يخصّ تطبيق Kaufland',
     lp_contact_preview: 'هذه معاينة، الإرسال غير مُفعَّل هنا بعد.',
+    nf_eyebrow: 'خطأ 404',
+    nf_title: 'الصفحة غير موجودة',
+    nf_body: 'هذا العنوان غير موجود على Stampit. ربما الرابط قديم أو فيه خطأ في الكتابة.',
+    nf_home: 'إلى الصفحة الرئيسية',
+    nf_contact: 'تواصل معنا',
   },
   tr: {
     ...ausbau.tr,
     ...kette.tr,
+    ...konto.tr,
+    ...agb.tr,
     ...app.tr,
     nav_scanner: 'Tarayıcı',
     nav_dashboard: 'Panel',
@@ -2053,7 +2079,7 @@ export const translations = {
     cards_name: 'Kart adı',
     cards_name_ph: 'örn. Kahve Kartı',
     cards_name_ph_points: 'örn. Bonus Kart',
-    cards_name_android_hint: 'Android (Google Wallet) bu adı kartta, işletme adının altında büyük gösterir. Apple Wallet\'ta üstte işletme adı yazar.',
+    cards_name_android_hint: 'Android (Google Wallet) bu adı kartta, işletme adının altında büyük gösterir. Apple Wallet\'ta üstte işletme adı veya iPhone\'daki ad yazar.',
     cards_name_edit_note: 'Müşterilerin zaten kaydettiği kartlar için de geçerli.',
     cards_name_backend_old: 'Kaydedildi, sadece yeni ad henüz değil: sunucu şu an güncelleniyor. Birkaç dakika sonra tekrar kaydet.',
     cards_desc: 'Açıklama',
@@ -2742,6 +2768,11 @@ export const translations = {
     lp_proof_app_b: 'Bir uygulamanın bulunması, indirilmesi, izin verilmesi ve açılması gerekir. Wallet kartı ise telefonun ödeme sırasında zaten baktığı yerde durur ve dolunca kendiliğinden haber verir.',
     lp_proof_app_src: 'workinghead ve YouGov, 2.048 katılımcı, Nisan 2025, Kaufland uygulaması verisi',
     lp_contact_preview: 'Bu bir önizleme. Burada henüz gönderim bağlı değil.',
+    nf_eyebrow: 'Hata 404',
+    nf_title: 'Sayfa bulunamadı',
+    nf_body: "Bu adres Stampit'te yok. Bağlantı eski olabilir ya da bir yazım hatası içeriyor olabilir.",
+    nf_home: 'Ana sayfaya git',
+    nf_contact: 'İletişime geç',
   },
 }
 

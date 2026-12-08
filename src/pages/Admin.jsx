@@ -1,12 +1,14 @@
-﻿import { useState, useEffect, Fragment } from 'react'
+﻿import { useState, useEffect, useRef, Fragment } from 'react'
 import StatsView from '../components/StatsView'
 import { LogoZeichen } from '../components/Logo'
 import { ALLE, OHNE, auswahlOrdner, benutzteOrdner, imOrdner } from '../lib/adminOrdner'
 import { aboReferenz, aboSchild } from '../lib/adminAbo'
-import { datum as zahlungDatum, zahlungSchild } from '../lib/zahlung'
+import { anlageMeldung, datum as zahlungDatum, festpreisFrage, festpreisGueltig, promoText, zahlungSchild } from '../lib/zahlung'
 import { supportStarten } from '../lib/supportZugang'
 import AdminKette from '../components/AdminKette'
+import AdminMitteilungen from '../components/AdminMitteilungen'
 import { euro } from '../lib/preis'
+import { LEER as KEINE_HINWEISE, hinweiseAusAntwort, alsGelesen, alleAlsGelesen, mitServerZahl, ladenText, zeitpunkt } from '../lib/betreiberHinweise'
 
 const BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:8080'
 
@@ -38,6 +40,11 @@ export default function Admin() {
   const [filialAnfragen, setFilialAnfragen] = useState([])
   // Terminanfragen fuer Vorfuehrungen von der Startseite.
   const [termine, setTermine] = useState([])
+  // Zahlungs-Hinweise (Abbuchung fehlgeschlagen, Rueckbuchung, Abo beendet).
+  const [hinweise, setHinweise] = useState(KEINE_HINWEISE)
+  const [hinweisFehler, setHinweisFehler] = useState('')
+  // Zaehlt die "gelesen"-Anfragen; nur die zuletzt gestartete setzt die Ungelesen-Zahl.
+  const gelesenAnfrage = useRef(0)
   // Reiter oben und Ordner-Filter im Reiter Laeden. Bleibt beim Neuladen der Seite.
   const [reiter, setReiterState] = useState(() => sessionStorage.getItem('adminReiter') || 'laeden')
   const [ordnerFilter, setOrdnerFilterState] = useState(() => sessionStorage.getItem('adminOrdner') || ALLE)
@@ -256,6 +263,7 @@ export default function Admin() {
       loadStimmen(t)
       loadTermine(t)
       loadFilialAnfragen(t)
+      loadHinweise(t)
     } catch (e) {
       setError('Fehler beim Laden')
     } finally {
@@ -418,16 +426,12 @@ Der Newsletter ist dann im Dashboard weg. Anmeldung und Bestätigungsmail der Ku
   // Fester Monatspreis fuer Bestandslaeden. Leer = die Rechnung gilt wieder.
   async function setPreis(shop) {
     const vorgabe = shop.festerPreisCent != null ? String(shop.festerPreisCent / 100).replace('.', ',') : ''
-    const eingabe = prompt(
-        `Fester Monatspreis für "${shop.name}" in Euro (netto).
-
-Leer lassen = Preis nach Regel (49 €, Filialen extra).`,
-        vorgabe)
+    const eingabe = prompt(festpreisFrage(shop.name), vorgabe)
     if (eingabe === null) return
     const roh = eingabe.trim().replace(',', '.')
     const cent = roh === '' ? null : Math.round(Number(roh) * 100)
-    if (cent !== null && (!Number.isFinite(cent) || cent < 0)) {
-      alert('Bitte einen Betrag wie 39 oder 39,50 eingeben.')
+    if (!festpreisGueltig(cent)) {
+      alert('Bitte 0 oder einen Betrag ab 1 € eingeben, z. B. 39 oder 39,50.')
       return
     }
     const t = sessionStorage.getItem('adminToken')
@@ -442,6 +446,9 @@ Leer lassen = Preis nach Regel (49 €, Filialen extra).`,
         alert(fehler.error || 'Preis konnte nicht gespeichert werden.')
         return
       }
+      // Laufende Lastschrift: Stripe ist umgestellt, gilt ab der naechsten Abbuchung.
+      const antwort = await res.json().catch(() => null)
+      if (antwort?.stripeHinweis) alert(antwort.stripeHinweis)
       loadShops()
     } catch {
       alert('Fehler beim Speichern des Preises')
@@ -647,11 +654,48 @@ Leer lassen = Preis nach Regel (49 €, Filialen extra).`,
     }
   }
 
+  async function loadHinweise(token) {
+    const t = token || sessionStorage.getItem('adminToken')
+    try {
+      const res = await fetch(`${BASE_URL}/api/admin/hinweise`, {
+        headers: { 'Authorization': `Bearer ${t}` }
+      })
+      if (!res.ok) { setHinweisFehler('Hinweise konnten nicht geladen werden.'); return }
+      setHinweise(hinweiseAusAntwort(await res.json()))
+      setHinweisFehler('')
+    } catch {
+      setHinweisFehler('Hinweise konnten nicht geladen werden.')
+    }
+  }
+
+  // id = ein Hinweis, null = alle. Sofort sichtbar; schlaegt es fehl, gilt wieder der Stand vom Server.
+  async function hinweiseGelesen(id) {
+    setHinweise(h => (id ? alsGelesen(h, id) : alleAlsGelesen(h)))
+    const nr = ++gelesenAnfrage.current
+    const t = sessionStorage.getItem('adminToken')
+    try {
+      const res = await fetch(`${BASE_URL}/api/admin/hinweise/${id ? `${encodeURIComponent(id)}/` : ''}gelesen`, {
+        method: 'POST',
+        headers: { 'Authorization': `Bearer ${t}` }
+      })
+      if (!res.ok) throw new Error()
+      const data = await res.json()
+      // Ueberholte Antworten (eine neuere Anfrage laeuft schon) lassen die Zahl in Ruhe.
+      setHinweise(h => mitServerZahl(h, data, nr, gelesenAnfrage.current))
+      if (nr === gelesenAnfrage.current) setHinweisFehler('')
+    } catch {
+      setHinweisFehler('Konnte nicht als gelesen markiert werden.')
+      loadHinweise(t)
+    }
+  }
+
   function logout() {
     sessionStorage.removeItem('adminToken')
     setLoggedIn(false)
     setSecret('')
     setShops([])
+    setHinweise(KEINE_HINWEISE)
+    setHinweisFehler('')
   }
 
   if (!loggedIn) {
@@ -697,6 +741,52 @@ Leer lassen = Preis nach Regel (49 €, Filialen extra).`,
           <button style={styles.btnLogout} onClick={logout}>Ausloggen</button>
         </div>
 
+        <div style={{ background: '#FFFFFF', border: `1px solid ${hinweise.ungelesen > 0 ? '#E3B77E' : '#DDD9EE'}`,
+                      borderRadius: 12, padding: '16px 18px', marginBottom: 20 }}>
+          <div style={{ display: 'flex', alignItems: 'baseline', gap: 10, marginBottom: 4 }}>
+            <div style={{ fontWeight: 700 }}>
+              Zahlungs-Hinweise ({hinweise.ungelesen} ungelesen)
+            </div>
+            {hinweise.ungelesen > 0 && (
+              <button onClick={() => hinweiseGelesen(null)}
+                      style={{ marginLeft: 'auto', fontSize: 12, padding: '3px 10px', borderRadius: 6, cursor: 'pointer',
+                               border: '1px solid #DDD9EE', background: '#F3F1FA' }}>
+                Alle gelesen
+              </button>
+            )}
+          </div>
+          <div style={{ fontSize: 13, color: '#6B6678', marginBottom: 10 }}>
+            Abbuchung fehlgeschlagen, Lastschrift zurückgeholt, Abo beendet. Die neuesten 100.
+          </div>
+          {hinweisFehler && (
+            <div style={{ fontSize: 13, color: '#A32015', marginBottom: 8 }}>{hinweisFehler}</div>
+          )}
+          {hinweise.hinweise.length === 0 && (
+            <div style={{ fontSize: 13, color: '#9A94A8' }}>Keine Hinweise</div>
+          )}
+          <div style={{ maxHeight: 320, overflowY: 'auto' }}>
+            {hinweise.hinweise.map(h => (
+              <div key={h.id} style={{ padding: '8px 10px', borderTop: '1px solid rgba(0,0,0,0.06)', fontSize: 13,
+                                       background: h.gelesen ? 'transparent' : '#FBF3E2',
+                                       opacity: h.gelesen ? 0.6 : 1 }}>
+                <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'baseline' }}>
+                  <span style={{ color: '#9A94A8' }}>{zeitpunkt(h.erstelltAm)}</span>
+                  <span style={{ fontWeight: 700, minWidth: 140 }}>{ladenText(h)}</span>
+                  <span style={{ fontWeight: h.gelesen ? 400 : 600 }}>{h.betreff}</span>
+                  {!h.gelesen && (
+                    <button onClick={() => hinweiseGelesen(h.id)}
+                            style={{ marginLeft: 'auto', fontSize: 12, padding: '3px 10px', borderRadius: 6, cursor: 'pointer',
+                                     border: '1px solid #BFE0C5', background: '#EAF3EA', color: '#2C5F2E' }}>
+                      Gelesen
+                    </button>
+                  )}
+                </div>
+                <div style={{ color: '#6B6678', marginTop: 4, whiteSpace: 'pre-line' }}>{h.text}</div>
+              </div>
+            ))}
+          </div>
+        </div>
+
         <div style={styles.reiterLeiste}>
           {[
             ['laeden', filialAnfragen.length > 0 ? `Läden · ${filialAnfragen.length} Filial-Anfrage${filialAnfragen.length === 1 ? '' : 'n'}` : 'Läden', shops.length],
@@ -704,6 +794,7 @@ Leer lassen = Preis nach Regel (49 €, Filialen extra).`,
             ['vorfuehrungen', 'Vorführungen', termine.filter(x => x.status === 'OFFEN').length],
             ['stimmen', 'Stimmen', stimmen.filter(x => x.status === 'OFFEN').length],
             ['technik', 'Technik', geoVorfaelle.length],
+            ['mitteilungen', 'Mitteilungen', 0],
           ].map(([id, label, n]) => (
             <button key={id} onClick={() => setReiter(id)}
                     style={{ ...styles.reiter, ...(reiter === id ? styles.reiterAktiv : {}) }}>
@@ -989,6 +1080,8 @@ Leer lassen = Preis nach Regel (49 €, Filialen extra).`,
           </>
         )}
 
+        {reiter === 'mitteilungen' && <AdminMitteilungen shops={shops} onAbmelden={logout} />}
+
         {reiter === 'technik' && (
           <>
             {(
@@ -1058,6 +1151,8 @@ Leer lassen = Preis nach Regel (49 €, Filialen extra).`,
     const abo = aboSchild(shop)
     if (lastschrift) liste.push(lastschrift)
     else if (abo) liste.push(abo)
+    const promo = promoText(shop)
+    if (promo) liste.push([promo, 'grau'])
     if (shop.mailsAus) liste.push(['Newsletter aus', 'rot'])
     if (shop.apiFreigeschaltet) liste.push(['API', 'gruen'])
     if (shop.demo) liste.push(['Demo', 'orange'])
@@ -1076,7 +1171,16 @@ Leer lassen = Preis nach Regel (49 €, Filialen extra).`,
             <div style={styles.gruppe}>
               <div style={styles.gruppeTitel}>Tarif</div>
               <label style={styles.zeile}>
-                <span>Tarif</span>
+                <span>
+                  Tarif
+                  {shop.festerPreisCent != null && (
+                      <span style={styles.klein}>
+                        fester Preis gilt dauerhaft
+                        {shop.zahlungStatus === 'EINGERICHTET' || shop.zahlungStatus === 'FEHLGESCHLAGEN'
+                            ? ', Änderung gilt ab der nächsten Abbuchung' : ''}
+                      </span>
+                  )}
+                </span>
                 <select value={shop.tarif === 'KETTE' ? 'KETTE' : 'PRO'} onChange={e => setTarif(shop, e.target.value)} style={feld}>
                   <option value="PRO">Einzelner Laden</option>
                   <option value="KETTE">Kette (Filial-Zugänge)</option>
@@ -1565,7 +1669,7 @@ function CreateShop({ onCreated }) {
       })
       const data = await res.json()
       if (res.ok) {
-        setSuccess(`Laden "${data.name}" erstellt! Max Tokens: ${data.maxTokens}`)
+        setSuccess(anlageMeldung(data))
         setForm({ name: '', email: '', password: '', maxTokens: 3, language: 'de' })
         onCreated()
       } else {
@@ -1770,7 +1874,7 @@ const createStyles = {
   card: { background: 'white', borderRadius: '12px', padding: '24px', marginBottom: '24px', boxShadow: '0 2px 8px rgba(0,0,0,0.06)' },
   title: { fontSize: '18px', fontWeight: '600', margin: '0 0 16px', color: '#1a1a1a' },
   error: { background: '#fff0f0', color: '#c00', padding: '10px', borderRadius: '8px', fontSize: '14px', marginBottom: '12px' },
-  success: { background: '#f0fff4', color: '#2C5F2E', padding: '10px', borderRadius: '8px', fontSize: '14px', marginBottom: '12px' },
+  success: { background: '#f0fff4', color: '#2C5F2E', padding: '10px', borderRadius: '8px', fontSize: '14px', marginBottom: '12px', whiteSpace: 'pre-line' },
   form: { display: 'flex', flexDirection: 'column', gap: '10px' },
   input: { padding: '10px 14px', borderRadius: '8px', border: '1.5px solid #e0e0e0', fontSize: '14px', outline: 'none' },
   btn: { padding: '12px', background: '#3C3489', color: 'white', border: 'none', borderRadius: '10px', fontSize: '14px', fontWeight: '600', cursor: 'pointer' },

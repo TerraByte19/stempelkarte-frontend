@@ -26,7 +26,7 @@ test('Inhaber, Filiale, Scanner-Geraet: wie bisher, in App und Web', () => {
 })
 
 test('Nur-Web-Routen: Werbung, Admin, Testseiten, Rechtstexte', () => {
-  for (const p of ['/demo', '/branchen/cafe', '/admin', '/scanner-test', '/tools/bewertungslink', '/impressum', '/datenschutz', '/konto-loeschen']) {
+  for (const p of ['/demo', '/branchen/cafe', '/admin', '/scanner-test', '/tools/bewertungslink', '/impressum', '/datenschutz', '/konto-loeschen', '/agb', '/zahlung/fertig', '/preise', '/pricing']) {
     assert.equal(nurWeb(p), true, p)
   }
   for (const p of ['/', '/login', '/scanner', '/karten', '/profil', '/scanner-setup', '/demonstration']) {

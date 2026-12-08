@@ -3,6 +3,9 @@ import { Link, useSearchParams } from 'react-router-dom'
 import api from '../api'
 import { useLang, localeTag } from '../LangContext'
 import { GRUPPEN, GRUPPEN_FARBEN, istGruppe } from '../kundengruppen'
+import { istApp } from '../lib/plattform'
+import { teileDatei } from '../lib/geraet/teilen'
+import { exportDateiname, exportFehler, exportSprache, herunterladen } from '../lib/kundenExport'
 
 /**
  * Kundenliste: wer hat eine Karte, wie steht sie, wann war er zuletzt da,
@@ -26,6 +29,8 @@ export default function Kunden() {
   const [zahlen, setZahlen] = useState(null)   // {NEU: n, ...} oder null = unbekannt
   const [loading, setLoading] = useState(true)
   const [fehler, setFehler] = useState('')     // '' | 'alt' | 'allgemein'
+  const [exportLaeuft, setExportLaeuft] = useState(false)
+  const [exportProblem, setExportProblem] = useState('')   // '' | 'alt' | 'allgemein'
   const timer = useRef(null)
 
   // Der eigentliche Abruf setzt Zustand nur in den Promise-Rueckrufen: beim
@@ -65,8 +70,26 @@ export default function Kunden() {
     laden(q, 0, g)
   }
 
-  // Bewusst kein CSV-Export: die Datei laege dann auf dem Laptop des Ladens
-  // und umginge die Regel, dass Werbung nur an Kunden mit Einwilligung geht.
+  // CSV-Export: der AVV verspricht dem Laden seine Daten in einem gaengigen
+  // Format, auch nach der Kuendigung. Frueher bewusst weggelassen, weil die
+  // Datei die Einwilligungs-Regel fuer Werbung umgehen koennte - deshalb
+  // steht die Einwilligung als eigene Spalte drin und der Hinweis am Knopf.
+  async function exportieren() {
+    setExportLaeuft(true)
+    setExportProblem('')
+    try {
+      const r = await api.get('/api/shop/kunden/export', {
+        params: { lang: exportSprache(lang) }, responseType: 'blob',
+      })
+      // App: kein Download-Ordner, die Datei geht ueber das Teilen-Blatt.
+      if (istApp()) await teileDatei(r.data, exportDateiname())
+      else herunterladen(r.data, exportDateiname())
+    } catch (e) {
+      setExportProblem(exportFehler(e))
+    } finally {
+      setExportLaeuft(false)
+    }
+  }
 
   function aktualisiere(kunde) {
     setSeite(s => s && { ...s, items: s.items.map(k => k.customerCardId === kunde.customerCardId ? kunde : k) })
@@ -143,6 +166,21 @@ export default function Kunden() {
                   {t('newsletter_next')}
                 </button>
               </div>
+          )}
+        </div>
+
+        <div style={{ ...s.card, marginTop: 16 }}>
+          <div style={s.exportTitel}>{t('kunden_export_title')}</div>
+          <p style={s.hint}>{t('kunden_export_text')}</p>
+          <button type="button" style={{ ...s.fixBtn, opacity: exportLaeuft ? 0.6 : 1 }}
+                  disabled={exportLaeuft} onClick={exportieren}>
+            {exportLaeuft ? t('kunden_export_laeuft') : t('kunden_export_btn')}
+          </button>
+          <p style={s.hint}>{t('kunden_export_hinweis')}</p>
+          {exportProblem && (
+              <p style={{ ...s.hinweis, color: '#A32015' }} role="alert">
+                {t(exportProblem === 'alt' ? 'kunden_export_alt' : 'kunden_export_fehler')}
+              </p>
           )}
         </div>
       </div>
@@ -317,6 +355,7 @@ const s = {
   chipZahl: { opacity: 0.75, fontWeight: 500, marginInlineStart: 2 },
   regeln: { fontSize: 12, color: '#3C3489', marginInlineStart: 'auto', whiteSpace: 'nowrap' },
   hinweis: { fontSize: 13, color: '#888', margin: '8px 0' },
+  exportTitel: { fontSize: 15, fontWeight: 700, color: '#1a1a1a' },
   zeile: { borderTop: '1px solid #f0f0f0', padding: '14px 0' },
   zeileKopf: { display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 12 },
   name: { fontSize: 15, fontWeight: 600, color: '#1a1a1a', overflow: 'hidden', textOverflow: 'ellipsis' },

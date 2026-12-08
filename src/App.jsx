@@ -1,4 +1,4 @@
-import { lazy, Suspense } from 'react'
+import { lazy, Suspense, useEffect } from 'react'
 import { Routes, Route, Navigate, useLocation } from 'react-router-dom'
 import { LangProvider } from './LangContext'
 import Login from './pages/Login'
@@ -13,6 +13,8 @@ import FilialeLayout from './components/FilialeLayout'
 import { istFiliale } from './lib/rolle'
 import { istApp } from './lib/plattform'
 import { startZiel } from './lib/appModus'
+import { rueckkehrErgebnis } from './lib/zahlung'
+import { PREIS_PFADE, PREIS_ZIEL, kundenZiel } from './lib/adressen'
 
 // Nachgeladen statt mitgebundelt. Scanner zieht html5-qrcode (~3 MB) nach
 // sich, Statistik und Admin sind gross und werden selten als erstes geoeffnet.
@@ -36,14 +38,26 @@ const Datenschutz = lazy(() => import('./pages/Landing/Datenschutz'))
 const Vertrauen = lazy(() => import('./pages/Landing/Vertrauen'))
 const Avv = lazy(() => import('./pages/Landing/Avv'))
 const KontoLoeschen = lazy(() => import('./pages/Landing/KontoLoeschen'))
+// AGB (Text in src/legal/agb.de.js). Oeffentlich, auch ohne Login.
+const Agb = lazy(() => import('./pages/Landing/Agb'))
 // Gratis-Tool fuer Laeden: Google-Bewertungslink und QR-Code.
 const BewertungslinkTool = lazy(() => import('./pages/Landing/BewertungslinkTool'))
 // Testseite zum Vergleich der Scanner (liest nur, stempelt nichts).
 const ScannerTest = lazy(() => import('./pages/ScannerTest'))
+// Rueckkehr von Stripe (Bezahlseite, Kundenportal), ohne Login-Pflicht.
+const ZahlungFertig = lazy(() => import('./pages/ZahlungFertig'))
+// Unbekannte Adresse. Selten, deshalb nachgeladen.
+const NichtGefunden = lazy(() => import('./pages/Landing/NichtGefunden'))
 
-/** /dashboard gibt es nicht als eigene Seite: das Dashboard liegt auf "/". Zusaetze wie ?zahlung=ok bleiben erhalten. */
+/**
+ * /dashboard gibt es nicht als eigene Seite: das Dashboard liegt auf "/".
+ * Alte Rueckkehr-Adressen von Stripe (?zahlung=ok|abbruch, vor
+ * /zahlung/fertig) gehen auf die neue Rueckkehr-Seite.
+ */
 function ZumDashboard() {
   const { search } = useLocation()
+  const alt = rueckkehrErgebnis(new URLSearchParams(search).get('zahlung'))
+  if (alt) return <Navigate to={{ pathname: '/zahlung/fertig', search: `?ergebnis=${alt}` }} replace />
   return <Navigate to={{ pathname: '/', search }} replace />
 }
 
@@ -55,6 +69,36 @@ function ZumDashboard() {
 function ZumLogin() {
   const { search } = useLocation()
   return <Navigate to={{ pathname: '/login', search }} replace />
+}
+
+/** /preise und Varianten: die Preise stehen auf der Startseite. Zusaetze wie ?utm=... bleiben erhalten. */
+function ZuDenPreisen() {
+  const { search } = useLocation()
+  return <Navigate to={{ ...PREIS_ZIEL, search }} replace />
+}
+
+/**
+ * Kundenlink auf der Website-Domain (stampit-app.de/CARD-... statt
+ * karte.stampit-app.de): ganz zur Kundenadresse wechseln, das Backend
+ * bedient sie. Bis dahin nichts zeichnen.
+ */
+function ZurKundenadresse({ ziel }) {
+  useEffect(() => { window.location.replace(ziel) }, [ziel])
+  return null
+}
+
+/**
+ * Unbekannte Adresse. Ohne diese Route fand der Router nichts und zeichnete
+ * eine leere weisse Seite (Vercel liefert jeden Pfad als index.html).
+ * Eingeloggte Inhaber und Scanner-Geraete gehen zurueck in ihre App, die
+ * Werbe-Seite mit "Anmelden" waere fuer sie falsch. Besucher sehen "nicht gefunden".
+ */
+function Unbekannt({ angemeldet }) {
+  const { pathname, search } = useLocation()
+  const ziel = kundenZiel(pathname, search, window.location.host)
+  if (ziel) return <ZurKundenadresse ziel={ziel} />
+  if (angemeldet) return <Navigate to="/" replace />
+  return <NichtGefunden />
 }
 
 function App() {
@@ -76,8 +120,12 @@ function App() {
   }
 
   // Root-Route abhängig vom Gerätetyp bestimmen
+  const ziel = startZiel({ token, staffToken, filiale, app, standalone: isStandalone() })
+  // Eingeloggter Inhaber, Filiale oder Scanner-Geraet (fuer "nicht gefunden").
+  const angemeldet = ziel === 'scanner' || ziel === 'filiale' || ziel === 'laden'
+
   function rootElement() {
-    switch (startZiel({ token, staffToken, filiale, app, standalone: isStandalone() })) {
+    switch (ziel) {
       case 'scanner': return <Navigate to="/scanner" replace />   // Scanner-Gerät
       case 'filiale': return <FilialeLayout />                     // Unterkonto einer Filiale
       case 'laden': return <Layout />                              // Besitzer eingeloggt
@@ -108,12 +156,16 @@ function App() {
             <Route path="/datenschutz" element={<Datenschutz />} />
             <Route path="/vertrauen" element={<Vertrauen />} />
             <Route path="/avv" element={<Avv />} />
+            <Route path="/agb" element={<Agb />} />
             <Route path="/konto-loeschen" element={<KontoLoeschen />} />
             <Route path="/tools/bewertungslink" element={<BewertungslinkTool />} />
             <Route path="/scanner-test" element={<ScannerTest />} />
+            {/* Rueckkehr von Stripe: angemeldet weiter ins Profil, sonst "Fenster schliessen". */}
+            <Route path="/zahlung/fertig" element={<ZahlungFertig />} />
+            {PREIS_PFADE.map(p => <Route key={p} path={p} element={<ZuDenPreisen />} />)}
           </>
         )}
-        {/* Die Mails an den Laden und die Rueckkehr von der Bezahlseite fuehren auf /dashboard. */}
+        {/* Die Mails an den Laden fuehren auf /dashboard. */}
         <Route path="/dashboard" element={<ZumDashboard />} />
         <Route path="/" element={rootElement()}>
           {filiale ? (
@@ -136,8 +188,12 @@ function App() {
             </>
           )}
         </Route>
-        {/* App: Adressen der Website (alte Links, Mails) fuehren auf den Start. */}
-        {app && <Route path="*" element={<Navigate to="/" replace />} />}
+        {/* App: Adressen der Website (alte Links, Mails) fuehren auf den Start.
+            Website: alles andere zeigt "nicht gefunden". Beim Unterkonto faengt
+            die innere "*"-Route oben vorher ab. */}
+        {app
+          ? <Route path="*" element={<Navigate to="/" replace />} />
+          : <Route path="*" element={<Unbekannt angemeldet={angemeldet} />} />}
       </Routes>
       </Suspense>
 

@@ -15,12 +15,14 @@ export function betrag(cent) {
 
 /**
  * Was der Abschnitt "Dein Preis" zur Zahlung zeigt:
- *   AUS         nichts (Zahlung nicht moeglich: fester Preis, Kette, Stripe aus)
- *   EINRICHTEN  Zahlweise waehlen und zur Bezahlseite
+ *   AUS         nichts (Zahlung nicht moeglich: Kette/auf Anfrage, fester
+ *               Preis 0 €, Stripe aus)
+ *   EINRICHTEN  Zahlweise waehlen und zur Bezahlseite - auch bei festem
+ *               Preis (die Zahlweisen nennen dann dessen Betraege)
  *   LAEUFT      eingerichtet, naechste Abbuchung, Kundenportal
  *   FEHLER      Abbuchung fehlgeschlagen, Kundenportal
  *   KONTAKT     Frist oder Sperre wegen der Zahlung, aber online nicht
- *               einrichtbar (fester Preis, Kette): der Laden soll schreiben
+ *               einrichtbar (Kette, auf Anfrage): der Laden soll schreiben
  */
 export function zahlungAnsicht(stand) {
   if (!stand || !stand.zahlungStatus) return { modus: 'AUS' }
@@ -86,6 +88,46 @@ export function datum(iso) {
   }).format(d)
 }
 
+/**
+ * Promo-Code (oder Gutschein) am Abo des Ladens fuer das Admin-Panel:
+ * "Code: HERBST20" oder null. Angelegt werden die Codes im Stripe-Dashboard.
+ */
+export function promoText(shop) {
+  const code = typeof shop?.promoCode === 'string' ? shop.promoCode.trim() : ''
+  return code ? `Code: ${code}` : null
+}
+
+/** Frage beim Setzen des festen Preises im Admin-Panel. */
+export function festpreisFrage(name) {
+  return `Fester Monatspreis für "${name}" in Euro (netto), 0 oder ab 1 €. Gilt dauerhaft.
+
+Zahlt der Laden per Lastschrift, gilt der neue Preis ab der nächsten Abbuchung (keine anteilige Verrechnung).
+
+0 € = dauerhaft frei, nie gesperrt. Eine laufende Lastschrift wird zum Ende des bezahlten Zeitraums gekündigt.
+
+Leer lassen = Preis nach Regel (49 €, Filialen extra).`
+}
+
+/**
+ * Fester Preis in Cent: null (Regel gilt wieder), 0 oder 1 bis 1000 €.
+ * Centbetraege unter 1 € lehnt auch das Backend ab.
+ */
+export function festpreisGueltig(cent) {
+  if (cent === null) return true
+  return Number.isInteger(cent) && (cent === 0 || (cent >= 100 && cent <= 100000))
+}
+
+/**
+ * Meldung nach "Laden erstellen" im Admin-Panel. Hatte die E-Mail schon
+ * einmal den Gratis-Monat, startet der Laden ohne (Backend, ShopService);
+ * dann steht der Hinweis des Backends dabei.
+ */
+export function anlageMeldung(data) {
+  const basis = `Laden "${data?.name}" erstellt! Max Tokens: ${data?.maxTokens}`
+  if (data?.gratisMonat === false && data?.hinweis) return `${basis}\n\n${data.hinweis}`
+  return basis
+}
+
 /** Schild fuer die Ladenzeile im Admin-Panel: [Text, Farbe] oder null. */
 export function zahlungSchild(shop) {
   if (!shop || !shop.zahlungStatus || shop.zahlungStatus === 'OHNE') return null
@@ -122,4 +164,67 @@ export function appSperrSchluessel(data) {
 export function appSperrText(data, t, app = istApp()) {
   const schluessel = app ? appSperrSchluessel(data) : null
   return schluessel ? t(schluessel) : null
+}
+
+// ── Rueckkehr von Stripe ────────────────────────────────────────────
+
+/**
+ * Stripe schickt den Laden nach der Bezahlseite oder dem Kundenportal auf
+ * /zahlung/fertig?ergebnis=ok|abbruch|portal. Alles andere: null.
+ */
+export function rueckkehrErgebnis(wert) {
+  return wert === 'ok' || wert === 'abbruch' || wert === 'portal' ? wert : null
+}
+
+// ── Rechnungen ──────────────────────────────────────────────────────
+
+/** Eine Rechnungsliste gibt es nur, wenn je eine Lastschrift lief. */
+export function zeigtRechnungen(stand) {
+  const s = stand?.zahlungStatus
+  return s === 'EINGERICHTET' || s === 'FEHLGESCHLAGEN' || s === 'BEENDET'
+}
+
+const RECHNUNG_STATUS = {
+  paid: 'BEZAHLT',
+  open: 'OFFEN',
+  uncollectible: 'FEHLGESCHLAGEN',
+  void: 'STORNIERT',
+}
+
+/** 5831, 'eur' -> "58,31 €". Rechnungsbetraege immer mit Cent. */
+export function rechnungsBetrag(cent, waehrung = 'eur') {
+  const zahl = new Intl.NumberFormat('de-DE', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
+      .format((Number(cent) || 0) / 100)
+  const w = String(waehrung || 'eur').toLowerCase()
+  return w === 'eur' ? `${zahl} €` : `${zahl} ${w.toUpperCase()}`
+}
+
+/** "2026-12-01" -> "01.12.2026". Leer bei Unsinn. */
+export function tagDatum(iso) {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso || '')
+  return m ? `${m[3]}.${m[2]}.${m[1]}` : ''
+}
+
+/** Nur Adressen von Stripe ueber https in einen Link. */
+function sicher(url) {
+  return typeof url === 'string' && url.startsWith('https://') ? url : null
+}
+
+/**
+ * Antwort von GET /api/shop/zahlung/rechnungen fuer die Anzeige:
+ * [{ key, datum, betrag, status (BEZAHLT|OFFEN|FEHLGESCHLAGEN|STORNIERT|null), pdf }].
+ * Entwuerfe fallen weg (das Backend filtert sie schon).
+ */
+export function rechnungZeilen(liste) {
+  if (!Array.isArray(liste)) return []
+  return liste
+      .filter(r => r && r.status !== 'draft')
+      .map((r, i) => ({
+        key: r.nummer || `${r.datum}-${i}`,
+        nummer: r.nummer || '',
+        datum: tagDatum(r.datum),
+        betrag: rechnungsBetrag(r.betragCent, r.waehrung),
+        status: RECHNUNG_STATUS[r.status] || null,
+        pdf: sicher(r.pdfUrl) || sicher(r.ansehenUrl),
+      }))
 }

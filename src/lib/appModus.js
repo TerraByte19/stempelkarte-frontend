@@ -1,13 +1,17 @@
+import { PREIS_PFADE } from './adressen.js'
+
 // Was die Laden-App anders macht als die Website. Reine Regeln, damit
 // node --test sie pruefen kann; App.jsx fragt hier nach.
 
 /**
  * Seiten, die es nur auf der Website gibt: Werbung (Apple 4.2), Admin,
- * Testseiten. Impressum und Datenschutz oeffnet die App im System-Browser
- * (Profil), deshalb stehen sie hier auch.
+ * Testseiten, Rueckkehr von Stripe und Preis-Adressen. Impressum,
+ * Datenschutz und AGB oeffnet die App im System-Browser, deshalb stehen sie
+ * hier auch.
  */
 export const NUR_WEB = ['/demo', '/branchen', '/tools', '/admin', '/scanner-test',
-  '/vertrauen', '/avv', '/impressum', '/datenschutz', '/konto-loeschen']
+  '/vertrauen', '/avv', '/impressum', '/datenschutz', '/konto-loeschen', '/agb',
+  '/zahlung', ...PREIS_PFADE]
 
 export function nurWeb(pfad) {
   return NUR_WEB.some(p => pfad === p || pfad.startsWith(p + '/'))

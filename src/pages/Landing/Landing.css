@@ -329,7 +329,10 @@
   align-items: center; justify-content: space-between;
   padding-block: 26px; font-size: 14px; color: var(--lp-muted);
 }
-.lp-footer-links { display: flex; gap: 18px; }
+/* Umbrechen: ohne wrap war die Linkzeile am Handy 473 px breit und die
+   ganze Startseite liess sich seitlich schieben. Auf breiten Schirmen
+   passt alles in eine Zeile, dort aendert sich nichts. */
+.lp-footer-links { display: flex; flex-wrap: wrap; gap: 8px 18px; }
 .lp-footer a { color: var(--lp-muted); text-decoration: none; }
 .lp-footer a:hover { color: var(--lp-brand); }
 
@@ -366,6 +369,12 @@
   .lp-hero-card .lp-card-shop { font-size: 14px; }
   .lp-hero-card .lp-card-loc { font-size: 8.5px; }
 }
+
+/* Seite "nicht gefunden" (NichtGefunden.jsx): nutzt den Hero-Aufbau. Fuellt
+   den Bildschirm, sonst steht die Fusszeile mitten im Bild. Die leere Karte
+   ist nur Deko und tritt zurueck. */
+.lp-nf { min-height: calc(100svh - var(--lp-header-h) - 80px); display: grid; align-items: center; }
+.lp-nf .lp-card { opacity: .8; transform: rotate(-3deg); }
 
 /* ---------- Value-Band ---------- */
 .lp-value { background: var(--lp-brand); color: #fff; }

@@ -5,6 +5,7 @@ import { istApp } from './lib/plattform'
 import { appSperrSchluessel } from './lib/zahlung'
 import { istNetzFehler, OFFLINE_EREIGNIS } from './lib/verbindung'
 import { translations } from './i18n'
+import { sollAbmelden } from './lib/apiFehler'
 
 const api = axios.create({
     baseURL: import.meta.env.VITE_API_URL || 'http://localhost:8080',
@@ -34,9 +35,9 @@ api.interceptors.response.use(
             const lang = localStorage.getItem('lang') || 'de'
             error.response.data = { ...error.response.data, error: (translations[lang] || translations.de)[schluessel] }
         }
-        // Nicht auf Login/Register-Fehler reagieren (401 = falsches Passwort)
-        const isAuthRoute = error.config?.url?.includes('/api/auth/')
-        if ((error.response?.status === 401 || error.response?.status === 403) && !isAuthRoute) {
+        // 401/403 = Login vorbei. Nicht bei Login/Register (401 = falsches
+        // Passwort) und nicht bei stillen Anfragen (lib/apiFehler.js).
+        if (sollAbmelden(error)) {
             // Unterkonto einer Filiale: der Geraete-Schluessel kam ueber diesen
             // Login. Bliebe er liegen, scannt das Geraet nach einer Sperre des
             // Logins als "Scanner-Geraet" einfach weiter.

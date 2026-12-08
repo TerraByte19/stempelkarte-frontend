@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { appKontoGesperrt, appSperrSchluessel, appSperrText, betrag, datum, preisDerZahlweise, zahlungAnsicht, zahlungSchild, zahlungsHinweis, zahlweisen } from './zahlung.js'
+import { anlageMeldung, appKontoGesperrt, appSperrSchluessel, appSperrText, betrag, datum, festpreisFrage, festpreisGueltig, preisDerZahlweise, promoText, rechnungsBetrag, rechnungZeilen, rueckkehrErgebnis, tagDatum, zahlungAnsicht, zahlungSchild, zahlungsHinweis, zahlweisen, zeigtRechnungen } from './zahlung.js'
 
 const LISTE = [
   { id: 'MONAT', monate: 1, monatCent: 4900, zeitraumCent: 4900 },
@@ -125,4 +125,114 @@ test('App: Sperr-Text nur in der App und nur fuer Sperr-Codes', () => {
   assert.equal(appSperrText(undefined, t, true), null)
   // Ohne drittes Argument fragt die Funktion istApp(): in node keine App.
   assert.equal(appSperrText({ code: 'TARIF' }, t), null)
+})
+
+test('rueckkehrErgebnis: nur ok, abbruch und portal', () => {
+  assert.equal(rueckkehrErgebnis('ok'), 'ok')
+  assert.equal(rueckkehrErgebnis('abbruch'), 'abbruch')
+  assert.equal(rueckkehrErgebnis('portal'), 'portal')
+  assert.equal(rueckkehrErgebnis('OK'), null)
+  assert.equal(rueckkehrErgebnis(null), null)
+  assert.equal(rueckkehrErgebnis('<script>'), null)
+})
+
+test('zeigtRechnungen: nur wenn je eine Lastschrift lief', () => {
+  assert.equal(zeigtRechnungen(null), false)
+  assert.equal(zeigtRechnungen({ zahlungStatus: 'OHNE' }), false)
+  assert.equal(zeigtRechnungen({ zahlungStatus: 'EINGERICHTET' }), true)
+  assert.equal(zeigtRechnungen({ zahlungStatus: 'FEHLGESCHLAGEN' }), true)
+  assert.equal(zeigtRechnungen({ zahlungStatus: 'BEENDET' }), true)
+})
+
+test('rechnungsBetrag und tagDatum', () => {
+  assert.equal(rechnungsBetrag(5831, 'eur'), '58,31 €')
+  assert.equal(rechnungsBetrag(4900), '49,00 €')
+  assert.equal(rechnungsBetrag(119952, 'EUR'), '1.199,52 €')
+  assert.equal(rechnungsBetrag(1000, 'usd'), '10,00 USD')
+  assert.equal(tagDatum('2026-12-01'), '01.12.2026')
+  assert.equal(tagDatum('2026-12-01T10:00:00Z'), '')
+  assert.equal(tagDatum(null), '')
+})
+
+test('rechnungZeilen: Status als Wort, Entwuerfe weg, nur https-Links', () => {
+  const zeilen = rechnungZeilen([
+    { nummer: 'A-2', datum: '2027-01-01', betragCent: 5831, waehrung: 'eur', status: 'open',
+      pdfUrl: 'https://pay.stripe.com/a2.pdf', ansehenUrl: 'https://invoice.stripe.com/a2' },
+    { nummer: null, datum: '2027-01-02', betragCent: 5831, waehrung: 'eur', status: 'draft' },
+    { nummer: 'A-1', datum: '2026-12-01', betragCent: 5831, waehrung: 'eur', status: 'paid',
+      pdfUrl: null, ansehenUrl: 'https://invoice.stripe.com/a1' },
+    { nummer: 'A-0', datum: '2026-11-01', betragCent: 4900, waehrung: 'eur', status: 'uncollectible',
+      pdfUrl: 'javascript:alert(1)' },
+    { nummer: 'A-x', datum: '2026-10-01', betragCent: 4900, waehrung: 'eur', status: 'void' },
+  ])
+  assert.deepEqual(zeilen.map(z => z.nummer), ['A-2', 'A-1', 'A-0', 'A-x'])
+  assert.deepEqual(zeilen.map(z => z.status), ['OFFEN', 'BEZAHLT', 'FEHLGESCHLAGEN', 'STORNIERT'])
+  assert.equal(zeilen[0].datum, '01.01.2027')
+  assert.equal(zeilen[0].betrag, '58,31 €')
+  assert.equal(zeilen[0].pdf, 'https://pay.stripe.com/a2.pdf')
+  assert.equal(zeilen[1].pdf, 'https://invoice.stripe.com/a1')
+  assert.equal(zeilen[2].pdf, null)
+  assert.deepEqual(rechnungZeilen(null), [])
+})
+
+test('fester Preis: einrichtbar wie der Listenpreis, mit den Betraegen des festen Preises', () => {
+  const FEST = [
+    { id: 'MONAT', monate: 1, monatCent: 3900, zeitraumCent: 3900 },
+    { id: 'JAHR', monate: 12, monatCent: 3500, zeitraumCent: 42000 },
+    { id: 'ZWEI_JAHRE', monate: 24, monatCent: 3400, zeitraumCent: 81600 },
+  ]
+  const stand = { preisArt: 'FEST', preisCent: 3900, zahlungStatus: 'OHNE', zahlungMoeglich: true, zahlweisen: FEST }
+  assert.equal(zahlungAnsicht(stand).modus, 'EINRICHTEN')
+  assert.deepEqual(zahlweisen(stand).map(z => [z.id, z.monat, z.zeitraum]), [
+    ['MONAT', '39 €', '39 €'], ['JAHR', '35 €', '420 €'], ['ZWEI_JAHRE', '34 €', '816 €'],
+  ])
+  assert.equal(preisDerZahlweise({ ...stand, zahlweise: 'JAHR' }), '35 €')
+  // Kette / auf Anfrage bleibt ohne Selbstzahlen.
+  assert.equal(zahlungAnsicht({ preisArt: 'ANFRAGE', zahlungStatus: 'OHNE', zahlungMoeglich: false, zahlweisen: [] }).modus, 'AUS')
+})
+
+test('promoText: Code des Ladens fuers Admin-Panel', () => {
+  assert.equal(promoText({ promoCode: 'HERBST20' }), 'Code: HERBST20')
+  assert.equal(promoText({ promoCode: '  ' }), null)
+  assert.equal(promoText({ promoCode: null }), null)
+  assert.equal(promoText({}), null)
+  assert.equal(promoText(null), null)
+})
+
+test('festpreisFrage: nennt Laden, Dauer und ab wann', () => {
+  const f = festpreisFrage('Café Test')
+  assert.match(f, /"Café Test"/)
+  assert.match(f, /dauerhaft/)
+  assert.match(f, /ab der nächsten Abbuchung/)
+  assert.match(f, /Leer lassen/)
+  // Sonderpreis 0 €: Abo endet mit dem bezahlten Zeitraum, Laden bleibt frei (Backend).
+  assert.match(f, /0 € = dauerhaft frei/)
+  assert.match(f, /Ende des bezahlten Zeitraums gekündigt/)
+})
+
+test('festpreisGueltig: leer, 0 oder ab 1 € bis 1000 €', () => {
+  assert.equal(festpreisGueltig(null), true)
+  assert.equal(festpreisGueltig(0), true)
+  assert.equal(festpreisGueltig(100), true)
+  assert.equal(festpreisGueltig(3950), true)
+  assert.equal(festpreisGueltig(100000), true)
+  assert.equal(festpreisGueltig(50), false)
+  assert.equal(festpreisGueltig(99), false)
+  assert.equal(festpreisGueltig(-100), false)
+  assert.equal(festpreisGueltig(100001), false)
+  assert.equal(festpreisGueltig(Number.NaN), false)
+})
+
+test('fester Preis mit Cent: Betrag centgenau (39,50 €)', () => {
+  const stand = { preisArt: 'FEST', preisCent: 3950, zahlungStatus: 'OHNE', zahlungMoeglich: true,
+    zahlweisen: [{ id: 'MONAT', monate: 1, monatCent: 3950, zeitraumCent: 3950 },
+      { id: 'JAHR', monate: 12, monatCent: 3600, zeitraumCent: 43200 }] }
+  assert.deepEqual(zahlweisen(stand).map(z => [z.monat, z.zeitraum]), [['39,50 €', '39,50 €'], ['36 €', '432 €']])
+})
+
+test('anlageMeldung: ohne Gratis-Monat steht der Hinweis des Backends dabei', () => {
+  assert.equal(anlageMeldung({ name: 'Café', maxTokens: 3, gratisMonat: true }), 'Laden "Café" erstellt! Max Tokens: 3')
+  assert.equal(anlageMeldung({ name: 'Café', maxTokens: 3 }), 'Laden "Café" erstellt! Max Tokens: 3')
+  assert.equal(anlageMeldung({ name: 'Café', maxTokens: 3, gratisMonat: false, hinweis: 'Schon gehabt.' }),
+    'Laden "Café" erstellt! Max Tokens: 3\n\nSchon gehabt.')
 })
