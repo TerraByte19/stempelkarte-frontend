@@ -645,7 +645,7 @@ export default function Scanner() {
   // Einstellungen noch nicht da (Render-Kaltstart, kein Netz): warten und
   // neu versuchen, nicht raten.
   if (kiosk === null || kiosk === 'fehler') return (
-      <div>
+      <div style={styles.seite}>
         {kopf}
         <div style={styles.popup}>
           <h2 style={styles.popupTitle}>{kiosk === 'fehler' ? t('scan_settings_error') : t('scan_settings_loading')}</h2>
@@ -659,7 +659,7 @@ export default function Scanner() {
   )
 
   if (ortStatus !== 'frei') return (
-      <div>
+      <div style={styles.seite}>
         {kopf}
         <div style={styles.popup}>
           <div style={{ ...styles.popupIcon, display: 'flex', justifyContent: 'center', color: ortStatus === 'verweigert' ? '#c0392b' : '#3C3489' }}>
@@ -695,7 +695,7 @@ export default function Scanner() {
   if (kiosk) return <Kiosk shopName={kiosk.shopName} ortPflicht={ortPflicht} />
 
   return (
-      <div>
+      <div style={styles.seite}>
         {kopf}
 
         {/* Volle Breite wie am Anfang, nur die Hoehe etwas gekuerzt -> das Video
@@ -1127,6 +1127,16 @@ function AnleitungStandort({ t }) {
 }
 
 const styles = {
+  // /scanner liegt ausserhalb des Layouts: eigener Rand wie .main-content
+  // (Handy 16px), auf dem iPad mittig mit begrenzter Breite (wie Kiosk).
+  // Seitliche und untere Safe-Area fuer iPhone quer / Home-Leiste.
+  seite: {
+    maxWidth: '720px', margin: '0 auto', boxSizing: 'border-box',
+    paddingTop: '16px',
+    paddingLeft: 'max(16px, env(safe-area-inset-left))',
+    paddingRight: 'max(16px, env(safe-area-inset-right))',
+    paddingBottom: 'calc(24px + env(safe-area-inset-bottom))',
+  },
   standBox: { background: '#f8f8ff', borderRadius: '14px', padding: '16px', marginBottom: '16px' },
   standLabel: { fontSize: '12px', fontWeight: '600', color: '#888', textTransform: 'uppercase', letterSpacing: '0.5px' },
   standWert: { fontSize: '36px', fontWeight: '900', color: '#3C3489', lineHeight: 1.1, margin: '4px 0' },
