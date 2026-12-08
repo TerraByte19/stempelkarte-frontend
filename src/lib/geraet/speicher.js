@@ -14,12 +14,31 @@ export const SCHLUESSEL = ['token', 'shop', 'staffToken', 'staffTokenLabel']
 // Bruecke, darf das Abmelden nicht stehen bleiben.
 export const VERGESSEN_MS = 1500
 
-const echteAblage = () => import('@capacitor/preferences').then(m => m.Preferences)
+/**
+ * Nie das Plugin selbst aus einem Promise liefern: Capacitor-Plugins sind
+ * ein Proxy, der fuer JEDE Eigenschaft eine Methode hergibt, auch fuer
+ * "then". Promise.resolve(plugin) haelt es dann fuer ein Promise, ruft ein
+ * natives "then" auf, das es nicht gibt, und wird nie erfuellt (Sicherung
+ * fehlte, Start und Abmelden warteten immer VERGESSEN_MS). Darum ein
+ * schlichtes Objekt mit genau den Methoden, die hier gebraucht werden.
+ */
+export function ablageAus(plugin) {
+  return {
+    get: o => plugin.get(o),
+    set: o => plugin.set(o),
+    remove: o => plugin.remove(o),
+  }
+}
+
+const echteAblage = () => import('@capacitor/preferences').then(m => ablageAus(m.Preferences))
 let ablage = echteAblage
 
-/** Nur fuer Tests: Attrappe statt @capacitor/preferences (null = echtes Plugin). */
+/**
+ * Nur fuer Tests: Attrappe statt @capacitor/preferences (null = echtes
+ * Plugin). Geht durch dieselbe Huelle wie das echte Plugin.
+ */
 export function ablageErsetzen(attrappe) {
-  ablage = attrappe ? () => Promise.resolve(attrappe) : echteAblage
+  ablage = attrappe ? () => Promise.resolve().then(() => ablageAus(attrappe)) : echteAblage
 }
 
 // Nur Schluessel und Fehlertext, nie den Wert: das waere ein Token.

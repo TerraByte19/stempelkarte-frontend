@@ -1,6 +1,6 @@
 import test, { afterEach } from 'node:test'
 import assert from 'node:assert/strict'
-import { SCHLUESSEL, VERGESSEN_MS, ablageErsetzen, merken, vergessen, wiederherstellen } from './speicher.js'
+import { SCHLUESSEL, VERGESSEN_MS, ablageAus, ablageErsetzen, merken, vergessen, wiederherstellen } from './speicher.js'
 
 function ablageAttrappe() {
   const m = new Map()
@@ -172,4 +172,49 @@ test('App: haengt die Bruecke beim Start, rendert es nach der Frist ohne Sicheru
   antworten.forEach(f => f())
   for (let i = 0; i < 10; i++) await Promise.resolve()
   assert.equal(localStorage.getItem('token'), null)
+})
+
+// --- Wie das echte Capacitor-Plugin: ein Proxy, der auch fuer "then" eine
+// Methode hergibt, die nie antwortet (@capacitor/core, createPluginMethodWrapper).
+function wiePluginProxy(prefs) {
+  return new Proxy(prefs, {
+    get(ziel, prop) {
+      if (prop === 'then') return () => {} // natives "then" gibt es nicht: keine Antwort
+      return ziel[prop]
+    },
+  })
+}
+
+test('App: Plugin mit "then" (Capacitor-Proxy) - merken sichert trotzdem', async () => {
+  const prefs = prefsAttrappe()
+  alsApp(wiePluginProxy(prefs))
+  merken('token', 'abc')
+  for (let i = 0; i < 10; i++) await kurz()
+  assert.equal(prefs.m.get('token'), 'abc')
+})
+
+test('App: Plugin mit "then" - vergessen wartet nicht auf die Frist', async t => {
+  t.mock.timers.enable({ apis: ['setTimeout'] })
+  const prefs = { m: new Map([['token', 't']]), remove: async ({ key }) => { prefs.m.delete(key) } }
+  alsApp(wiePluginProxy(prefs))
+  let frei = false
+  const fertig = vergessen('token').then(() => { frei = true })
+  for (let i = 0; i < 20; i++) await Promise.resolve()
+  assert.equal(frei, true, 'vor Ablauf von VERGESSEN_MS erfuellt')
+  assert.equal(prefs.m.has('token'), false)
+  await fertig
+})
+
+test('App: Plugin mit "then" - wiederherstellen holt die Werte', async () => {
+  alsApp(wiePluginProxy(prefsAttrappe({ token: 't', shop: '{}' })))
+  await wiederherstellen()
+  assert.equal(localStorage.getItem('token'), 't')
+  assert.equal(localStorage.getItem('shop'), '{}')
+  assert.deepEqual(warnungen, [])
+})
+
+test('ablageAus gibt kein "then" weiter (sonst wieder ein Thenable)', () => {
+  const huelle = ablageAus(wiePluginProxy(prefsAttrappe()))
+  assert.equal('then' in huelle, false)
+  assert.deepEqual(Object.keys(huelle).sort(), ['get', 'remove', 'set'])
 })
