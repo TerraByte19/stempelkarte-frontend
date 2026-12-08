@@ -78,6 +78,36 @@ export function zahlungsHinweis(stand) {
   }
 }
 
+/**
+ * Hinweis zur Testphase auf dem Dashboard (Daten aus GET /api/shop/me):
+ * { titel, text }, je [Schluessel, Werte] fuer t(). selbst = der Laden kann
+ * die Zahlung selbst einrichten; preis = preisZeile(tarif).
+ *
+ * "Dein Gratis-Monat ist vorbei" nur, wenn das Backend gratisMonat === true
+ * meldet. Ohne Gratis-Monat (E-Mail hatte schon einen) und beim alten
+ * Backend ohne das Feld steht der neutrale Text.
+ */
+export function testHinweis(standort, { selbst = false, preis = null } = {}) {
+  const gesperrt = standort.testVorbei === true
+  const schon = !gesperrt && standort.testTage === 0
+  const gratis = standort.gratisMonat === true
+  const titel = gesperrt ? ['test_vorbei_title']
+      : schon ? [gratis ? 'test_schon_title' : 'test_ohne_title']
+      : standort.testTage > 1 ? ['test_tage_title', { tage: standort.testTage }]
+      : ['test_letzter_title']
+  const text = gesperrt
+      ? [gratis ? (selbst ? 'test_vorbei_text_zahlung' : 'test_vorbei_text')
+          : (selbst ? 'test_ohne_vorbei_text_zahlung' : 'test_ohne_vorbei_text')]
+      : schon ? (standort.schonfristTage > 1
+          ? [selbst ? 'test_schon_text_zahlung' : 'test_schon_text', { tage: standort.schonfristTage }]
+          : [selbst ? 'test_schon_text_1_zahlung' : 'test_schon_text_1'])
+      : preis?.betrag ? [selbst ? 'test_tage_text_zahlung' : 'test_tage_text', { preis: preis.betrag }]
+      // Preis noch nicht geladen oder Abruf fehlgeschlagen: nichts behaupten.
+      : preis ? ['test_tage_text_anfrage']
+      : ['test_tage_text_ohne']
+  return { titel, text }
+}
+
 /** ISO-Zeitpunkt -> "08.12.2026" (Berliner Datum). Leer bei Unsinn. */
 export function datum(iso) {
   if (!iso) return ''

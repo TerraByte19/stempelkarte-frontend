@@ -8,7 +8,7 @@ import KundengruppenSection from '../components/KundengruppenSection'
 import MitteilungBalken from '../components/MitteilungBalken'
 import { useTarif } from '../tarif'
 import { preisZeile } from '../lib/preis'
-import { appKontoGesperrt, datum, zahlungAnsicht, zahlungsHinweis } from '../lib/zahlung'
+import { appKontoGesperrt, datum, testHinweis, zahlungAnsicht, zahlungsHinweis } from '../lib/zahlung'
 import { teileVonUrl } from '../lib/geraet/teilen'
 import { istApp } from '../lib/plattform'
 
@@ -232,20 +232,10 @@ export default function Dashboard() {
           const preis = preisZeile(tarif)
           // Kann der Laden die Lastschrift selbst einrichten, fuehrt der Hinweis dorthin.
           const selbst = zahlungAnsicht(tarif).modus === 'EINRICHTEN'
-          const gesperrt = standort.testVorbei === true
-          const schon = !gesperrt && standort.testTage === 0
-          const titel = gesperrt ? t('test_vorbei_title')
-              : schon ? t('test_schon_title')
-              : standort.testTage > 1 ? t('test_tage_title', { tage: standort.testTage })
-              : t('test_letzter_title')
-          const text = gesperrt ? t(selbst ? 'test_vorbei_text_zahlung' : 'test_vorbei_text')
-              : schon ? (standort.schonfristTage > 1
-                  ? t(selbst ? 'test_schon_text_zahlung' : 'test_schon_text', { tage: standort.schonfristTage })
-                  : t(selbst ? 'test_schon_text_1_zahlung' : 'test_schon_text_1'))
-              : preis?.betrag ? t(selbst ? 'test_tage_text_zahlung' : 'test_tage_text', { preis: preis.betrag })
-              // Preis noch nicht geladen oder Abruf fehlgeschlagen: nichts behaupten.
-              : preis ? t('test_tage_text_anfrage')
-              : t('test_tage_text_ohne')
+          // "Dein Gratis-Monat ist vorbei" nur bei Laeden, die einen hatten (gratisMonat vom Backend).
+          const hinweis = testHinweis(standort, { selbst, preis })
+          const titel = t(...hinweis.titel)
+          const text = t(...hinweis.text)
           return (
               <div style={standort.testTage > 0 ? styles.testInfo : styles.warnHart}>
                 <div style={styles.warnTitel}>{titel}</div>
