@@ -16,6 +16,7 @@ import { websiteUrl } from '../lib/website'
 import { vergessen } from '../lib/geraet/speicher'
 import { istApp, appPlattform } from '../lib/plattform'
 import { appSperrText } from '../lib/zahlung'
+import { scanMeldung, scanPraemie } from '../lib/scanMeldung'
 import { hapticArt, vibriere } from '../lib/geraet/haptik'
 import { einstellungenOeffnen } from '../lib/geraet/einstellungen'
 import NativScanner from '../components/NativScanner'
@@ -780,7 +781,7 @@ export default function Scanner() {
                     <div style={{ ...styles.heroIcon, color: '#fff', display: 'flex', justifyContent: 'center' }}><Icon name="gift" size={56} strokeWidth={1.5} /></div>
                     <div style={{ ...styles.heroTitle, color: '#fff' }}>{t('scan_redeemed_title')}</div>
                     <div style={{ ...styles.heroSub, color: 'rgba(255,255,255,0.92)' }}>
-                      {t('scan_redeemed_sub', { reward: d.rewardText || '' })}
+                      {t('scan_redeemed_sub', { reward: scanPraemie(d) })}
                     </div>
                   </div>
               )}
@@ -790,7 +791,7 @@ export default function Scanner() {
                     <div style={{ ...styles.heroIcon, color: '#1a1a1a', display: 'flex', justifyContent: 'center' }}><Icon name="award" size={56} strokeWidth={1.5} /></div>
                     <div style={{ ...styles.heroTitle, color: '#1a1a1a' }}>{t('scan_full_title')}</div>
                     <div style={{ ...styles.heroSub, color: '#5a4600' }}>
-                      {t('scan_full_sub', { reward: d.rewardText || '' })}
+                      {t('scan_full_sub', { reward: scanPraemie(d) })}
                     </div>
                   </div>
               )}
@@ -801,7 +802,7 @@ export default function Scanner() {
                       <Icon name={result.success ? 'check' : 'x'} size={34} strokeWidth={2.4} />
                     </div>
                     <div style={styles.resultMessage}>
-                      {result.success ? result.data.message : result.message}
+                      {result.success ? scanMeldung(t, result.data) : result.message}
                     </div>
                   </>
               )}
@@ -811,7 +812,7 @@ export default function Scanner() {
                     ...styles.resultStamps,
                     color: isRedeemed ? 'rgba(255,255,255,0.92)' : isFull ? '#5a4600' : '#666',
                   }}>
-                    Neuer Stand: {d.stamps}/{d.rewardThreshold}
+                    {t('scan_new_state', { n: d.stamps, total: d.rewardThreshold })}
                     {d.stampsAdded > 1 && <span style={styles.badge}>+{d.stampsAdded}</span>}
                   </div>
               )}
@@ -834,7 +835,7 @@ export default function Scanner() {
               {isAlmost && (
                   <div style={{ ...styles.almostHint, display: 'inline-flex', alignItems: 'center', gap: 6 }}>
                     <Icon name="bolt" size={15} strokeWidth={2} />
-                    {t('scan_almost', { left, reward: d.rewardText || '' })}
+                    {t('scan_almost', { left, reward: scanPraemie(d) })}
                   </div>
               )}
 

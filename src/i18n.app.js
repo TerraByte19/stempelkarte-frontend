@@ -48,6 +48,12 @@ export const app = {
     offline_title: 'Keine Verbindung',
     offline_text: 'Stampit Business braucht Internet. Prüfe WLAN oder mobile Daten.',
     offline_retry: 'Erneut versuchen',
+    // Scanner: Text aus den Feldern der Antwort statt der deutschen Server-Meldung
+    scan_msg_stamped: 'Stempel hinzugefügt ({n}/{total})',
+    scan_new_state: 'Neuer Stand: {n}/{total}',
+    // Tagesangebot: Empfaenger des Angebots selbst zaehlen nicht als "hatten schon eine"
+    tag_reach_sent: 'Die Mitteilung zum heutigen Angebot ging an {x} Kunden.',
+    tag_reach_more: 'Eine Änderung geht noch an {n} weitere Kunden.',
   },
   en: {
     konto_loeschen_title: 'Delete account',
@@ -88,6 +94,10 @@ export const app = {
     offline_title: 'No connection',
     offline_text: 'Stampit Business needs the internet. Check Wi-Fi or mobile data.',
     offline_retry: 'Try again',
+    scan_msg_stamped: 'Stamp added ({n}/{total})',
+    scan_new_state: 'New total: {n}/{total}',
+    tag_reach_sent: "Today's offer notification went to {x} customers.",
+    tag_reach_more: 'A change still goes to {n} more customers.',
   },
   ar: {
     konto_loeschen_title: 'حذف الحساب',
@@ -128,6 +138,10 @@ export const app = {
     offline_title: 'لا يوجد اتصال',
     offline_text: 'يحتاج Stampit Business إلى الإنترنت. تحقق من شبكة Wi-Fi أو بيانات الجوال.',
     offline_retry: 'حاول مرة أخرى',
+    scan_msg_stamped: 'تمت إضافة طابع ({n}/{total})',
+    scan_new_state: 'الرصيد الجديد: {n}/{total}',
+    tag_reach_sent: 'وصل إشعار عرض اليوم إلى {x} عميل.',
+    tag_reach_more: 'أي تعديل يصل أيضًا إلى {n} عميل آخر.',
   },
   tr: {
     konto_loeschen_title: 'Hesabı sil',
@@ -168,5 +182,9 @@ export const app = {
     offline_title: 'Bağlantı yok',
     offline_text: 'Stampit Business internete ihtiyaç duyar. Wi-Fi veya mobil veriyi kontrol et.',
     offline_retry: 'Tekrar dene',
+    scan_msg_stamped: 'Damga eklendi ({n}/{total})',
+    scan_new_state: 'Yeni durum: {n}/{total}',
+    tag_reach_sent: 'Bugünkü teklif bildirimi {x} müşteriye gitti.',
+    tag_reach_more: 'Bir değişiklik {n} müşteriye daha gider.',
   },
 }
