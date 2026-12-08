@@ -42,4 +42,7 @@ workflows:
     publishing:
       app_store_connect:
         auth: integration
-        submit_to_testflight: true
+        # false: nur hochladen. Interne Tester (App-Store-Connect-Team) sehen den
+        # Build nach Apples Verarbeitung von selbst in TestFlight. true wuerde ihn
+        # zur externen Beta-Pruefung schicken - dafuer fehlen noch Test-Infos.
+        submit_to_testflight: false
