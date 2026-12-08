@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Stampit Business</string>
+    <string name="title_activity_main">Stampit Business</string>
+    <string name="package_name">de.stampitapp.business</string>
+    <string name="custom_url_scheme">de.stampitapp.business</string>
+</resources>
