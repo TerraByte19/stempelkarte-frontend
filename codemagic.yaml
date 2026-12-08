@@ -19,7 +19,7 @@ workflows:
         XCODE_WORKSPACE: ios/App/App.xcworkspace
         XCODE_SCHEME: App
         # Apple-ID der App (Zahl aus App Store Connect > App-Informationen). Kein Geheimnis.
-        APP_STORE_APPLE_ID: "BITTE_EINTRAGEN"
+        APP_STORE_APPLE_ID: "6844623319"
     scripts:
       - name: Pakete
         script: npm ci
