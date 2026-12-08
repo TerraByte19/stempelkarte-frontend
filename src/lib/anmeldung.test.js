@@ -2,7 +2,7 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import {
   passwortFehler, fehlerSchluessel, fehlerWerte, deckelAb, assistentZeigen, linkFuehrtZumLogin, linkToken, anmeldungAktiv,
-  startSchritt, vorlageFuer, checkliste, farbeOk, SCHRITTE, BRANCHEN,
+  startSchritt, vorlageFuer, checkliste, aushangText, farbeOk, SCHRITTE, BRANCHEN,
 } from './anmeldung.js'
 
 /**
@@ -141,4 +141,9 @@ test('assistentZeigen: nur wenn offen gemeldet und kein Support-Zugang', () => {
   assert.equal(assistentZeigen(null, null), false)
   // Support-Zugang aus dem Admin-Panel: nie, auch wenn offen.
   assert.equal(assistentZeigen({ assistentOffen: true }, { bis: Date.now() + 1000 }), false)
+})
+
+test('Aushang-Punkt: Website druckt, App teilt den QR-Code', () => {
+  assert.equal(aushangText(false), 'setup_aushang_text')
+  assert.equal(aushangText(true), 'setup_aushang_text_app')
 })

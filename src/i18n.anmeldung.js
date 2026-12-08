@@ -98,6 +98,7 @@ export const anmeldung = {
 
     setup_aushang_title: 'Aushang drucken und aufhängen',
     setup_aushang_text: 'Druck den QR-Code aus und häng ihn an die Kasse. Darüber holen sich deine Kunden die Karte.',
+    setup_aushang_text_app: 'Teile den QR-Code, zum Beispiel an deinen Drucker, und häng ihn an die Kasse. Darüber holen sich deine Kunden die Karte.',
     setup_aushang_btn: 'Zur Druckseite',
     setup_aushang_erledigt: 'Hängt schon',
     setup_test_title: 'Teststempel machen',
@@ -196,6 +197,7 @@ export const anmeldung = {
 
     setup_aushang_title: 'Print and hang up the sign',
     setup_aushang_text: 'Print the QR code and put it up at the counter. That is where your customers get the card.',
+    setup_aushang_text_app: 'Share the QR code, for example to your printer, and put it up at the counter. That is where your customers get the card.',
     setup_aushang_btn: 'Go to print page',
     setup_aushang_erledigt: 'Already up',
     setup_test_title: 'Do a test stamp',
@@ -294,6 +296,7 @@ export const anmeldung = {
 
     setup_aushang_title: 'اطبع اللافتة وعلّقها',
     setup_aushang_text: 'اطبع رمز QR وعلّقه عند الكاشير. من خلاله يحصل عملاؤك على البطاقة.',
+    setup_aushang_text_app: 'شارك رمز QR، مثلًا إلى الطابعة، وعلّقه عند الكاشير. من خلاله يحصل عملاؤك على البطاقة.',
     setup_aushang_btn: 'إلى صفحة الطباعة',
     setup_aushang_erledigt: 'معلّقة بالفعل',
     setup_test_title: 'جرّب ختمًا',
@@ -392,6 +395,7 @@ export const anmeldung = {
 
     setup_aushang_title: 'Afişi yazdır ve as',
     setup_aushang_text: 'QR kodunu yazdır ve kasaya as. Müşterilerin kartı buradan alır.',
+    setup_aushang_text_app: 'QR kodunu paylaş, örneğin yazıcına gönder, ve kasaya as. Müşterilerin kartı buradan alır.',
     setup_aushang_btn: 'Yazdırma sayfasına git',
     setup_aushang_erledigt: 'Zaten asılı',
     setup_test_title: 'Deneme damgası yap',

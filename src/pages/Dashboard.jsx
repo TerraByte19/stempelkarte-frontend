@@ -11,7 +11,7 @@ import { preisZeile } from '../lib/preis'
 import { appKontoGesperrt, datum, testHinweis, zahlungAnsicht, zahlungsHinweis } from '../lib/zahlung'
 import { STILL_BEI_FEHLER } from '../lib/apiFehler'
 import { supportAusToken } from '../lib/supportZugang'
-import { AUSHANG_ERLEDIGT, assistentZeigen, checkliste } from '../lib/anmeldung'
+import { AUSHANG_ERLEDIGT, assistentZeigen, aushangText, checkliste } from '../lib/anmeldung'
 import { teileVonUrl } from '../lib/geraet/teilen'
 import { istApp } from '../lib/plattform'
 
@@ -171,7 +171,7 @@ export default function Dashboard() {
   const zusatz = checkliste({ selbstAngemeldet: einrichtung?.selbstAngemeldet, aushangErledigt, statistik: stats })
   if (zusatz.includes('aushang') && cards.length > 0) {
     schritte.push({
-      key: 'aushang', titel: t('setup_aushang_title'), text: t('setup_aushang_text'),
+      key: 'aushang', titel: t('setup_aushang_title'), text: t(aushangText(istApp())),
       aktion: (
           <span style={{ display: 'inline-flex', gap: 6, flexWrap: 'wrap' }}>
             {/* Zur Druckseite (Aufkleber, Aufsteller) statt nur zum nackten QR im Dashboard */}
@@ -181,6 +181,7 @@ export default function Dashboard() {
                   const k = selectedCard || cards[0]
                   teileVonUrl(`${baseUrl}/api/customer/card/${k.id}/qr-shop`, `qr-${k.name}.png`)
                       .catch(() => alert(t('common_error_generic')))
+                  aushangAbhaken()
                 }}>{t('app_qr_teilen')}</button>
               : <Link to={`/drucken?karte=${encodeURIComponent(selectedCard?.id || cards[0].id)}`} style={styles.btnSchritt}>{t('setup_aushang_btn')}</Link>}
             <button type="button" style={styles.btnSchrittLeise} onClick={aushangAbhaken}>{t('setup_aushang_erledigt')}</button>

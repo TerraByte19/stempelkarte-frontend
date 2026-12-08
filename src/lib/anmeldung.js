@@ -148,3 +148,11 @@ export function checkliste({ selbstAngemeldet, aushangErledigt, statistik }) {
 export function farbeOk(wert) {
   return /^#[0-9A-Fa-f]{6}$/.test(String(wert ?? '').trim())
 }
+
+/**
+ * Text des Checklisten-Punkts "Aushang": auf der Website ausdrucken
+ * (/drucken), in der App den QR-Code teilen - dort gibt es kein Druckfenster.
+ */
+export function aushangText(app) {
+  return app ? 'setup_aushang_text_app' : 'setup_aushang_text'
+}

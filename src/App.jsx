@@ -194,7 +194,8 @@ function App() {
               <Route path="team" element={<Team />} />
               <Route path="statistik" element={<Statistik />} />
               <Route path="profil" element={<Profil />} />
-              <Route path="drucken" element={<Drucken />} />
+              {/* Druckvorlagen: window.print() gibt es in der App nicht (NUR_WEB). */}
+              {!app && <Route path="drucken" element={<Drucken />} />}
               <Route path="einrichtung" element={<Einrichtung />} />
             </>
           )}
