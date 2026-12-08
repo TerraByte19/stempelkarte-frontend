@@ -24,7 +24,7 @@ const PRESET_KEYS = ['coffee', 'star', 'heart', 'dot', 'square']
 // Dieselbe Grenze prueft der Server beim Umbenennen.
 const MAX_NAME = 18
 // Name neben dem Logo im Apple-Pass (Card.WALLET_NAME_MAX im Backend).
-const MAX_WALLET_NAME = 30
+const MAX_WALLET_NAME = 20
 // Wie Card.WILLKOMMEN_STANDARD im Backend: steht auf der Karte, wenn der
 // Laden keinen eigenen Text eintraegt.
 const WILLKOMMEN_STANDARD = 'Erster Kaffee geht auf uns'
@@ -744,7 +744,12 @@ export default function Karten() {
         alert(t('cards_name_backend_old'))
       }
       loadCards()
-    } catch { alert(t('profil_save_error')) }
+    } catch (e) {
+      // 400 mit Meldung (z. B. Name auf dem iPhone zu lang): die sagt dem
+      // Laden, was falsch ist - die allgemeine Meldung nicht.
+      const meldung = e.response?.status === 400 ? e.response?.data?.error : null
+      alert(meldung || t('profil_save_error'))
+    }
     finally { setLoading(false) }
   }
 
