@@ -1,0 +1,4 @@
+"CFBundleDisplayName" = "Stampit Business";
+"NSCameraUsageDescription" = "Stampit Business, müşterilerinin damga kartlarındaki QR kodlarını taramak için kamerayı kullanır.";
+"NSLocationWhenInUseUsageDescription" = "Damgalarken Stampit Business cihazın mağazada olup olmadığını kontrol eder, böylece kimse dışarıdan damga veremez.";
+"NSPhotoLibraryAddUsageDescription" = "QR kodlarını ve etiketleri fotoğraflarına kaydedebilmen için.";
