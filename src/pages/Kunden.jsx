@@ -3,6 +3,8 @@ import { Link, useSearchParams } from 'react-router-dom'
 import api from '../api'
 import { useLang, localeTag } from '../LangContext'
 import { GRUPPEN, GRUPPEN_FARBEN, istGruppe } from '../kundengruppen'
+import { istApp } from '../lib/plattform'
+import { teileDatei } from '../lib/geraet/teilen'
 import { exportDateiname, exportFehler, exportSprache, herunterladen } from '../lib/kundenExport'
 
 /**
@@ -79,7 +81,9 @@ export default function Kunden() {
       const r = await api.get('/api/shop/kunden/export', {
         params: { lang: exportSprache(lang) }, responseType: 'blob',
       })
-      herunterladen(r.data, exportDateiname())
+      // App: kein Download-Ordner, die Datei geht ueber das Teilen-Blatt.
+      if (istApp()) await teileDatei(r.data, exportDateiname())
+      else herunterladen(r.data, exportDateiname())
     } catch (e) {
       setExportProblem(exportFehler(e))
     } finally {

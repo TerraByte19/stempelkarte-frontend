@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import api from '../api'
+import { kopiere } from '../lib/geraet/kopieren'
 import { darfNfcErneuern, nfcLinkErneuern, nfcNeuFehlerKey } from '../lib/nfcLink'
 
 /**
@@ -53,7 +54,7 @@ export default function NfcSettings({ cardId, t }) {
 
   async function kopieren() {
     try {
-      await navigator.clipboard.writeText(url)
+      await kopiere(url)
       setKopiert(true)
       setTimeout(() => setKopiert(false), 2500)
     } catch {

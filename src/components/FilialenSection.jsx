@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import api from '../api'
 import { useLang, localeTag } from '../LangContext'
+import { istApp } from '../lib/plattform'
 
 /**
  * Filialen-Uebersicht: eine Zeile je Standort (Hauptstandort zuerst) mit
@@ -26,6 +27,9 @@ export default function FilialenSection() {
   }
 
   const mehrere = stand.max > 1 || stand.filialen.length > 1
+  const app = istApp()
+  // App: mit einem Standort gibt es nichts zu zeigen; der Web-Satz nennt den Tarif (Apple 3.1.1).
+  if (app && !mehrere) return null
 
   return (
       <div style={s.card}>
@@ -35,7 +39,7 @@ export default function FilialenSection() {
         ) : (
             <>
               <p style={s.hint}>{t('fil_hint')}</p>
-              <div style={s.usage}>{t('fil_usage', { genutzt: stand.genutzt, max: stand.max })}</div>
+              <div style={s.usage}>{t(app ? 'fil_usage_app' : 'fil_usage', { genutzt: stand.genutzt, max: stand.max })}</div>
               <div style={s.tabelle}>
                 <div style={{ ...s.zeile, ...s.kopf }}>
                   <span style={s.name}></span>

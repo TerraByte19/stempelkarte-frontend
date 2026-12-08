@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react'
 import api from '../api'
 import { useLang } from '../LangContext'
+import { einrichtungsLink } from '../lib/website'
+import { kopiere } from '../lib/geraet/kopieren'
 
 /**
  * Mitarbeiter-Zugaenge (Staff-Tokens) mit Name, Rolle, Filiale, zuletzt
@@ -88,14 +90,14 @@ export default function TeamSection() {
     } catch (err) { fehler(err) }
   }
 
+  // Feste Website-Adresse: in der App waere window.location.origin capacitor://localhost.
   function setupUrl(z) {
-    const params = new URLSearchParams({ token: z.token, label: z.label || 'Scanner' })
-    return `${window.location.origin}/scanner-setup?${params.toString()}`
+    return einrichtungsLink(z.token, z.label)
   }
 
   async function linkKopieren(z) {
     try {
-      await navigator.clipboard.writeText(setupUrl(z))
+      await kopiere(setupUrl(z))
       setCopied(z.token)
       setTimeout(() => setCopied(''), 2000)
     } catch {

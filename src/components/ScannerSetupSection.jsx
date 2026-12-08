@@ -2,9 +2,8 @@ import { useEffect, useState } from 'react'
 import { QRCodeCanvas } from 'qrcode.react'
 import api from '../api'
 import { useLang } from '../LangContext'
-
-// Basis-URL des Frontends (für den Setup-Link im QR)
-const FRONTEND_URL = window.location.origin
+import { einrichtungsLink } from '../lib/website'
+import { kopiere } from '../lib/geraet/kopieren'
 
 export default function ScannerSetupSection() {
   const { t } = useLang()
@@ -21,13 +20,12 @@ export default function ScannerSetupSection() {
   }, [])
 
   function setupUrl(token, label) {
-    const params = new URLSearchParams({ token, label: label || 'Scanner' })
-    return `${FRONTEND_URL}/scanner-setup?${params.toString()}`
+    return einrichtungsLink(token, label)
   }
 
   async function copyLink(url, tokenId) {
     try {
-      await navigator.clipboard.writeText(url)
+      await kopiere(url)
       setCopied(tokenId)
       setTimeout(() => setCopied(''), 2000)
     } catch {

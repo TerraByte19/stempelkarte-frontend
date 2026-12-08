@@ -1,6 +1,12 @@
 import axios from 'axios'
 import { istFiliale } from './lib/rolle'
+import { vergessen } from './lib/geraet/speicher'
+import { istApp } from './lib/plattform'
+import { appSperrSchluessel } from './lib/zahlung'
+import { istNetzFehler, OFFLINE_EREIGNIS } from './lib/verbindung'
+import { translations } from './i18n'
 import { sollAbmelden } from './lib/apiFehler'
+import { geraetSprachen, startSprache } from './lib/sprache'
 
 const api = axios.create({
     baseURL: import.meta.env.VITE_API_URL || 'http://localhost:8080',
@@ -22,19 +28,28 @@ api.interceptors.response.use(
         }
         return response
     },
-    error => {
+    async error => {
+        if (istNetzFehler(error)) window.dispatchEvent(new Event(OFFLINE_EREIGNIS))
+        // App: Sperr-Meldungen nennen "Zahlung" und "Dein Preis" (Apple 3.1.1).
+        const schluessel = istApp() && error.response?.status === 402 && appSperrSchluessel(error.response.data)
+        if (schluessel) {
+            // Dieselbe Sprache wie die Oberflaeche (LangContext).
+            const lang = startSprache({ gespeichert: localStorage.getItem('lang'), app: true, geraetListe: geraetSprachen() })
+            error.response.data = { ...error.response.data, error: (translations[lang] || translations.de)[schluessel] }
+        }
         // 401/403 = Login vorbei. Nicht bei Login/Register (401 = falsches
         // Passwort) und nicht bei stillen Anfragen (lib/apiFehler.js).
         if (sollAbmelden(error)) {
             // Unterkonto einer Filiale: der Geraete-Schluessel kam ueber diesen
             // Login. Bliebe er liegen, scannt das Geraet nach einer Sperre des
             // Logins als "Scanner-Geraet" einfach weiter.
-            if (istFiliale(localStorage.getItem('token'))) {
-                localStorage.removeItem('staffToken')
-                localStorage.removeItem('staffTokenLabel')
-            }
-            localStorage.removeItem('token')
-            localStorage.removeItem('shop')
+            const filiale = istFiliale(localStorage.getItem('token'))
+            // Erst warten, bis auch die Preferences (App) geloescht sind: der
+            // Seitenwechsel wuerde das sonst abbrechen. Website: sofort.
+            await Promise.all([
+                filiale ? vergessen('staffToken', 'staffTokenLabel') : null,
+                vergessen('token', 'shop'),
+            ])
             window.location.href = '/login'
         }
         return Promise.reject(error)

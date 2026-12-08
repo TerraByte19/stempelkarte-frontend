@@ -1,0 +1,16 @@
+{
+  "appId": "de.stampitapp.business",
+  "appName": "Stampit Business",
+  "webDir": "dist",
+  "ios": {
+    "contentInset": "automatic"
+  },
+  "plugins": {
+    "SplashScreen": {
+      "launchShowDuration": 600,
+      "launchAutoHide": true,
+      "backgroundColor": "#3C3489",
+      "showSpinner": false
+    }
+  }
+}

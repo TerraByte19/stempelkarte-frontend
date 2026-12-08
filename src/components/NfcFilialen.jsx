@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import api from '../api'
 import { useTarifGeladen } from '../tarif'
 import NfcSettings from './NfcSettings'
+import { kopiere } from '../lib/geraet/kopieren'
 import { einzelLinkAbschalten, einzelLinkLaden } from '../lib/einzelLink'
 
 /**
@@ -116,7 +117,7 @@ function Liste({ cardId, t }) {
 
   async function kopieren(tag) {
     try {
-      await navigator.clipboard.writeText(tag.url)
+      await kopiere(tag.url)
       setKopiert(tag.id)
       setTimeout(() => setKopiert(null), 2500)
     } catch {

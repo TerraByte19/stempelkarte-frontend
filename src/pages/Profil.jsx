@@ -6,6 +6,12 @@ import { ApplePreview, GooglePreview } from '../components/CardPreview'
 import SchnittstellenSection from '../components/SchnittstellenSection'
 import StimmeSection from '../components/StimmeSection'
 import PreisSection from '../components/PreisSection'
+import KontoLoeschenSection from '../components/KontoLoeschenSection'
+import { merken } from '../lib/geraet/speicher'
+import { ortAbfragen, ortVerfuegbar } from '../lib/geraet/ort'
+import { oeffneExtern } from '../lib/geraet/extern'
+import { istApp } from '../lib/plattform'
+import { websiteUrl } from '../lib/website'
 import { rueckkehrErgebnis } from '../lib/zahlung'
 import { tarifNeuLaden } from '../tarif'
 
@@ -59,7 +65,7 @@ export default function Profil() {
     try {
       await api.put('/api/shop/me', { name })
       const shopLocal = JSON.parse(localStorage.getItem('shop') || '{}')
-      localStorage.setItem('shop', JSON.stringify({ ...shopLocal, name }))
+      merken('shop', JSON.stringify({ ...shopLocal, name }))
       setSaved(true)
       setTimeout(() => setSaved(false), 3000)
     } catch {
@@ -82,7 +88,7 @@ export default function Profil() {
             </div>
         )}
 
-        <PreisSection />
+        {!istApp() && <PreisSection />}
 
         <div style={s.card}>
           <h2 style={s.cardTitle}>{t('profil_shop_name')}</h2>
@@ -110,6 +116,19 @@ export default function Profil() {
         <StimmeSection />
         {/* Nur sichtbar, wenn der Admin die Schnittstelle freigeschaltet hat (sonst Hinweis). */}
         <SchnittstellenSection />
+        {/* App: Impressum und Datenschutz (Pflicht bei Apple), im Browser der App.
+            ?app=1: ohne Kopf/Fuss der Website, dort steht der Link zu den Preisen. */}
+        {istApp() && (
+            <div style={s.card}>
+              <h2 style={s.cardTitle}>{t('app_recht_title')}</h2>
+              <button type="button" style={{ ...s.btnPrimary, marginBottom: 10 }}
+                      onClick={() => oeffneExtern(`${websiteUrl()}/impressum?app=1`)}>{t('app_impressum')}</button>
+              <button type="button" style={s.btnPrimary}
+                      onClick={() => oeffneExtern(`${websiteUrl()}/datenschutz?app=1`)}>{t('app_datenschutz')}</button>
+            </div>
+        )}
+        {/* Ganz unten: Konto loeschen (Pflicht bei Apple und Google). */}
+        <KontoLoeschenSection loeschungAm={shop.loeschungAm} />
       </div>
   )
 }
@@ -328,7 +347,8 @@ function NamensFarbe({ t, shop, name }) {
  * Sperrbildschirm-Erinnerung: ist die Karte voll, bietet iOS sie in Ladennaehe
  * von selbst auf dem Sperrbildschirm an.
  *
- * Der Standort kommt ueber einen Knopf aus dem Browser (navigator.geolocation)
+ * Der Standort kommt ueber einen Knopf aus dem Browser (navigator.geolocation,
+ * in der App ueber das Geolocation-Plugin)
  * - der Ladenbesitzer steht beim Einrichten ohnehin in seinem Laden. Keine
  * Adresse, keine Koordinaten zum Abtippen, kein Karten-Dienst, kein
  * API-Schluessel.
@@ -355,13 +375,13 @@ function Sperrbildschirm({ t, shop }) {
   const [radius, setRadius] = useState(shop.lockScreenRadiusMeter || 100)
 
   function standortHolen() {
-    if (!navigator.geolocation) {
+    if (!ortVerfuegbar()) {
       setError(t('profil_lock_geo_unsupported'))
       return
     }
     setError('')
     setLocating(true)
-    navigator.geolocation.getCurrentPosition(
+    ortAbfragen(
         pos => {
           setKoordinaten({
             latitude: Number(pos.coords.latitude.toFixed(6)),
@@ -754,7 +774,8 @@ function GoogleBewertung({ t, shop }) {
         {savedUrl && (
             <p style={s.hint}>
               {t('profil_review_preview')}{' '}
-              <a href={savedUrl} target="_blank" rel="noopener noreferrer" style={{ color: '#3C3489' }}>
+              <a href={savedUrl} target="_blank" rel="noopener noreferrer" style={{ color: '#3C3489' }}
+                 onClick={istApp() ? e => { e.preventDefault(); oeffneExtern(savedUrl) } : undefined}>
                 ⭐ {t('profil_review_link_text')}
               </a>
             </p>

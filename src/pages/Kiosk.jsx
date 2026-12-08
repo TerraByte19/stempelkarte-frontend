@@ -4,6 +4,11 @@ import { Html5Qrcode, Html5QrcodeScannerState } from 'html5-qrcode'
 import { useLang } from '../LangContext'
 import { holeStandort } from '../lib/standort'
 import { beobachteLage } from '../lib/scannerLage'
+import { vergessen } from '../lib/geraet/speicher'
+import { vibriere } from '../lib/geraet/haptik'
+import { appSperrText } from '../lib/zahlung'
+import { istApp } from '../lib/plattform'
+import NativScanner from '../components/NativScanner'
 
 const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:8080'
 
@@ -65,6 +70,7 @@ export default function Kiosk({ shopName, ortPflicht }) {
   async function starteKamera() {
     setZustand('kamera')
     scanningRef.current = false
+    if (istApp()) return   // NativScanner laeuft, solange zustand === 'kamera'
     // Nacheinander, nie parallel: ein zweiter Start waehrend der erste
     // laeuft, wirft in html5-qrcode und laesst die Kamera verwaist laufen.
     startLauf.current = startLauf.current.then(async () => {
@@ -91,6 +97,7 @@ export default function Kiosk({ shopName, ortPflicht }) {
   }
 
   function pausieren() {
+    if (istApp()) return
     try {
       if (kameraZustand() === Html5QrcodeScannerState.SCANNING) qrRef.current.pause(true)
     } catch { /* lief nicht */ }
@@ -104,6 +111,7 @@ export default function Kiosk({ shopName, ortPflicht }) {
   }
 
   async function stoppeKamera() {
+    if (istApp()) return
     await startLauf.current.catch(() => {})
     const q = qrRef.current
     qrRef.current = null
@@ -116,6 +124,7 @@ export default function Kiosk({ shopName, ortPflicht }) {
 
   function zeige(zustandNeu, titel, text, ms) {
     if (!lebt.current) return
+    vibriere(zustandNeu === 'ok' ? 'erfolg' : 'fehler')
     setMeldung({ titel, text })
     setZustand(zustandNeu)
     clearTimeout(timerRef.current)
@@ -123,14 +132,19 @@ export default function Kiosk({ shopName, ortPflicht }) {
   }
 
   async function stempeln(payload) {
-    pausieren()
     // Dieselbe Karte kurz nach dem letzten Ergebnis: nicht noch einmal
     // schicken, der Server wuerde nur mit der Sperrzeit antworten.
     const jetzt = Date.now()
     if (payload === letzte.current.payload && jetzt < letzte.current.bis) {
+      // App: ML Kit meldet den Code in jedem Bild. Ohne setState einfach
+      // ignorieren, die Kamera laeuft weiter; sonst rendert die Seite im
+      // Takt der Bildrate, solange der Kunde die Karte hinhaelt.
+      if (istApp()) { scanningRef.current = false; return }
+      pausieren()
       weiter()
       return
     }
+    pausieren()
     setZustand('sende')
     try {
       const ort = ortPflicht ? await holeStandort(10_000) : null
@@ -150,7 +164,7 @@ export default function Kiosk({ shopName, ortPflicht }) {
       if (!res.ok) {
         // 400 vom KioskService (voll, Sperrzeit, falsche Karte) und 403 vom
         // Server sind Antworten in der Sprache des Kunden, keine Panne.
-        zeige('fehler', data.error ? '' : t('kiosk_error'), data.error || data.message || t('kiosk_error'), FEHLER_MS)
+        zeige('fehler', data.error ? '' : t('kiosk_error'), appSperrText(data, t) || data.error || data.message || t('kiosk_error'), FEHLER_MS)
         return
       }
       const voll = data.rewardEarned || (data.rewardThreshold && data.stamps >= data.rewardThreshold)
@@ -177,8 +191,7 @@ export default function Kiosk({ shopName, ortPflicht }) {
     lebt.current = false
     clearTimeout(timerRef.current)
     await stoppeKamera()
-    localStorage.removeItem('staffToken')
-    localStorage.removeItem('staffTokenLabel')
+    vergessen('staffToken', 'staffTokenLabel')
     navigate('/login')
   }
 
@@ -187,6 +200,11 @@ export default function Kiosk({ shopName, ortPflicht }) {
         <div style={s.kopf}>{shopName}</div>
 
         <div id="kiosk-reader" style={{ ...s.kamera, display: zustand === 'kamera' ? 'block' : 'none' }} />
+        {istApp() && zustand === 'kamera' && (
+            <NativScanner hinweis={t('kiosk_prompt')}
+                          onCode={text => { if (!scanningRef.current) { scanningRef.current = true; stempeln(text) } }}
+                          onAbbruch={() => setZustand('aus')} />
+        )}
 
         {zustand === 'kamera' && <h1 style={s.prompt}>{t('kiosk_prompt')}</h1>}
         {zustand === 'aus' && (

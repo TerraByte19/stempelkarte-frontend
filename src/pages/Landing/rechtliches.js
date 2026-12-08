@@ -21,7 +21,7 @@ export const BETREIBER = {
 /** Region des Render-Dienstes und der Datenbank (z. B. 'Frankfurt (EU)'). null = noch nicht geprueft, dann ohne Ortsangabe. */
 export const SERVER_REGION = null
 
-export const STAND = '7. November 2026'
+export const STAND = '1. Dezember 2026'
 
 /** Unterauftragsverarbeiter: wer ausser uns Daten sieht, wofuer, wo. */
 export const UNTERAUFTRAGSVERARBEITER = [

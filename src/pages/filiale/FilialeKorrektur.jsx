@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
 import api from '../../api'
 import { useLang } from '../../LangContext'
+import { istApp } from '../../lib/plattform'
+import NativScanner from '../../components/NativScanner'
 
 /**
  * Unterkonto: Stempel korrigieren. Die Karte wird gescannt - es gibt keine
@@ -48,6 +50,7 @@ export default function FilialeKorrektur() {
     setKarte(null)
     setGespeichert(false)
     setKamera(true)
+    if (istApp()) return
     await new Promise(r => setTimeout(r, 300))
     try {
       // html5-qrcode ist gross und wird nur hier gebraucht: erst jetzt laden.
@@ -87,7 +90,10 @@ export default function FilialeKorrektur() {
         <p style={s.subtitle}>{t('kette_kor_hint')}</p>
         {fehler && <div style={s.fehler}>{fehler}</div>}
 
-        {kamera && (
+        {kamera && istApp() && (
+            <NativScanner einmal onCode={text => { setKamera(false); nachschlagen(text) }} onAbbruch={() => setKamera(false)} />
+        )}
+        {kamera && !istApp() && (
             <div style={s.card}>
               <div id="filiale-korrektur-leser" style={s.leser} />
               <button type="button" style={s.stop} onClick={stop}>{t('kette_kor_stop')}</button>

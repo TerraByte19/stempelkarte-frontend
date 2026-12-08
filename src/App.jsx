@@ -7,9 +7,12 @@ import Karten from './pages/Karten'
 import Profil from './pages/Profil'
 import Layout from './components/Layout'
 import InstallBanner from './components/InstallBanner'
+import OfflineAnzeige from './components/OfflineAnzeige'
 import Landing from './pages/Landing/Landing'
 import FilialeLayout from './components/FilialeLayout'
 import { istFiliale } from './lib/rolle'
+import { istApp } from './lib/plattform'
+import { startZiel } from './lib/appModus'
 import { rueckkehrErgebnis } from './lib/zahlung'
 import { PREIS_PFADE, PREIS_ZIEL, kundenZiel } from './lib/adressen'
 
@@ -35,6 +38,7 @@ const Impressum = lazy(() => import('./pages/Landing/Impressum'))
 const Datenschutz = lazy(() => import('./pages/Landing/Datenschutz'))
 const Vertrauen = lazy(() => import('./pages/Landing/Vertrauen'))
 const Avv = lazy(() => import('./pages/Landing/Avv'))
+const KontoLoeschen = lazy(() => import('./pages/Landing/KontoLoeschen'))
 // AGB (Text in src/legal/agb.de.js). Oeffentlich, auch ohne Login.
 const Agb = lazy(() => import('./pages/Landing/Agb'))
 // Gratis-Tool fuer Laeden: Google-Bewertungslink und QR-Code.
@@ -61,6 +65,16 @@ function ZumDashboard() {
   const alt = rueckkehrErgebnis(new URLSearchParams(search).get('zahlung'))
   if (alt) return <Navigate to={{ pathname: '/zahlung/fertig', search: `?ergebnis=${alt}` }} replace />
   return <Navigate to={{ pathname: '/', search }} replace />
+}
+
+/**
+ * Einrichtungs-Links der Mitarbeiter-Geraete (QR, Mail, gedruckt): die
+ * Seite dazu fehlt seit cc7de85, der Link zeigte eine weisse Seite.
+ * Login.jsx liest token und label und meldet das Geraet an.
+ */
+function ZumLogin() {
+  const { search } = useLocation()
+  return <Navigate to={{ pathname: '/login', search }} replace />
 }
 
 /** /preise und Varianten: die Preise stehen auf der Startseite. Zusaetze wie ?utm=... bleiben erhalten. */
@@ -100,9 +114,9 @@ function App() {
   // was das Konto darf, entscheidet das Backend.
   const filiale = istFiliale(token)
 
-  // Scanner-Gerät = hat staffToken, aber KEIN Besitzer-Login (token)
-  // → solche Geräte sollen direkt den Scanner sehen
-  const isScannerDevice = !token && staffToken && staffToken !== 'undefined' && staffToken !== 'null'
+  // Laden-App (Capacitor): keine Werbeseite, kein Installations-Banner,
+  // Seiten nur fuer die Website gibt es nicht (Apple 3.1.1/4.2).
+  const app = istApp()
 
   // Installierte PWA: wer ausgeloggt die App oeffnet, will sich anmelden —
   // nicht die Werbeseite sehen.
@@ -112,12 +126,18 @@ function App() {
   }
 
   // Root-Route abhängig vom Gerätetyp bestimmen
+  const ziel = startZiel({ token, staffToken, filiale, app, standalone: isStandalone() })
+  // Eingeloggter Inhaber, Filiale oder Scanner-Geraet (fuer "nicht gefunden").
+  const angemeldet = ziel === 'scanner' || ziel === 'filiale' || ziel === 'laden'
+
   function rootElement() {
-    if (isScannerDevice) return <Navigate to="/scanner" replace />   // Scanner-Gerät
-    if (filiale) return <FilialeLayout />                             // Unterkonto einer Filiale
-    if (token) return <Layout />                                      // Besitzer eingeloggt
-    if (isStandalone()) return <Navigate to="/login" replace />       // installierte PWA
-    return <Landing />                                                // Besucher
+    switch (ziel) {
+      case 'scanner': return <Navigate to="/scanner" replace />   // Scanner-Gerät
+      case 'filiale': return <FilialeLayout />                     // Unterkonto einer Filiale
+      case 'laden': return <Layout />                              // Besitzer eingeloggt
+      case 'login': return <Navigate to="/login" replace />        // App oder installierte PWA
+      default: return <Landing />                                  // Besucher
+    }
   }
 
   return (
@@ -127,27 +147,35 @@ function App() {
         <Route path="/login" element={<Login />} />
         {/* /register deaktiviert — Läden werden nur über Admin-Panel angelegt */}
         <Route path="/register" element={<Navigate to="/login" />} />
-        <Route path="/anmelden" element={<Anmelden />} />
-        <Route path="/anmeldung/bestaetigen" element={<AnmeldungBestaetigen />} />
         {/* /scanner-login entfällt — Mitarbeiter melden sich auf /login an */}
         <Route path="/scanner-login" element={<Navigate to="/login" replace />} />
+        <Route path="/scanner-setup" element={<ZumLogin />} />
         <Route path="/scanner" element={<Scanner />} />
-        <Route path="/admin" element={<Admin />} />
-        {/* Oeffentliche Demo-Seite fuer Besucher der Website. */}
-        <Route path="/demo" element={<Demo />} />
-        <Route path="/branchen/:slug" element={<Branche />} />
-        <Route path="/impressum" element={<Impressum />} />
-        <Route path="/datenschutz" element={<Datenschutz />} />
-        <Route path="/vertrauen" element={<Vertrauen />} />
-        <Route path="/avv" element={<Avv />} />
-        <Route path="/agb" element={<Agb />} />
-        <Route path="/tools/bewertungslink" element={<BewertungslinkTool />} />
-        <Route path="/scanner-test" element={<ScannerTest />} />
+        {/* Nur auf der Website (Liste in lib/appModus.js, NUR_WEB). */}
+        {!app && (
+          <>
+            <Route path="/admin" element={<Admin />} />
+            {/* Selbst-Anmeldung: nennt den Gratis-Monat (Apple 3.1.1), der Link aus der Mail oeffnet die Website. */}
+            <Route path="/anmelden" element={<Anmelden />} />
+            <Route path="/anmeldung/bestaetigen" element={<AnmeldungBestaetigen />} />
+            {/* Oeffentliche Demo-Seite fuer Besucher der Website. */}
+            <Route path="/demo" element={<Demo />} />
+            <Route path="/branchen/:slug" element={<Branche />} />
+            <Route path="/impressum" element={<Impressum />} />
+            <Route path="/datenschutz" element={<Datenschutz />} />
+            <Route path="/vertrauen" element={<Vertrauen />} />
+            <Route path="/avv" element={<Avv />} />
+            <Route path="/agb" element={<Agb />} />
+            <Route path="/konto-loeschen" element={<KontoLoeschen />} />
+            <Route path="/tools/bewertungslink" element={<BewertungslinkTool />} />
+            <Route path="/scanner-test" element={<ScannerTest />} />
+            {/* Rueckkehr von Stripe: angemeldet weiter ins Profil, sonst "Fenster schliessen". */}
+            <Route path="/zahlung/fertig" element={<ZahlungFertig />} />
+            {PREIS_PFADE.map(p => <Route key={p} path={p} element={<ZuDenPreisen />} />)}
+          </>
+        )}
         {/* Die Mails an den Laden fuehren auf /dashboard. */}
         <Route path="/dashboard" element={<ZumDashboard />} />
-        {/* Rueckkehr von Stripe: angemeldet weiter ins Profil, sonst "Fenster schliessen". */}
-        <Route path="/zahlung/fertig" element={<ZahlungFertig />} />
-        {PREIS_PFADE.map(p => <Route key={p} path={p} element={<ZuDenPreisen />} />)}
         <Route path="/" element={rootElement()}>
           {filiale ? (
             <>
@@ -171,15 +199,20 @@ function App() {
             </>
           )}
         </Route>
-        {/* Alles andere. Beim Unterkonto faengt die innere "*"-Route oben vorher ab. */}
-        <Route path="*" element={<Unbekannt angemeldet={!!token || !!isScannerDevice} />} />
+        {/* App: Adressen der Website (alte Links, Mails) fuehren auf den Start.
+            Website: alles andere zeigt "nicht gefunden". Beim Unterkonto faengt
+            die innere "*"-Route oben vorher ab. */}
+        {app
+          ? <Route path="*" element={<Navigate to="/" replace />} />
+          : <Route path="*" element={<Unbekannt angemeldet={angemeldet} />} />}
       </Routes>
       </Suspense>
 
       {/* Nur fuer Besitzer und Scanner-Geraete. Ein Besucher auf der
           Landing-Page kennt die Firma noch nicht — "App installieren" waere
           dort sinnlos, und das Banner legt sich ueber den Inhalt. */}
-      {(token || staffToken) && <InstallBanner />}
+      {!app && (token || staffToken) && <InstallBanner />}
+      {app && <OfflineAnzeige />}
     </LangProvider>
   )
 }

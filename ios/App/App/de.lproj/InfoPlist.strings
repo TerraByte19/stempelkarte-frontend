@@ -1,0 +1,4 @@
+"CFBundleDisplayName" = "Stampit Business";
+"NSCameraUsageDescription" = "Stampit Business nutzt die Kamera, um die QR-Codes auf den Stempelkarten deiner Kunden zu scannen.";
+"NSLocationWhenInUseUsageDescription" = "Stampit Business prüft beim Stempeln, ob das Gerät im Laden ist, damit niemand von außerhalb Stempel vergibt.";
+"NSPhotoLibraryAddUsageDescription" = "Damit du QR-Codes und Aufkleber in deinen Fotos sichern kannst.";

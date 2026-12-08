@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { anlageMeldung, betrag, datum, festpreisFrage, festpreisGueltig, preisDerZahlweise, promoText, rechnungsBetrag, rechnungZeilen, rueckkehrErgebnis, tagDatum, zahlungAnsicht, zahlungSchild, zahlungsHinweis, zahlweisen, zeigtRechnungen } from './zahlung.js'
+import { anlageMeldung, appKontoGesperrt, testHinweis, appSperrSchluessel, appSperrText, betrag, datum, festpreisFrage, festpreisGueltig, preisDerZahlweise, promoText, rechnungsBetrag, rechnungZeilen, rueckkehrErgebnis, tagDatum, zahlungAnsicht, zahlungSchild, zahlungsHinweis, zahlweisen, zeigtRechnungen } from './zahlung.js'
 
 const LISTE = [
   { id: 'MONAT', monate: 1, monatCent: 4900, zeitraumCent: 4900 },
@@ -93,6 +93,38 @@ test('zahlungSchild im Admin-Panel', () => {
       ['Lastschrift monatlich, gekündigt', 'orange'])
   assert.deepEqual(zahlungSchild({ zahlungStatus: 'FEHLGESCHLAGEN' }), ['Lastschrift fehlgeschlagen', 'rot'])
   assert.deepEqual(zahlungSchild({ zahlungStatus: 'BEENDET' }), ['Lastschrift beendet', 'rot'])
+})
+
+test('Konto wird geloescht: keine Zahlung anbieten', () => {
+  assert.equal(zahlungAnsicht({ zahlungStatus: 'FEHLGESCHLAGEN', sperrGrund: 'LOESCHUNG' }).modus, 'AUS')
+  assert.equal(zahlungAnsicht({ zahlungStatus: 'OHNE', zahlungMoeglich: true, zahlweisen: LISTE, sperrGrund: 'LOESCHUNG' }).modus, 'AUS')
+})
+
+test('App: gesperrt nur nach Test/Zahlung, nicht bei Loeschung', () => {
+  assert.equal(appKontoGesperrt({ testVorbei: true, sperrGrund: 'ZAHLUNG' }), true)
+  assert.equal(appKontoGesperrt({ testVorbei: true, sperrGrund: 'TEST' }), true)
+  assert.equal(appKontoGesperrt({ testVorbei: true, sperrGrund: 'LOESCHUNG' }), false)
+  assert.equal(appKontoGesperrt({ testVorbei: false, sperrGrund: 'ZAHLUNG' }), false)
+  assert.equal(appKontoGesperrt(null), false)
+})
+
+test('App: Sperr-Meldungen des Servers bekommen den neutralen Text', () => {
+  assert.equal(appSperrSchluessel({ code: 'TEST_VORBEI', error: 'Die Zahlung für Stampit ist offen…' }), 'app_gesperrt_text')
+  assert.equal(appSperrSchluessel({ code: 'TARIF' }), 'app_gesperrt_text')
+  assert.equal(appSperrSchluessel({ code: 'MAILS_AUS' }), null)
+  assert.equal(appSperrSchluessel({ error: 'x' }), null)
+  assert.equal(appSperrSchluessel(undefined), null)
+})
+
+test('App: Sperr-Text nur in der App und nur fuer Sperr-Codes', () => {
+  const t = k => `T:${k}`
+  assert.equal(appSperrText({ code: 'TEST_VORBEI' }, t, true), 'T:app_gesperrt_text')
+  assert.equal(appSperrText({ code: 'TARIF' }, t, true), 'T:app_gesperrt_text')
+  assert.equal(appSperrText({ code: 'TEST_VORBEI' }, t, false), null)
+  assert.equal(appSperrText({ code: 'MAILS_AUS' }, t, true), null)
+  assert.equal(appSperrText(undefined, t, true), null)
+  // Ohne drittes Argument fragt die Funktion istApp(): in node keine App.
+  assert.equal(appSperrText({ code: 'TARIF' }, t), null)
 })
 
 test('rueckkehrErgebnis: nur ok, abbruch und portal', () => {
@@ -203,4 +235,55 @@ test('anlageMeldung: ohne Gratis-Monat steht der Hinweis des Backends dabei', ()
   assert.equal(anlageMeldung({ name: 'Café', maxTokens: 3 }), 'Laden "Café" erstellt! Max Tokens: 3')
   assert.equal(anlageMeldung({ name: 'Café', maxTokens: 3, gratisMonat: false, hinweis: 'Schon gehabt.' }),
     'Laden "Café" erstellt! Max Tokens: 3\n\nSchon gehabt.')
+})
+
+// ── Hinweis zur Testphase (Dashboard) ───────────────────────────────
+
+test('testHinweis: mit Gratis-Monat in der Schonfrist "Dein Gratis-Monat ist vorbei"', () => {
+  const h = testHinweis({ testTage: 0, testVorbei: false, schonfristTage: 5, gratisMonat: true }, { selbst: true })
+  assert.deepEqual(h.titel, ['test_schon_title'])
+  assert.deepEqual(h.text, ['test_schon_text_zahlung', { tage: 5 }])
+})
+
+test('testHinweis: mit Gratis-Monat gesperrt nennt den Gratis-Monat', () => {
+  const h = testHinweis({ testTage: 0, testVorbei: true, gratisMonat: true }, { selbst: true })
+  assert.deepEqual(h.titel, ['test_vorbei_title'])
+  assert.deepEqual(h.text, ['test_vorbei_text_zahlung'])
+  assert.deepEqual(testHinweis({ testTage: 0, testVorbei: true, gratisMonat: true }).text, ['test_vorbei_text'])
+})
+
+// Fehler: ein Laden ohne Gratis-Monat (E-Mail hatte schon einen) sah "Dein Gratis-Monat ist vorbei".
+test('testHinweis: ohne Gratis-Monat neutral, in der Schonfrist und gesperrt', () => {
+  const schon = testHinweis({ testTage: 0, testVorbei: false, schonfristTage: 1, gratisMonat: false }, { selbst: true })
+  assert.deepEqual(schon.titel, ['test_ohne_title'])
+  assert.deepEqual(schon.text, ['test_schon_text_1_zahlung'])
+  const zu = testHinweis({ testTage: 0, testVorbei: true, gratisMonat: false }, { selbst: true })
+  assert.deepEqual(zu.titel, ['test_vorbei_title'])
+  assert.deepEqual(zu.text, ['test_ohne_vorbei_text_zahlung'])
+  assert.deepEqual(testHinweis({ testTage: 0, testVorbei: true, gratisMonat: false }).text, ['test_ohne_vorbei_text'])
+})
+
+// Altes Backend kennt das Feld nicht: lieber neutral als falsch.
+test('testHinweis: ohne Angabe gratisMonat (altes Backend) neutral', () => {
+  assert.deepEqual(testHinweis({ testTage: 0, testVorbei: false, schonfristTage: 3 }).titel, ['test_ohne_title'])
+  assert.deepEqual(testHinweis({ testTage: 0, testVorbei: true }, { selbst: true }).text, ['test_ohne_vorbei_text_zahlung'])
+})
+
+test('testHinweis: laufende Testphase wie bisher, mit Preis, auf Anfrage, ohne Preis', () => {
+  const preis = { art: 'LISTE', betrag: '49 €', weitere: 0 }
+  assert.deepEqual(testHinweis({ testTage: 12 }, { selbst: true, preis }),
+      { titel: ['test_tage_title', { tage: 12 }], text: ['test_tage_text_zahlung', { preis: '49 €' }] })
+  assert.deepEqual(testHinweis({ testTage: 1 }, { preis: { art: 'ANFRAGE', betrag: null } }),
+      { titel: ['test_letzter_title'], text: ['test_tage_text_anfrage'] })
+  assert.deepEqual(testHinweis({ testTage: 3 }).text, ['test_tage_text_ohne'])
+})
+
+test('testHinweis: alle Schluessel gibt es in allen vier Sprachen', async () => {
+  const { translations } = await import('../i18n.js')
+  for (const k of ['test_ohne_title', 'test_ohne_vorbei_text', 'test_ohne_vorbei_text_zahlung']) {
+    for (const lang of ['de', 'en', 'ar', 'tr']) {
+      assert.ok(translations[lang][k], `${lang}.${k} fehlt`)
+      assert.doesNotMatch(translations[lang][k], /gratis|free|مجاني|ücretsiz/i, `${lang}.${k}`)
+    }
+  }
 })

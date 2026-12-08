@@ -1,0 +1,45 @@
+# iOS-Build der Laden-App "Stampit Business" -> TestFlight.
+# Start nur von Hand in Codemagic (500 Gratis-Minuten/Monat auf macOS).
+# Schluessel liegen NUR in Codemagic (Integration "Stampit ASC"), nie hier.
+workflows:
+  ios-testflight:
+    name: Stampit Business iOS -> TestFlight
+    max_build_duration: 60
+    instance_type: mac_mini_m2
+    integrations:
+      app_store_connect: Stampit ASC
+    environment:
+      node: 22
+      xcode: latest
+      cocoapods: default
+      ios_signing:
+        distribution_type: app_store
+        bundle_identifier: de.stampitapp.business
+      vars:
+        XCODE_WORKSPACE: ios/App/App.xcworkspace
+        XCODE_SCHEME: App
+        # Apple-ID der App (Zahl aus App Store Connect > App-Informationen). Kein Geheimnis.
+        APP_STORE_APPLE_ID: "6844623319"
+    scripts:
+      - name: Pakete
+        script: npm ci
+      - name: Web-Teil im App-Modus bauen und nach iOS kopieren
+        script: |
+          npm run build:app
+          npx cap sync ios
+      - name: Sprachdateien ins Xcode-Projekt
+        script: ruby scripts/ios-sprachen.rb
+      - name: Signierung
+        script: xcode-project use-profiles
+      - name: Build-Nummer
+        script: |
+          cd ios/App
+          agvtool new-version -all $(($(app-store-connect get-latest-testflight-build-number "$APP_STORE_APPLE_ID") + 1))
+      - name: IPA bauen
+        script: xcode-project build-ipa --workspace "$XCODE_WORKSPACE" --scheme "$XCODE_SCHEME"
+    artifacts:
+      - build/ios/ipa/*.ipa
+    publishing:
+      app_store_connect:
+        auth: integration
+        submit_to_testflight: true

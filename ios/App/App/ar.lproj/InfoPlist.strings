@@ -1,0 +1,4 @@
+"CFBundleDisplayName" = "Stampit Business";
+"NSCameraUsageDescription" = "يستخدم Stampit Business الكاميرا لمسح رموز QR على بطاقات الأختام الخاصة بعملائك.";
+"NSLocationWhenInUseUsageDescription" = "عند الختم يتحقق Stampit Business من وجود الجهاز في المتجر، حتى لا يمنح أحد أختامًا من الخارج.";
+"NSPhotoLibraryAddUsageDescription" = "لتتمكن من حفظ رموز QR والملصقات في صورك.";

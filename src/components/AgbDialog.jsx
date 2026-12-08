@@ -1,6 +1,9 @@
 import { useEffect, useRef, useState } from 'react'
 import api from '../api'
 import { useLang } from '../LangContext'
+import { istApp } from '../lib/plattform'
+import { oeffneExtern } from '../lib/geraet/extern'
+import { websiteUrl } from '../lib/website'
 import { agbDialogNoetig, agbFehlertext, agbNeueFassung } from '../lib/agb'
 import { STILL_BEI_FEHLER } from '../lib/apiFehler'
 
@@ -98,7 +101,11 @@ export default function AgbDialog({ support = false }) {
         <h2 id="agb-titel" style={s.titel}>{t('agb_dialog_titel')}</h2>
         <p id="agb-text" style={s.text}>{t(agbNeueFassung(me) ? 'agb_dialog_text_neu' : 'agb_dialog_text')}</p>
         <p style={s.text}>
-          <a href="/agb" target="_blank" rel="noopener" style={s.link}>{t('agb_dialog_link')}</a>
+          {/* App: /agb gibt es dort nicht, die AGB oeffnen im System-Browser ohne Website-Rahmen. */}
+          <a href="/agb" target="_blank" rel="noopener" style={s.link}
+             onClick={istApp() ? e => { e.preventDefault(); oeffneExtern(`${websiteUrl()}/agb?app=1`) } : undefined}>
+            {t('agb_dialog_link')}
+          </a>
         </p>
         <label style={s.haken}>
           <input ref={hakenRef} type="checkbox" checked={haken}

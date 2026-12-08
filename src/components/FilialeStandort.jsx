@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import api from '../api'
+import { ortAbfragen, ortVerfuegbar } from '../lib/geraet/ort'
 
 /**
  * Unterkonto: Standort der eigenen Filiale per Knopf uebernehmen - wer im
@@ -28,13 +29,13 @@ export default function FilialeStandort({ t }) {
 
   function uebernehmen() {
     setFehler(''); setOk(false)
-    if (!navigator.geolocation) {
+    if (!ortVerfuegbar()) {
       setFehler(t('kette_ort_kein_gps'))
       return
     }
     if (!confirm(t('kette_ort_frage'))) return
     setLaeuft(true)
-    navigator.geolocation.getCurrentPosition(
+    ortAbfragen(
         async pos => {
           try {
             const r = await api.put('/api/filiale/standort', {

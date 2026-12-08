@@ -8,10 +8,12 @@ import KundengruppenSection from '../components/KundengruppenSection'
 import MitteilungBalken from '../components/MitteilungBalken'
 import { useTarif } from '../tarif'
 import { preisZeile } from '../lib/preis'
-import { datum, zahlungAnsicht, zahlungsHinweis } from '../lib/zahlung'
+import { appKontoGesperrt, datum, testHinweis, zahlungAnsicht, zahlungsHinweis } from '../lib/zahlung'
 import { STILL_BEI_FEHLER } from '../lib/apiFehler'
 import { supportAusToken } from '../lib/supportZugang'
 import { AUSHANG_ERLEDIGT, assistentZeigen, checkliste } from '../lib/anmeldung'
+import { teileVonUrl } from '../lib/geraet/teilen'
+import { istApp } from '../lib/plattform'
 
 /**
  * Rueckkehr von der Bezahlseite (Stripe): ?zahlung=ok oder ?zahlung=abbruch.
@@ -63,6 +65,7 @@ function lesen(key) {
 export default function Dashboard() {
   const { t } = useLang()
   const tarif = useTarif()
+  const app = istApp()
   const [zurueck] = useState(zahlungRueckkehr)
   const [cards, setCards] = useState([])
   const [kartenGeladen, setKartenGeladen] = useState(false)
@@ -172,7 +175,14 @@ export default function Dashboard() {
       aktion: (
           <span style={{ display: 'inline-flex', gap: 6, flexWrap: 'wrap' }}>
             {/* Zur Druckseite (Aufkleber, Aufsteller) statt nur zum nackten QR im Dashboard */}
-            <Link to={`/drucken?karte=${encodeURIComponent(selectedCard?.id || cards[0].id)}`} style={styles.btnSchritt}>{t('setup_aushang_btn')}</Link>
+            {/* In der App gibt es kein Druckfenster: dort den QR-Code teilen (wie im Karten-Bereich). */}
+            {istApp()
+              ? <button type="button" style={styles.btnSchritt} onClick={() => {
+                  const k = selectedCard || cards[0]
+                  teileVonUrl(`${baseUrl}/api/customer/card/${k.id}/qr-shop`, `qr-${k.name}.png`)
+                      .catch(() => alert(t('common_error_generic')))
+                }}>{t('app_qr_teilen')}</button>
+              : <Link to={`/drucken?karte=${encodeURIComponent(selectedCard?.id || cards[0].id)}`} style={styles.btnSchritt}>{t('setup_aushang_btn')}</Link>}
             <button type="button" style={styles.btnSchrittLeise} onClick={aushangAbhaken}>{t('setup_aushang_erledigt')}</button>
           </span>
       ),
@@ -217,7 +227,7 @@ export default function Dashboard() {
         )}
 
         {/* Zurueck von der Bezahlseite. Bei "ok" kann die Bestaetigung von Stripe noch unterwegs sein. */}
-        {zurueck && (
+        {!app && zurueck && (
             <div style={zurueck === 'ok' ? styles.testInfo : styles.warnWeich} role="status">
               <div style={{ ...styles.warnText, marginBottom: 0 }}>
                 {t(zurueck === 'ok' ? 'zahlung_zurueck_ok' : 'zahlung_zurueck_abbruch')}
@@ -225,8 +235,27 @@ export default function Dashboard() {
             </div>
         )}
 
+        {/* Konto loeschen beantragt: kein Preis, keine Zahlung - nur das Datum. */}
+        {standort?.loeschungAm && (
+            <div style={styles.warnHart} role="alert">
+              <div style={styles.warnTitel}>{t('konto_loeschen_dash_title')}</div>
+              <div style={{ ...styles.warnText, marginBottom: 0 }}>
+                {t('konto_loeschen_beantragt', { datum: datum(standort.loeschungAm) })}
+              </div>
+            </div>
+        )}
+
+        {/* App: gesperrt (Testphase/Zahlung) - ohne Preis, ohne Weg zur Zahlung (Apple 3.1.1). */}
+        {app && appKontoGesperrt(tarif) && !standort?.loeschungAm && (
+            <div style={styles.warnHart} role="alert">
+              <div style={styles.warnTitel}>{t('app_gesperrt_title')}</div>
+              <div style={styles.warnText}>{t('app_gesperrt_text')}</div>
+              <a href="mailto:info@stampit-app.de" style={styles.warnBtn}>info@stampit-app.de</a>
+            </div>
+        )}
+
         {/* Abbuchung fehlgeschlagen oder Lastschrift beendet: Frist (rot), danach gesperrt. */}
-        {zahlungsHinweis(tarif) && (() => {
+        {!app && zahlungsHinweis(tarif) && (() => {
           const z = zahlungsHinweis(tarif)
           const titel = z.gesperrt ? t('zahlung_dash_gesperrt_title')
               : z.beendet ? t('zahlung_dash_beendet_title')
@@ -245,26 +274,16 @@ export default function Dashboard() {
         {/* Gratis-Monat: Resttage mit Preis; danach 7 Tage Schonfrist (rot), dann gesperrt.
             Direkt nach der Bezahlseite nicht: die Bestaetigung von Stripe kann noch unterwegs
             sein, "Zahlung einrichten" waere dann falsch. */}
-        {typeof standort?.testTage === 'number' && !zahlungsHinweis(tarif) && zurueck !== 'ok'
+        {!app && typeof standort?.testTage === 'number' && !zahlungsHinweis(tarif) && zurueck !== 'ok' && !standort?.loeschungAm
             // Lastschrift ist eingerichtet: nach dem Gratis-Monat wird abgebucht, nichts mehr zu mahnen.
             && zahlungAnsicht(tarif).modus !== 'LAEUFT' && (() => {
           const preis = preisZeile(tarif)
           // Kann der Laden die Lastschrift selbst einrichten, fuehrt der Hinweis dorthin.
           const selbst = zahlungAnsicht(tarif).modus === 'EINRICHTEN'
-          const gesperrt = standort.testVorbei === true
-          const schon = !gesperrt && standort.testTage === 0
-          const titel = gesperrt ? t('test_vorbei_title')
-              : schon ? t('test_schon_title')
-              : standort.testTage > 1 ? t('test_tage_title', { tage: standort.testTage })
-              : t('test_letzter_title')
-          const text = gesperrt ? t(selbst ? 'test_vorbei_text_zahlung' : 'test_vorbei_text')
-              : schon ? (standort.schonfristTage > 1
-                  ? t(selbst ? 'test_schon_text_zahlung' : 'test_schon_text', { tage: standort.schonfristTage })
-                  : t(selbst ? 'test_schon_text_1_zahlung' : 'test_schon_text_1'))
-              : preis?.betrag ? t(selbst ? 'test_tage_text_zahlung' : 'test_tage_text', { preis: preis.betrag })
-              // Preis noch nicht geladen oder Abruf fehlgeschlagen: nichts behaupten.
-              : preis ? t('test_tage_text_anfrage')
-              : t('test_tage_text_ohne')
+          // "Dein Gratis-Monat ist vorbei" nur bei Laeden, die einen hatten (gratisMonat vom Backend).
+          const hinweis = testHinweis(standort, { selbst, preis })
+          const titel = t(...hinweis.titel)
+          const text = t(...hinweis.text)
           return (
               <div style={standort.testTage > 0 ? styles.testInfo : styles.warnHart}>
                 <div style={styles.warnTitel}>{titel}</div>
@@ -379,11 +398,17 @@ export default function Dashboard() {
                       </div>
                     </div>
                     <div style={styles.btnRow}>
-                      <button style={styles.btnPrimary} onClick={() => { const l = document.createElement('a'); l.href = `${baseUrl}/api/customer/card/${selectedCard.id}/qr-shop`; l.download = `qr-${selectedCard.name}.png`; l.click(); aushangAbhaken() }}>{t('dash_download_qr')}</button>
-                      <button style={styles.btnSecondary} onClick={() => { window.print(); aushangAbhaken() }}>{t('dash_print')}</button>
+                      <button style={styles.btnPrimary} onClick={() => {
+                        teileVonUrl(`${baseUrl}/api/customer/card/${selectedCard.id}/qr-shop`, `qr-${selectedCard.name}.png`)
+                            .catch(() => alert(t('common_error_generic')))
+                        aushangAbhaken()
+                      }}>{istApp() ? t('app_qr_teilen') : t('dash_download_qr')}</button>
+                      {/* Drucken: in der App ueber das Teilen-Blatt, window.print() geht dort nicht. */}
+                      {!istApp() && <button style={styles.btnSecondary} onClick={() => { window.print(); aushangAbhaken() }}>{t('dash_print')}</button>}
                     </div>
-                    {/* Druckvorlagen mit Logo und Text: Aufkleber, Aufsteller */}
-                    <Link to={`/drucken?karte=${encodeURIComponent(selectedCard.id)}`} style={styles.druckLink}>{t('dash_druck_link')}</Link>
+                    {/* Druckvorlagen mit Logo und Text: Aufkleber, Aufsteller. Nur Website:
+                        /drucken druckt ueber window.print(), das geht in der App nicht. */}
+                    {!istApp() && <Link to={`/drucken?karte=${encodeURIComponent(selectedCard.id)}`} style={styles.druckLink}>{t('dash_druck_link')}</Link>}
                     <div style={styles.cardInfo}>
                       <div style={styles.cardInfoItem}><span style={styles.cardInfoLabel}>{t('dash_stamps_label')}</span><span style={styles.cardInfoValue}>{selectedCard.rewardThreshold}</span></div>
                       <div style={styles.cardInfoItem}><span style={styles.cardInfoLabel}>{t('dash_reward_label')}</span><span style={styles.cardInfoValue}>{selectedCard.rewardText}</span></div>

@@ -10,13 +10,16 @@
  * Sekunden; was dann passiert, entscheidet der Aufrufer.
  */
 
+import { istApp } from './plattform.js'
+import { ortAbfragen, ortErlaubnisApp, ortVerfuegbar } from './geraet/ort.js'
+
 const WARTEZEIT_MS = 8000
 // Eine Minute alte Position reicht: der Laden bewegt sich nicht.
 const MAX_ALTER_MS = 60_000
 
 export function holeStandort(timeoutMs = WARTEZEIT_MS) {
   return new Promise(resolve => {
-    if (typeof navigator === 'undefined' || !navigator.geolocation) {
+    if (!ortVerfuegbar()) {
       resolve(null)
       return
     }
@@ -32,7 +35,7 @@ export function holeStandort(timeoutMs = WARTEZEIT_MS) {
     // haenge der Scan dort fest.
     const wecker = setTimeout(() => fertig(null), timeoutMs)
 
-    navigator.geolocation.getCurrentPosition(
+    ortAbfragen(
       pos => {
         clearTimeout(wecker)
         fertig({ lat: pos.coords.latitude, lon: pos.coords.longitude })
@@ -54,6 +57,12 @@ export function holeStandort(timeoutMs = WARTEZEIT_MS) {
  */
 export async function erlaubnisStatus() {
   try {
+    if (istApp()) {
+      // App: Status vom Plugin. Kein onchange - Scanner.jsx prueft nach
+      // "Einstellungen oeffnen" beim naechsten Freigeben neu.
+      const state = await ortErlaubnisApp()
+      return state ? { state, onchange: null } : null
+    }
     if (!navigator.permissions?.query) return null
     return await navigator.permissions.query({ name: 'geolocation' })
   } catch {

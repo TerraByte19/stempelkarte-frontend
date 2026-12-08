@@ -1,10 +1,14 @@
 import { tarifVergessen } from '../tarif'
-import { useState, useRef } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useState, useRef, useEffect } from 'react'
+import { useNavigate, useLocation } from 'react-router-dom'
 import { useLang } from '../LangContext'
 import api from '../api'
 import { LogoZeichen, MARKE } from '../components/Logo'
 import { istFiliale } from '../lib/rolle'
+import { tokenAusLink } from '../lib/einrichtung'
+import { merken, vergessen } from '../lib/geraet/speicher'
+import { istApp } from '../lib/plattform'
+import NativScanner from '../components/NativScanner'
 
 export default function Login() {
   const { t } = useLang()
@@ -19,6 +23,17 @@ export default function Login() {
   const [cameraActive, setCameraActive] = useState(false)
   const [tokenOffen, setTokenOffen] = useState(false)
   const html5QrRef = useRef(null)
+  const location = useLocation()
+
+  // Einrichtungs-Link (/scanner-setup?token=…, App.jsx leitet hierher):
+  // Geraet anmelden und gleich in den Scanner, wie frueher ScannerSetup.jsx.
+  useEffect(() => {
+    const link = tokenAusLink(location.search)
+    if (!link) return
+    merken('staffToken', link.token)
+    merken('staffTokenLabel', link.label)
+    navigate('/scanner', { replace: true })
+  }, [])  // eslint-disable-line react-hooks/exhaustive-deps
 
   async function handleLogin(e) {
     e.preventDefault()
@@ -32,17 +47,16 @@ export default function Login() {
         return
       }
 
-      localStorage.setItem('token', res.data.token)
+      merken('token', res.data.token)
       tarifVergessen()
       // Nichts vom vorigen Konto mitnehmen: ein Scanner-Zugang eines anderen
       // Ladens wuerde sonst dort stempeln.
-      localStorage.removeItem('staffToken')
-      localStorage.removeItem('staffTokenLabel')
+      vergessen('staffToken', 'staffTokenLabel')
 
       // Unterkonto einer Filiale (Tarif Kette): eigener Bereich, eigene
       // Endpunkte. Die des Inhabers darf es nicht aufrufen (403 = Abmeldung).
       if (istFiliale(res.data.token)) {
-        localStorage.setItem('shop', JSON.stringify({
+        merken('shop', JSON.stringify({
           id: res.data.shopId, name: res.data.name, ortId: res.data.ortId, ortLabel: res.data.ortLabel,
         }))
         await filialScanner(res.data.ortLabel)
@@ -50,14 +64,14 @@ export default function Login() {
         return
       }
 
-      localStorage.setItem('shop', JSON.stringify({ id: res.data.shopId, name: res.data.name }))
+      merken('shop', JSON.stringify({ id: res.data.shopId, name: res.data.name }))
 
       try {
         const tokensRes = await api.get('/api/shop/staff-tokens', {
           headers: { Authorization: `Bearer ${res.data.token}` }
         })
         if (Array.isArray(tokensRes.data) && tokensRes.data.length > 0) {
-          localStorage.setItem('staffToken', tokensRes.data[0].token)
+          merken('staffToken', tokensRes.data[0].token)
         }
       } catch (e) {
         // Staff-Token optional — kein Fehler
@@ -82,7 +96,7 @@ export default function Login() {
         const neu = await api.post('/api/filiale/geraete', { label: ortLabel || 'Scanner', rolle: 'MITARBEITER' })
         geraet = neu.data
       }
-      if (geraet?.token) localStorage.setItem('staffToken', geraet.token)
+      if (geraet?.token) merken('staffToken', geraet.token)
     } catch { /* ohne Geraet: Scanner meldet sich, Statistik geht trotzdem */ }
   }
 
@@ -101,7 +115,7 @@ export default function Login() {
   function staffLogin(rawToken) {
     const tk = extractToken(rawToken)
     if (tk.length < 8) { setError(t('scan_login_error')); return }
-    localStorage.setItem('staffToken', tk)
+    merken('staffToken', tk)
     navigate('/scanner')
   }
 
@@ -113,6 +127,7 @@ export default function Login() {
   async function startQrSetup() {
     setError('')
     setCameraActive(true)
+    if (istApp()) return
     await new Promise(r => setTimeout(r, 300))
     try {
       // html5-qrcode ist ~3 MB und wird nur hier gebraucht. Als statischer
@@ -171,10 +186,16 @@ export default function Login() {
               Eintippen kommt erst auf Wunsch. --- */}
           <div style={styles.staff}>
             {cameraActive ? (
-                <>
-                  <div id="qr-login-reader" style={styles.qrReader} />
-                  <button style={styles.btnStop} onClick={stopQr}>{t('scan_stop_camera')}</button>
-                </>
+                istApp() ? (
+                    <NativScanner hinweis={t('login_staff_link')} einmal
+                                  onCode={text => { setCameraActive(false); staffLogin(text) }}
+                                  onAbbruch={() => setCameraActive(false)} />
+                ) : (
+                    <>
+                      <div id="qr-login-reader" style={styles.qrReader} />
+                      <button style={styles.btnStop} onClick={stopQr}>{t('scan_stop_camera')}</button>
+                    </>
+                )
             ) : tokenOffen ? (
                 <form onSubmit={handleStaffSubmit} style={{ width: '100%' }}>
                   <input

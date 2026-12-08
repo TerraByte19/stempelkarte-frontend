@@ -1,3 +1,5 @@
+import { istApp } from './plattform.js'
+
 // Zahlung per SEPA-Lastschrift ueber Stripe: Aufbereitung des Stands aus
 // GET /api/shop/tarif. Gerechnet und entschieden wird im Backend
 // (service.ZahlungService); hier steht nur, was die App zeigt.
@@ -24,6 +26,8 @@ export function betrag(cent) {
  */
 export function zahlungAnsicht(stand) {
   if (!stand || !stand.zahlungStatus) return { modus: 'AUS' }
+  // Konto wird geloescht: nichts mehr anbieten (Backend lehnt checkout ab).
+  if (stand.sperrGrund === 'LOESCHUNG') return { modus: 'AUS' }
   const status = stand.zahlungStatus
   if (status === 'EINGERICHTET') {
     return {
@@ -72,6 +76,36 @@ export function zahlungsHinweis(stand) {
     beendet: stand.zahlungStatus === 'BEENDET',
     bis: stand.schonfristBis || null,
   }
+}
+
+/**
+ * Hinweis zur Testphase auf dem Dashboard (Daten aus GET /api/shop/me):
+ * { titel, text }, je [Schluessel, Werte] fuer t(). selbst = der Laden kann
+ * die Zahlung selbst einrichten; preis = preisZeile(tarif).
+ *
+ * "Dein Gratis-Monat ist vorbei" nur, wenn das Backend gratisMonat === true
+ * meldet. Ohne Gratis-Monat (E-Mail hatte schon einen) und beim alten
+ * Backend ohne das Feld steht der neutrale Text.
+ */
+export function testHinweis(standort, { selbst = false, preis = null } = {}) {
+  const gesperrt = standort.testVorbei === true
+  const schon = !gesperrt && standort.testTage === 0
+  const gratis = standort.gratisMonat === true
+  const titel = gesperrt ? ['test_vorbei_title']
+      : schon ? [gratis ? 'test_schon_title' : 'test_ohne_title']
+      : standort.testTage > 1 ? ['test_tage_title', { tage: standort.testTage }]
+      : ['test_letzter_title']
+  const text = gesperrt
+      ? [gratis ? (selbst ? 'test_vorbei_text_zahlung' : 'test_vorbei_text')
+          : (selbst ? 'test_ohne_vorbei_text_zahlung' : 'test_ohne_vorbei_text')]
+      : schon ? (standort.schonfristTage > 1
+          ? [selbst ? 'test_schon_text_zahlung' : 'test_schon_text', { tage: standort.schonfristTage }]
+          : [selbst ? 'test_schon_text_1_zahlung' : 'test_schon_text_1'])
+      : preis?.betrag ? [selbst ? 'test_tage_text_zahlung' : 'test_tage_text', { preis: preis.betrag }]
+      // Preis noch nicht geladen oder Abruf fehlgeschlagen: nichts behaupten.
+      : preis ? ['test_tage_text_anfrage']
+      : ['test_tage_text_ohne']
+  return { titel, text }
 }
 
 /** ISO-Zeitpunkt -> "08.12.2026" (Berliner Datum). Leer bei Unsinn. */
@@ -132,6 +166,34 @@ export function zahlungSchild(shop) {
   const wie = { MONAT: 'monatlich', JAHR: 'jährlich', ZWEI_JAHRE: '2 Jahre' }[shop.zahlweise]
   const text = wie ? `Lastschrift ${wie}` : 'Lastschrift'
   return [shop.zahlungGekuendigt ? `${text}, gekündigt` : text, shop.zahlungGekuendigt ? 'orange' : 'gruen']
+}
+
+/**
+ * Laden-App (Apple 3.1.1): kein Preis, keine Zahlung. Ist der Laden nach
+ * Testphase oder wegen der Zahlung gesperrt, zeigt die App nur "gesperrt,
+ * wende dich an Stampit". Bei einer Loeschung zeigt das Dashboard deren Kasten.
+ */
+export function appKontoGesperrt(stand) {
+  return !!stand && stand.testVorbei === true && stand.sperrGrund !== 'LOESCHUNG'
+}
+
+/**
+ * Sperr-Meldungen des Servers (402 TEST_VORBEI/TARIF) nennen "Zahlung" und
+ * "Dein Preis". In der App steht stattdessen dieser Text-Schluessel; null =
+ * Meldung unveraendert lassen.
+ */
+export function appSperrSchluessel(data) {
+  return data && (data.code === 'TEST_VORBEI' || data.code === 'TARIF') ? 'app_gesperrt_text' : null
+}
+
+/**
+ * Text fuer eine Sperr-Meldung des Servers, die Scanner und Kiosk per fetch
+ * selbst lesen: in der App der neutrale Text, sonst null (= data.error wie
+ * bisher). t ist die Uebersetzung aus useLang().
+ */
+export function appSperrText(data, t, app = istApp()) {
+  const schluessel = app ? appSperrSchluessel(data) : null
+  return schluessel ? t(schluessel) : null
 }
 
 // ── Rueckkehr von Stripe ────────────────────────────────────────────

@@ -54,6 +54,12 @@ export default function Datenschutz() {
         (Art. 6 Abs. 1 lit. f DSGVO, Schutz vor Missbrauch). Hinweise zur Testphase und zum Konto schicken wir per
         E-Mail über Brevo. Daten des Kontos löschen wir sechs Monate nach Ende des Vertrags, soweit keine
         gesetzlichen Aufbewahrungspflichten entgegenstehen.</p>
+      <p>Für Läden gibt es die App „Stampit Business“ für iPhone und Android. Sie nutzt die Kamera nur zum Scannen
+        der QR-Codes auf den Karten; Bilder werden dabei weder gespeichert noch übertragen. Den Standort des Geräts
+        fragt sie beim Scannen ab (wie oben beschrieben) und wenn du den Ort deines Ladens festlegst. In deinen Fotos
+        speichert sie nur, was du selbst über „Teilen“ sicherst (QR-Code, Aufkleber). Die App enthält kein Tracking
+        und keine Werbung. Dein Konto löschst du selbst unter Profil › Konto löschen
+        (siehe <Link to="/konto-loeschen">Konto löschen</Link>); die Daten löschen wir dann nach 30 Tagen.</p>
 
       <h2>4. Kunden der Läden (Stempelkarte im Wallet)</h2>
       <p>Holst du dir bei einem Laden eine Stempelkarte, ist dieser Laden Verantwortlicher für deine Daten. Wir

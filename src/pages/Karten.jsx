@@ -23,6 +23,8 @@ import { formatierePunkte } from '../lib/pointsOf'
 const PRESET_KEYS = ['coffee', 'star', 'heart', 'dot', 'square']
 // Dieselbe Grenze prueft der Server beim Umbenennen.
 const MAX_NAME = 18
+// Name neben dem Logo im Apple-Pass (Card.WALLET_NAME_MAX im Backend).
+const MAX_WALLET_NAME = 20
 // Wie Card.WILLKOMMEN_STANDARD im Backend: steht auf der Karte, wenn der
 // Laden keinen eigenen Text eintraegt.
 const WILLKOMMEN_STANDARD = 'Erster Kaffee geht auf uns'
@@ -500,6 +502,8 @@ export default function Karten() {
   const [editReward, setEditReward] = useState('')
   const [editStamps, setEditStamps] = useState(10)
   const [editName, setEditName] = useState('')
+  // Eigener Name neben dem Logo im Apple-Pass. Leer = Ladenname.
+  const [editWalletName, setEditWalletName] = useState('')
   // Solange im Namensfeld getippt wird, rahmt die Google-Vorschau den Namen ein.
   const [nameFokus, setNameFokus] = useState(false)
   // Willkommensgeschenk. null = (noch) nicht geladen ODER das Backend kennt
@@ -718,7 +722,20 @@ export default function Karten() {
           rewardThreshold: stampsChanged ? st : c.rewardThreshold,
         }))
       }
-      await api.put(`/api/shop/cards/${editCard.id}/design`, editDesign)
+      // walletName immer mitschicken: "" setzt auf den Ladennamen zurueck.
+      // Ein aelterer Server ignoriert das Feld.
+      const wn = editWalletName.trim()
+      try {
+        await api.put(`/api/shop/cards/${editCard.id}/design`, { ...editDesign, walletName: wn })
+      } catch (e) {
+        // Nur hier die Meldung des Servers zeigen (z. B. Name auf dem iPhone
+        // zu lang) - sie sagt dem Laden, was falsch ist. /info und
+        // /willkommen bleiben bei der allgemeinen Meldung.
+        const meldung = e.response?.status === 400 ? e.response?.data?.error : null
+        if (meldung) { alert(meldung); return }
+        throw e
+      }
+      setEditCard(c => ({ ...c, walletName: wn }))
       // Nur bei Aenderung schicken - und nur, wenn der Abschnitt ueberhaupt
       // geladen wurde (sonst kennt das Backend die Route evtl. nicht).
       if (editWillkommen && willkommenStart && willkommenGeaendert(editWillkommen, willkommenStart)) {
@@ -787,6 +804,7 @@ export default function Karten() {
   async function openEdit(card) {
     setEditCard(card)
     setEditName(card.name || '')
+    setEditWalletName(card.walletName || '')
     setEditReward(card.rewardText || '')
     setEditStamps(card.rewardThreshold || 10)
     setEditRewards([])
@@ -837,6 +855,8 @@ export default function Karten() {
   // Ein geleertes Feld speichert nichts, also zeigt die Vorschau dann den
   // bisherigen Namen.
   const editVorschauName = editName.trim() || editCard?.name
+  // Apple-Vorschau oben neben dem Logo: eigener Name, sonst der Ladenname.
+  const editAppleTitel = editWalletName.trim() || shop?.name
 
   // Beispiel-Punktestand fuer die Vorschau: die Haelfte der billigsten
   // Praemie. Bei 0 stuende dort immer "noch der volle Preis", und der Laden
@@ -1124,6 +1144,21 @@ export default function Karten() {
               <div style={s.fieldHint}>{t('cards_name_android_hint')} {t('cards_name_edit_note')}</div>
             </div>
 
+            {/* Name neben dem Logo im Apple-Pass, z. B. je Filiale. Leer =
+                Ladenname; geht mit dem Design an den Server. */}
+            <div style={{marginBottom:16}}>
+              <label style={{fontSize:11,fontWeight:800,color:'#888',marginBottom:8,textTransform:'uppercase',letterSpacing:0.8,display:'flex',alignItems:'center'}}>
+                {t('cards_wallet_name')}
+                <span style={{marginInlineStart:'auto',fontWeight:500,letterSpacing:0,color:editWalletName.length>=MAX_WALLET_NAME?'#c00':'#bbb'}}>
+                  {editWalletName.length}/{MAX_WALLET_NAME}
+                </span>
+              </label>
+              <input style={{width:'100%',padding:'8px 12px',borderRadius:8,border:'1.5px solid #e0e0e0',fontSize:13,outline:'none',boxSizing:'border-box'}}
+                     value={editWalletName} maxLength={MAX_WALLET_NAME} placeholder={shop?.name || ''}
+                     onChange={e=>setEditWalletName(e.target.value)}/>
+              <div style={s.fieldHint}>{t('cards_wallet_name_hint')}</div>
+            </div>
+
             {/* Bei einer Punktekarte ersetzt der Katalog Belohnung und
                 Schwelle. Der Typ selbst wird nicht angeboten - er ist fest. */}
             {istPunktekarte ? (
@@ -1176,7 +1211,7 @@ export default function Karten() {
               <div style={s.previewLabel}>Apple Wallet</div>
               <ApplePreview design={editDesign} stamps={Math.floor(editThreshold/2)} threshold={editThreshold} rewardText={editCard.rewardText} cardName={editVorschauName} t={t}
                             cardType={istPunktekarte ? 'POINTS' : 'STAMP'} rewards={editRewards} pointsX100={editVorschauPunkteX100}
-                            titel={shop?.name} titelFarbe={shop?.nameColor || undefined}/>
+                            titel={editAppleTitel} titelFarbe={shop?.nameColor || undefined}/>
             </div>
             <div>
               <div style={s.previewLabel}>Google Wallet<AndroidAbzeichen/></div>
@@ -1205,7 +1240,7 @@ export default function Karten() {
                 <div>
                   <div style={s.previewLabel}>Apple Wallet</div>
                   <ApplePreview design={editDesign} stamps={0} threshold={editThreshold} cardName={editVorschauName} t={t}
-                                titel={shop?.name} titelFarbe={shop?.nameColor || undefined}
+                                titel={editAppleTitel} titelFarbe={shop?.nameColor || undefined}
                                 willkommen={editWillkommen.text?.trim() || WILLKOMMEN_STANDARD}
                                 willkommenDesign={editWillkommen}/>
                 </div>

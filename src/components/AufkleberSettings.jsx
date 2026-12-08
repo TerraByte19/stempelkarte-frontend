@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import api from '../api'
+import { teileDatei } from '../lib/geraet/teilen'
 
 /**
  * Aufkleber fuer Liefertueten: Vorschau (einzelner Aufkleber) und Bogen als
@@ -15,9 +16,13 @@ export default function AufkleberSettings({ cardId, t }) {
   const [fehler, setFehler] = useState('')
   const timer = useRef(null)
 
-  async function holen(params) {
+  async function holenBlob(params) {
     const r = await api.get(`/api/shop/cards/${cardId}/aufkleber`, { params, responseType: 'blob' })
-    return URL.createObjectURL(r.data)
+    return r.data
+  }
+
+  async function holen(params) {
+    return URL.createObjectURL(await holenBlob(params))
   }
 
   // Vorschau mit kurzer Pause nach dem Tippen neu laden.
@@ -36,12 +41,8 @@ export default function AufkleberSettings({ cardId, t }) {
   async function laden(einzeln) {
     setBusy(true); setFehler('')
     try {
-      const url = await holen({ titel, zeile, groesse, einzeln })
-      const a = document.createElement('a')
-      a.href = url
-      a.download = einzeln ? `aufkleber-${cardId}.png` : `aufkleber-bogen-${groesse.toLowerCase()}-${cardId}.png`
-      a.click()
-      setTimeout(() => URL.revokeObjectURL(url), 10000)
+      const blob = await holenBlob({ titel, zeile, groesse, einzeln })
+      await teileDatei(blob, einzeln ? `aufkleber-${cardId}.png` : `aufkleber-bogen-${groesse.toLowerCase()}-${cardId}.png`)
     } catch {
       setFehler(t('aufk_err'))
     } finally { setBusy(false) }

@@ -1,0 +1,4 @@
+"CFBundleDisplayName" = "Stampit Business";
+"NSCameraUsageDescription" = "Stampit Business uses the camera to scan the QR codes on your customers' stamp cards.";
+"NSLocationWhenInUseUsageDescription" = "When stamping, Stampit Business checks that the device is in the shop, so nobody can give stamps from outside.";
+"NSPhotoLibraryAddUsageDescription" = "So you can save QR codes and stickers to your photos.";

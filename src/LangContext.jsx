@@ -1,5 +1,7 @@
 import { createContext, useContext, useEffect, useState } from 'react'
 import { translations, languages } from './i18n'
+import { istApp } from './lib/plattform'
+import { geraetSprachen, startSprache } from './lib/sprache'
 
 const LangContext = createContext()
 
@@ -16,10 +18,10 @@ export function dirArrow(dir, direction = 'back') {
 }
 
 export function LangProvider({ children }) {
-  const [lang, setLangState] = useState(() => {
-    const saved = localStorage.getItem('lang')
-    return languages.some(l => l.code === saved) ? saved : 'de'
-  })
+  // Gespeicherte Wahl gewinnt; App ohne Wahl: Handy-Sprache (lib/sprache.js).
+  const [lang, setLangState] = useState(() => startSprache({
+    gespeichert: localStorage.getItem('lang'), app: istApp(), geraetListe: geraetSprachen(),
+  }))
 
   const dir = (languages.find(l => l.code === lang) || languages[0]).dir
 

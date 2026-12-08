@@ -1,17 +1,21 @@
 import { useEffect } from 'react'
+import { useLocation } from 'react-router-dom'
 import './Landing.css'
 import './Rechtliches.css'
 import Header from './sections/Header'
 import Footer from './sections/Footer'
 import { UNTERAUFTRAGSVERARBEITER } from './rechtliches'
+import { ohneWebsiteRahmen, tabSpeicher } from '../../lib/websiteRahmen'
 
 /**
  * Rahmen fuer die Textseiten Impressum, Datenschutz, Vertrauen und AVV:
  * dieselbe Kopf- und Fusszeile wie die Startseite, dazwischen ein schmaler
  * Lesetext. Die Texte sind Deutsch (Rechtstexte, Sitz Berlin), deshalb
- * lang="de" unabhaengig von der gewaehlten Seitensprache.
+ * lang="de" unabhaengig von der gewaehlten Seitensprache. Aus der Laden-App
+ * (?app=1) ohne Kopf- und Fusszeile: dort stehen Preise und Werbeseiten.
  */
 export default function RechtSeite({ titel, eyebrow, beschreibung, breit = false, children }) {
+  const ohneRahmen = ohneWebsiteRahmen(useLocation().search, tabSpeicher())
   useEffect(() => {
     const alt = document.title
     document.title = `${titel} | Stampit`
@@ -34,7 +38,7 @@ export default function RechtSeite({ titel, eyebrow, beschreibung, breit = false
 
   return (
     <div className="lp">
-      <Header />
+      {!ohneRahmen && <Header />}
       <main>
         <article className={breit ? 'lp-recht lp-recht--breit' : 'lp-recht'} lang="de">
           <div className="lp-wrap lp-recht-in">
@@ -47,7 +51,7 @@ export default function RechtSeite({ titel, eyebrow, beschreibung, breit = false
           </div>
         </article>
       </main>
-      <Footer />
+      {!ohneRahmen && <Footer />}
     </div>
   )
 }

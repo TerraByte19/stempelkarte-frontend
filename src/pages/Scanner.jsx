@@ -12,6 +12,13 @@ import { starteLeser, verfuegbareLeser } from '../lib/scannerLeser'
 import { beobachteLage, lageDaten } from '../lib/scannerLage'
 import { neueSperre } from '../lib/scanSperre'
 import { resetText } from '../lib/resetFrage'
+import { websiteUrl } from '../lib/website'
+import { vergessen } from '../lib/geraet/speicher'
+import { istApp, appPlattform } from '../lib/plattform'
+import { appSperrText } from '../lib/zahlung'
+import { hapticArt, vibriere } from '../lib/geraet/haptik'
+import { einstellungenOeffnen } from '../lib/geraet/einstellungen'
+import NativScanner from '../components/NativScanner'
 
 const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:8080'
 
@@ -89,8 +96,7 @@ export default function Scanner() {
   const isScannerDevice = !localStorage.getItem('token')
 
   function logout() {
-    localStorage.removeItem('staffToken')
-    localStorage.removeItem('staffTokenLabel')
+    vergessen('staffToken', 'staffTokenLabel')
     navigate('/login')
   }
 
@@ -173,7 +179,14 @@ export default function Scanner() {
     return () => clearTimeout(timer)
   }, [qrInput])
 
+  // App: Ergebnis spuerbar machen (Stempel gebucht oder abgelehnt).
+  useEffect(() => {
+    const art = hapticArt(result)
+    if (art) vibriere(art)
+  }, [result])
+
   async function handleQrScanned(payload) {
+    vibriere('treffer')
     letzterTrefferRef.current = payload
     setQrInput('')
     // Kamera sofort aus: das Personal soll nicht Kamera und Stempelmaske
@@ -322,7 +335,7 @@ export default function Scanner() {
         // Meistens kein Fehler im Panel, sondern ein laufender Deploy.
         setPointsError(t('scan_points_backend_old'))
       } else {
-        setPointsError(data.error || t('scan_server_error'))
+        setPointsError(appSperrText(data, t) || data.error || t('scan_server_error'))
       }
     } catch {
       setPointsError(t('scan_server_error'))
@@ -388,7 +401,7 @@ export default function Scanner() {
         // Meldung vom Server zeigen. Vorher stand hier immer "Ungueltiger
         // QR-Code" - abgelaufenes Token, unbekannte Karte und Serverfehler
         // sahen damit alle gleich aus und waren im Laden nicht zu unterscheiden.
-        setResult({ success: false, message: data.error || t('scan_invalid_qr') })
+        setResult({ success: false, message: appSperrText(data, t) || data.error || t('scan_invalid_qr') })
       }
     } catch {
       setResult({ success: false, message: t('scan_server_error') })
@@ -421,7 +434,7 @@ export default function Scanner() {
         setResult({ success: true, welcome: true, data })
       } else {
         // z.B. "schon eingeloest" - genau das soll das Personal lesen.
-        setResult({ success: false, message: data.error || t('scan_server_error') })
+        setResult({ success: false, message: appSperrText(data, t) || data.error || t('scan_server_error') })
       }
     } catch {
       setResult({ success: false, message: t('scan_server_error') })
@@ -457,7 +470,7 @@ export default function Scanner() {
       if (res.ok) {
         setResult({ success: true, data })
       } else {
-        setResult({ success: false, message: data.error || t('scan_server_error') })
+        setResult({ success: false, message: appSperrText(data, t) || data.error || t('scan_server_error') })
       }
     } catch {
       setResult({ success: false, message: t('scan_server_error') })
@@ -483,7 +496,7 @@ export default function Scanner() {
       if (res.ok) {
         setResult({ success: true, data })
       } else {
-        setResult({ success: false, message: data.error || t('scan_invalid_qr') })
+        setResult({ success: false, message: appSperrText(data, t) || data.error || t('scan_invalid_qr') })
       }
     } catch {
       setResult({ success: false, message: t('scan_server_error') })
@@ -504,6 +517,7 @@ export default function Scanner() {
   ]
 
   async function startCamera() {
+    if (istApp()) { setCameraActive(true); return }   // NativScanner (unten) startet die Kamera
     setCameraActive(true)
     await new Promise(resolve => setTimeout(resolve, 300))
     try {
@@ -549,6 +563,7 @@ export default function Scanner() {
   // Einschalten ist fuer das iPhone eine neue Kamera-Anfrage, und in der
   // installierten App fragt es dann jedes Mal nach der Erlaubnis.
   function kameraPausieren() {
+    if (istApp()) { setCameraActive(false); return }  // Fenster weg = Kamera aus
     try {
       if (html5QrRef.current?.getState() === Html5QrcodeScannerState.SCANNING) {
         html5QrRef.current.pause(true)
@@ -558,6 +573,7 @@ export default function Scanner() {
   }
 
   async function kameraWeiter() {
+    if (istApp()) { setCameraActive(true); return }
     try {
       if (html5QrRef.current?.getState() === Html5QrcodeScannerState.PAUSED) {
         setCameraActive(true)
@@ -573,6 +589,7 @@ export default function Scanner() {
   }
 
   async function stopCamera() {
+    if (istApp()) { setCameraActive(false); return }
     // Messrunde ohne Wertung abbrechen (bewusst nicht ueber rundeBeenden,
     // das haengt an State und wuerde den Aufraeum-Effekt oben verkomplizieren).
     const runde = rundeRef.current
@@ -658,7 +675,7 @@ export default function Scanner() {
               <>
                 <h2 style={styles.popupTitle}>{t('scan_geo_title')}</h2>
                 <p style={styles.popupSubtitle}>{t('scan_geo_text')}</p>
-                <p style={styles.hinweis}>{t('scan_geo_once')}</p>
+                <p style={styles.hinweis}>{t(istApp() ? (appPlattform() === 'ios' ? 'scan_geo_once_app_ios' : 'scan_geo_once_app_android') : 'scan_geo_once')}</p>
                 <button style={styles.confirmBtn} onClick={ortFreigeben}>{t('scan_geo_btn')}</button>
               </>
           )}
@@ -684,11 +701,14 @@ export default function Scanner() {
         {/* Volle Breite wie am Anfang, nur die Hoehe etwas gekuerzt -> das Video
             wird oben/unten leicht beschnitten (object-fit:cover, siehe index.css).
             Gescannt wird trotzdem das volle Kamerabild, nicht nur der Ausschnitt. */}
-        <div id="qr-reader" onClick={fokusAntippen} title="Zum Scharfstellen tippen" style={{ display: cameraActive ? 'block' : 'none', width: '100%', height: '520px', maxHeight: '70vh', marginBottom: '8px', borderRadius: '16px', overflow: 'hidden', cursor: 'pointer' }} />
+        <div id="qr-reader" onClick={fokusAntippen} title={t('scan_cam_tap_focus')} style={{ display: cameraActive ? 'block' : 'none', width: '100%', height: '520px', maxHeight: '70vh', marginBottom: '8px', borderRadius: '16px', overflow: 'hidden', cursor: 'pointer' }} />
+        {istApp() && cameraActive && (
+            <NativScanner onCode={text => { if (!scanningRef.current) treffer('nativ', text) }} onAbbruch={stopCamera} />
+        )}
 
-        {cameraActive && (
+        {cameraActive && !istApp() && (
             <>
-              <p style={styles.camHint}>Auf den QR-Code halten &middot; bei Unschaerfe aufs Bild tippen</p>
+              <p style={styles.camHint}>{t('scan_cam_hint')}</p>
               {MESSUNG_AN && (
                   <p style={{ ...styles.camHint, opacity: .6 }} title={t('scan_wahl_hint')}>{t('scan_wahl_status', { status: wahlStatus })}</p>
               )}
@@ -1082,17 +1102,27 @@ export default function Scanner() {
  * woanders als im Browser, und eine Liste fuer alle Faelle liest niemand.
  */
 function AnleitungStandort({ t }) {
-  const os = plattform()
-  const app = alsAppInstalliert()
-  const schluessel = os === 'ios'
-      ? (app ? 'scan_geo_steps_ios_app' : 'scan_geo_steps_ios_web')
-      : os === 'android'
-          ? 'scan_geo_steps_android'
-          : 'scan_geo_steps_desktop'
+  const inApp = istApp()
+  const os = inApp ? appPlattform() : plattform()
+  const schluessel = inApp
+      ? (os === 'ios' ? 'scan_geo_steps_app_ios' : 'scan_geo_steps_app_android')
+      : os === 'ios'
+          ? (alsAppInstalliert() ? 'scan_geo_steps_ios_app' : 'scan_geo_steps_ios_web')
+          : os === 'android'
+              ? 'scan_geo_steps_android'
+              : 'scan_geo_steps_desktop'
   return (
-      <ol style={{ textAlign: 'start', fontSize: '14px', color: '#333', lineHeight: 1.5, margin: '0 0 16px', paddingInlineStart: '20px' }}>
-        {t(schluessel, { adresse: window.location.host }).split('|').map((schritt, i) => <li key={i} style={{ marginBottom: '6px' }}>{schritt}</li>)}
-      </ol>
+      <>
+        <ol style={{ textAlign: 'start', fontSize: '14px', color: '#333', lineHeight: 1.5, margin: '0 0 16px', paddingInlineStart: '20px' }}>
+          {t(schluessel, { adresse: new URL(websiteUrl()).host }).split('|').map((schritt, i) => <li key={i} style={{ marginBottom: '6px' }}>{schritt}</li>)}
+        </ol>
+        {inApp && (
+            <button type="button" onClick={einstellungenOeffnen}
+                    style={{ width: '100%', padding: '12px', marginBottom: '12px', borderRadius: '12px', border: '1.5px solid #3C3489', background: 'white', color: '#3C3489', fontWeight: 600, fontSize: '15px' }}>
+              {t('app_einstellungen_oeffnen')}
+            </button>
+        )}
+      </>
   )
 }
 

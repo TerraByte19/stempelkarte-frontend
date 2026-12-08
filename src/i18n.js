@@ -4,6 +4,7 @@ import { konto } from './i18n.konto.js'
 import { agb } from './i18n.agb.js'
 import { ausbau2 } from './i18n.ausbau2.js'
 import { anmeldung } from './i18n.anmeldung.js'
+import { app } from './i18n.app.js'
 
 // Die Texte des Ausbau-Durchgangs (i18n.ausbau.js) werden je Sprache
 // eingemischt; sie liegen in einer eigenen Datei, damit diese hier nicht
@@ -16,6 +17,7 @@ export const translations = {
     ...agb.de,
     ...ausbau2.de,
     ...anmeldung.de,
+    ...app.de,
     // Navigation
     nav_scanner: 'Scanner', nav_dashboard: 'Dashboard', nav_cards: 'Karten',
     nav_stats: 'Statistik', nav_customers: 'Kunden',
@@ -84,7 +86,7 @@ export const translations = {
     cards_create_subtitle: 'Infos + vollständiges Design',
     cards_name: 'Kartenname', cards_name_ph: 'z.B. Kaffee-Karte',
     cards_name_ph_points: 'z.B. Bonuskarte',
-    cards_name_android_hint: 'Diesen Namen zeigt Android (Google Wallet) groß auf der Karte, unter deinem Ladennamen. Bei Apple Wallet steht oben der Ladenname.',
+    cards_name_android_hint: 'Diesen Namen zeigt Android (Google Wallet) groß auf der Karte, unter deinem Ladennamen. Bei Apple Wallet steht oben der Ladenname oder der Name auf dem iPhone.',
     cards_name_edit_note: 'Gilt auch für Karten, die Kunden schon gespeichert haben.',
     cards_name_backend_old: 'Gespeichert, nur der neue Name noch nicht: der Server wird gerade aktualisiert. In ein paar Minuten nochmal speichern.',
     cards_desc: 'Beschreibung', cards_desc_ph: 'z.B. 10 Stempel = 1 Gratis-Kaffee',
@@ -671,6 +673,7 @@ export const translations = {
     ...agb.en,
     ...ausbau2.en,
     ...anmeldung.en,
+    ...app.en,
     // Navigation
     nav_scanner: 'Scanner', nav_dashboard: 'Dashboard', nav_cards: 'Cards',
     nav_stats: 'Statistics', nav_customers: 'Customers',
@@ -739,7 +742,7 @@ export const translations = {
     cards_create_subtitle: 'Info + full design',
     cards_name: 'Card name', cards_name_ph: 'e.g. Coffee card',
     cards_name_ph_points: 'e.g. Bonus card',
-    cards_name_android_hint: 'Android (Google Wallet) shows this name in large type on the card, below your shop name. Apple Wallet shows your shop name at the top.',
+    cards_name_android_hint: 'Android (Google Wallet) shows this name in large type on the card, below your shop name. Apple Wallet shows your shop name or the name on the iPhone at the top.',
     cards_name_edit_note: 'Also applies to cards your customers have already saved.',
     cards_name_backend_old: 'Saved, except for the new name: the server is being updated. Please save again in a few minutes.',
     cards_desc: 'Description', cards_desc_ph: 'e.g. 10 stamps = 1 free coffee',
@@ -1325,6 +1328,7 @@ export const translations = {
     ...agb.ar,
     ...ausbau2.ar,
     ...anmeldung.ar,
+    ...app.ar,
     // التنقل
     nav_scanner: 'الماسح الضوئي', nav_dashboard: 'لوحة التحكم', nav_cards: 'البطاقات',
     nav_stats: 'الإحصائيات', nav_customers: 'العملاء',
@@ -1393,7 +1397,7 @@ export const translations = {
     cards_create_subtitle: 'المعلومات + التصميم الكامل',
     cards_name: 'اسم البطاقة', cards_name_ph: 'مثال: بطاقة القهوة',
     cards_name_ph_points: 'مثال: بطاقة مكافآت',
-    cards_name_android_hint: 'يعرض Android (Google Wallet) هذا الاسم بخط كبير على البطاقة، تحت اسم متجرك. في Apple Wallet يظهر اسم المتجر في الأعلى.',
+    cards_name_android_hint: 'يعرض Android (Google Wallet) هذا الاسم بخط كبير على البطاقة، تحت اسم متجرك. في Apple Wallet يظهر في الأعلى اسم المتجر أو الاسم على iPhone.',
     cards_name_edit_note: 'ينطبق أيضاً على البطاقات التي حفظها عملاؤك بالفعل.',
     cards_name_backend_old: 'تم الحفظ، باستثناء الاسم الجديد: الخادم قيد التحديث. يرجى الحفظ مرة أخرى بعد بضع دقائق.',
     cards_desc: 'الوصف', cards_desc_ph: 'مثال: 10 أختام = قهوة مجانية',
@@ -1978,6 +1982,7 @@ export const translations = {
     ...agb.tr,
     ...ausbau2.tr,
     ...anmeldung.tr,
+    ...app.tr,
     nav_scanner: 'Tarayıcı',
     nav_dashboard: 'Panel',
     nav_cards: 'Kartlar',
@@ -2078,7 +2083,7 @@ export const translations = {
     cards_name: 'Kart adı',
     cards_name_ph: 'örn. Kahve Kartı',
     cards_name_ph_points: 'örn. Bonus Kart',
-    cards_name_android_hint: 'Android (Google Wallet) bu adı kartta, işletme adının altında büyük gösterir. Apple Wallet\'ta üstte işletme adı yazar.',
+    cards_name_android_hint: 'Android (Google Wallet) bu adı kartta, işletme adının altında büyük gösterir. Apple Wallet\'ta üstte işletme adı veya iPhone\'daki ad yazar.',
     cards_name_edit_note: 'Müşterilerin zaten kaydettiği kartlar için de geçerli.',
     cards_name_backend_old: 'Kaydedildi, sadece yeni ad henüz değil: sunucu şu an güncelleniyor. Birkaç dakika sonra tekrar kaydet.',
     cards_desc: 'Açıklama',

@@ -110,3 +110,12 @@ h1, h2, h3 {
   outline: 2px solid var(--sk-brand);
   outline-offset: 3px;
 }
+
+/* Laden-App: ML Kit zeigt die Kamera HINTER der WebView (lib/scanner/nativ.js).
+   Solange gescannt wird, ist die Seite durchsichtig und unsichtbar - bis auf
+   das Scanner-Fenster. Auf der Website wird die Klasse nie gesetzt. */
+html.nativ-scanner-an,
+html.nativ-scanner-an body,
+html.nativ-scanner-an #root { background: transparent !important; }
+html.nativ-scanner-an body { visibility: hidden; }
+html.nativ-scanner-an .nativ-scanner { visibility: visible; }
