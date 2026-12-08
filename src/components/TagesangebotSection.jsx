@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import api from '../api'
 import { useLang, localeTag } from '../LangContext'
+import { bisAnzeige, angebotReichweite } from '../lib/tagesangebot'
 
 const TEXT_MAX = 80
 
@@ -57,12 +58,18 @@ export default function TagesangebotSection() {
     } finally { setBusy(false) }
   }
 
+  // Server schickt Mitternacht, gemeint ist "bis Tagesende" -> 23:59
+  // wie im Hinweis (tag_hint), nicht "bis 00:00".
   function bisText(iso) {
+    const d = bisAnzeige(iso)
+    if (!d) return ''
     try {
-      return new Date(iso).toLocaleTimeString(localeTag(lang),
-          { hour: '2-digit', minute: '2-digit' })
+      return d.toLocaleTimeString(localeTag(lang), { hour: '2-digit', minute: '2-digit' })
     } catch { return '' }
   }
+
+  // Wer heute das Angebot selbst bekam, ist "ging an", nicht "hatte schon eine".
+  const zahlen = angebotReichweite(reichweite)
 
   return (
       <div style={s.card}>
@@ -83,10 +90,15 @@ export default function TagesangebotSection() {
           <button type="button" style={s.btn} onClick={setzen} disabled={busy || !text.trim()}>{t('tag_set')}</button>
         </div>
         <div style={s.zaehler}>{text.length}/{TEXT_MAX}</div>
-        {reichweite && (
+        {zahlen && (
             <div style={s.reichweite}>
-              {t('tag_reach', { n: reichweite.empfaenger })}
-              {reichweite.heuteSchon > 0 && <> {t('tag_reach_today', { h: reichweite.heuteSchon })}</>}
+              {zahlen.angebot > 0 ? (
+                  <>
+                    {t('tag_reach_sent', { x: zahlen.angebot })}
+                    {zahlen.empfaenger > 0 && <> {t('tag_reach_more', { n: zahlen.empfaenger })}</>}
+                  </>
+              ) : t('tag_reach', { n: zahlen.empfaenger })}
+              {zahlen.andere > 0 && <> {t('tag_reach_today', { h: zahlen.andere })}</>}
             </div>
         )}
         {meldung && <div style={{ ...s.meldung, color: meldung.fehler ? '#b23b3b' : '#2d7a3e' }}>{meldung.text}</div>}
