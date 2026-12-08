@@ -372,6 +372,8 @@ export const ausbau = {
     lp_foot_trust: 'Vertrauen & Datenschutz',
     lp_foot_tool: 'Gratis: Bewertungslink',
     lp_trust_more: 'Mehr zu Hosting, beteiligten Diensten und AVV für Läden',
+    cards_wallet_name: 'Name auf dem iPhone',
+    cards_wallet_name_hint: 'Steht in Apple Wallet oben neben dem Logo, zum Beispiel „BackBaron Wittenau“. Leer = Ladenname. Gilt auch für Karten, die Kunden schon gespeichert haben.',
   },
   en: {
     nfc_title: 'NFC card for the counter',
@@ -730,6 +732,8 @@ export const ausbau = {
     lp_foot_trust: 'Trust & privacy',
     lp_foot_tool: 'Free tool: review link',
     lp_trust_more: 'More on hosting, sub-processors and the data processing agreement',
+    cards_wallet_name: 'Name on the iPhone',
+    cards_wallet_name_hint: 'Shown at the top of the card in Apple Wallet, next to the logo, for example "BackBaron Wittenau". Empty = shop name. Also applies to cards your customers have already saved.',
   },
   ar: {
     nfc_title: 'بطاقة NFC للكاشير',
@@ -1088,6 +1092,8 @@ export const ausbau = {
     lp_foot_trust: 'الثقة والخصوصية',
     lp_foot_tool: 'أداة مجانية: رابط التقييم',
     lp_trust_more: 'المزيد عن الاستضافة والخدمات المشاركة واتفاقية معالجة البيانات للمحلات',
+    cards_wallet_name: 'الاسم على iPhone',
+    cards_wallet_name_hint: 'يظهر في Apple Wallet أعلى البطاقة بجانب الشعار، مثلاً "BackBaron Wittenau". فارغ = اسم المتجر. ينطبق أيضاً على البطاقات التي حفظها عملاؤك بالفعل.',
   },
   tr: {
     nfc_title: 'Kasa için NFC kartı',
@@ -1534,5 +1540,7 @@ export const ausbau = {
     lp_foot_trust: 'Güven ve gizlilik',
     lp_foot_tool: 'Ücretsiz araç: değerlendirme bağlantısı',
     lp_trust_more: 'Barındırma, kullanılan hizmetler ve işletmeler için veri işleme sözleşmesi hakkında daha fazla',
+    cards_wallet_name: 'iPhone\'daki ad',
+    cards_wallet_name_hint: 'Apple Wallet\'ta kartın üstünde, logonun yanında görünür, örneğin "BackBaron Wittenau". Boş = işletme adı. Müşterilerin zaten kaydettiği kartlar için de geçerlidir.',
   },
 }
