@@ -725,7 +725,16 @@ export default function Karten() {
       // walletName immer mitschicken: "" setzt auf den Ladennamen zurueck.
       // Ein aelterer Server ignoriert das Feld.
       const wn = editWalletName.trim()
-      await api.put(`/api/shop/cards/${editCard.id}/design`, { ...editDesign, walletName: wn })
+      try {
+        await api.put(`/api/shop/cards/${editCard.id}/design`, { ...editDesign, walletName: wn })
+      } catch (e) {
+        // Nur hier die Meldung des Servers zeigen (z. B. Name auf dem iPhone
+        // zu lang) - sie sagt dem Laden, was falsch ist. /info und
+        // /willkommen bleiben bei der allgemeinen Meldung.
+        const meldung = e.response?.status === 400 ? e.response?.data?.error : null
+        if (meldung) { alert(meldung); return }
+        throw e
+      }
       setEditCard(c => ({ ...c, walletName: wn }))
       // Nur bei Aenderung schicken - und nur, wenn der Abschnitt ueberhaupt
       // geladen wurde (sonst kennt das Backend die Route evtl. nicht).
@@ -744,12 +753,7 @@ export default function Karten() {
         alert(t('cards_name_backend_old'))
       }
       loadCards()
-    } catch (e) {
-      // 400 mit Meldung (z. B. Name auf dem iPhone zu lang): die sagt dem
-      // Laden, was falsch ist - die allgemeine Meldung nicht.
-      const meldung = e.response?.status === 400 ? e.response?.data?.error : null
-      alert(meldung || t('profil_save_error'))
-    }
+    } catch { alert(t('profil_save_error')) }
     finally { setLoading(false) }
   }
 
