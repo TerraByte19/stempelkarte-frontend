@@ -55,6 +55,8 @@ captures/
 # Keystore files: der Upload-Schluessel gehoert nie ins Repo (Codemagic/Play Console).
 *.jks
 *.keystore
+keystore.properties
+key.properties
 
 # External native build folder generated in Android Studio 2.2 and later
 .externalNativeBuild
