@@ -36,10 +36,10 @@ export default function KontoLoeschenSection({ loeschungAm }) {
       await vergessen('token', 'shop', 'staffToken', 'staffTokenLabel')
       window.location.href = '/login'
     } catch (e) {
-      const schluessel = loeschFehlerSchluessel(e?.response?.status)
+      const schluessel = loeschFehlerSchluessel(e?.response?.status, e?.response?.data?.code)
       setFehler(schluessel ? t(schluessel) : (e?.response?.data?.error || t('konto_loeschen_fehler')))
       // Falsches Passwort: Feld leeren, der Satz bleibt stehen.
-      if (schluessel) setPasswort('')
+      if (schluessel && schluessel !== 'konto_loeschen_geschuetzt') setPasswort('')
       setLaeuft(false)
     }
   }

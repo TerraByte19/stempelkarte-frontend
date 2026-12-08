@@ -45,3 +45,8 @@ test('Ablehnung: 400 Passwort falsch, 429 zu viele, sonst null', () => {
   assert.equal(loeschFehlerSchluessel(500), null)
   assert.equal(loeschFehlerSchluessel(undefined), null)
 })
+
+test('geschuetzter Laden (Demo, Intern, Liste): eigener Text statt "Passwort falsch"', () => {
+  assert.equal(loeschFehlerSchluessel(400, 'KONTO_GESCHUETZT'), 'konto_loeschen_geschuetzt')
+  assert.equal(loeschFehlerSchluessel(400, 'ANDERS'), 'konto_loeschen_passwort_falsch')
+})

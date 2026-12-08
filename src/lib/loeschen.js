@@ -37,11 +37,14 @@ export function loeschenBody(passwort) {
 }
 
 /**
- * Text-Schluessel fuer eine Ablehnung des Backends: 400 = Passwort falsch
- * (den Satz prueft schon der Knopf), 429 = zu viele Fehlversuche. Sonst
- * null (dann die Meldung des Backends oder der allgemeine Text).
+ * Text-Schluessel fuer eine Ablehnung des Backends: 400 mit code
+ * KONTO_GESCHUETZT = Demo-, Intern- oder geschuetzter Laden (laesst sich
+ * nicht selbst loeschen), sonst 400 = Passwort falsch (den Satz prueft
+ * schon der Knopf), 429 = zu viele Fehlversuche. Sonst null (dann die
+ * Meldung des Backends oder der allgemeine Text).
  */
-export function loeschFehlerSchluessel(status) {
+export function loeschFehlerSchluessel(status, code) {
+  if (status === 400 && code === 'KONTO_GESCHUETZT') return 'konto_loeschen_geschuetzt'
   if (status === 400) return 'konto_loeschen_passwort_falsch'
   if (status === 429) return 'konto_loeschen_zu_viele'
   return null
