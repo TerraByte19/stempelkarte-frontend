@@ -52,7 +52,7 @@ export default function Datenschutz() {
       <p>Beim Scannen prüft die App den Standort des Geräts, mit dem gescannt wird, um Stempel außerhalb des
         Ladens zu erkennen. Der Standort wird nur verglichen und bei einer Abweichung mit Entfernung protokolliert
         (Art. 6 Abs. 1 lit. f DSGVO, Schutz vor Missbrauch). Hinweise zur Testphase und zum Konto schicken wir per
-        E-Mail über Brevo. Daten des Kontos löschen wir sechs Monate nach Ende des Vertrags, soweit keine
+        E-Mail über Brevo. Daten des Kontos löschen wir 30 Tage nach Ende des Vertrags, soweit keine
         gesetzlichen Aufbewahrungspflichten entgegenstehen.</p>
       <p>Für Läden gibt es die App „Stampit Business“ für iPhone und Android. Sie nutzt die Kamera nur zum Scannen
         der QR-Codes auf den Karten; Bilder werden dabei weder gespeichert noch übertragen. Den Standort des Geräts
