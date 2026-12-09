@@ -43,15 +43,15 @@ export default function FilialenSection() {
               <div style={s.tabelle}>
                 <div style={{ ...s.zeile, ...s.kopf }}>
                   <span style={s.name}></span>
-                  <span style={s.zahl}>{t('fil_col_scans')}</span>
-                  <span style={s.zahl}>{t('fil_col_stempel')}</span>
-                  <span style={s.zahl}>{t('fil_col_kunden')}</span>
-                  <span style={s.zahl}>{t('fil_col_zugaenge')}</span>
+                  <span style={s.spalte}>{t('fil_col_scans')}</span>
+                  <span style={s.spalte}>{t('fil_col_stempel')}</span>
+                  <span style={s.spalte}>{t('fil_col_kunden')}</span>
+                  <span style={s.spalte}>{t('fil_col_zugaenge')}</span>
                 </div>
                 {stand.filialen.map(f => (
                     <div key={f.id} style={{ ...s.zeile, opacity: f.geloescht ? 0.6 : 1 }}>
                       <span style={s.name}>
-                        <span style={{ fontWeight: 600 }}>{f.haupt ? t('team_filiale_haupt') : (f.geloescht ? t('fil_deleted') : f.label)}</span>
+                        <span style={s.ort}>{f.haupt ? t('team_filiale_haupt') : (f.geloescht ? t('fil_deleted') : f.label)}</span>
                         <span style={s.meta}>{f.letzterScan ? t('fil_last', { datum: datum(f.letzterScan) }) : t('fil_never')}</span>
                       </span>
                       <span style={s.zahl}>{f.scans30d}</span>
@@ -73,9 +73,12 @@ const s = {
   hint: { fontSize: 13, color: '#888', margin: '0 0 10px', lineHeight: 1.5 },
   usage: { fontSize: 12, color: '#3C3489', fontWeight: 600, marginBottom: 10 },
   tabelle: { display: 'flex', flexDirection: 'column' },
-  zeile: { display: 'grid', gridTemplateColumns: 'minmax(120px, 2fr) repeat(4, minmax(48px, 1fr))', gap: 8, alignItems: 'center', padding: '8px 0', borderTop: '1px solid #f0f0f0' },
-  kopf: { borderTop: 'none', fontSize: 11, color: '#999', textTransform: 'uppercase', letterSpacing: 0.4 },
+  zeile: { display: 'grid', gridTemplateColumns: 'minmax(0, 2fr) repeat(4, minmax(0, 1fr))', gap: 6, alignItems: 'center', padding: '8px 0', borderTop: '1px solid #f0f0f0' },
+  kopf: { borderTop: 'none' },
+  // Spaltenkoepfe klein und ohne Grossbuchstaben: auf dem Handy sind die Spalten nur ~50 px breit
+  spalte: { fontSize: 11, fontWeight: 600, color: '#999', textAlign: 'center', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' },
+  ort: { fontWeight: 600, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' },
   name: { display: 'flex', flexDirection: 'column', fontSize: 14, color: '#1a1a1a', minWidth: 0 },
-  meta: { fontSize: 11, color: '#999' },
+  meta: { fontSize: 11, color: '#999', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' },
   zahl: { fontSize: 14, fontWeight: 600, color: '#3C3489', textAlign: 'center' },
 }
