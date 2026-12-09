@@ -489,7 +489,7 @@ Der Newsletter ist dann im Dashboard weg. Anmeldung und Bestätigungsmail der Ku
   // Nach Ablauf wird nichts gesperrt, der Laden sieht nur einen Hinweis.
   // bis (JJJJ-MM-TT): freies Enddatum; dann zaehlt tage nicht.
   async function setTest(shop, tage, bis) {
-    if (tage === 0 && !confirm(`"${shop.name}" als bezahlt markieren? Die Testphase ist dann vorbei.`)) return
+    if (tage === 0 && !bis && !confirm(`"${shop.name}" als bezahlt markieren? Die Testphase ist dann vorbei.`)) return
     const t = sessionStorage.getItem('adminToken')
     try {
       const res = await fetch(`${BASE_URL}/api/admin/shops/${shop.id}/test`, {
