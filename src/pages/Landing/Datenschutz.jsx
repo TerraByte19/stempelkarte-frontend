@@ -60,6 +60,11 @@ export default function Datenschutz() {
         speichert sie nur, was du selbst über „Teilen“ sicherst (QR-Code, Aufkleber). Die App enthält kein Tracking
         und keine Werbung. Dein Konto löschst du selbst unter Profil › Konto löschen
         (siehe <Link to="/konto-loeschen">Konto löschen</Link>); die Daten löschen wir dann nach 30 Tagen.</p>
+      <p>Den QR-Code erkennt in der App der Baustein „ML Kit“ von Google direkt auf dem Gerät. ML Kit schickt dabei
+        technische Angaben an Google, zur Fehlersuche und zur Auswertung der Nutzung von ML Kit: Gerätemodell,
+        Version von Betriebssystem und App, eine zufällige Kennung der Installation, Einstellungen des Scanners,
+        Dauer der Erkennung und Fehlercodes. Kamerabilder und der Inhalt der QR-Codes gehören nicht dazu. Rechtsgrundlage:
+        Art. 6 Abs. 1 lit. f DSGVO (ein zuverlässiger Scanner).</p>
 
       <h2>4. Kunden der Läden (Stempelkarte im Wallet)</h2>
       <p>Holst du dir bei einem Laden eine Stempelkarte, ist dieser Laden Verantwortlicher für deine Daten. Wir
