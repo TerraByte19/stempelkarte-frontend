@@ -2,10 +2,12 @@ import { useState } from 'react'
 import { useInstallPrompt } from '../hooks/useInstallPrompt'
 import { useLang } from '../LangContext'
 import Icon from './Icon'
+import AppAnleitung from './AppAnleitung'
 
 export default function InstallBanner() {
     const { t } = useLang()
-    const { prompt, install, isInstalled, isIOS } = useInstallPrompt()
+    const { kannInstallieren, installieren, installiert, geraet } = useInstallPrompt()
+    const [anleitung, setAnleitung] = useState(false)
     const [dismissed, setDismissed] = useState(
         () => localStorage.getItem('installDismissed') === 'true'
     )
@@ -15,29 +17,26 @@ export default function InstallBanner() {
         setDismissed(true)
     }
 
-    // Nicht zeigen wenn: schon installiert, schon weggeklickt,
-    // und kein Prompt verfügbar und kein iOS
-    if (isInstalled || dismissed || (!prompt && !isIOS)) return null
+    // Auch ohne Frage des Browsers zeigen (Samsung, iPhone): dann fuehrt der
+    // Knopf zur Anleitung. Am Rechner nur, wenn der Browser es anbietet.
+    if (anleitung) return <AppAnleitung onZu={() => setAnleitung(false)} />
+    if (installiert || dismissed || (!kannInstallieren && geraet === 'desktop')) return null
 
     return (
         <div className="install-banner" style={styles.banner}>
             <div style={styles.left}>
-                <div style={{ ...styles.icon, display: 'flex', color: '#3C3489' }}><Icon name="download" size={26} strokeWidth={1.8} /></div>
+                <div style={{ ...styles.icon, display: 'flex' }}><Icon name="download" size={26} strokeWidth={1.8} /></div>
                 <div>
                     <div style={styles.title}>{t('install_title')}</div>
                     <div style={styles.subtitle}>
-                        {isIOS
-                            ? t('install_ios_hint')
-                            : t('install_hint')}
+                        {t('install_hint')}
                     </div>
                 </div>
             </div>
             <div style={styles.right}>
-                {!isIOS && (
-                    <button style={styles.btnInstall} onClick={install}>
-                        {t('install_btn')}
-                    </button>
-                )}
+                <button style={styles.btnInstall} onClick={kannInstallieren ? installieren : () => setAnleitung(true)}>
+                    {t(kannInstallieren ? 'install_btn' : 'inst_so_gehts')}
+                </button>
                 <button style={styles.btnDismiss} onClick={dismiss}>✕</button>
             </div>
         </div>
@@ -50,7 +49,7 @@ const styles = {
         background: '#3C3489', color: 'white', borderRadius: 14,
         padding: '12px 16px', display: 'flex', alignItems: 'center',
         justifyContent: 'space-between', boxShadow: '0 4px 20px rgba(0,0,0,0.25)',
-        zIndex: 9999, gap: 12,
+        zIndex: 105, gap: 12,   // ueber der unteren Leiste (100), unter dem Mehr-Blatt (110)
     },
     left: { display: 'flex', alignItems: 'center', gap: 12, flex: 1 },
     icon: { fontSize: 28, flexShrink: 0 },

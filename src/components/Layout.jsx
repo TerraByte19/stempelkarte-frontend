@@ -7,6 +7,9 @@ import Logo from './Logo'
 import { supportAusToken, supportBeenden, uhrzeit } from '../lib/supportZugang'
 import { vergessen } from '../lib/geraet/speicher'
 import AgbDialog from './AgbDialog'
+import AppAnleitung from './AppAnleitung'
+import { istApp } from '../lib/plattform'
+import { useInstallPrompt } from '../hooks/useInstallPrompt'
 
 // Strich-Symbole fuer Seitenleiste, untere Leiste und Mehr-Blatt - einmal
 // definiert, damit alle drei gleich aussehen.
@@ -18,6 +21,7 @@ const SYMBOLE = {
   nachrichten: <path d="M4 5h16v11H8l-4 4z"/>,
   statistik: <><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></>,
   team: <><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6"/><circle cx="17" cy="9" r="2.5"/><path d="M16 14.5c3 0 5.5 2 5.5 5"/></>,
+  handy: <><rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M12 7v7M9 11.5l3 3 3-3"/></>,
   profil: <><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></>,
   mehr: <><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></>,
   logout: <><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></>,
@@ -56,6 +60,8 @@ export default function Layout() {
   const mehrAktiv = mehrSeiten.includes(location.pathname)
   const mehrEintrag = ({ isActive }) => 'mehr-eintrag' + (isActive ? ' aktiv' : '')
   const zu = () => setMehrOffen(false)
+  const [anleitung, setAnleitung] = useState(false)
+  const { installiert } = useInstallPrompt()
 
   // Support-Zugang aus dem Admin-Panel: der Balken sagt dem Betreiber, in
   // welchem Laden er gerade ist. Haengt am Token selbst, nicht an einem Merker.
@@ -171,6 +177,12 @@ export default function Layout() {
               <NavSymbol name="profil" size={22} />
               {t('nav_profile')}
             </NavLink>
+            {!istApp() && !installiert && (
+              <button type="button" className="mehr-eintrag" onClick={() => { zu(); setAnleitung(true) }}>
+                <NavSymbol name="handy" size={22} />
+                {t('inst_menu')}
+              </button>
+            )}
             <label className="mehr-eintrag" style={{ justifyContent: 'space-between' }}>
               <span>{t('nav_language')}</span>
               <select value={lang} onChange={e => setLang(e.target.value)} style={styles.mehrLangSelect}>
@@ -186,6 +198,8 @@ export default function Layout() {
           </div>
         </>
       )}
+
+      {anleitung && <AppAnleitung onZu={() => setAnleitung(false)} />}
     </div>
   )
 }

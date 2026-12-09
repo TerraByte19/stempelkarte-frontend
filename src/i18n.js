@@ -5,6 +5,7 @@ import { agb } from './i18n.agb.js'
 import { ausbau2 } from './i18n.ausbau2.js'
 import { anmeldung } from './i18n.anmeldung.js'
 import { app } from './i18n.app.js'
+import { installieren } from './i18n.installieren.js'
 
 // Die Texte des Ausbau-Durchgangs (i18n.ausbau.js) werden je Sprache
 // eingemischt; sie liegen in einer eigenen Datei, damit diese hier nicht
@@ -18,6 +19,7 @@ export const translations = {
     ...ausbau2.de,
     ...anmeldung.de,
     ...app.de,
+    ...installieren.de,
     // Navigation
     nav_scanner: 'Scanner', nav_dashboard: 'Dashboard', nav_cards: 'Karten',
     nav_stats: 'Statistik', nav_customers: 'Kunden',
@@ -404,7 +406,6 @@ export const translations = {
 
     // InstallBanner
     install_title: 'App installieren',
-    install_ios_hint: 'Tippe auf Teilen → „Zum Home-Bildschirm"',
     install_hint: 'Für schnelleren Zugriff auf dem Homescreen',
     install_btn: 'Installieren',
 
@@ -674,6 +675,7 @@ export const translations = {
     ...ausbau2.en,
     ...anmeldung.en,
     ...app.en,
+    ...installieren.en,
     // Navigation
     nav_scanner: 'Scanner', nav_dashboard: 'Dashboard', nav_cards: 'Cards',
     nav_stats: 'Statistics', nav_customers: 'Customers',
@@ -1060,7 +1062,6 @@ export const translations = {
 
     // InstallBanner
     install_title: 'Install app',
-    install_ios_hint: 'Tap Share → "Add to Home Screen"',
     install_hint: 'For faster access from your home screen',
     install_btn: 'Install',
 
@@ -1329,6 +1330,7 @@ export const translations = {
     ...ausbau2.ar,
     ...anmeldung.ar,
     ...app.ar,
+    ...installieren.ar,
     // التنقل
     nav_scanner: 'الماسح الضوئي', nav_dashboard: 'لوحة التحكم', nav_cards: 'البطاقات',
     nav_stats: 'الإحصائيات', nav_customers: 'العملاء',
@@ -1714,7 +1716,6 @@ export const translations = {
 
     // شريط تثبيت التطبيق
     install_title: 'تثبيت التطبيق',
-    install_ios_hint: 'اضغط على مشاركة ← "إضافة إلى الشاشة الرئيسية"',
     install_hint: 'للوصول بشكل أسرع من الشاشة الرئيسية',
     install_btn: 'تثبيت',
 
@@ -1983,6 +1984,7 @@ export const translations = {
     ...ausbau2.tr,
     ...anmeldung.tr,
     ...app.tr,
+    ...installieren.tr,
     nav_scanner: 'Tarayıcı',
     nav_dashboard: 'Panel',
     nav_cards: 'Kartlar',
@@ -2487,7 +2489,6 @@ export const translations = {
     scanner_setup_copy_link: 'Bağlantıyı kopyala',
     scanner_setup_link_prefix: 'Bağlantı:',
     install_title: 'Uygulamayı yükle',
-    install_ios_hint: 'Paylaş\'a dokun → “Ana Ekrana Ekle”',
     install_hint: 'Ana ekrandan daha hızlı erişim için',
     install_btn: 'Yükle',
     newsletter_title: 'Bülten',

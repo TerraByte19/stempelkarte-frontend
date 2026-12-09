@@ -129,6 +129,8 @@ h1, h2, h3 {
     display: none !important;
   }
 }
+/* Tablet zum Selbst-Stempeln: das Banner gehoert dem Laden, nicht den Kunden. */
+body:has(#kiosk-reader) .install-banner { display: none; }
 
 /* Kartenuebersicht: die ganze Kachel ist der Bearbeiten-Knopf. */
 .sk-kartenkachel:focus-visible {
