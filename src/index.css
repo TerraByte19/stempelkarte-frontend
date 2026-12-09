@@ -130,7 +130,7 @@ h1, h2, h3 {
   }
 }
 /* Tablet zum Selbst-Stempeln: das Banner gehoert dem Laden, nicht den Kunden. */
-body:has(#kiosk-reader) .install-banner { display: none; }
+body:has(#kiosk-reader) .install-banner { display: none !important; }
 
 /* Kartenuebersicht: die ganze Kachel ist der Bearbeiten-Knopf. */
 .sk-kartenkachel:focus-visible {
