@@ -1134,8 +1134,8 @@ const styles = {
   seite: {
     maxWidth: '720px', margin: '0 auto', boxSizing: 'border-box',
     paddingTop: '16px',
-    paddingLeft: 'max(16px, env(safe-area-inset-left))',
-    paddingRight: 'max(16px, env(safe-area-inset-right))',
+    paddingLeft: 16,
+    paddingRight: 16,
     paddingBottom: 'calc(24px + env(safe-area-inset-bottom))',
   },
   standBox: { background: '#f8f8ff', borderRadius: '14px', padding: '16px', marginBottom: '16px' },
