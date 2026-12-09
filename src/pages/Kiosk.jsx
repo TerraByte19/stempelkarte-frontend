@@ -232,7 +232,7 @@ export default function Kiosk({ shopName, ortPflicht }) {
 }
 
 const s = {
-  seite: { minHeight: '100vh', background: '#1A1A2E', color: 'white', display: 'flex', flexDirection: 'column', alignItems: 'center', padding: '24px 16px 72px', position: 'relative' },
+  seite: { minHeight: 'calc(100vh - env(safe-area-inset-top))', background: '#1A1A2E', color: 'white', display: 'flex', flexDirection: 'column', alignItems: 'center', padding: '24px 16px 72px', position: 'relative' },
   kopf: { fontSize: 22, fontWeight: 700, opacity: .9, marginBottom: 16 },
   kamera: { width: '100%', maxWidth: 720, height: '55vh', borderRadius: 20, overflow: 'hidden', background: '#000' },
   prompt: { fontSize: 32, fontWeight: 800, textAlign: 'center', margin: '24px 0 0', lineHeight: 1.2 },

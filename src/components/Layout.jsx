@@ -191,7 +191,7 @@ export default function Layout() {
 }
 
 const styles = {
-  support: { position: 'sticky', top: 0, zIndex: 90, display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '12px', flexWrap: 'wrap', background: '#fff4e5', color: '#7a3f00', border: '1.5px solid #f0b060', borderRadius: '10px', padding: '10px 14px', marginBottom: '16px', fontSize: '14px', lineHeight: 1.4 },
+  support: { position: 'sticky', top: 'env(safe-area-inset-top)', zIndex: 90, display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '12px', flexWrap: 'wrap', background: '#fff4e5', color: '#7a3f00', border: '1.5px solid #f0b060', borderRadius: '10px', padding: '10px 14px', marginBottom: '16px', fontSize: '14px', lineHeight: 1.4 },
   supportBtn: { background: '#b35c00', color: 'white', border: 'none', borderRadius: '8px', padding: '8px 14px', cursor: 'pointer', fontSize: '14px', fontWeight: '600', fontFamily: 'inherit', flexShrink: 0 },
   marke: { display: 'flex', justifyContent: 'center', marginBottom: '14px' },
   shopName: { fontSize: '14px', fontWeight: '600', textAlign: 'center', marginBottom: '32px', opacity: 0.9, color: 'white' },

@@ -222,7 +222,7 @@ export default function Login() {
 }
 
 const styles = {
-  container: { minHeight: '100vh', background: 'var(--sk-surface-2)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '20px' },
+  container: { minHeight: 'calc(100vh - env(safe-area-inset-top))', background: 'var(--sk-surface-2)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '20px' },
   card: { background: 'white', borderRadius: '16px', padding: '40px', width: '100%', maxWidth: '400px', boxShadow: '0 4px 24px rgba(0,0,0,0.08)', textAlign: 'center' },
   logo: { display: 'flex', justifyContent: 'center', marginBottom: '14px' },
   title: { fontSize: '26px', fontWeight: '700', margin: '0 0 4px', color: 'var(--sk-ink)' },

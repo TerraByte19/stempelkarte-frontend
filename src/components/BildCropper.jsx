@@ -260,7 +260,7 @@ const s = {
   overlay: {
     position: 'fixed', inset: 0, zIndex: 4000,
     background: 'rgba(10,12,14,0.72)', backdropFilter: 'blur(2px)',
-    display: 'grid', placeItems: 'center', padding: 16,
+    display: 'grid', placeItems: 'center', padding: 'max(16px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) max(16px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left))',
   },
   karte: {
     background: '#1b1f21', color: '#e7e9ea', borderRadius: 18,

@@ -126,7 +126,7 @@ const s = {
   overlay: {
     position: 'fixed', inset: 0, zIndex: 5000,
     background: 'rgba(10,12,14,0.6)', backdropFilter: 'blur(2px)',
-    display: 'grid', placeItems: 'center', padding: 16,
+    display: 'grid', placeItems: 'center', padding: 'max(16px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) max(16px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left))',
     overflowY: 'auto',   // kleines Handy, grosse Schrift: trotzdem bis "Weiter" scrollen
   },
   karte: {
