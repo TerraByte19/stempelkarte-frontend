@@ -90,7 +90,7 @@ export default function Layout() {
   })
 
   return (
-    <div style={{ display: 'flex', minHeight: '100vh', background: 'var(--sk-surface-2)' }}>
+    <div style={{ display: 'flex', minHeight: 'calc(100vh - env(safe-area-inset-top))', background: 'var(--sk-surface-2)' }}>
 
       <aside className="sidebar">
         <div style={styles.marke}><Logo size={26} hell schrift={18} /></div>

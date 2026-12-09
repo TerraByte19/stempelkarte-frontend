@@ -3,7 +3,7 @@
   "appName": "Stampit Business",
   "webDir": "dist",
   "ios": {
-    "contentInset": "automatic"
+    "contentInset": "never"
   },
   "plugins": {
     "SplashScreen": {
@@ -11,6 +11,9 @@
       "launchAutoHide": true,
       "backgroundColor": "#8856E8",
       "showSpinner": false
+    },
+    "SystemBars": {
+      "style": "LIGHT"
     }
   }
 }

@@ -1,7 +1,7 @@
 // Gemeinsame Styles von Anmelden.jsx und AnmeldungBestaetigen.jsx. Eigene
 // Datei: eine Komponente, die auch Konstanten exportiert, bricht Fast Refresh.
 export const s = {
-  container: { minHeight: '100vh', background: 'var(--sk-surface-2, #f5f5f7)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '20px' },
+  container: { minHeight: 'calc(100vh - env(safe-area-inset-top))', background: 'var(--sk-surface-2, #f5f5f7)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '20px' },
   card: { background: 'white', borderRadius: '16px', padding: '36px 28px', width: '100%', maxWidth: '420px', boxShadow: '0 4px 24px rgba(0,0,0,0.08)', textAlign: 'center' },
   logo: { display: 'flex', justifyContent: 'center', marginBottom: '14px' },
   title: { fontSize: '24px', fontWeight: '700', margin: '0 0 6px', color: 'var(--sk-ink, #1a1a1a)' },

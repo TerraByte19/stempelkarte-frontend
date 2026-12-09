@@ -39,6 +39,24 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
+/* App (viewport-fit=cover, contentInset never): die Seite beginnt unter der
+   Statusleiste (Uhrzeit, Akku). Ein fester Streifen in Seitenfarbe deckt sie
+   ab, damit beim Scrollen nichts darunter durchlaeuft. Im Browser ist der
+   Wert 0, dort aendert sich nichts. */
+body {
+  padding-top: env(safe-area-inset-top);
+}
+body::before {
+  content: '';
+  position: fixed;
+  top: 0;
+  inset-inline: 0;
+  height: env(safe-area-inset-top);
+  background: var(--sk-surface-2);
+  z-index: 900;
+  pointer-events: none;
+}
+
 /* Knoepfe und Felder erben sonst die Systemschrift des Browsers. */
 button, input, select, textarea {
   font-family: inherit;
