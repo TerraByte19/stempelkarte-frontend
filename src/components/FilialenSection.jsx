@@ -80,5 +80,5 @@ const s = {
   ort: { fontWeight: 600, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' },
   name: { display: 'flex', flexDirection: 'column', fontSize: 14, color: '#1a1a1a', minWidth: 0 },
   meta: { fontSize: 11, color: '#999', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' },
-  zahl: { fontSize: 14, fontWeight: 600, color: '#3C3489', textAlign: 'center' },
+  zahl: { fontSize: 14, fontWeight: 600, color: '#3C3489', textAlign: 'center', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' },
 }
