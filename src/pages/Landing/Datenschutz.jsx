@@ -57,14 +57,16 @@ export default function Datenschutz() {
       <p>Für Läden gibt es die App „Stampit Business“ für iPhone und Android. Sie nutzt die Kamera nur zum Scannen
         der QR-Codes auf den Karten; Bilder werden dabei weder gespeichert noch übertragen. Den Standort des Geräts
         fragt sie beim Scannen ab (wie oben beschrieben) und wenn du den Ort deines Ladens festlegst. In deinen Fotos
-        speichert sie nur, was du selbst über „Teilen“ sicherst (QR-Code, Aufkleber). Die App enthält kein Tracking
+        speichert sie nur, was du selbst über „Teilen“ sicherst (QR-Code, Aufkleber). Die App enthält kein Werbe-Tracking
         und keine Werbung. Dein Konto löschst du selbst unter Profil › Konto löschen
         (siehe <Link to="/konto-loeschen">Konto löschen</Link>); die Daten löschen wir dann nach 30 Tagen.</p>
-      <p>Den QR-Code erkennt in der App der Baustein „ML Kit“ von Google direkt auf dem Gerät. ML Kit schickt dabei
-        technische Angaben an Google, zur Fehlersuche und zur Auswertung der Nutzung von ML Kit: Gerätemodell,
-        Version von Betriebssystem und App, eine zufällige Kennung der Installation, Einstellungen des Scanners,
-        Dauer der Erkennung und Fehlercodes. Kamerabilder und der Inhalt der QR-Codes gehören nicht dazu. Rechtsgrundlage:
-        Art. 6 Abs. 1 lit. f DSGVO (ein zuverlässiger Scanner).</p>
+      <p>Den QR-Code erkennt in der App der Baustein „ML Kit“ von Google direkt auf dem Gerät. ML Kit verbindet sich
+        dabei mit Servern von Google, auch in den USA, und schickt technische Angaben: unter anderem Hersteller und
+        Modell des Geräts, Version des Betriebssystems, Kennung und Version der App, eine Kennung der Installation,
+        Einstellungen des Scanners, Art des Ereignisses, Dauer der Erkennung und Fehlercodes. Google sieht dabei auch
+        die IP-Adresse. Google nutzt die Angaben nach eigener Auskunft zur Fehlersuche, zur Auswertung der Nutzung
+        und zur Verbesserung von ML Kit. Kamerabilder und der Inhalt der QR-Codes werden laut Google nicht übertragen.
+        Rechtsgrundlage: Art. 6 Abs. 1 lit. f DSGVO (ein zuverlässiger Scanner).</p>
 
       <h2>4. Kunden der Läden (Stempelkarte im Wallet)</h2>
       <p>Holst du dir bei einem Laden eine Stempelkarte, ist dieser Laden Verantwortlicher für deine Daten. Wir
