@@ -55,8 +55,8 @@ export default function AktivitaetSection() {
   return (
       <div style={s.card}>
         <style>{`
-          .sk-akt-grid { display: grid; grid-template-columns: 3fr 2fr; gap: 24px; }
-          @media (max-width: 700px) { .sk-akt-grid { grid-template-columns: 1fr; } }
+          .sk-akt-grid { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 24px; }
+          @media (max-width: 700px) { .sk-akt-grid { grid-template-columns: minmax(0, 1fr); } }
         `}</style>
         {leer ? (
             <>
