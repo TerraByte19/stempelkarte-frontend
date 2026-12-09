@@ -43,6 +43,10 @@ body {
    Statusleiste (Uhrzeit, Akku). Ein fester Streifen in Seitenfarbe deckt sie
    ab, damit beim Scrollen nichts darunter durchlaeuft. Im Browser ist der
    Wert 0, dort aendert sich nichts. */
+html {
+  /* auch beim Hinausziehen ueber den Seitenrand (iOS-Federn) die Seitenfarbe statt Schwarz */
+  background: var(--sk-surface-2);
+}
 body {
   padding-top: env(safe-area-inset-top);
 }

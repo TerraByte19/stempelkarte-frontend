@@ -2,6 +2,7 @@
   "appId": "de.stampitapp.business",
   "appName": "Stampit Business",
   "webDir": "dist",
+  "backgroundColor": "#F6F5FB",
   "ios": {
     "contentInset": "never"
   },
