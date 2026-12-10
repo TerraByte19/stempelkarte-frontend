@@ -604,6 +604,10 @@
 .lp-tier--pro .lp-tier-amount small,
 .lp-tier--pro .lp-tier-hint { color: rgba(255, 255, 255, .78); }
 
+/* Textlink unter dem Knopf: das Polster macht ihn gut antippbar (45 px), der
+   negative Rand nimmt es wieder aus dem Abstand heraus. */
+.lp-tier-frage { display: block; text-align: center; padding-block: 12px; margin-block: -4px -12px; }
+
 .lp-tier-btn { background: var(--lp-brand); color: #fff; }
 .lp-tier-btn:hover { background: #322A75; }
 .lp-tier--pro .lp-tier-btn { background: #fff; color: var(--lp-brand); }
@@ -691,8 +695,10 @@
 }
 .lp-cmp-nein { width: 10px; height: 2px; background: #C4C3D6; }
 
-.lp-price-foot { margin-top: 14px; font-size: 14px; color: var(--lp-muted); }
-.lp-price-ausland a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
+/* Mit .lp p davor: ".lp p { margin: 0 }" oben gewann sonst und die Zeilen
+   klebten am Kasten darueber. */
+.lp p.lp-price-foot { margin-top: 14px; font-size: 14px; color: var(--lp-muted); }
+.lp-price-ausland a { padding-block: 6px; color: inherit; text-decoration: underline; text-underline-offset: 2px; }
 .lp-price-ausland a:hover { color: var(--lp-brand); }
 
 /* Fragen: links die Ueberschrift mit Weg zum Kontakt, rechts die Fragen als
@@ -760,6 +766,8 @@
 
 @media (max-width: 980px) {
   .lp-price-grid { grid-template-columns: minmax(0, 560px); justify-content: center; }
+  /* Daumengroesse an Handy und Tablet: vorher nur 39 px hoch. */
+  .lp-price-switch button { min-height: 44px; }
 }
 @media (max-width: 860px) {
   .lp-pfaq { grid-template-columns: 1fr; margin-top: 48px; padding-top: 40px; }
