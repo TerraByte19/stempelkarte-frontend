@@ -113,6 +113,9 @@ export default function Einrichtung() {
       if (await karteSetzen({})) weiter()
       return
     }
+    // Die Vorschau zeigt hier immer die Stempel. Eine Karte von vor der
+    // Umstellung zeigt noch Zahlen: auch dann muss das Ergebnis passen.
+    if (SCHRITTE[schritt] === 'stempel') { await stempelSpeichern(null); return }
     karteUebernehmen(karte)
     weiter()
   }
@@ -186,8 +189,9 @@ export default function Einrichtung() {
   }
 
   // Gleiche Endpunkte wie im Karten-Editor, die kennt auch ein aelteres Backend.
-  async function stempelSpeichern() {
-    const daten = stempelAenderung(karte, stempelWahl)
+  // wahl null = Symbol oder Bild der Karte behalten.
+  async function stempelSpeichern(wahl) {
+    const daten = stempelAenderung(karte, wahl)
     if (!daten) { weiter(); return }
     const res = await speichern(() => api.put(`/api/shop/cards/${karte.id}/design`, daten))
     if (!res) return
@@ -421,7 +425,7 @@ export default function Einrichtung() {
               <div style={st.knoepfe}>
                 <button type="button" style={st.btnLeise} onClick={zurueck}>{t('einr_zurueck')}</button>
                 {ueberspringbar && <button type="button" style={st.btnLeise} disabled={laeuft} onClick={ueberspringen}>{t('einr_ueberspringen')}</button>}
-                {name === 'stempel' && <button type="button" style={st.btn} disabled={laeuft} onClick={stempelSpeichern}>{laeuft ? t('einr_speichert') : t('einr_weiter')}</button>}
+                {name === 'stempel' && <button type="button" style={st.btn} disabled={laeuft} onClick={() => stempelSpeichern(stempelWahl)}>{laeuft ? t('einr_speichert') : t('einr_weiter')}</button>}
                 {name === 'praemie' && <button type="submit" form="e-praemie" style={st.btn} disabled={laeuft}>{laeuft ? t('einr_speichert') : t('einr_weiter')}</button>}
                 {name === 'farben' && <button type="submit" form="e-farben" style={st.btn} disabled={laeuft}>{laeuft ? t('einr_speichert') : t('einr_weiter')}</button>}
                 {name === 'logo' && stand.logoUrl && <button type="button" style={st.btn} disabled={laeuft} onClick={weiter}>{t('einr_weiter')}</button>}

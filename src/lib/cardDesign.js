@@ -45,8 +45,8 @@ export function stempelBilder(design) {
 }
 
 /**
- * Was beim "Weiter" im Schritt "Dein Stempel" zu speichern ist, null = nichts.
- * wahl: { stampIconType, stampPreset? } oder null, wenn nichts angetippt wurde.
+ * Was im Schritt "Dein Stempel" zu speichern ist, null = nichts.
+ * wahl: { stampIconType, stampPreset? }, null = nichts angetippt oder "Spaeter machen".
  * Der Stil "grid" gehoert dazu: ohne ihn steht auf der Karte eine Zahl und
  * der Stempel ist nicht zu sehen (Karten von vor der Umstellung).
  */
