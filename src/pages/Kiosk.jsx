@@ -5,6 +5,7 @@ import { useLang } from '../LangContext'
 import { holeStandort } from '../lib/standort'
 import { beobachteLage } from '../lib/scannerLage'
 import { vergessen } from '../lib/geraet/speicher'
+import { geraeteToken } from '../lib/tabLaden'
 import { vibriere } from '../lib/geraet/haptik'
 import { appSperrText } from '../lib/zahlung'
 import { istApp } from '../lib/plattform'
@@ -155,7 +156,7 @@ export default function Kiosk({ shopName, ortPflicht }) {
       }
       const res = await fetch(`${API_URL}/api/scan`, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'X-Staff-Token': localStorage.getItem('staffToken') },
+        headers: { 'Content-Type': 'application/json', 'X-Staff-Token': geraeteToken() },
         body: JSON.stringify({ qrPayload: payload, count: 1, ...(ort || {}) }),
       })
       const data = await res.json().catch(() => ({}))

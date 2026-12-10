@@ -7,12 +7,15 @@ import { istNetzFehler, OFFLINE_EREIGNIS } from './lib/verbindung'
 import { translations } from './i18n'
 import { sollAbmelden } from './lib/apiFehler'
 import { geraetSprachen, startSprache } from './lib/sprache'
+import { pruefeAnfrage, tabFremd } from './lib/tabLaden'
 
 const api = axios.create({
     baseURL: import.meta.env.VITE_API_URL || 'http://localhost:8080',
 })
 
 api.interceptors.request.use(config => {
+    // Anderer Tab, anderer Laden: nichts abschicken (lib/tabLaden.js).
+    pruefeAnfrage(config.url)
     const token = localStorage.getItem('token')
     if (token && token !== 'undefined' && token !== 'null') {
         config.headers.Authorization = `Bearer ${token}`
@@ -39,7 +42,9 @@ api.interceptors.response.use(
         }
         // 401/403 = Login vorbei. Nicht bei Login/Register (401 = falsches
         // Passwort) und nicht bei stillen Anfragen (lib/apiFehler.js).
-        if (sollAbmelden(error)) {
+        // Gehoert der gespeicherte Login inzwischen einem anderen Laden, gilt
+        // die Absage nicht ihm: nicht loeschen, TabWaechter zeigt die Meldung.
+        if (sollAbmelden(error) && !tabFremd()) {
             // Unterkonto einer Filiale: der Geraete-Schluessel kam ueber diesen
             // Login. Bliebe er liegen, scannt das Geraet nach einer Sperre des
             // Logins als "Scanner-Geraet" einfach weiter.
