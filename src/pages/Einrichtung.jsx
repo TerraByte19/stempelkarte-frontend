@@ -7,7 +7,10 @@ import { ApplePreview } from '../components/CardPreview'
 import { blobZuBase64 } from '../lib/bild'
 import { STILL_BEI_FEHLER } from '../lib/apiFehler'
 import { supportAusToken } from '../lib/supportZugang'
-import { BRANCHEN, SCHRITTE, assistentZeigen, farbeOk, startSchritt, vorlageFuer } from '../lib/anmeldung'
+import {
+  ADRESSE_MAX, BRANCHEN, SCHRITTE, adresseText, adressFehler, adressTeile, assistentZeigen, farbeOk, originalMitschicken,
+  startSchritt, vorlageFuer,
+} from '../lib/anmeldung'
 
 /**
  * Einrichtungs-Assistent nach der Selbst-Anmeldung (Baustein 2).
@@ -64,6 +67,9 @@ export default function Einrichtung() {
           if (!assistentZeigen(res.data, support)) { zumDashboard(); return }
           setStand(res.data)
           karteUebernehmen(res.data?.karte)
+          // Nach dem Neuladen steht die gespeicherte Adresse wieder in den Feldern.
+          const teile = adressTeile(res.data?.adresse)
+          if (teile) { setStrasse(teile.strasse); setPlz(teile.plz); setOrt(teile.ort) }
           setSchritt(startSchritt(res.data))
         })
         .catch(err => {
@@ -71,6 +77,11 @@ export default function Einrichtung() {
           else setLadeFehler(true)
         })
   }, [navigate])
+
+  // Handy: der Knopf sitzt unten, Titel und Fehlermeldung stehen oben. Ohne
+  // das beginnt der naechste Schritt mitten auf der Seite.
+  useEffect(() => { window.scrollTo(0, 0) }, [schritt, fertig])
+  useEffect(() => { if (fehler) window.scrollTo(0, 0) }, [fehler])
 
   async function speichern(aufruf) {
     setFehler('')
@@ -80,11 +91,25 @@ export default function Einrichtung() {
     } catch (err) {
       // 409: Assistent ist zu. Keine Vorlage mehr anwenden, sondern sagen, wo es weitergeht.
       if (err?.response?.status === 409) setGeschlossen(true)
+      else if (err?.response?.status === 429) setFehler(t('anm_err_oft'))
       else setFehler(t('einr_fehler'))
       return null
     } finally {
       setLaeuft(false)
     }
+  }
+
+  // Nicht gespeicherte Eingaben verwerfen, sonst zeigt die Vorschau (auch am
+  // Ende) eine Praemie oder Farbe, die gar nicht auf der Karte steht.
+  function ueberspringen() {
+    karteUebernehmen(karte)
+    weiter()
+  }
+
+  function zurueck() {
+    karteUebernehmen(karte)
+    setFehler('')
+    setSchritt(schritt - 1)
   }
 
   function weiter() {
@@ -102,9 +127,13 @@ export default function Einrichtung() {
     e.preventDefault()
     // Schon gespeichert und nur der Hinweis "nicht gefunden" steht da: weiter.
     if (adressHinweis && !adressHinweis.gefunden) { weiter(); return }
+    // Nichts geaendert und der Standort sitzt: nicht noch einmal suchen.
+    if (stand.standortGesetzt && stand.adresse === adresseText(strasse, plz, ort)) { weiter(); return }
+    const af = adressFehler({ strasse, plz, ort })
+    if (af) { setFehler(t(af)); return }
     const res = await speichern(() => api.put('/api/shop/me/einrichtung/adresse', { strasse, plz, ort }))
     if (!res) return
-    setStand(s => ({ ...s, adresse: res.data.adresse }))
+    setStand(s => ({ ...s, adresse: res.data.adresse, standortGesetzt: res.data.standortGefunden }))
     if (res.data.standortGefunden) {
       setAdressHinweis({ gefunden: true, anzeige: res.data.anzeige })
       weiter()
@@ -120,6 +149,8 @@ export default function Einrichtung() {
   }
 
   async function brancheWaehlen(b) {
+    // Dieselbe Branche nochmal: die Vorlage wuerde Praemie und Farben zuruecksetzen.
+    if (karte && stand.branche === b) { weiter(); return }
     if (await karteSetzen({ branche: b })) {
       setStand(s => ({ ...s, branche: b }))
       weiter()
@@ -131,7 +162,7 @@ export default function Einrichtung() {
     if (!blob) return
     const ok = await speichern(async () => {
       const body = { base64: await blobZuBase64(blob), extension: 'png' }
-      if (original) body.originalBase64 = await blobZuBase64(original)
+      if (originalMitschicken(original)) body.originalBase64 = await blobZuBase64(original)
       const res = await api.post('/api/shop/logo', body)
       setStand(s => ({ ...s, logoUrl: res.data?.logoUrl || s?.logoUrl }))
       return true
@@ -165,8 +196,9 @@ export default function Einrichtung() {
         <div style={st.wrap}>
           <div style={{ ...st.card, textAlign: 'center' }}>
             <h1 style={st.titel}>{t('einr_fertig_titel')}</h1>
-            <p style={st.text}>{t('einr_fertig_text')}</p>
-            {karte && <div style={st.vorschau}><Vorschau karte={karte} stempel={stempel} praemie={praemie} farben={farben} logo={stand.logoUrl} t={t} /></div>}
+            {/* Alles uebersprungen: dann gibt es noch keine Karte und keinen QR-Code. */}
+            <p style={st.text}>{t(karte ? 'einr_fertig_text' : 'einr_fertig_ohne')}</p>
+            {karte && <div style={{ ...st.vorschau, marginBottom: 28, textAlign: 'start' }}><Vorschau karte={karte} stempel={stempel} praemie={praemie} farben={farben} logo={stand.logoUrl} t={t} /></div>}
             <button type="button" style={st.btn} onClick={() => navigate('/', { replace: true })}>{t('einr_zum_dashboard')}</button>
           </div>
         </div>
@@ -175,6 +207,7 @@ export default function Einrichtung() {
 
   const name = SCHRITTE[schritt]
   const ueberspringbar = schritt > 0
+  const feldLeer = !strasse && !plz && !ort
 
   return (
       <div style={st.wrap}>
@@ -197,25 +230,26 @@ export default function Einrichtung() {
                 <h1 style={st.titel}>{t('einr_adresse_titel')}</h1>
                 <p style={st.text}>{t('einr_adresse_text')}</p>
                 <label style={st.label} htmlFor="e-strasse">{t('einr_strasse')}</label>
-                <input id="e-strasse" style={st.input} value={strasse} required maxLength={120} autoComplete="address-line1"
+                <input id="e-strasse" style={st.input} value={strasse} required maxLength={ADRESSE_MAX.strasse} autoComplete="address-line1"
                        onChange={e => { setStrasse(e.target.value); setAdressHinweis(null) }} />
                 <div style={st.zeile}>
                   <div style={{ flex: '0 0 110px' }}>
                     <label style={st.label} htmlFor="e-plz">{t('einr_plz')}</label>
-                    <input id="e-plz" style={st.input} value={plz} required inputMode="numeric" maxLength={10} autoComplete="postal-code"
+                    <input id="e-plz" style={st.input} value={plz} required inputMode="numeric" maxLength={ADRESSE_MAX.plz} autoComplete="postal-code"
                            onChange={e => { setPlz(e.target.value); setAdressHinweis(null) }} />
                   </div>
                   <div style={{ flex: 1, minWidth: 0 }}>
                     <label style={st.label} htmlFor="e-ort">{t('einr_ort')}</label>
-                    <input id="e-ort" style={st.input} value={ort} required maxLength={80} autoComplete="address-level2"
+                    <input id="e-ort" style={st.input} value={ort} required maxLength={ADRESSE_MAX.ort} autoComplete="address-level2"
                            onChange={e => { setOrt(e.target.value); setAdressHinweis(null) }} />
                   </div>
                 </div>
-                {stand.adresse && !adressHinweis && <p style={st.leise}>{stand.adresse}</p>}
+                {stand.adresse && feldLeer && <p style={st.leise}>{stand.adresse}</p>}
                 {adressHinweis && !adressHinweis.gefunden && <div style={st.warn} role="status">{t('einr_adresse_nicht')}</div>}
-                <p style={st.leise}>{t('einr_pflicht')}</p>
+                {!stand.adresse && <p style={st.leise}>{t('einr_pflicht')}</p>}
                 <div style={st.knoepfe}>
-                  {stand.adresse && <button type="button" style={st.btnLeise} onClick={weiter}>{t('einr_weiter')}</button>}
+                  {/* Nur wenn sich die gespeicherte Adresse nicht in die Felder zerlegen liess. */}
+                  {stand.adresse && feldLeer && <button type="button" style={st.btnLeise} onClick={weiter}>{t('einr_weiter')}</button>}
                   <button type="submit" style={st.btn} disabled={laeuft}>{laeuft ? t('einr_speichert') : t('einr_weiter')}</button>
                 </div>
               </form>
@@ -236,7 +270,7 @@ export default function Einrichtung() {
                           <span style={{ ...st.farbPunkt, background: v?.colorBackground || '#ccc', borderColor: v?.colorLabel || '#ccc' }} aria-hidden="true" />
                           <span style={{ textAlign: 'start' }}>
                             <span style={st.brancheName}>{t('einr_b_' + b)}</span>
-                            {v && <span style={st.brancheMeta}>{v.rewardThreshold} × → {v.rewardText}</span>}
+                            {v && <span style={st.brancheMeta}><bdi dir="ltr">{v.rewardThreshold} × → {v.rewardText}</bdi></span>}
                           </span>
                         </button>
                     )
@@ -270,7 +304,7 @@ export default function Einrichtung() {
                 <input id="e-stempel" style={{ ...st.input, maxWidth: 120 }} type="number" min={1} max={100} required
                        value={stempel} onChange={e => setStempel(e.target.value)} />
                 <label style={st.label} htmlFor="e-text">{t('einr_praemie')}</label>
-                <input id="e-text" style={st.input} required maxLength={25} placeholder={t('einr_praemie_ph')}
+                <input id="e-text" style={st.input} dir="auto" required maxLength={25} placeholder={t('einr_praemie_ph')}
                        value={praemie} onChange={e => setPraemie(e.target.value)} />
                 <p style={st.leise}>{t('einr_praemie_hinweis')}</p>
               </form>
@@ -285,13 +319,14 @@ export default function Einrichtung() {
                       <input type="color" value={farbeOk(farben[k]) ? farben[k] : '#000000'} aria-label={t(l)}
                              onChange={e => setFarben(f => ({ ...f, [k]: e.target.value.toUpperCase() }))} style={st.farbWahl} />
                       <span style={st.farbName}>{t(l)}</span>
-                      <code style={st.farbCode}>{farben[k]}</code>
+                      <code style={st.farbCode} dir="ltr">{farben[k]}</code>
                     </div>
                 ))}
               </form>
           )}
 
-          {schritt > 0 && (
+          {/* Ohne Karte (Branche uebersprungen) erst ab der Praemie: dort legt das Formular sie an. */}
+          {schritt > 0 && (karte || name === 'praemie' || name === 'farben') && (
               <div style={st.vorschau}>
                 <div style={st.vorschauTitel}>{t('einr_vorschau')}</div>
                 <Vorschau karte={karte} stempel={stempel} praemie={praemie} farben={farben} logo={stand.logoUrl} t={t} />
@@ -300,8 +335,8 @@ export default function Einrichtung() {
 
           {schritt > 0 && (
               <div style={st.knoepfe}>
-                <button type="button" style={st.btnLeise} onClick={() => { setFehler(''); setSchritt(schritt - 1) }}>{t('einr_zurueck')}</button>
-                {ueberspringbar && <button type="button" style={st.btnLeise} disabled={laeuft} onClick={weiter}>{t('einr_ueberspringen')}</button>}
+                <button type="button" style={st.btnLeise} onClick={zurueck}>{t('einr_zurueck')}</button>
+                {ueberspringbar && <button type="button" style={st.btnLeise} disabled={laeuft} onClick={ueberspringen}>{t('einr_ueberspringen')}</button>}
                 {name === 'praemie' && <button type="submit" form="e-praemie" style={st.btn} disabled={laeuft}>{laeuft ? t('einr_speichert') : t('einr_weiter')}</button>}
                 {name === 'farben' && <button type="submit" form="e-farben" style={st.btn} disabled={laeuft}>{laeuft ? t('einr_speichert') : t('einr_weiter')}</button>}
                 {name === 'logo' && stand.logoUrl && <button type="button" style={st.btn} disabled={laeuft} onClick={weiter}>{t('einr_weiter')}</button>}
@@ -320,8 +355,9 @@ function Vorschau({ karte, stempel, praemie, farben, logo, t }) {
     logoUrl: karte?.logoUrl || logo || '',
   }
   const ziel = Math.min(Math.max(Number(stempel) || 10, 1), 100)
+  // Von links nach rechts: aus "1 Kaffee gratis" wurde auf Arabisch "Kaffee gratis 1".
   return (
-      <div style={{ maxWidth: 300, margin: '0 auto' }}>
+      <div dir="ltr" style={{ maxWidth: 300, margin: '0 auto' }}>
         <ApplePreview design={design} stamps={Math.min(3, ziel)} threshold={ziel}
                       rewardText={praemie || karte?.rewardText || ''} cardName={karte?.name || ''} t={t} />
       </div>

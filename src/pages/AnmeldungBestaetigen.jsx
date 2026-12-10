@@ -4,7 +4,7 @@ import { useLang } from '../LangContext'
 import api from '../api'
 import { tarifVergessen } from '../tarif'
 import { LogoZeichen, MARKE } from '../components/Logo'
-import { fehlerSchluessel, linkFuehrtZumLogin, linkToken, passwortFehler } from '../lib/anmeldung'
+import { fehlerSchluessel, linkFuehrtZumLogin, linkSprache, linkToken, passwortFehler } from '../lib/anmeldung'
 import { s } from './anmeldungStil'
 
 /**
@@ -14,7 +14,7 @@ import { s } from './anmeldungStil'
  * geht direkt in den Assistenten.
  */
 export default function AnmeldungBestaetigen() {
-  const { t } = useLang()
+  const { t, setLang } = useLang()
   const { search } = useLocation()
   const [token] = useState(() => linkToken(search))
   // null = pruefen laeuft, { email, name } = Link gut, sonst Fehlerschluessel
@@ -24,6 +24,12 @@ export default function AnmeldungBestaetigen() {
   const [zeigen, setZeigen] = useState(false)
   const [laeuft, setLaeuft] = useState(false)
   const [fehler, setFehler] = useState('')
+
+  // Sprache der Anmeldung uebernehmen, wenn dieses Geraet noch keine kennt.
+  useEffect(() => {
+    const l = linkSprache(search, localStorage.getItem('lang'))
+    if (l) setLang(l)
+  }, [])  // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
     if (!token) return

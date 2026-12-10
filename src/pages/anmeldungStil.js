@@ -14,7 +14,8 @@ export const s = {
   label: { display: 'block', fontSize: '13px', fontWeight: '500', color: '#444', marginBottom: '6px' },
   input: { width: '100%', padding: '11px 14px', borderRadius: '8px', border: '1.5px solid #e0e0e0', fontSize: '16px', outline: 'none', boxSizing: 'border-box' },
   hinweis: { fontSize: '13px', color: 'var(--sk-muted, #777)', textAlign: 'start', margin: '0 0 12px', lineHeight: 1.5 },
-  honig: { position: 'absolute', left: '-10000px', width: '1px', height: '1px', opacity: 0 },
+  // Nicht mit left: -10000px verstecken: auf Arabisch (rechts nach links) laesst sich die Seite sonst 10000px zur Seite schieben.
+  honig: { position: 'absolute', width: '1px', height: '1px', padding: 0, border: 0, margin: 0, opacity: 0, clipPath: 'inset(50%)', pointerEvents: 'none' },
   button: { width: '100%', padding: '13px', background: '#3C3489', color: 'white', border: 'none', borderRadius: '10px', fontSize: '15px', fontWeight: '600', cursor: 'pointer' },
   btnZweit: { width: '100%', padding: '12px', background: '#f0eeff', color: '#3C3489', border: 'none', borderRadius: '10px', fontSize: '15px', fontWeight: '600', cursor: 'pointer' },
   link: { background: 'none', border: 'none', color: 'var(--sk-muted, #777)', fontSize: '13px', cursor: 'pointer', padding: '10px 8px', marginTop: '6px' },
