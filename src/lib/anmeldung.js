@@ -7,8 +7,11 @@ import { SPRACHEN } from './sprache.js'
 /** Reihenfolge wie im Backend (KartenVorlage). */
 export const BRANCHEN = ['CAFE', 'FRISEUR', 'DOENER', 'EISCAFE', 'SONSTIGES']
 
-/** Die fuenf Schritte des Assistenten. Nur der erste ist Pflicht. */
-export const SCHRITTE = ['adresse', 'branche', 'logo', 'praemie', 'farben']
+/**
+ * Die Schritte des Assistenten. Nur der erste ist Pflicht. Der Stempel kommt
+ * nach dem Logo (beides Bilder) und vor der Frage, wie viele Stempel es sind.
+ */
+export const SCHRITTE = ['adresse', 'branche', 'logo', 'stempel', 'praemie', 'farben']
 
 export const PASSWORT_MIN = 8
 // BCrypt schneidet nach 72 Bytes still ab - Umlaute zaehlen doppelt.

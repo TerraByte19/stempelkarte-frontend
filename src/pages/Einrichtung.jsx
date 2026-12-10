@@ -3,8 +3,9 @@ import { Link, useNavigate } from 'react-router-dom'
 import { useLang } from '../LangContext'
 import api from '../api'
 import BildCropper from '../components/BildCropper'
-import { ApplePreview } from '../components/CardPreview'
+import { ApplePreview, PresetIcon } from '../components/CardPreview'
 import { blobZuBase64 } from '../lib/bild'
+import { PRESET_KEYS, stempelAenderung, stempelBilder } from '../lib/cardDesign'
 import { STILL_BEI_FEHLER } from '../lib/apiFehler'
 import { supportAusToken } from '../lib/supportZugang'
 import {
@@ -15,9 +16,11 @@ import {
 /**
  * Einrichtungs-Assistent nach der Selbst-Anmeldung (Baustein 2).
  * 1 Adresse (Pflicht, wird zum Ladenstandort), 2 Branche (fertige Karte aus
- * der Vorlage), 3 Logo, 4 Praemie, 5 Farben. 2 bis 5 lassen sich
- * ueberspringen. Jeder Schritt speichert sofort, damit nichts verloren geht,
- * wenn das Handy zwischendurch zugeht. Backend: /api/shop/me/einrichtung.
+ * der Vorlage), 3 Logo, 4 Stempel, 5 Praemie, 6 Farben. 2 bis 6 lassen sich
+ * ueberspringen; wer die Branche ueberspringt, bekommt die neutrale Vorlage.
+ * Ab Schritt 3 gibt es deshalb immer eine Karte. Jeder Schritt speichert
+ * sofort, damit nichts verloren geht, wenn das Handy zwischendurch zugeht.
+ * Backend: /api/shop/me/einrichtung.
  */
 export default function Einrichtung() {
   const { t } = useLang()
@@ -36,13 +39,15 @@ export default function Einrichtung() {
   const [plz, setPlz] = useState('')
   const [ort, setOrt] = useState('')
   const [adressHinweis, setAdressHinweis] = useState(null) // { gefunden, anzeige }
-  // Karte des Assistenten (vom Backend) und die Felder der Schritte 4 und 5
+  // Karte des Assistenten (vom Backend) und die Felder der Schritte 5 und 6
   const [karte, setKarte] = useState(null)
   const [stempel, setStempel] = useState(10)
   const [praemie, setPraemie] = useState('')
   const [farben, setFarben] = useState({ colorBackground: '#3C3489', colorForeground: '#FFFFFF', colorLabel: '#FAC875' })
   // Schritt 3
   const [cropDatei, setCropDatei] = useState(null)
+  // Schritt 4 (auch dort wird zugeschnitten): angetippt, aber noch nicht gespeichert. null = wie auf der Karte.
+  const [stempelWahl, setStempelWahl] = useState(null)
 
   function karteUebernehmen(k) {
     if (!k) return
@@ -101,18 +106,26 @@ export default function Einrichtung() {
 
   // Nicht gespeicherte Eingaben verwerfen, sonst zeigt die Vorschau (auch am
   // Ende) eine Praemie oder Farbe, die gar nicht auf der Karte steht.
-  function ueberspringen() {
+  async function ueberspringen() {
+    // Ohne Branche die neutrale Karte (Backend: SONSTIGES), damit die naechsten
+    // Schritte und der Aushang eine Karte haben.
+    if (!karte) {
+      if (await karteSetzen({})) weiter()
+      return
+    }
     karteUebernehmen(karte)
     weiter()
   }
 
   function zurueck() {
     karteUebernehmen(karte)
+    setStempelWahl(null)
     setFehler('')
     setSchritt(schritt - 1)
   }
 
   function weiter() {
+    setStempelWahl(null)
     setFehler('')
     if (schritt < SCHRITTE.length - 1) setSchritt(schritt + 1)
     else abschliessen()
@@ -144,7 +157,8 @@ export default function Einrichtung() {
 
   async function karteSetzen(daten) {
     const res = await speichern(() => api.put('/api/shop/me/einrichtung/karte', daten))
-    if (res) karteUebernehmen(res.data)
+    // Zusammenfuehren: ein aelteres Backend nennt das eigene Stempelbild hier nicht.
+    if (res) karteUebernehmen({ ...karte, ...res.data })
     return !!res
   }
 
@@ -169,6 +183,31 @@ export default function Einrichtung() {
     })
     // Logo vom Laden auf die Karte uebernehmen (legt sie notfalls an).
     if (ok) await karteSetzen({ logoUebernehmen: true })
+  }
+
+  // Gleiche Endpunkte wie im Karten-Editor, die kennt auch ein aelteres Backend.
+  async function stempelSpeichern() {
+    const daten = stempelAenderung(karte, stempelWahl)
+    if (!daten) { weiter(); return }
+    const res = await speichern(() => api.put(`/api/shop/cards/${karte.id}/design`, daten))
+    if (!res) return
+    karteUebernehmen({ ...karte, ...res.data })
+    weiter()
+  }
+
+  async function stempelHochladen(blob, original) {
+    setCropDatei(null)
+    if (!blob) return
+    const res = await speichern(async () => {
+      const body = { base64: await blobZuBase64(blob), extension: 'png' }
+      if (originalMitschicken(original)) body.originalBase64 = await blobZuBase64(original)
+      await api.post(`/api/shop/cards/${karte.id}/stamp-icon`, body)
+      // Das Hochladen allein laesst das Symbol stehen.
+      return api.put(`/api/shop/cards/${karte.id}/design`, stempelAenderung(karte, { stampIconType: 'upload' }))
+    })
+    if (!res) return
+    karteUebernehmen({ ...karte, ...res.data })
+    setStempelWahl(null)
   }
 
   async function praemieSpeichern(e) {
@@ -196,9 +235,8 @@ export default function Einrichtung() {
         <div style={st.wrap}>
           <div style={{ ...st.card, textAlign: 'center' }}>
             <h1 style={st.titel}>{t('einr_fertig_titel')}</h1>
-            {/* Alles uebersprungen: dann gibt es noch keine Karte und keinen QR-Code. */}
-            <p style={st.text}>{t(karte ? 'einr_fertig_text' : 'einr_fertig_ohne')}</p>
-            {karte && <div style={{ ...st.vorschau, marginBottom: 28, textAlign: 'start' }}><Vorschau karte={karte} stempel={stempel} praemie={praemie} farben={farben} logo={stand.logoUrl} t={t} /></div>}
+            <p style={st.text}>{t('einr_fertig_text')}</p>
+            <div style={{ ...st.vorschau, marginBottom: 28, textAlign: 'start' }}><Vorschau karte={karte} stempel={stempel} praemie={praemie} farben={farben} logo={stand.logoUrl} t={t} /></div>
             <button type="button" style={st.btn} onClick={() => navigate('/', { replace: true })}>{t('einr_zum_dashboard')}</button>
           </div>
         </div>
@@ -207,13 +245,17 @@ export default function Einrichtung() {
 
   const name = SCHRITTE[schritt]
   const ueberspringbar = schritt > 0
+  // Was im Stempel-Schritt gerade gewaehlt ist, sieht man sofort auf der Karte.
+  const gezeigt = name === 'stempel' ? { ...karte, ...stempelWahl, walletStyle: 'grid' } : karte
+  const eigenesBild = stempelBilder(karte)[0]
+  const eigenesGewaehlt = !!eigenesBild && gezeigt?.stampIconType === 'upload'
   const feldLeer = !strasse && !plz && !ort
 
   return (
       <div style={st.wrap}>
         {cropDatei && (
             <BildCropper datei={cropDatei} form="kreis" ausgabe={600}
-                         onFertig={blob => logoHochladen(blob, cropDatei)} onAbbrechen={() => setCropDatei(null)} />
+                         onFertig={blob => (name === 'stempel' ? stempelHochladen : logoHochladen)(blob, cropDatei)} onAbbrechen={() => setCropDatei(null)} />
         )}
         <div style={st.card}>
           <div style={st.kopf}>
@@ -301,6 +343,42 @@ export default function Einrichtung() {
               </div>
           )}
 
+          {name === 'stempel' && (
+              <div>
+                <h1 style={st.titel}>{t('einr_symbol_titel')}</h1>
+                <p style={st.text}>{t('einr_symbol_text')}</p>
+                <div style={st.symbole}>
+                  {PRESET_KEYS.map(key => {
+                    const aktiv = !eigenesGewaehlt && (gezeigt?.stampPreset || 'coffee') === key
+                    return (
+                        <button key={key} type="button" disabled={laeuft} aria-pressed={aktiv}
+                                onClick={() => setStempelWahl({ stampIconType: 'preset', stampPreset: key })}
+                                style={{ ...st.symbol, ...(aktiv ? st.symbolAktiv : {}) }}>
+                          <svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true">
+                            <PresetIcon preset={key} cx={17} cy={17} size={26} color="#3C3489" />
+                          </svg>
+                          {/* Im Karten-Editor steht bei Punkt und Eckig ein Zeichen vor dem Namen, hier ist es gezeichnet. */}
+                          <span>{t(`preset_${key}`).replace(/^[●■]\s*/, '')}</span>
+                        </button>
+                    )
+                  })}
+                  {eigenesBild && (
+                      <button type="button" disabled={laeuft} aria-pressed={eigenesGewaehlt}
+                              onClick={() => setStempelWahl({ stampIconType: 'upload' })}
+                              style={{ ...st.symbol, ...(eigenesGewaehlt ? st.symbolAktiv : {}) }}>
+                        <img src={eigenesBild} alt="" style={st.symbolBild} />
+                        <span>{t('einr_symbol_eigenes')}</span>
+                      </button>
+                  )}
+                </div>
+                <label style={{ ...st.btnZweit, display: 'inline-block', marginTop: 14, opacity: laeuft ? 0.6 : 1 }}>
+                  {laeuft ? t('einr_speichert') : t(eigenesBild ? 'einr_symbol_andere' : 'einr_symbol_btn')}
+                  <input type="file" accept="image/*" style={{ display: 'none' }} disabled={laeuft}
+                         onChange={e => { const f = e.target.files?.[0]; e.target.value = ''; if (f) setCropDatei(f) }} />
+                </label>
+              </div>
+          )}
+
           {name === 'praemie' && (
               <form onSubmit={praemieSpeichern} id="e-praemie">
                 <h1 style={st.titel}>{t('einr_praemie_titel')}</h1>
@@ -331,11 +409,11 @@ export default function Einrichtung() {
               </form>
           )}
 
-          {/* Ohne Karte (Branche uebersprungen) erst ab der Praemie: dort legt das Formular sie an. */}
-          {schritt > 0 && (karte || name === 'praemie' || name === 'farben') && (
+          {/* Im Branchen-Schritt gibt es beim ersten Mal noch keine Karte. */}
+          {schritt > 0 && karte && (
               <div style={st.vorschau}>
                 <div style={st.vorschauTitel}>{t('einr_vorschau')}</div>
-                <Vorschau karte={karte} stempel={stempel} praemie={praemie} farben={farben} logo={stand.logoUrl} t={t} />
+                <Vorschau karte={gezeigt} stempel={stempel} praemie={praemie} farben={farben} logo={stand.logoUrl} t={t} />
               </div>
           )}
 
@@ -343,6 +421,7 @@ export default function Einrichtung() {
               <div style={st.knoepfe}>
                 <button type="button" style={st.btnLeise} onClick={zurueck}>{t('einr_zurueck')}</button>
                 {ueberspringbar && <button type="button" style={st.btnLeise} disabled={laeuft} onClick={ueberspringen}>{t('einr_ueberspringen')}</button>}
+                {name === 'stempel' && <button type="button" style={st.btn} disabled={laeuft} onClick={stempelSpeichern}>{laeuft ? t('einr_speichert') : t('einr_weiter')}</button>}
                 {name === 'praemie' && <button type="submit" form="e-praemie" style={st.btn} disabled={laeuft}>{laeuft ? t('einr_speichert') : t('einr_weiter')}</button>}
                 {name === 'farben' && <button type="submit" form="e-farben" style={st.btn} disabled={laeuft}>{laeuft ? t('einr_speichert') : t('einr_weiter')}</button>}
                 {name === 'logo' && stand.logoUrl && <button type="button" style={st.btn} disabled={laeuft} onClick={weiter}>{t('einr_weiter')}</button>}
@@ -401,6 +480,11 @@ const st = {
   brancheMeta: { display: 'block', fontSize: 13, color: 'var(--sk-muted, #777)', marginTop: 2 },
   logoZeile: { display: 'flex', alignItems: 'center', gap: 16, flexWrap: 'wrap' },
   logoKreis: { width: 72, height: 72, borderRadius: '50%', background: '#f0f0f0', overflow: 'hidden', flexShrink: 0 },
+  symbole: { display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: 10 },
+  symbol: { display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 6, padding: '12px 6px', border: '1.5px solid #e6e4f2', borderRadius: 12, background: 'white', color: '#222', cursor: 'pointer', fontSize: 13, fontWeight: 600 },
+  // Ganzer Rahmen statt nur borderColor: React setzt sonst beim Wechsel die Textfarbe als Rahmen.
+  symbolAktiv: { border: '1.5px solid #3C3489', background: '#F6F5FF' },
+  symbolBild: { width: 34, height: 34, borderRadius: '50%', objectFit: 'cover' },
   farbZeile: { display: 'flex', alignItems: 'center', gap: 12, padding: '8px 0' },
   farbWahl: { width: 44, height: 44, border: 'none', borderRadius: 10, padding: 2, cursor: 'pointer', flexShrink: 0 },
   farbName: { fontSize: 15, color: '#333', flex: 1 },

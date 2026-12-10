@@ -17,11 +17,10 @@ import PaketSettings from '../components/PaketSettings'
 
 // Vier Kartentypen; MEMBER und PACKAGE brauchen weder Praemie noch Stempel-Design.
 const TYPEN = { STAMP: 'cards_type_stamp', POINTS: 'cards_type_points', MEMBER: 'cards_type_member', PACKAGE: 'cards_type_package' }
-import { DEFAULT_DESIGN, MAX_STEMPEL_BILDER, stempelBilder } from '../lib/cardDesign'
+import { DEFAULT_DESIGN, MAX_STEMPEL_BILDER, stempelBilder, PRESET_KEYS } from '../lib/cardDesign'
 import { blobZuBase64 } from '../lib/bild'
 import { formatierePunkte } from '../lib/pointsOf'
 
-const PRESET_KEYS = ['coffee', 'star', 'heart', 'dot', 'square']
 // Dieselbe Grenze prueft der Server beim Umbenennen.
 const MAX_NAME = 18
 // Name neben dem Logo im Apple-Pass (Card.WALLET_NAME_MAX im Backend).
