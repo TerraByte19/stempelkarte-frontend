@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { Outlet, NavLink, useNavigate, useLocation } from 'react-router-dom'
 import { useLang } from '../LangContext'
 import { languages } from '../i18n'
@@ -61,7 +61,16 @@ export default function Layout() {
   const mehrEintrag = ({ isActive }) => 'mehr-eintrag' + (isActive ? ' aktiv' : '')
   const zu = () => setMehrOffen(false)
   const [anleitung, setAnleitung] = useState(false)
+  const mehrRef = useRef(null)
   const { installiert } = useInstallPrompt()
+
+  // Der Eintrag verschwindet mit dem Mehr-Blatt. Der Fokus geht deshalb vorher
+  // auf "Mehr", dorthin gibt ihn useDialogFokus beim Schliessen zurueck.
+  function anleitungAuf() {
+    mehrRef.current?.focus()
+    zu()
+    setAnleitung(true)
+  }
 
   // Support-Zugang aus dem Admin-Panel: der Balken sagt dem Betreiber, in
   // welchem Laden er gerade ist. Haengt am Token selbst, nicht an einem Merker.
@@ -149,7 +158,7 @@ export default function Layout() {
           <NavSymbol name="kunden" />
           {t('nav_customers')}
         </NavLink>
-        <button type="button" onClick={() => setMehrOffen(o => !o)} aria-expanded={mehrOffen}
+        <button ref={mehrRef} type="button" onClick={() => setMehrOffen(o => !o)} aria-expanded={mehrOffen}
                 style={{ ...styles.mobileBottomBtn, color: mehrAktiv || mehrOffen ? '#3C3489' : '#888', fontWeight: mehrAktiv ? '600' : '400' }}>
           <NavSymbol name="mehr" />
           <span style={{ fontSize: '11px' }}>{t('nav_more')}</span>
@@ -178,7 +187,7 @@ export default function Layout() {
               {t('nav_profile')}
             </NavLink>
             {!istApp() && !installiert && (
-              <button type="button" className="mehr-eintrag" onClick={() => { zu(); setAnleitung(true) }}>
+              <button type="button" className="mehr-eintrag" onClick={anleitungAuf}>
                 <NavSymbol name="handy" size={22} />
                 {t('inst_menu')}
               </button>

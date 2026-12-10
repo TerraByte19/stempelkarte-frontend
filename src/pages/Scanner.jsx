@@ -20,6 +20,8 @@ import { scanMeldung, scanPraemie } from '../lib/scanMeldung'
 import { hapticArt, vibriere } from '../lib/geraet/haptik'
 import { einstellungenOeffnen } from '../lib/geraet/einstellungen'
 import NativScanner from '../components/NativScanner'
+import AppAnleitung from '../components/AppAnleitung'
+import { useInstallPrompt } from '../hooks/useInstallPrompt'
 
 const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:8080'
 
@@ -95,6 +97,12 @@ export default function Scanner() {
   // Besitzer (mit token) → Zurück-Pfeil zum Dashboard.
   // Mitarbeiter (nur staffToken) → Abmelden-Button zurück zum Login.
   const isScannerDevice = !localStorage.getItem('token')
+
+  // Mitarbeiter-Geraet: "App aufs Handy" steht hier, es hat kein Menue. Besitzer
+  // und Filiale finden es in ihrem. Nicht am Rechner, dort fehlt auch das Banner.
+  const [anleitung, setAnleitung] = useState(false)
+  const { installiert, geraet } = useInstallPrompt()
+  const zeigeAnleitung = isScannerDevice && !istApp() && !installiert && geraet !== 'desktop'
 
   function logout() {
     vergessen('staffToken', 'staffTokenLabel')
@@ -1091,8 +1099,15 @@ export default function Scanner() {
                 <div style={styles.scanHint}>{t('scan_hint')}</div>
               </div>
               <button style={styles.btnCamera} onClick={startCamera}>{t('scan_camera')}</button>
+              {zeigeAnleitung && (
+                  <button type="button" style={styles.btnHandy} onClick={() => setAnleitung(true)}>
+                    <Icon name="download" size={18} />
+                    {t('inst_menu')}
+                  </button>
+              )}
             </>
         )}
+        {anleitung && <AppAnleitung onZu={() => setAnleitung(false)} />}
       </div>
   )
 }
@@ -1189,5 +1204,6 @@ const styles = {
   scanHint: { fontSize: '13px', color: '#aaa' },
   camHint: { fontSize: '12px', color: '#999', textAlign: 'center', margin: '0 0 12px' },
   btnStop: { width: '100%', padding: '12px', background: '#ff4444', color: 'white', border: 'none', borderRadius: '12px', fontSize: '14px', fontWeight: '600', cursor: 'pointer', marginBottom: '16px' },
+  btnHandy: { width: '100%', marginTop: '12px', padding: '12px', background: 'transparent', color: '#3C3489', border: 'none', borderRadius: '12px', fontSize: '14px', fontWeight: '600', fontFamily: 'inherit', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px' },
   btnCamera: { width: '100%', padding: '14px', background: '#f0eeff', color: '#3C3489', border: 'none', borderRadius: '12px', fontSize: '15px', fontWeight: '600', cursor: 'pointer' },
 }
