@@ -138,11 +138,11 @@ export default function Datenschutz() {
       <h3>Speicherdauer</h3>
       <p>Deine Daten bleiben gespeichert, solange du die Karte nutzt. Löschst du sie über den Lösch-Link oder
         beendet der Laden seinen Vertrag mit uns, werden sie gelöscht, beim Vertragsende nach der Frist unter Punkt 3.
-        Hast du mit derselben E-Mail-Adresse noch eine Karte bei einem anderen Laden, bleiben die Daten für diese Karte
+        Endet nur der Vertrag eines Ladens und hast du mit derselben E-Mail-Adresse noch eine Karte bei einem anderen Laden, bleiben die Daten für diese Karte
         gespeichert. Stempel-Protokolle ohne Personenbezug können für Statistiken des Ladens anonymisiert erhalten
         bleiben.</p>
       <p>Liegt eine gelöschte Karte auf einem iPhone, behalten wir noch eine kurze Zeit die Seriennummer der Karte, einen
-        Prüfwert ihres Zugangsschlüssels, die Sprache, die Namen von Laden und Karte und die Gerätekennung von Apple.
+        Prüfwert ihres Zugangsschlüssels, die Sprache, die Namen von Laden und Karte sowie die Gerätekennung und die Push-Kennung von Apple.
         So kann das iPhone die Karte als ungültig anzeigen. Dein Name, deine E-Mail-Adresse und deine Stempel sind dann
         schon gelöscht. Diesen Rest löschen wir automatisch: 30 Tage, nachdem du deine Daten gelöscht hast, oder
         90 Tage, nachdem die Daten des Ladens gelöscht wurden. In Google Wallet markieren wir die Karte als
