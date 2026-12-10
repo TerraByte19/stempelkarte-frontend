@@ -205,7 +205,7 @@ export function farbeOk(wert) {
 
 /**
  * Text des Checklisten-Punkts "Aushang": auf der Website ausdrucken
- * (/drucken), in der App den QR-Code teilen - dort gibt es kein Druckfenster.
+ * (Knopf am QR-Code im Dashboard), in der App den QR-Code teilen - dort gibt es kein Druckfenster.
  */
 export function aushangText(app) {
   return app ? 'setup_aushang_text_app' : 'setup_aushang_text'
