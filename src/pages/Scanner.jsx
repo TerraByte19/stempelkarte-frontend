@@ -109,10 +109,7 @@ export default function Scanner() {
     navigate('/login')
   }
 
-  useEffect(() => {
-    inputRef.current?.focus()
-    return () => stopCamera()
-  }, [])
+  useEffect(() => () => stopCamera(), [])
 
   useEffect(() => {
     let status = null
@@ -149,9 +146,15 @@ export default function Scanner() {
     }
   }, [])
 
+  // Ein USB- oder Bluetooth-Scanner tippt in das versteckte Feld. Immer wenn es
+  // (wieder) da ist, bekommt es den Fokus: am Anfang, nach "Kamera stoppen" und
+  // nach der Anleitung. Sonst geht der naechste Scan verloren, und sein Enter
+  // oeffnet die Anleitung noch einmal. Laeuft nach dem Aufraeumen von
+  // useDialogFokus, das den Fokus auf den Knopf zuruecklegt.
+  const feldBereit = kiosk === false && ortStatus === 'frei' && !pendingScan && !result && !cameraActive && !anleitung
   useEffect(() => {
-    if (ortStatus === 'frei') inputRef.current?.focus()
-  }, [ortStatus])
+    if (feldBereit) inputRef.current?.focus()
+  }, [feldBereit])
 
   // Fragt den Server, ob dieser Laden einen Standort braucht. Geht das
   // schief (alter Server, kein Netz), gilt die Pflicht - sicherer Rueckfall.
@@ -1086,7 +1089,8 @@ export default function Scanner() {
         {!pendingScan && !result && !cameraActive && (
             <>
               <p style={styles.subtitle}>{t('scan_ready')}</p>
-              <input ref={inputRef} style={styles.hiddenInput} type="text" value={qrInput} onChange={e => setQrInput(e.target.value)} disabled={loading} autoComplete="off" autoCorrect="off" autoCapitalize="off" spellCheck="false" />
+              {/* inputMode none: auf dem Handy keine Bildschirmtastatur, der Scanner tippt trotzdem. */}
+              <input ref={inputRef} style={styles.hiddenInput} type="text" inputMode="none" value={qrInput} onChange={e => setQrInput(e.target.value)} disabled={loading} autoComplete="off" autoCorrect="off" autoCapitalize="off" spellCheck="false" />
               <div style={styles.scanArea} onClick={() => inputRef.current?.focus()}>
                 <div style={styles.scanIcon}>
                   <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#3C3489" strokeWidth="1.5">
@@ -1197,7 +1201,8 @@ const styles = {
   heroSub: { fontSize: '16px', fontWeight: '600', marginBottom: '14px' },
   almostHint: { fontSize: '14px', fontWeight: '700', color: '#B8860B', background: '#FFF8E1', borderRadius: '10px', padding: '8px 12px', marginBottom: '14px' },
   btnNext: { border: 'none', borderRadius: '12px', padding: '14px 24px', fontSize: '16px', fontWeight: '800', cursor: 'pointer', width: '100%' },
-  hiddenInput: { position: 'fixed', top: '-1000px', left: '-1000px', opacity: 0, width: '1px', height: '1px' },
+  // 16px: unter dieser Schriftgroesse zoomt iPhone-Safari beim Fokus in die Seite.
+  hiddenInput: { position: 'fixed', top: '-1000px', left: '-1000px', opacity: 0, width: '1px', height: '1px', fontSize: '16px' },
   scanArea: { borderRadius: '16px', padding: '60px 24px', textAlign: 'center', cursor: 'pointer', border: '2px dashed #e0e0e0', background: '#f8f8f8', transition: 'all 0.2s', marginBottom: '16px' },
   scanIcon: { marginBottom: '16px', display: 'flex', justifyContent: 'center' },
   scanText: { fontSize: '18px', fontWeight: '600', color: '#1a1a1a', marginBottom: '8px' },
