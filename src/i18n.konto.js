@@ -1,7 +1,8 @@
 /**
  * Texte rund um das Konto des Ladens (Dezember 2026): CSV-Export der
  * Kundendaten und der Rahmen der Mitteilungen von Stampit (der Text selbst
- * kommt einsprachig vom Betreiber). Eigene Datei wie i18n.ausbau.js; in
+ * kommt einsprachig vom Betreiber), Meldung "anderer Laden im anderen Tab"
+ * (TabWaechter). Eigene Datei wie i18n.ausbau.js; in
  * i18n.js je Sprache per Spread eingemischt. Der i18n-Test prueft auch diese Schluessel.
  */
 export const konto = {
@@ -16,6 +17,12 @@ export const konto = {
     mitteilung_wartung_title: 'Geplante Wartung',
     mitteilung_info_title: 'Mitteilung von Stampit',
     mitteilung_schliessen: 'Schließen',
+    tab_fremd_title: 'In einem anderen Tab ist jetzt ein anderer Laden offen',
+    tab_fremd_hier: 'Diese Seite:',
+    tab_fremd_jetzt: 'Jetzt offen:',
+    tab_fremd_text: 'Damit nichts im falschen Laden landet, wird hier nichts mehr gespeichert. Lade neu, dann siehst du den Laden, der jetzt offen ist.',
+    tab_fremd_eingaben: 'Was du hier noch nicht gespeichert hast, geht beim Neuladen verloren.',
+    tab_fremd_neu_laden: 'Neu laden',
   },
   en: {
     kunden_export_title: 'Your customer data',
@@ -28,6 +35,12 @@ export const konto = {
     mitteilung_wartung_title: 'Scheduled maintenance',
     mitteilung_info_title: 'Message from Stampit',
     mitteilung_schliessen: 'Close',
+    tab_fremd_title: 'Another shop is now open in a different tab',
+    tab_fremd_hier: 'This page:',
+    tab_fremd_jetzt: 'Now open:',
+    tab_fremd_text: 'Nothing is saved here anymore, so that nothing ends up in the wrong shop. Reload to see the shop that is open now.',
+    tab_fremd_eingaben: 'Anything you have not saved here yet will be lost when you reload.',
+    tab_fremd_neu_laden: 'Reload',
   },
   ar: {
     kunden_export_title: 'بيانات عملائك',
@@ -40,6 +53,12 @@ export const konto = {
     mitteilung_wartung_title: 'صيانة مجدولة',
     mitteilung_info_title: 'رسالة من Stampit',
     mitteilung_schliessen: 'إغلاق',
+    tab_fremd_title: 'متجر آخر مفتوح الآن في علامة تبويب أخرى',
+    tab_fremd_hier: 'هذه الصفحة:',
+    tab_fremd_jetzt: 'المفتوح الآن:',
+    tab_fremd_text: 'لن يُحفظ أي شيء هنا بعد الآن، حتى لا يصل شيء إلى المتجر الخطأ. أعد التحميل لترى المتجر المفتوح الآن.',
+    tab_fremd_eingaben: 'كل ما لم تحفظه هنا بعد سيضيع عند إعادة التحميل.',
+    tab_fremd_neu_laden: 'إعادة التحميل',
   },
   tr: {
     kunden_export_title: 'Müşteri verilerin',
@@ -52,5 +71,11 @@ export const konto = {
     mitteilung_wartung_title: 'Planlı bakım',
     mitteilung_info_title: "Stampit'ten mesaj",
     mitteilung_schliessen: 'Kapat',
+    tab_fremd_title: 'Başka bir sekmede şimdi başka bir işletme açık',
+    tab_fremd_hier: 'Bu sayfa:',
+    tab_fremd_jetzt: 'Şimdi açık:',
+    tab_fremd_text: 'Yanlış işletmeye bir şey kaydedilmesin diye burada artık hiçbir şey kaydedilmiyor. Yeniden yükle, şimdi açık olan işletmeyi görürsün.',
+    tab_fremd_eingaben: 'Burada henüz kaydetmediklerin yeniden yükleyince kaybolur.',
+    tab_fremd_neu_laden: 'Yeniden yükle',
   },
 }

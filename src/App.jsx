@@ -8,6 +8,7 @@ import Profil from './pages/Profil'
 import Layout from './components/Layout'
 import InstallBanner from './components/InstallBanner'
 import OfflineAnzeige from './components/OfflineAnzeige'
+import TabWaechter from './components/TabWaechter'
 import Landing from './pages/Landing/Landing'
 import FilialeLayout from './components/FilialeLayout'
 import { istFiliale } from './lib/rolle'
@@ -133,8 +134,8 @@ function App() {
   function rootElement() {
     switch (ziel) {
       case 'scanner': return <Navigate to="/scanner" replace />   // Scanner-Gerät
-      case 'filiale': return <FilialeLayout />                     // Unterkonto einer Filiale
-      case 'laden': return <Layout />                              // Besitzer eingeloggt
+      case 'filiale': return <><TabWaechter /><FilialeLayout /></>  // Unterkonto einer Filiale
+      case 'laden': return <><TabWaechter /><Layout /></>           // Besitzer eingeloggt
       case 'login': return <Navigate to="/login" replace />        // App oder installierte PWA
       default: return <Landing />                                  // Besucher
     }
@@ -150,7 +151,7 @@ function App() {
         {/* /scanner-login entfällt — Mitarbeiter melden sich auf /login an */}
         <Route path="/scanner-login" element={<Navigate to="/login" replace />} />
         <Route path="/scanner-setup" element={<ZumLogin />} />
-        <Route path="/scanner" element={<Scanner />} />
+        <Route path="/scanner" element={<><TabWaechter /><Scanner /></>} />
         {/* Nur auf der Website (Liste in lib/appModus.js, NUR_WEB). */}
         {!app && (
           <>

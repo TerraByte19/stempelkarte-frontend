@@ -7,6 +7,7 @@ import { LogoZeichen, MARKE } from '../components/Logo'
 import { istFiliale } from '../lib/rolle'
 import { tokenAusLink } from '../lib/einrichtung'
 import { merken, vergessen } from '../lib/geraet/speicher'
+import { tabLoesen } from '../lib/tabLaden'
 import { istApp } from '../lib/plattform'
 import NativScanner from '../components/NativScanner'
 
@@ -24,6 +25,9 @@ export default function Login() {
   const [tokenOffen, setTokenOffen] = useState(false)
   const html5QrRef = useRef(null)
   const location = useLocation()
+
+  // Hier ist kein Laden mehr zu sehen: der naechste Login gilt fuer diesen Tab.
+  useEffect(tabLoesen, [])
 
   // Einrichtungs-Link (/scanner-setup?token=…, App.jsx leitet hierher):
   // Geraet anmelden und gleich in den Scanner, wie frueher ScannerSetup.jsx.

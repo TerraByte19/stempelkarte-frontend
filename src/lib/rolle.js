@@ -40,6 +40,18 @@ export function tokenAbgelaufen(token, jetzt = Date.now()) {
   }
 }
 
+/**
+ * Wer ist angemeldet: "SHOP:<Laden>" oder "FILIALE:<Zugang>", sonst null.
+ * Bleibt gleich, wenn derselbe Laden ein neues Token bekommt.
+ */
+export function kontoAusToken(token) {
+  const rolle = rolleAusToken(token)
+  if (!rolle) return null
+  const b64 = token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/')
+  const { sub } = JSON.parse(atob(b64 + '='.repeat((4 - (b64.length % 4)) % 4)))
+  return sub ? `${rolle}:${sub}` : null
+}
+
 export function istFiliale(token) {
   return rolleAusToken(token) === 'FILIALE'
 }

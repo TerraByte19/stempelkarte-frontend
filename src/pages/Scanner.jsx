@@ -14,6 +14,7 @@ import { neueSperre } from '../lib/scanSperre'
 import { resetText } from '../lib/resetFrage'
 import { websiteUrl } from '../lib/website'
 import { vergessen } from '../lib/geraet/speicher'
+import { geraeteToken, tabFremd } from '../lib/tabLaden'
 import { istApp, appPlattform } from '../lib/plattform'
 import { appSperrText } from '../lib/zahlung'
 import { scanMeldung, scanPraemie } from '../lib/scanMeldung'
@@ -158,7 +159,7 @@ export default function Scanner() {
   async function standortPflicht() {
     try {
       const res = await fetch(`${API_URL}/api/scan/einstellungen`, {
-        headers: { 'X-Staff-Token': localStorage.getItem('staffToken') },
+        headers: { 'X-Staff-Token': geraeteToken() },
       })
       if (!res.ok) { setKiosk('fehler'); return true }
       const data = await res.json()
@@ -214,7 +215,7 @@ export default function Scanner() {
 
     // Welcher Kartentyp? Steht nicht im QR, sondern hinter der cardId.
     try {
-      const token = localStorage.getItem('staffToken')
+      const token = geraeteToken()
       const res = await fetch(`${API_URL}/api/scan/state`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', 'X-Staff-Token': token },
@@ -296,6 +297,7 @@ export default function Scanner() {
     speichereWahl(localStorage, wahlRef.current)
     setWahlStatus(statusText(wahlRef.current))
     // Fuer die Uebersicht im Admin, ohne Kundendaten. Fehler sind egal.
+    if (tabFremd()) return
     fetch(`${API_URL}/api/scan/messung`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', 'X-Staff-Token': localStorage.getItem('staffToken') },
@@ -330,7 +332,7 @@ export default function Scanner() {
         setPointsError(t('scan_geo_none'))
         return
       }
-      const token = localStorage.getItem('staffToken')
+      const token = geraeteToken()
       const res = await fetch(`${API_URL}${pfad}`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', 'X-Staff-Token': token },
@@ -396,7 +398,7 @@ export default function Scanner() {
         setResult({ success: false, message: t('scan_geo_none') })
         return
       }
-      const token = localStorage.getItem('staffToken')
+      const token = geraeteToken()
       const res = await fetch(`${API_URL}/api/scan`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', 'X-Staff-Token': token },
@@ -432,7 +434,7 @@ export default function Scanner() {
         setResult({ success: false, message: t('scan_geo_none') })
         return
       }
-      const token = localStorage.getItem('staffToken')
+      const token = geraeteToken()
       const res = await fetch(`${API_URL}/api/scan/willkommen`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', 'X-Staff-Token': token },
@@ -469,7 +471,7 @@ export default function Scanner() {
         setResult({ success: false, message: t('scan_geo_none') })
         return
       }
-      const token = localStorage.getItem('staffToken')
+      const token = geraeteToken()
       const res = await fetch(`${API_URL}/api/scan/aufladen`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', 'X-Staff-Token': token },
@@ -495,7 +497,7 @@ export default function Scanner() {
     setLoading(true)
     setResult(null)
     try {
-      const token = localStorage.getItem('staffToken')
+      const token = geraeteToken()
       const res = await fetch(`${API_URL}/api/scan/reset`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', 'X-Staff-Token': token },
