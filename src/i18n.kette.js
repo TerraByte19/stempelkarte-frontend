@@ -590,7 +590,7 @@ export const kette = {
     kette_ort_frage: 'Şu an şubede misin? Bu cihazın şimdiki konumu şubenin konumu olarak kaydedilecek.',
     kette_ort_ok: 'Konum kaydedildi.',
     kette_ort_kein_gps: 'Bu cihaz konum veremiyor.',
-    kette_ort_verweigert: 'Konum izni verilmedi. Lütfen tarayıcıda izin ver ve tekrar dene.',
+    kette_ort_verweigert: 'Konum izni verilmedi. Lütfen web tarayıcısında izin ver ve tekrar dene.',
 
     kette_karte_title: 'Geçerli olduğu yer',
     kette_karte_hint: 'Bu kart hangi şubelerde damgalanabilir? Seçimi sonra değiştirsen de müşterilerin damgaları kalır.',

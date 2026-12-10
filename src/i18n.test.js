@@ -115,3 +115,32 @@ test('Zahlungs-Hinweise nennen die echten Knoepfe', () => {
     }
   }
 })
+
+/**
+ * Sprachpruefung Arabisch/Tuerkisch: Fehler, die schon einmal live standen
+ * und die beim Lesen des deutschen Textes niemandem auffallen.
+ */
+test('ar sagt fuer den Stempel immer ختم, nie طابع (Briefmarke)', () => {
+  for (const [key, wert] of Object.entries(translations.ar)) {
+    // "الطابعة" ist der Drucker und bleibt erlaubt.
+    assert.doesNotMatch(wert, /طوابع|طابع(?!ة)/, `ar.${key}`)
+  }
+})
+
+test('ar und tr benutzen keine deutschen Anfuehrungszeichen', () => {
+  for (const lang of ['ar', 'tr']) {
+    for (const [key, wert] of Object.entries(translations[lang])) {
+      assert.doesNotMatch(wert, /„/, `${lang}.${key}`)
+    }
+  }
+})
+
+test('ar: Masse und Minusbetraege stehen nicht verkehrt herum', () => {
+  // Nach arabischen Buchstaben dreht der Browser "480×150" zu "150×480" und
+  // schiebt das Minus hinter die Zahl. Das unsichtbare Zeichen U+200E davor
+  // verhindert das.
+  for (const [key, wert] of Object.entries(translations.ar)) {
+    assert.doesNotMatch(wert, /(?<![\d\u200e])\d+[×x]\d/, `ar.${key}`)
+    assert.doesNotMatch(wert, /(^|[^\d\u200e])-\d/, `ar.${key}`)
+  }
+})

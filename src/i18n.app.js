@@ -138,7 +138,7 @@ export const app = {
     offline_title: 'لا يوجد اتصال',
     offline_text: 'يحتاج Stampit Business إلى الإنترنت. تحقق من شبكة Wi-Fi أو بيانات الجوال.',
     offline_retry: 'حاول مرة أخرى',
-    scan_msg_stamped: 'تمت إضافة طابع ({n}/{total})',
+    scan_msg_stamped: 'تمت إضافة ختم ({n}/{total})',
     scan_new_state: 'الرصيد الجديد: {n}/{total}',
     tag_reach_sent: 'وصل إشعار عرض اليوم إلى {x} عميل.',
     tag_reach_more: 'أي تعديل يصل أيضًا إلى {n} عميل آخر.',
