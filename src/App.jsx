@@ -26,7 +26,6 @@ const Admin = lazy(() => import('./pages/Admin'))
 const Kunden = lazy(() => import('./pages/Kunden'))
 const Nachrichten = lazy(() => import('./pages/Nachrichten'))
 const Team = lazy(() => import('./pages/Team'))
-const Drucken = lazy(() => import('./pages/Drucken'))
 const Demo = lazy(() => import('./pages/Demo'))
 // Unterkonto einer Filiale (Tarif Kette): eigene, kleine Seiten.
 const FilialeStatistik = lazy(() => import('./pages/filiale/FilialeStatistik'))
@@ -177,6 +176,8 @@ function App() {
         )}
         {/* Die Mails an den Laden fuehren auf /dashboard. */}
         <Route path="/dashboard" element={<ZumDashboard />} />
+        {/* Druckseite entfernt (Dezember 2026): alte Lesezeichen gehen aufs Dashboard. */}
+        <Route path="/drucken" element={<ZumDashboard />} />
         <Route path="/" element={rootElement()}>
           {filiale ? (
             <>
@@ -195,8 +196,6 @@ function App() {
               <Route path="team" element={<Team />} />
               <Route path="statistik" element={<Statistik />} />
               <Route path="profil" element={<Profil />} />
-              {/* Druckvorlagen: window.print() gibt es in der App nicht (NUR_WEB). */}
-              {!app && <Route path="drucken" element={<Drucken />} />}
               <Route path="einrichtung" element={<Einrichtung />} />
             </>
           )}

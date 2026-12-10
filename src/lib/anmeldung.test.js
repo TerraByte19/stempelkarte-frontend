@@ -4,6 +4,7 @@ import {
   passwortFehler, fehlerSchluessel, fehlerWerte, deckelAb, assistentZeigen, linkFuehrtZumLogin, linkToken, anmeldungAktiv,
   startSchritt, vorlageFuer, checkliste, adresseText, adressFehler, adressTeile, linkSprache, originalMitschicken, aushangText, farbeOk, kartenFelder, praemieFehler, SCHRITTE, BRANCHEN,
 } from './anmeldung.js'
+import { stempelAenderung } from './cardDesign.js'
 
 /**
  * Selbst-Anmeldung: der Knopf auf der Website darf nur erscheinen, wenn das
@@ -108,6 +109,24 @@ test('Assistent startet ohne Adresse bei der Adresse', () => {
   assert.equal(SCHRITTE[startSchritt({ adresse: null })], 'adresse')
   assert.equal(SCHRITTE[startSchritt({ adresse: 'Weg 1, 10115 Berlin' })], 'branche')
   assert.equal(startSchritt(null), 0)
+})
+
+test('Sechs Schritte, der Stempel zwischen Logo und Praemie, Titel nennt dieselbe Zahl', async () => {
+  assert.deepEqual(SCHRITTE, ['adresse', 'branche', 'logo', 'stempel', 'praemie', 'farben'])
+  const { anmeldung } = await import('../i18n.anmeldung.js')
+  for (const sprache of ['de', 'en', 'tr', 'ar']) {
+    assert.ok(anmeldung[sprache].einr_titel.includes(String(SCHRITTE.length)), sprache)
+  }
+})
+
+test('Stempel: nur speichern, was sich aendert, und immer sichtbar auf der Karte', () => {
+  assert.equal(stempelAenderung({ walletStyle: 'grid' }, null), null)
+  // Karte von vor der Umstellung: "Weiter" macht die Stempel sichtbar.
+  assert.deepEqual(stempelAenderung({ walletStyle: 'number' }, null), { walletStyle: 'grid' })
+  assert.deepEqual(stempelAenderung({ walletStyle: 'number' }, { stampIconType: 'preset', stampPreset: 'dot' }),
+    { walletStyle: 'grid', stampIconType: 'preset', stampPreset: 'dot' })
+  assert.deepEqual(stempelAenderung({ walletStyle: 'grid' }, { stampIconType: 'upload' }),
+    { walletStyle: 'grid', stampIconType: 'upload' })
 })
 
 test('Adresse: jedes falsche Feld hat seinen eigenen Text', () => {

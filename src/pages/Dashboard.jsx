@@ -174,8 +174,8 @@ export default function Dashboard() {
       key: 'aushang', titel: t('setup_aushang_title'), text: t(aushangText(istApp())),
       aktion: (
           <span style={{ display: 'inline-flex', gap: 6, flexWrap: 'wrap' }}>
-            {/* Zur Druckseite (Aufkleber, Aufsteller) statt nur zum nackten QR im Dashboard */}
-            {/* In der App gibt es kein Druckfenster: dort den QR-Code teilen (wie im Karten-Bereich). */}
+            {/* Website: runter zum QR-Code mit "Herunterladen" und "Drucken".
+                In der App gibt es kein Druckfenster: dort den QR-Code teilen (wie im Karten-Bereich). */}
             {istApp()
               ? <button type="button" style={styles.btnSchritt} onClick={() => {
                   const k = selectedCard || cards[0]
@@ -183,7 +183,7 @@ export default function Dashboard() {
                       .catch(() => alert(t('common_error_generic')))
                   aushangAbhaken()
                 }}>{t('app_qr_teilen')}</button>
-              : <Link to={`/drucken?karte=${encodeURIComponent(selectedCard?.id || cards[0].id)}`} style={styles.btnSchritt}>{t('setup_aushang_btn')}</Link>}
+              : <button type="button" style={styles.btnSchritt} onClick={() => document.getElementById('dash-qr')?.scrollIntoView({ block: 'center' })}>{t('setup_aushang_btn')}</button>}
             <button type="button" style={styles.btnSchrittLeise} onClick={aushangAbhaken}>{t('setup_aushang_erledigt')}</button>
           </span>
       ),
@@ -407,9 +407,6 @@ export default function Dashboard() {
                       {/* Drucken: in der App ueber das Teilen-Blatt, window.print() geht dort nicht. */}
                       {!istApp() && <button style={styles.btnSecondary} onClick={() => { window.print(); aushangAbhaken() }}>{t('dash_print')}</button>}
                     </div>
-                    {/* Druckvorlagen mit Logo und Text: Aufkleber, Aufsteller. Nur Website:
-                        /drucken druckt ueber window.print(), das geht in der App nicht. */}
-                    {!istApp() && <Link to={`/drucken?karte=${encodeURIComponent(selectedCard.id)}`} style={styles.druckLink}>{t('dash_druck_link')}</Link>}
                     <div style={styles.cardInfo}>
                       <div style={styles.cardInfoItem}><span style={styles.cardInfoLabel}>{t('dash_stamps_label')}</span><span style={styles.cardInfoValue}>{selectedCard.rewardThreshold}</span></div>
                       <div style={styles.cardInfoItem}><span style={styles.cardInfoLabel}>{t('dash_reward_label')}</span><span style={styles.cardInfoValue}>{selectedCard.rewardText}</span></div>
@@ -473,7 +470,6 @@ const styles = {
   qrImage: { width: '200px', height: '200px', borderRadius: '8px' },
   btnRow: { display: 'flex', gap: '10px', marginBottom: '16px' },
   btnPrimary: { background: '#3C3489', color: 'white', border: 'none', borderRadius: '10px', padding: '10px 16px', fontSize: '14px', fontWeight: '600', cursor: 'pointer', flex: 1 },
-  druckLink: { display: 'block', textAlign: 'center', background: 'white', color: '#3C3489', border: '1.5px solid #C9C5E8', borderRadius: '10px', padding: '10px 16px', fontSize: '14px', fontWeight: '600', textDecoration: 'none', marginBottom: '16px' },
   btnSecondary: { background: '#f0eeff', color: '#3C3489', border: 'none', borderRadius: '10px', padding: '10px 16px', fontSize: '14px', fontWeight: '600', cursor: 'pointer', flex: 1 },
   cardInfo: { borderTop: '1px solid #f0f0f0', paddingTop: '16px' },
   cardInfoItem: { display: 'flex', justifyContent: 'space-between', padding: '6px 0', fontSize: '13px' },

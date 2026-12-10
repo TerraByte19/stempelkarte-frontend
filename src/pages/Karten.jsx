@@ -8,6 +8,7 @@ import PointsSettings from '../components/PointsSettings'
 import RewardCatalog from '../components/RewardCatalog'
 import WillkommenSettings from '../components/WillkommenSettings'
 import StufenSettings from '../components/StufenSettings'
+import { ANGEBOTENE_KARTENARTEN } from '../lib/kartenarten'
 
 import AufkleberSettings from '../components/AufkleberSettings'
 import NfcFilialen from '../components/NfcFilialen'
@@ -16,12 +17,11 @@ import PaketSettings from '../components/PaketSettings'
 
 // Vier Kartentypen; MEMBER und PACKAGE brauchen weder Praemie noch Stempel-Design.
 const TYPEN = { STAMP: 'cards_type_stamp', POINTS: 'cards_type_points', MEMBER: 'cards_type_member', PACKAGE: 'cards_type_package' }
-import { DEFAULT_DESIGN, MAX_STEMPEL_BILDER, stempelBilder } from '../lib/cardDesign'
+import { DEFAULT_DESIGN, MAX_STEMPEL_BILDER, stempelBilder, PRESET_KEYS } from '../lib/cardDesign'
 import { blobZuBase64 } from '../lib/bild'
 import { BILD_ARTEN, bildAnfrage, designNachUpload, istVorschau, ladenLogoFehlt } from '../lib/kartenBilder'
 import { formatierePunkte } from '../lib/pointsOf'
 
-const PRESET_KEYS = ['coffee', 'star', 'heart', 'dot', 'square']
 // Dieselbe Grenze prueft der Server beim Umbenennen.
 const MAX_NAME = 18
 // Name neben dem Logo im Apple-Pass (Card.WALLET_NAME_MAX im Backend).
@@ -946,9 +946,11 @@ export default function Karten() {
             <div style={s.panelTitle}>{t('cards_info_panel')}</div>
 
             {/* Typ zuerst: er entscheidet, welche Felder darunter stehen,
-                und ist nach dem Anlegen fest. */}
+                und ist nach dem Anlegen fest. Bei nur einer angebotenen Art
+                (lib/kartenarten.js) gibt es nichts zu waehlen. */}
+            {ANGEBOTENE_KARTENARTEN.length > 1 && (<>
             <div style={s.typeRow}>
-              {Object.keys(TYPEN).map(typ=>(
+              {ANGEBOTENE_KARTENARTEN.map(typ=>(
                 <button key={typ}
                         style={{...s.typeBtn,
                           background: cardType===typ ? '#3C3489' : '#f0f0f0',
@@ -961,6 +963,7 @@ export default function Karten() {
             <div style={s.typeHint}>
               {t(cardType==='MEMBER' ? 'cards_type_member_hint' : cardType==='PACKAGE' ? 'cards_type_package_hint' : 'cards_type_hint')}
             </div>
+            </>)}
 
             {/* Beschreibung nur bei Stempelkarten. Das Feld wird nirgends
                 angezeigt - nicht auf der Kundenkarte, nicht im Wallet-Pass,
@@ -995,6 +998,7 @@ export default function Karten() {
                 <div style={s.field}>
                   <label style={s.label}>{t('cards_threshold')}</label>
                   <input style={s.input} type="number" min="1" max="100" value={form.rewardThreshold} onChange={e=>setForm({...form,rewardThreshold:e.target.value})}/>
+                  <div style={s.fieldHint}>{t('cards_threshold_tipp')}</div>
                 </div>
                 <div style={{margin:'16px 0'}}>
                   <div style={{fontSize:12,fontWeight:600,color:'#3C3489',marginBottom:6}}>{t('cards_preview_count', { n: previewStamps, threshold })}</div>
@@ -1151,6 +1155,7 @@ export default function Karten() {
                   <input style={{width:'100%',padding:'8px 12px',borderRadius:8,border:'1.5px solid #e0e0e0',fontSize:13,outline:'none',boxSizing:'border-box'}}
                          type="number" min="1" max="100" value={editStamps}
                          onChange={e=>setEditStamps(e.target.value)}/>
+                  <div style={s.fieldHint}>{t('cards_threshold_tipp')}</div>
                   {parseInt(editStamps) !== editCard.rewardThreshold && (
                       <div style={{fontSize:11,color:'#B35309',marginTop:6,lineHeight:1.45}}>
                         {t('cards_threshold_warn', { from: editCard.rewardThreshold, to: parseInt(editStamps) || '-' })}
