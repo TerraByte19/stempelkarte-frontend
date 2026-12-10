@@ -167,6 +167,32 @@ export function adressTeile(adresse) {
   return m ? { strasse: m[1], plz: m[2], ort: m[3] } : null
 }
 
+/** Grenze des Praemien-Textes wie im Backend (EinrichtungService.PRAEMIE_MAX). */
+export const PRAEMIE_MAX = 25
+
+/** Nur Leerzeichen: das Feld ist fuer den Browser "ausgefuellt", das Backend lehnt ab. */
+export function praemieFehler(text) {
+  const n = sauber(text).length
+  return n < 1 || n > PRAEMIE_MAX ? 'einr_err_praemie' : null
+}
+
+/**
+ * Felder der Schritte 4 und 5 zum gespeicherten Stand. Ohne Karte (Branche
+ * uebersprungen) die Startwerte, damit "Spaeter machen" auch dann verwirft,
+ * was nur getippt war.
+ */
+export function kartenFelder(karte) {
+  return {
+    stempel: karte?.rewardThreshold || 10,
+    praemie: karte?.rewardText || '',
+    farben: {
+      colorBackground: karte?.colorBackground || '#3C3489',
+      colorForeground: karte?.colorForeground || '#FFFFFF',
+      colorLabel: karte?.colorLabel || '#FAC875',
+    },
+  }
+}
+
 // CloudinaryService nimmt hoechstens 5 MB je Bild, mit etwas Luft.
 const ORIGINAL_MAX_BYTES = 5_000_000
 

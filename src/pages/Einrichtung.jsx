@@ -8,8 +8,8 @@ import { blobZuBase64 } from '../lib/bild'
 import { STILL_BEI_FEHLER } from '../lib/apiFehler'
 import { supportAusToken } from '../lib/supportZugang'
 import {
-  ADRESSE_MAX, BRANCHEN, SCHRITTE, adresseText, adressFehler, adressTeile, assistentZeigen, farbeOk, originalMitschicken,
-  startSchritt, vorlageFuer,
+  ADRESSE_MAX, BRANCHEN, PRAEMIE_MAX, SCHRITTE, adresseText, adressFehler, adressTeile, assistentZeigen, farbeOk, kartenFelder,
+  originalMitschicken, praemieFehler, startSchritt, vorlageFuer,
 } from '../lib/anmeldung'
 
 /**
@@ -38,22 +38,18 @@ export default function Einrichtung() {
   const [adressHinweis, setAdressHinweis] = useState(null) // { gefunden, anzeige }
   // Karte des Assistenten (vom Backend) und die Felder der Schritte 4 und 5
   const [karte, setKarte] = useState(null)
-  const [stempel, setStempel] = useState(10)
+  const [stempel, setStempel] = useState(() => kartenFelder(null).stempel)
   const [praemie, setPraemie] = useState('')
-  const [farben, setFarben] = useState({ colorBackground: '#3C3489', colorForeground: '#FFFFFF', colorLabel: '#FAC875' })
+  const [farben, setFarben] = useState(() => kartenFelder(null).farben)
   // Schritt 3
   const [cropDatei, setCropDatei] = useState(null)
 
   function karteUebernehmen(k) {
-    if (!k) return
-    setKarte(k)
-    if (k.rewardThreshold) setStempel(k.rewardThreshold)
-    if (k.rewardText) setPraemie(k.rewardText)
-    setFarben({
-      colorBackground: k.colorBackground || '#3C3489',
-      colorForeground: k.colorForeground || '#FFFFFF',
-      colorLabel: k.colorLabel || '#FAC875',
-    })
+    const felder = kartenFelder(k)
+    setKarte(k || null)
+    setStempel(felder.stempel)
+    setPraemie(felder.praemie)
+    setFarben(felder.farben)
   }
 
   useEffect(() => {
@@ -173,6 +169,8 @@ export default function Einrichtung() {
 
   async function praemieSpeichern(e) {
     e.preventDefault()
+    const pf = praemieFehler(praemie)
+    if (pf) { setFehler(t(pf)); return }
     if (await karteSetzen({ rewardThreshold: Number(stempel), rewardText: praemie })) weiter()
   }
 
@@ -304,7 +302,7 @@ export default function Einrichtung() {
                 <input id="e-stempel" style={{ ...st.input, maxWidth: 120 }} type="number" min={1} max={100} required
                        value={stempel} onChange={e => setStempel(e.target.value)} />
                 <label style={st.label} htmlFor="e-text">{t('einr_praemie')}</label>
-                <input id="e-text" style={st.input} dir="auto" required maxLength={25} placeholder={t('einr_praemie_ph')}
+                <input id="e-text" style={st.input} dir="auto" required maxLength={PRAEMIE_MAX} placeholder={t('einr_praemie_ph')}
                        value={praemie} onChange={e => setPraemie(e.target.value)} />
                 <p style={st.leise}>{t('einr_praemie_hinweis')}</p>
               </form>

@@ -2,7 +2,7 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import {
   passwortFehler, fehlerSchluessel, fehlerWerte, deckelAb, assistentZeigen, linkFuehrtZumLogin, linkToken, anmeldungAktiv,
-  startSchritt, vorlageFuer, checkliste, adresseText, adressFehler, adressTeile, linkSprache, originalMitschicken, aushangText, farbeOk, SCHRITTE, BRANCHEN,
+  startSchritt, vorlageFuer, checkliste, adresseText, adressFehler, adressTeile, linkSprache, originalMitschicken, aushangText, farbeOk, kartenFelder, praemieFehler, SCHRITTE, BRANCHEN,
 } from './anmeldung.js'
 
 /**
@@ -144,6 +144,27 @@ test('Honigtopf liegt nicht weit ausserhalb der Seite (Arabisch: sonst seitlich 
   const { s } = await import('../pages/anmeldungStil.js')
   for (const k of ['left', 'right', 'insetInlineStart', 'insetInlineEnd']) assert.equal(s.honig[k], undefined, k)
   assert.equal(s.honig.opacity, 0)
+})
+
+test('Praemie: nur Leerzeichen hat einen eigenen Text in allen vier Sprachen', async () => {
+  assert.equal(praemieFehler('1 Kaffee gratis'), null)
+  assert.equal(praemieFehler('   '), 'einr_err_praemie')
+  assert.equal(praemieFehler(''), 'einr_err_praemie')
+  assert.equal(praemieFehler('x'.repeat(26)), 'einr_err_praemie')
+  const { anmeldung } = await import('../i18n.anmeldung.js')
+  for (const sprache of ['de', 'en', 'tr', 'ar']) assert.ok(anmeldung[sprache].einr_err_praemie, sprache)
+})
+
+test('Ohne Karte gehen die Felder auf die Startwerte zurueck, mit Karte auf ihren Stand', () => {
+  assert.deepEqual(kartenFelder(null), {
+    stempel: 10, praemie: '',
+    farben: { colorBackground: '#3C3489', colorForeground: '#FFFFFF', colorLabel: '#FAC875' },
+  })
+  const k = { rewardThreshold: 8, rewardText: '1 Eis', colorBackground: '#111111', colorForeground: '#222222', colorLabel: '#333333' }
+  assert.deepEqual(kartenFelder(k), {
+    stempel: 8, praemie: '1 Eis',
+    farben: { colorBackground: '#111111', colorForeground: '#222222', colorLabel: '#333333' },
+  })
 })
 
 test('Vorlage je Branche', () => {
