@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom'
 import RechtSeite, { UavTabelle } from './RechtSeite'
-import { BETREIBER, KUNDENDATEN, SERVER_REGION, STAND } from './rechtliches'
+import { BETREIBER, KUNDENDATEN, SERVER_REGION, STAND_DATENSCHUTZ } from './rechtliches'
 
 /**
  * /datenschutz: Datenschutzerklaerung fuer drei Gruppen - Besucher der
@@ -50,10 +50,14 @@ export default function Datenschutz() {
         Zugänge des Teams mit Namen und Rolle, das Protokoll der Stempel und Prämien, Tarif und Testphase sowie
         Rechnungsdaten. Rechtsgrundlage: Art. 6 Abs. 1 lit. b DSGVO (Vertrag).</p>
       <p>Beim Scannen prüft die App den Standort des Geräts, mit dem gescannt wird, um Stempel außerhalb des
-        Ladens zu erkennen. Der Standort wird nur verglichen und bei einer Abweichung mit Entfernung protokolliert
+        Ladens zu erkennen. Bei einem Scan im Laden wird der Standort nur verglichen und nicht gespeichert. Lehnen wir
+        einen Scan ab, weil das Gerät zu weit weg ist oder keinen Standort schickt, protokollieren wir den Zeitpunkt,
+        den Namen des Zugangs und, falls vorhanden, den Standort des Geräts mit der Entfernung zum Laden
         (Art. 6 Abs. 1 lit. f DSGVO, Schutz vor Missbrauch). Hinweise zur Testphase und zum Konto schicken wir per
-        E-Mail über Brevo. Daten des Kontos löschen wir 30 Tage nach Ende des Vertrags, soweit keine
-        gesetzlichen Aufbewahrungspflichten entgegenstehen.</p>
+        E-Mail über Brevo.</p>
+      <p>Gibst du uns die Adresse deines Ladens oder einer Filiale, damit wir den Ort auf der Karte finden, schickt
+        unser Server nur diese Adresse an den Suchdienst Nominatim von OpenStreetMap. Dein Name, deine IP-Adresse und
+        Daten deiner Kunden gehen nicht mit. Rechtsgrundlage: Art. 6 Abs. 1 lit. b DSGVO (Vertrag).</p>
       <p>Für Läden gibt es die App „Stampit Business“ für iPhone und Android. Sie nutzt die Kamera nur zum Scannen
         der QR-Codes auf den Karten; Bilder werden dabei weder gespeichert noch übertragen. Den Standort des Geräts
         fragt sie beim Scannen ab (wie oben beschrieben) und wenn du den Ort deines Ladens festlegst. In deinen Fotos
@@ -67,6 +71,34 @@ export default function Datenschutz() {
         die IP-Adresse. Google nutzt die Angaben nach eigener Auskunft zur Fehlersuche, zur Auswertung der Nutzung
         und zur Verbesserung von ML Kit. Kamerabilder und der Inhalt der QR-Codes werden laut Google nicht übertragen.
         Rechtsgrundlage: Art. 6 Abs. 1 lit. f DSGVO (ein zuverlässiger Scanner).</p>
+      <h3>Zahlung über Stripe</h3>
+      <p>Richtest du die Zahlung ein, öffnet sich die Bezahlseite des Zahlungsdienstes Stripe (Sitz in Irland). Von uns
+        bekommt Stripe die E-Mail-Adresse, den Namen und die interne Nummer deines Ladens sowie Preis und Laufzeit.
+        Rechnungsanschrift, IBAN und, wenn du willst, deine Umsatzsteuer-ID gibst du direkt bei Stripe ein. Die IBAN
+        speichern wir nicht. Wir speichern die Kennungen deines Kontos und deines Abos bei Stripe, den Stand der
+        Zahlung und zu jeder Zahlung Betrag, Zeitpunkt und Zeitraum. Rechtsgrundlage: Art. 6 Abs. 1 lit. b DSGVO
+        (Vertrag).</p>
+      <h3>Gratismonat nur einmal</h3>
+      <p>Den Gratismonat gibt es je E-Mail-Adresse nur einmal. Damit wir das prüfen können, berechnen wir beim Anlegen
+        und beim Löschen eines Ladens aus seiner E-Mail-Adresse mit einem geheimen Schlüssel einen Prüfwert. Ohne
+        den Schlüssel lässt sich die Adresse daraus nicht zurückrechnen. In diesem Eintrag stehen nur der Prüfwert, die
+        interne Nummer des Ladens und der Zeitpunkt, nicht die E-Mail-Adresse. Wird mit derselben Adresse wieder ein Laden
+        angelegt, startet er ohne Gratismonat. Der Eintrag bleibt auch nach dem Löschen des Ladens bestehen. 2 Jahre
+        nach dem letzten Ereignis (Laden angelegt oder gelöscht) löschen wir ihn automatisch. Rechtsgrundlage:
+        Art. 6 Abs. 1 lit. f DSGVO (Schutz vor Missbrauch des Gratismonats).</p>
+      <h3>Löschung nach Vertragsende</h3>
+      <p>Kündigst du, löschen wir die Daten deines Ladens 30 Tage nach Ende des Vertrags, soweit keine gesetzlichen
+        Aufbewahrungspflichten entgegenstehen. Mindestens 7 Tage vorher kündigen wir dir das per E-Mail an. Löschst du
+        dein Konto selbst, löschen wir 30 Tage nach deinem Antrag. Gelöscht werden das Konto, die Karten und Bilder,
+        die Zugänge des Teams, die Protokolle der Stempel und Scans und die Daten deiner Kunden (Näheres unter
+        Punkt 4). Bestehen bleiben:</p>
+      <ul>
+        <li>Zahlungsbelege bei uns und bei Stripe, solange das Gesetz ihre Aufbewahrung verlangt,</li>
+        <li>der Eintrag zum Gratismonat, wie oben beschrieben,</li>
+        <li>das Protokoll unserer eigenen Zugriffe auf dein Konto, als Nachweis: Name und Nummer des Ladens, Zeitpunkt
+          und, wenn wir deine Login-Adresse geändert haben, die alte und die neue Adresse,</li>
+        <li>interne Hinweise zu Zahlungen mit Name und Nummer des Ladens.</li>
+      </ul>
 
       <h2>4. Kunden der Läden (Stempelkarte im Wallet)</h2>
       <p>Holst du dir bei einem Laden eine Stempelkarte, ist dieser Laden Verantwortlicher für deine Daten. Wir
@@ -78,7 +110,9 @@ export default function Datenschutz() {
       <h3>Anmeldung</h3>
       <p>Bei der Anmeldung mit E-Mail schicken wir einen Bestätigungslink; erst nach dem Klick wird die Karte
         aktiv (Double-Opt-In). Bei „Mit Google anmelden“ oder „Mit Apple anmelden“ erhalten wir von Google bzw.
-        Apple deine E-Mail-Adresse und deinen Namen; die Adresse gilt dann als bestätigt. Rechtsgrundlage:
+        Apple deine E-Mail-Adresse und deinen Namen; die Adresse gilt dann als bestätigt. Zeigt die Anmeldeseite
+        diese Knöpfe, lädt dein Browser sie direkt von Google bzw. Apple. Google und Apple sehen dabei deine
+        IP-Adresse, auch wenn du die Knöpfe nicht benutzt. Rechtsgrundlage:
         Art. 6 Abs. 1 lit. b DSGVO (Teilnahme am Treueprogramm des Ladens).</p>
       <h3>Wallet-Karte</h3>
       <p>Die Karte wird für Apple Wallet oder Google Wallet erzeugt. Apple bzw. Google erhalten dafür die Inhalte
@@ -86,6 +120,10 @@ export default function Datenschutz() {
         Karte zu aktualisieren. Bei Apple registriert dein iPhone eine Gerätekennung bei uns, damit wir Änderungen
         anstoßen können; bei Google liegt das Kartenobjekt bei Google. Entfernst du die Karte aus dem Wallet,
         enden die Aktualisierungen.</p>
+      <h3>Cookie für die NFC-Karte im Laden</h3>
+      <p>Öffnest du deine Kartenseite im Browser, setzt unser Server ein Cookie mit deiner Kundennummer. Hältst du dein
+        Handy später an die NFC-Karte im Laden, erkennt er daran deine Stempelkarte. Das Cookie gilt ein Jahr ab dem
+        letzten Öffnen der Kartenseite, je Karte gibt es eins. Wir nutzen es nur dafür, nicht zur Nachverfolgung.</p>
       <h3>Mitteilungen</h3>
       <p>Der Laden kann über die Wallet-Karte Mitteilungen senden (neuer Stempel, Karte voll, Angebote,
         Erinnerungen, Mitteilung in der Nähe des Ladens). Ob und wie diese angezeigt werden, steuerst du in den
@@ -94,17 +132,28 @@ export default function Datenschutz() {
       <h3>E-Mails</h3>
       <p>Bestätigung, Karte und Erinnerungen gehen per E-Mail über Brevo. Werbung per E-Mail (Newsletter) nur
         mit deiner ausdrücklichen Einwilligung (Art. 6 Abs. 1 lit. a DSGVO), die du in jeder Mail widerrufen
-        kannst. Jede E-Mail enthält außerdem einen Lösch-Link, mit dem du alle deine Daten bei diesem Laden
-        unwiderruflich löschst.</p>
+        kannst. Jede E-Mail enthält außerdem einen Lösch-Link, mit dem du alle deine Daten bei Stampit
+        unwiderruflich löschst. Das gilt für alle Stempelkarten, die du mit dieser E-Mail-Adresse geholt hast, auch
+        bei anderen Läden.</p>
       <h3>Speicherdauer</h3>
       <p>Deine Daten bleiben gespeichert, solange du die Karte nutzt. Löschst du sie über den Lösch-Link oder
-        beendet der Laden seinen Vertrag mit uns, werden sie gelöscht. Stempel-Protokolle ohne Personenbezug
-        können für Statistiken des Ladens anonymisiert erhalten bleiben.</p>
+        beendet der Laden seinen Vertrag mit uns, werden sie gelöscht, beim Vertragsende nach der Frist unter Punkt 3.
+        Hast du mit derselben E-Mail-Adresse noch eine Karte bei einem anderen Laden, bleiben die Daten für diese Karte
+        gespeichert. Stempel-Protokolle ohne Personenbezug können für Statistiken des Ladens anonymisiert erhalten
+        bleiben.</p>
+      <p>Liegt eine gelöschte Karte auf einem iPhone, behalten wir noch eine kurze Zeit die Seriennummer der Karte, einen
+        Prüfwert ihres Zugangsschlüssels, die Sprache, die Namen von Laden und Karte und die Gerätekennung von Apple.
+        So kann das iPhone die Karte als ungültig anzeigen. Dein Name, deine E-Mail-Adresse und deine Stempel sind dann
+        schon gelöscht. Diesen Rest löschen wir automatisch: 30 Tage, nachdem du deine Daten gelöscht hast, oder
+        90 Tage, nachdem die Daten des Ladens gelöscht wurden. In Google Wallet markieren wir die Karte als
+        abgelaufen.</p>
 
       <h2>5. Empfänger und Unterauftragsverarbeiter</h2>
       <p>Server und Datenbank stehen bei Render{SERVER_REGION ? ` im Rechenzentrum ${SERVER_REGION}` : ''}. Folgende Dienste
         verarbeiten Daten in unserem Auftrag:</p>
       <UavTabelle />
+      <p>Für Läden kommen Stripe (Zahlung) und Nominatim von OpenStreetMap (Suche nach der Adresse) dazu, siehe Punkt 3.
+        Daten von Kunden mit einer Stempelkarte gehen nicht an diese beiden Dienste.</p>
       <p>Soweit Dienste Daten in den USA oder in Israel verarbeiten, geschieht das auf Grundlage von
         EU-Standardvertragsklauseln (Art. 46 Abs. 2 lit. c DSGVO), bei zertifizierten Anbietern zusätzlich
         auf Grundlage des EU-US Data Privacy Framework; für Israel liegt ein Angemessenheitsbeschluss der
@@ -128,7 +177,7 @@ export default function Datenschutz() {
       <h2>8. Änderungen</h2>
       <p>Wir passen diese Erklärung an, wenn sich der Dienst oder die Rechtslage ändert. Es gilt die hier
         veröffentlichte Fassung.</p>
-      <p className="lp-recht-meta">Stand: {STAND}. Siehe auch <Link to="/vertrauen">Vertrauen und Datenschutz
+      <p className="lp-recht-meta">Stand: {STAND_DATENSCHUTZ}. Siehe auch <Link to="/vertrauen">Vertrauen und Datenschutz
         für Läden</Link>.</p>
     </RechtSeite>
   )

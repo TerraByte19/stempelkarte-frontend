@@ -25,7 +25,8 @@ export default function KontoLoeschen() {
           Karten deiner Kunden funktionieren nicht mehr.</li>
         <li>Nach 30 Tagen: Wir löschen den Laden mit allen Karten, Kunden, Stempeln, Mitarbeiter-Geräten und
           Einstellungen endgültig.</li>
-        <li>Zahlungsbelege bewahren wir auf, solange das Gesetz es verlangt.</li>
+        <li>Zahlungsbelege bewahren wir auf, solange das Gesetz es verlangt. Was sonst noch bestehen bleibt, zum
+          Beispiel der Eintrag zum Gratismonat, steht im <a href="/datenschutz">Datenschutz</a> unter Punkt 3.</li>
         <li>Bis zum Löschtag können wir die Löschung auf deinen Wunsch zurücknehmen.</li>
       </ul>
       <h2>Ohne Anmeldung</h2>

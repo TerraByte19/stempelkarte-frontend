@@ -23,6 +23,9 @@ export const SERVER_REGION = null
 
 export const STAND = '1. Dezember 2026'
 
+/** Datenschutzerklaerung und Vertrauensseite. Beim Veroeffentlichen auf den Tag setzen. */
+export const STAND_DATENSCHUTZ = '10. Dezember 2026'
+
 /** Unterauftragsverarbeiter: wer ausser uns Daten sieht, wofuer, wo. */
 export const UNTERAUFTRAGSVERARBEITER = [
   { name: 'Render Services, Inc.', sitz: 'San Francisco, USA', zweck: SERVER_REGION ? `Server und Datenbank (Rechenzentrum ${SERVER_REGION})` : 'Server und Datenbank' },

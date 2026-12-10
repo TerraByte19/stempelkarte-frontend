@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom'
 import RechtSeite, { UavTabelle } from './RechtSeite'
-import { BETREIBER, KUNDENDATEN, NICHT_GESPEICHERT, SERVER_REGION, STAND } from './rechtliches'
+import { BETREIBER, KUNDENDATEN, NICHT_GESPEICHERT, SERVER_REGION, STAND_DATENSCHUTZ } from './rechtliches'
 
 /**
  * /vertrauen: die Seite fuer Laeden, die vor dem Kauf fragen "Was passiert
@@ -42,7 +42,7 @@ export default function Vertrauen() {
       <p>Zu dir als Laden speichern wir das Konto (E-Mail, Name, Passwort nur als Hash), deine Einstellungen,
         den Standort des Ladens für die Mitteilung in der Nähe, die Zugänge deines Teams und das Protokoll der
         Stempel. Scannt das Personal, prüft die App einmalig den Standort des Geräts, ob der Scan im Laden
-        passiert; nur Abweichungen werden mit Entfernung protokolliert.</p>
+        passiert; nur abgelehnte Scans werden mit Standort und Entfernung protokolliert.</p>
 
       <h2>So kommen Kunden an ihre Karte, so werden sie wieder los</h2>
       <ul>
@@ -89,7 +89,7 @@ export default function Vertrauen() {
       <h2>Fragen?</h2>
       <p>Schreib uns an <a href={`mailto:${BETREIBER.email}`}>{BETREIBER.email}</a>. Wir antworten innerhalb
         eines Werktags, auch an deinen Steuerberater oder Datenschutzbeauftragten.</p>
-      <p className="lp-recht-meta">Stand: {STAND}</p>
+      <p className="lp-recht-meta">Stand: {STAND_DATENSCHUTZ}</p>
     </RechtSeite>
   )
 }
