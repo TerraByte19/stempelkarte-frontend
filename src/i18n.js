@@ -170,7 +170,7 @@ export const translations = {
     cards_edit_subtitle: 'Design bearbeiten',
     cards_err_required: 'Bitte Name und Belohnung ausfüllen',
     cards_err_create: 'Fehler beim Erstellen',
-    cards_err_stamp_upload: 'Karte wurde erstellt, aber das Stempel-Bild konnte nicht hochgeladen werden. Du kannst es im Bearbeiten-Modus erneut versuchen.',
+    cards_err_bild_upload: 'Karte wurde erstellt, aber ein Bild konnte nicht hochgeladen werden. Du kannst es im Bearbeiten-Modus erneut versuchen.',
     cards_confirm_delete: 'Karte "{name}" wirklich löschen?',
 
     // Design-Panel (Farben, Logo, Banner, Wallet-Stil, Stempel-Icon)
@@ -827,7 +827,7 @@ export const translations = {
     cards_edit_subtitle: 'Edit design',
     cards_err_required: 'Please fill in name and reward',
     cards_err_create: 'Error creating card',
-    cards_err_stamp_upload: 'Card was created, but the stamp image could not be uploaded. You can try again in edit mode.',
+    cards_err_bild_upload: 'Card was created, but an image could not be uploaded. You can try again in edit mode.',
     cards_confirm_delete: 'Really delete card "{name}"?',
 
     // Design panel (colors, logo, banner, wallet style, stamp icon)
@@ -1482,7 +1482,7 @@ export const translations = {
     cards_edit_subtitle: 'تعديل التصميم',
     cards_err_required: 'يرجى إدخال الاسم والمكافأة',
     cards_err_create: 'حدث خطأ أثناء الإنشاء',
-    cards_err_stamp_upload: 'تم إنشاء البطاقة، لكن تعذّر رفع صورة الختم. يمكنك المحاولة مرة أخرى في وضع التعديل.',
+    cards_err_bild_upload: 'تم إنشاء البطاقة، لكن تعذّر رفع إحدى الصور. يمكنك المحاولة مرة أخرى في وضع التعديل.',
     cards_confirm_delete: 'هل تريد حقًا حذف البطاقة "{name}"؟',
 
     // لوحة التصميم (الألوان، الشعار، البانر، نمط المحفظة، أيقونة الختم)
@@ -2186,7 +2186,7 @@ export const translations = {
     cards_edit_subtitle: 'Tasarımı düzenle',
     cards_err_required: 'Lütfen ad ve ödülü doldur',
     cards_err_create: 'Oluşturma hatası',
-    cards_err_stamp_upload: 'Kart oluşturuldu ama damga görseli yüklenemedi. Düzenleme modunda tekrar deneyebilirsin.',
+    cards_err_bild_upload: 'Kart oluşturuldu ama bir görsel yüklenemedi. Düzenleme modunda tekrar deneyebilirsin.',
     cards_confirm_delete: '"{name}" kartı gerçekten silinsin mi?',
     design_colors: 'Renkler',
     design_color_bg: 'Arka plan',
