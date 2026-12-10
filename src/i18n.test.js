@@ -91,6 +91,15 @@ test('die Altlast-Liste ist nicht laenger noetig als sie muss', () => {
   }
 })
 
+test('Adressen: nur info@stampit-app.de, nie die fremde Domain stampit.de', () => {
+  for (const [lang, t] of Object.entries(translations)) {
+    for (const [key, wert] of Object.entries(t)) {
+      assert.ok(!wert.includes('@stampit.de'), `${lang}.${key} nennt stampit.de`)
+    }
+    assert.ok(t.lp_contact_err.includes('info@stampit-app.de'), `${lang}.lp_contact_err`)
+  }
+})
+
 test('Zahlungs-Hinweise nennen die echten Knoepfe', () => {
   // Die Hinweise nach einer geplatzten Abbuchung erklaeren den Weg zum
   // Nachzahlen ("Dein Preis" -> "Zahlung pruefen" -> "Jetzt zahlen" bei

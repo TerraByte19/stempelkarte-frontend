@@ -158,6 +158,10 @@ export default function Pricing() {
         </details>
 
         <p className="lp-price-foot">{t('lp_price_foot')}</p>
+        {/* Selbst anmelden koennen sich nur Laeden mit Sitz in Deutschland (AGB § 1). */}
+        <p className="lp-price-foot lp-price-ausland">
+          {t('lp_price_ausland')} <a href="#contact">{t('lp_price_ausland_cta')}</a>
+        </p>
 
         {/* Eigene Klasse lp-pfaq: lp-faq gehoert den Branchenseiten (Branchen.css),
             deren Regeln sonst hier mitgreifen. */}

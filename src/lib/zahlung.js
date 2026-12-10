@@ -48,6 +48,16 @@ export function zahlungAnsicht(stand) {
   return { modus: 'AUS' }
 }
 
+/**
+ * Laeuft der Gratis-Monat noch? Nur dann steht beim Einrichten, dass erst
+ * danach abgebucht wird. Grund TEST ohne Schonfrist und ohne Sperre heisst:
+ * das Testende liegt in der Zukunft. Laeden ohne Gratis-Monat starten gleich
+ * in der Schonfrist, bezahlte haben keinen Grund. Fehlt etwas: nichts behaupten.
+ */
+export function gratisMonatLaeuft(stand) {
+  return stand?.sperrGrund === 'TEST' && stand.inSchonfrist === false && stand.testVorbei === false
+}
+
 /** Die waehlbaren Zahlweisen mit fertigen Betraegen. Leer, wenn es keine gibt. */
 export function zahlweisen(stand) {
   if (!stand || !Array.isArray(stand.zahlweisen)) return []

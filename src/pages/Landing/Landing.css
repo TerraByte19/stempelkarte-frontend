@@ -692,6 +692,8 @@
 .lp-cmp-nein { width: 10px; height: 2px; background: #C4C3D6; }
 
 .lp-price-foot { margin-top: 14px; font-size: 14px; color: var(--lp-muted); }
+.lp-price-ausland a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
+.lp-price-ausland a:hover { color: var(--lp-brand); }
 
 /* Fragen: links die Ueberschrift mit Weg zum Kontakt, rechts die Fragen als
    Kacheln. Die offene Kachel wird weiss und hebt sich ab. */

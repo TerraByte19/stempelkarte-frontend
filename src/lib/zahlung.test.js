@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { anlageMeldung, appKontoGesperrt, testHinweis, appSperrSchluessel, appSperrText, betrag, datum, festpreisFrage, festpreisGueltig, preisDerZahlweise, promoText, rechnungsBetrag, rechnungZeilen, rueckkehrErgebnis, tagDatum, zahlungAnsicht, zahlungSchild, zahlungsHinweis, zahlweisen, zeigtRechnungen } from './zahlung.js'
+import { anlageMeldung, appKontoGesperrt, testHinweis, appSperrSchluessel, appSperrText, betrag, datum, festpreisFrage, festpreisGueltig, gratisMonatLaeuft, preisDerZahlweise, promoText, rechnungsBetrag, rechnungZeilen, rueckkehrErgebnis, tagDatum, zahlungAnsicht, zahlungSchild, zahlungsHinweis, zahlweisen, zeigtRechnungen } from './zahlung.js'
 
 const LISTE = [
   { id: 'MONAT', monate: 1, monatCent: 4900, zeitraumCent: 4900 },
@@ -235,6 +235,21 @@ test('anlageMeldung: ohne Gratis-Monat steht der Hinweis des Backends dabei', ()
   assert.equal(anlageMeldung({ name: 'Café', maxTokens: 3 }), 'Laden "Café" erstellt! Max Tokens: 3')
   assert.equal(anlageMeldung({ name: 'Café', maxTokens: 3, gratisMonat: false, hinweis: 'Schon gehabt.' }),
     'Laden "Café" erstellt! Max Tokens: 3\n\nSchon gehabt.')
+})
+
+// Fehler: "Läuft dein Gratis-Monat noch ..." stand auch bei Laeden, die keinen haben.
+test('gratisMonatLaeuft: nur solange die Testphase wirklich laeuft', () => {
+  const laeuft = { sperrGrund: 'TEST', inSchonfrist: false, testVorbei: false }
+  assert.equal(gratisMonatLaeuft(laeuft), true)
+  // Ohne Gratis-Monat angelegt: startet gleich in der Schonfrist. Abgelaufen: ebenso, dann gesperrt.
+  assert.equal(gratisMonatLaeuft({ ...laeuft, inSchonfrist: true }), false)
+  assert.equal(gratisMonatLaeuft({ ...laeuft, testVorbei: true }), false)
+  // Bezahlt, Bestandsladen: keine Frist. Frist wegen der Zahlung: auch kein Gratis-Monat.
+  assert.equal(gratisMonatLaeuft({ ...laeuft, sperrGrund: null }), false)
+  assert.equal(gratisMonatLaeuft({ ...laeuft, sperrGrund: 'ZAHLUNG', inSchonfrist: true }), false)
+  // Nichts geladen oder Felder fehlen: nichts behaupten.
+  assert.equal(gratisMonatLaeuft(null), false)
+  assert.equal(gratisMonatLaeuft({}), false)
 })
 
 // ── Hinweis zur Testphase (Dashboard) ───────────────────────────────
