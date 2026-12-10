@@ -303,6 +303,7 @@ export default function Einrichtung() {
                 <label style={st.label} htmlFor="e-stempel">{t('einr_stempel')}</label>
                 <input id="e-stempel" style={{ ...st.input, maxWidth: 120 }} type="number" min={1} max={100} required
                        value={stempel} onChange={e => setStempel(e.target.value)} />
+                <p style={st.leise}>{t('cards_threshold_tipp')}</p>
                 <label style={st.label} htmlFor="e-text">{t('einr_praemie')}</label>
                 <input id="e-text" style={st.input} dir="auto" required maxLength={25} placeholder={t('einr_praemie_ph')}
                        value={praemie} onChange={e => setPraemie(e.target.value)} />
