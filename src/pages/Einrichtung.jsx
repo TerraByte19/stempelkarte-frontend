@@ -245,6 +245,11 @@ export default function Einrichtung() {
                   </div>
                 </div>
                 {stand.adresse && feldLeer && <p style={st.leise}>{stand.adresse}</p>}
+                {/* 100 Meter = GeoPruefung.RADIUS_METER im Backend. Gilt fuer den Scanner, nicht fuer NFC. */}
+                <div style={st.info}>
+                  <div style={st.infoTitel}>{t('einr_adresse_warum')}</div>
+                  {t('einr_adresse_darum')}
+                </div>
                 {adressHinweis && !adressHinweis.gefunden && <div style={st.warn} role="status">{t('einr_adresse_nicht')}</div>}
                 {!stand.adresse && <p style={st.leise}>{t('einr_pflicht')}</p>}
                 <div style={st.knoepfe}>
@@ -381,6 +386,8 @@ const st = {
   zeile: { display: 'flex', gap: 10 },
   fehler: { background: '#fff0f0', color: '#b00', padding: '10px 14px', borderRadius: 8, fontSize: 14, marginBottom: 14 },
   warn: { background: '#FFF7E6', color: '#7A4B00', padding: '10px 14px', borderRadius: 8, fontSize: 14, marginTop: 14, lineHeight: 1.5 },
+  info: { background: '#F6F5FF', color: '#555', padding: '12px 14px', borderRadius: 8, fontSize: 13, marginTop: 16, lineHeight: 1.55 },
+  infoTitel: { fontWeight: 600, color: '#3C3489', marginBottom: 4 },
   ok: { background: '#EEF7EE', color: '#255C2A', padding: '10px 14px', borderRadius: 8, fontSize: 14, marginBottom: 14, overflowWrap: 'anywhere' },
   knoepfe: { display: 'flex', gap: 10, justifyContent: 'flex-end', alignItems: 'center', marginTop: 22, flexWrap: 'wrap' },
   btn: { padding: '12px 22px', background: '#3C3489', color: 'white', border: 'none', borderRadius: 10, fontSize: 15, fontWeight: 600, cursor: 'pointer', textDecoration: 'none', display: 'inline-block' },
