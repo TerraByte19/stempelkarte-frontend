@@ -12,6 +12,7 @@ import { starteLeser, verfuegbareLeser } from '../lib/scannerLeser'
 import { beobachteLage, lageDaten } from '../lib/scannerLage'
 import { neueSperre } from '../lib/scanSperre'
 import { resetText } from '../lib/resetFrage'
+import { paketText } from '../lib/paketText'
 import { websiteUrl } from '../lib/website'
 import { vergessen } from '../lib/geraet/speicher'
 import { geraeteToken, tabFremd } from '../lib/tabLaden'
@@ -929,7 +930,7 @@ export default function Scanner() {
                 <div style={{ ...styles.popupIcon, display: 'flex', justifyContent: 'center', color: rest > 0 ? '#3C3489' : '#B35309' }}><Icon name="check-circle" size={44} strokeWidth={1.8} /></div>
                 <h2 style={styles.popupTitle}>{scanState.customerName}</h2>
                 <p style={{ ...styles.popupSubtitle, fontWeight: 700, color: rest > 0 ? '#1a1a1a' : '#B35309' }}>
-                  {t('scan_package_stand', { n: rest, paket: `${scanState.rewardThreshold} ${scanState.paketEinheit || ''}`.trim() })}
+                  {t('scan_package_stand', { n: rest, paket: paketText(t, scanState.rewardThreshold, scanState.paketEinheit) })}
                 </p>
                 {rest > 0 && (
                     <>

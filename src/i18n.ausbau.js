@@ -293,6 +293,7 @@ export const ausbau = {
     scan_topup_confirm: 'Neues Paket mit {n} laden? Nur, wenn der Kunde bezahlt hat.',
     scan_visit_confirm: 'Besuch erfassen', scan_debit_confirm: 'abbuchen',
     scan_member: 'Mitgliedskarte', scan_package_stand: 'Noch {n} übrig · Paket {paket}',
+    paket_besuche: '{n} Besuche', paket_besuche_viele: '{n} Besuche',
 
     // Dashboard, Demo-Seite, Schnittstellen
     dash_stat_visits: 'Besuche',
@@ -658,6 +659,7 @@ export const ausbau = {
     scan_topup_confirm: 'Load a new package of {n}? Only if the customer has paid.',
     scan_visit_confirm: 'Record visit', scan_debit_confirm: 'deduct',
     scan_member: 'Membership card', scan_package_stand: '{n} left · package {paket}',
+    paket_besuche: '{n} visits', paket_besuche_viele: '{n} visits',
 
     dash_stat_visits: 'Visits',
     demo_title: 'Try Stampit',
@@ -975,7 +977,7 @@ export const ausbau = {
     team_subtitle: 'من يمسح وأين: وصول الموظفين، المواقع، وما يحدث في كل فرع.',
     team_filiale: 'الفرع', team_filiale_haupt: 'الموقع الرئيسي',
     fil_title: 'الفروع', fil_hint: 'آخر 30 يومًا لكل موقع. يُحسب المسح للفرع الخاص بالوصول، وإلا للموقع الذي كان فيه الجهاز.',
-    fil_usage: '{genutzt} من {max} مواقع في باقتك',
+    fil_usage: 'المواقع في باقتك: {genutzt} من {max}',
     fil_col_scans: 'مسح', fil_col_stempel: 'أختام', fil_col_kunden: 'عملاء', fil_col_zugaenge: 'وصول',
     fil_last: 'آخر مسح {datum}', fil_never: 'لا مسح بعد', fil_deleted: 'موقع محذوف',
     fil_single: 'لديك موقع واحد. يمكن للمسؤول تفعيل فروع إضافية لباقتك.',
@@ -1018,10 +1020,11 @@ export const ausbau = {
 
     scan_visited_title: 'تم تسجيل الزيارة', scan_visits: 'الزيارات: {n}',
     scan_debited_title: 'تم الخصم', scan_rest: 'بقي {n}',
-    scan_empty_title: 'الباقة فارغة', scan_topup: 'شحن الباقة (+{n})', scan_topup_title: 'تم شحن الباقة',
+    scan_empty_title: 'الباقة فارغة', scan_topup: 'شحن الباقة (‎+{n})', scan_topup_title: 'تم شحن الباقة',
     scan_topup_confirm: 'تحميل باقة جديدة بعدد {n}؟ فقط إذا دفع العميل.',
     scan_visit_confirm: 'تسجيل زيارة', scan_debit_confirm: 'خصم',
     scan_member: 'بطاقة عضوية', scan_package_stand: 'بقي {n} · الباقة {paket}',
+    paket_besuche: '{n} زيارات', paket_besuche_viele: '{n} زيارة',
 
     dash_stat_visits: 'زيارات',
     demo_title: 'جرّب Stampit',
@@ -1070,7 +1073,7 @@ export const ausbau = {
     stimme_status_offen: 'تم الإرسال. بانتظار الموافقة.',
     stimme_status_frei: 'تمت الموافقة. منشور على stampit-app.de.',
     stimme_status_abgelehnt: 'لم تتم الموافقة. عدّل النص وأرسله مرة أخرى.',
-    stimme_chars: '{n} / 320',
+    stimme_chars: '‎{n} / 320',
     stimme_saved: 'تم الإرسال. شكراً!',
     lp_termin_title: 'تفضل أن تراه مباشرة أولاً؟',
     lp_termin_body: '15 دقيقة تكفي. نعرض لك البطاقة والماسح وما يراه زبائنك. تحصل على تأكيد خلال يوم واحد.',
@@ -1374,7 +1377,7 @@ export const ausbau = {
     kamp_g_paket_leer: '10’luk kart bitti',
     kamp_g_paket_leer_d: 'Paket bitti, daha önce satın alınmış.',
     kamp_g_tagesangebot: 'Günün fırsatı',
-    kamp_g_automation: 'Kendi otomasyon',
+    kamp_g_automation: 'Kendi otomasyonun',
     kamp_g_auto_willkommen: 'Otomatik: Hoş geldin',
     kamp_g_auto_zweiter_besuch: 'Otomatik: İkinci ziyaret',
     kamp_g_auto_fast_voll: 'Otomatik: Neredeyse dolu',
@@ -1459,6 +1462,7 @@ export const ausbau = {
     scan_debit_confirm: 'düş',
     scan_member: 'Üyelik kartı',
     scan_package_stand: '{n} kaldı · Paket {paket}',
+    paket_besuche: '{n} ziyaret', paket_besuche_viele: '{n} ziyaret',
     dash_stat_visits: 'Ziyaret',
     demo_title: 'Stampit’i dene',
     demo_subtitle: 'Telefonuna bir test kartı al ve kasayı kendin oyna.',

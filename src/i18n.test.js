@@ -142,5 +142,13 @@ test('ar: Masse und Minusbetraege stehen nicht verkehrt herum', () => {
   for (const [key, wert] of Object.entries(translations.ar)) {
     assert.doesNotMatch(wert, /(?<![\d\u200e])\d+[×x]\d/, `ar.${key}`)
     assert.doesNotMatch(wert, /(^|[^\d\u200e])-\d/, `ar.${key}`)
+    assert.doesNotMatch(wert, /(^|[^\u200e])\+[\d{]/, `ar.${key}`)
+  }
+})
+
+test('ar: nach einer Zahl steht kein Wort, das nur bei 3 bis 10 stimmt', () => {
+  // "3 أختام" ist richtig, "12 أختام" falsch. Deshalb "الأختام: {n}".
+  for (const [key, wert] of Object.entries(translations.ar)) {
+    assert.doesNotMatch(wert, /\{\w+\} (أختام|فروع|أسطر|مواقع|آراء|عمليات)/, `ar.${key}`)
   }
 })

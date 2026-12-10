@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { useLang } from '../LangContext'
+import { useLang, dirArrow } from '../LangContext'
 import api from '../api'
 import AktivitaetSection from '../components/AktivitaetSection'
 import FilialenSection from '../components/FilialenSection'
@@ -14,6 +14,7 @@ import { supportAusToken } from '../lib/supportZugang'
 import { AUSHANG_ERLEDIGT, assistentZeigen, aushangText, checkliste } from '../lib/anmeldung'
 import { teileVonUrl } from '../lib/geraet/teilen'
 import { istApp } from '../lib/plattform'
+import { paketText } from '../lib/paketText'
 
 /**
  * Rueckkehr von der Bezahlseite (Stripe): ?zahlung=ok oder ?zahlung=abbruch.
@@ -63,7 +64,7 @@ function lesen(key) {
 }
 
 export default function Dashboard() {
-  const { t } = useLang()
+  const { t, dir } = useLang()
   const tarif = useTarif()
   const app = istApp()
   const [zurueck] = useState(zahlungRueckkehr)
@@ -92,8 +93,8 @@ export default function Dashboard() {
     const typ = card.type ?? 'STAMP'
     if (typ === 'POINTS') return t('cards_type_points')
     if (typ === 'MEMBER') return t('cards_type_member')
-    if (typ === 'PACKAGE') return `${card.rewardThreshold} ${card.paketEinheit || ''}`.trim()
-    return `${card.rewardThreshold} ${t('dash_stat_stamps')} → ${card.rewardText}`
+    if (typ === 'PACKAGE') return paketText(t, card.rewardThreshold, card.paketEinheit)
+    return `${t('cards_stamp_count', { n: card.rewardThreshold })} ${dirArrow(dir, 'forward')} ${card.rewardText}`
   }
 
   useEffect(() => {

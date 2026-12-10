@@ -370,8 +370,8 @@ export const kette = {
     kette_liste_placeholder: 'Mitte, Hauptstraße 5, 10115 Berlin',
     kette_liste_pruefen: 'تحقّق',
     kette_liste_prueft: 'جارٍ البحث عن المواقع، يستغرق ذلك لحظة',
-    kette_liste_speichern: 'حفظ {n} فروع',
-    kette_liste_fehler_n: '{n} أسطر تحتاج إلى تصحيح.',
+    kette_liste_speichern: 'حفظ الفروع ({n})',
+    kette_liste_fehler_n: 'عدد الأسطر التي تحتاج إلى تصحيح: {n}.',
     kette_liste_ok: 'تم العثور عليه',
     kette_liste_gespeichert: 'تم الحفظ. الفروع الجديدة معطّلة.',
 
@@ -395,7 +395,7 @@ export const kette = {
 
     kette_prot_title: 'تصحيحات الفروع',
     kette_prot_leer: 'لا يوجد تصحيح بعد.',
-    kette_prot_zeile: 'من {von} إلى {nach} أختام',
+    kette_prot_zeile: 'الأختام: من {von} إلى {nach}',
 
     kette_tab_title: 'الإحصاءات لكل فرع',
     kette_tab_filiale: 'الفرع',

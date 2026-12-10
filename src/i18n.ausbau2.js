@@ -186,7 +186,7 @@ export const ausbau2 = {
     scan_reset_frage: 'هل تريد فعلاً إعادة تعيين البطاقة؟',
     scan_reset_text_name: 'كل أختام {name} تعود إلى 0، وكذلك عدد المكافآت التي حصل عليها. لا يمكن التراجع عن ذلك.',
     scan_reset_text: 'كل أختام هذا العميل تعود إلى 0، وكذلك عدد المكافآت التي حصل عليها. لا يمكن التراجع عن ذلك.',
-    scan_reset_stand: 'الآن: {n} من {total} أختام.',
+    scan_reset_stand: 'الأختام الآن: {n} من {total}.',
     scan_reset_ja: 'نعم، إلى 0',
     dash_druck_link: 'طباعة الملصقات والحوامل',
     druck_titel: 'طباعة الملصقات والحوامل',

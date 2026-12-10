@@ -126,7 +126,7 @@ export const app = {
     app_impressum: 'بيانات الناشر',
     app_datenschutz: 'سياسة الخصوصية',
     fil_single_app: 'لديك موقع واحد.',
-    fil_usage_app: '{genutzt} من {max} مواقع',
+    fil_usage_app: 'المواقع: {genutzt} من {max}',
     profil_orte_hint_app: 'بسطة السوق، مدخل ثانٍ، شاحنة طعام: تظهر البطاقة في كل من هذه الأماكن ويُسمح بالمسح هناك أيضًا. حتى {max} أماكن إضافة إلى الموقع الرئيسي.',
     profil_orte_max_app: 'أضفت كل الأماكن الإضافية ({max}).',
     nativ_scan_hint: 'وجّه الكاميرا إلى رمز QR',

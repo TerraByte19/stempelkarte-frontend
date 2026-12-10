@@ -20,6 +20,7 @@ import { DEFAULT_DESIGN, MAX_STEMPEL_BILDER, stempelBilder } from '../lib/cardDe
 import { blobZuBase64 } from '../lib/bild'
 import { BILD_ARTEN, bildAnfrage, designNachUpload, istVorschau, ladenLogoFehlt } from '../lib/kartenBilder'
 import { formatierePunkte } from '../lib/pointsOf'
+import { paketText } from '../lib/paketText'
 
 const PRESET_KEYS = ['coffee', 'star', 'heart', 'dot', 'square']
 // Dieselbe Grenze prueft der Server beim Umbenennen.
@@ -848,7 +849,7 @@ export default function Karten() {
     const typ = card.type ?? 'STAMP'
     if (typ === 'POINTS') return t('cards_type_points')
     if (typ === 'MEMBER') return t('cards_badge_member')
-    if (typ === 'PACKAGE') return `${card.rewardThreshold} ${card.paketEinheit || ''}`.trim()
+    if (typ === 'PACKAGE') return paketText(t, card.rewardThreshold, card.paketEinheit)
     return t('cards_stamp_count', { n: card.rewardThreshold })
   }
 
