@@ -1,5 +1,5 @@
 import axios from 'axios'
-import { istFiliale } from './lib/rolle'
+import { istFiliale, rolleAusToken } from './lib/rolle'
 import { vergessen } from './lib/geraet/speicher'
 import { istApp } from './lib/plattform'
 import { appSperrSchluessel } from './lib/zahlung'
@@ -8,6 +8,7 @@ import { translations } from './i18n'
 import { sollAbmelden } from './lib/apiFehler'
 import { geraetSprachen, startSprache } from './lib/sprache'
 import { pruefeAnfrage, tabFremd } from './lib/tabLaden'
+import { ablaufMerken, loginAdresse } from './lib/loginZiel'
 
 const api = axios.create({
     baseURL: import.meta.env.VITE_API_URL || 'http://localhost:8080',
@@ -49,13 +50,16 @@ api.interceptors.response.use(
             // Login. Bliebe er liegen, scannt das Geraet nach einer Sperre des
             // Logins als "Scanner-Geraet" einfach weiter.
             const filiale = istFiliale(localStorage.getItem('token'))
+            if (rolleAusToken(localStorage.getItem('token')) === 'SHOP') ablaufMerken()
+            // Vor dem Warten lesen: nach der Anmeldung geht es auf diese Seite zurueck.
+            const anmeldung = loginAdresse(window.location.pathname)
             // Erst warten, bis auch die Preferences (App) geloescht sind: der
             // Seitenwechsel wuerde das sonst abbrechen. Website: sofort.
             await Promise.all([
                 filiale ? vergessen('staffToken', 'staffTokenLabel') : null,
                 vergessen('token', 'shop'),
             ])
-            window.location.href = '/login'
+            window.location.href = anmeldung
         }
         return Promise.reject(error)
     }

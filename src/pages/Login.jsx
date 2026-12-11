@@ -8,6 +8,7 @@ import { istFiliale } from '../lib/rolle'
 import { tokenAusLink } from '../lib/einrichtung'
 import { merken, vergessen } from '../lib/geraet/speicher'
 import { tabLoesen } from '../lib/tabLaden'
+import { ablaufVergessen, zielNachLogin } from '../lib/loginZiel'
 import { istApp } from '../lib/plattform'
 import NativScanner from '../components/NativScanner'
 
@@ -34,6 +35,7 @@ export default function Login() {
   useEffect(() => {
     const link = tokenAusLink(location.search)
     if (!link) return
+    ablaufVergessen()
     merken('staffToken', link.token)
     merken('staffTokenLabel', link.label)
     navigate('/scanner', { replace: true })
@@ -52,6 +54,7 @@ export default function Login() {
       }
 
       merken('token', res.data.token)
+      ablaufVergessen()
       tarifVergessen()
       // Nichts vom vorigen Konto mitnehmen: ein Scanner-Zugang eines anderen
       // Ladens wuerde sonst dort stempeln.
@@ -64,7 +67,7 @@ export default function Login() {
           id: res.data.shopId, name: res.data.name, ortId: res.data.ortId, ortLabel: res.data.ortLabel,
         }))
         await filialScanner(res.data.ortLabel)
-        window.location.href = '/'
+        window.location.href = zielNachLogin(location.search, true)
         return
       }
 
@@ -81,7 +84,7 @@ export default function Login() {
         // Staff-Token optional — kein Fehler
       }
 
-      window.location.href = '/'
+      window.location.href = zielNachLogin(location.search, false)
     } catch (err) {
       setError(t('login_error'))
     } finally {
@@ -119,6 +122,7 @@ export default function Login() {
   function staffLogin(rawToken) {
     const tk = extractToken(rawToken)
     if (tk.length < 8) { setError(t('scan_login_error')); return }
+    ablaufVergessen()
     merken('staffToken', tk)
     navigate('/scanner')
   }
