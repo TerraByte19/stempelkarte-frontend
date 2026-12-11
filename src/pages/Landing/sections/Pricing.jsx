@@ -3,6 +3,7 @@ import { useLang, localeTag } from '../../../LangContext'
 import { Link } from 'react-router-dom'
 import Reveal from '../components/Reveal'
 import useSelbstAnmeldung from '../../../hooks/useSelbstAnmeldung'
+import { betragZusammen } from '../../../lib/preis'
 
 // Ein Tarif: 49 € im Monat fuer alle, egal wie viele Kunden. Mit Filialen
 // 49 € fuer den ersten Standort, 29 € je weitere Filiale, ab 3 Filialen Angebot.
@@ -40,10 +41,14 @@ export default function Pricing() {
   const [zahlweiseId, setZahlweiseId] = useState('monat')
   const zahlweise = ZAHLWEISEN.find(z => z.id === zahlweiseId)
 
-  // Ganze Betraege ohne Nachkommastellen, sonst zwei.
+  // Preistexte: der Betrag bleibt am Zeilenende zusammen.
+  const preisText = key => betragZusammen(t(key))
+
+  // Ganze Betraege ohne Nachkommastellen, sonst zwei. Tuerkisch wie im
+  // Fliesstext ("49 €"), sonst staende daneben in derselben Karte "€49".
   const euro = betrag => {
     const stellen = Number.isInteger(betrag) ? 0 : 2
-    return new Intl.NumberFormat(localeTag(lang), {
+    return new Intl.NumberFormat(localeTag(lang === 'tr' ? 'de' : lang), {
       style: 'currency', currency: 'EUR',
       minimumFractionDigits: stellen, maximumFractionDigits: stellen,
     }).format(betrag)
@@ -67,7 +72,7 @@ export default function Pricing() {
           <div className="lp-price-head">
             <div className="lp-sec-head">
               <h2>{t('lp_price_title')}</h2>
-              <p className="lp-lede">{t('lp_price_body')}</p>
+              <p className="lp-lede">{preisText('lp_price_body')}</p>
               <ul className="lp-price-trust">
                 {[1, 2, 3].map(n => <li key={n}>{t(`lp_price_trust_${n}`)}</li>)}
               </ul>
@@ -106,8 +111,7 @@ export default function Pricing() {
               {selbst ? (
                   <>
                     <Link className="lp-btn lp-tier-btn" to="/anmelden">{t('lp_price_cta')}</Link>
-                    <a className="lp-tier-hint" href="#contact" onClick={waehlen}
-                       style={{ display: 'block', textAlign: 'center', marginTop: 8 }}>{t('lp_signup_or')}</a>
+                    <a className="lp-tier-hint lp-tier-frage" href="#contact" onClick={waehlen}>{t('lp_signup_or')}</a>
                   </>
               ) : (
                   <a className="lp-btn lp-tier-btn" href="#contact" onClick={waehlen}>
@@ -117,7 +121,7 @@ export default function Pricing() {
 
               <ul className="lp-tier-list">
                 <li>{t('lp_price_ein_unbegrenzt')}</li>
-                <li>{t('lp_price_ein_filiale')}</li>
+                <li>{preisText('lp_price_ein_filiale')}</li>
                 <li>{t('lp_price_ein_anfrage')}</li>
               </ul>
             </article>
@@ -176,7 +180,7 @@ export default function Pricing() {
               {FRAGEN.map(n => (
                   <details key={n} name="lp-pfaq">
                     <summary>{t(`lp_price_faq_${n}_q`)}</summary>
-                    <p>{t(`lp_price_faq_${n}_a`)}</p>
+                    <p>{preisText(`lp_price_faq_${n}_a`)}</p>
                   </details>
               ))}
             </div>
