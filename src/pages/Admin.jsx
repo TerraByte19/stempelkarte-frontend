@@ -32,9 +32,6 @@ export default function Admin() {
   // gezeigt. Wer eingeloggt sortiert, saehe sonst nur die zurueckspringende
   // Zeile und keinen Grund.
   const [sortError, setSortError] = useState('')
-  // Scans, die nicht am Laden passiert sind. Nur eine Liste - gesperrt wird
-  // nichts, siehe GeoPruefung im Backend.
-  const [geoVorfaelle, setGeoVorfaelle] = useState([])
   // Anfragen aus dem Kontaktformular der Landing-Page.
   const [anfragen, setAnfragen] = useState([])
   const [offeneAnfrage, setOffeneAnfrage] = useState(null)
@@ -98,20 +95,6 @@ export default function Admin() {
     }
   }
 
-  async function loadGeoVorfaelle(token) {
-    const t = token || sessionStorage.getItem('adminToken')
-    try {
-      const res = await fetch(`${BASE_URL}/api/admin/geo-vorfaelle`, {
-        headers: { 'Authorization': `Bearer ${t}` }
-      })
-      if (!res.ok) return
-      const data = await res.json()
-      setGeoVorfaelle(Array.isArray(data) ? data : [])
-    } catch (e) {
-      // Kein Grund, das Panel scheitern zu lassen - die Liste ist Beiwerk.
-    }
-  }
-
   async function loadAnfragen(token) {
     const t = token || sessionStorage.getItem('adminToken')
     try {
@@ -122,7 +105,7 @@ export default function Admin() {
       const data = await res.json()
       setAnfragen(Array.isArray(data) ? data : [])
     } catch (e) {
-      // Wie bei den Geo-Vorfaellen: Beiwerk, das Panel laeuft weiter.
+      // Kein Grund, das Panel scheitern zu lassen - die Liste ist Beiwerk.
     }
   }
 
@@ -272,7 +255,6 @@ export default function Admin() {
       const data = await res.json()
       setShops(ohneArchivierte(data))
       loadArchiv(t)
-      loadGeoVorfaelle(t)
       loadAnfragen(t)
       loadStimmen(t)
       loadTermine(t)
@@ -834,7 +816,7 @@ Der Newsletter ist dann im Dashboard weg. Anmeldung und Bestätigungsmail der Ku
             ['anfragen', 'Anfragen', anfragen.filter(a => !a.erledigt).length],
             ['vorfuehrungen', 'Vorführungen', termine.filter(x => x.status === 'OFFEN').length],
             ['stimmen', 'Stimmen', stimmen.filter(x => x.status === 'OFFEN').length],
-            ['technik', 'Technik', geoVorfaelle.length],
+            ['technik', 'Technik', 0],
             ['mitteilungen', 'Mitteilungen', 0],
             ['archiv', 'Archiviert', archiv.length],
           ].map(([id, label, n]) => (
@@ -1126,33 +1108,6 @@ Der Newsletter ist dann im Dashboard weg. Anmeldung und Bestätigungsmail der Ku
 
         {reiter === 'technik' && (
           <>
-            {(
-              <div style={{ background: '#FBEFE2', border: '1px solid #E3B77E', borderRadius: 12, padding: '16px 18px', marginBottom: 20 }}>
-                <div style={{ fontWeight: 700, marginBottom: 4 }}>
-                  Scans ausserhalb des Ladens ({geoVorfaelle.length})
-                </div>
-                <div style={{ fontSize: 13, color: '#6B6678', marginBottom: 10 }}>
-                  Der Stempel wurde gebucht. Der Ort kommt aus dem Browser des Personals
-                  und ist nur so genau wie dessen Geraet.
-                </div>
-                <div style={{ maxHeight: 260, overflowY: 'auto' }}>
-                  {geoVorfaelle.map(v => (
-                    <div key={v.id} style={{ display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'baseline',
-                                             padding: '6px 0', borderTop: '1px solid rgba(0,0,0,0.06)', fontSize: 13 }}>
-                      <span style={{ fontWeight: 600, minWidth: 140 }}>{v.shopName}</span>
-                      <span style={{ color: v.art === 'WEIT_WEG' ? '#B4462F' : '#6B6678' }}>
-                        {v.art === 'WEIT_WEG' ? `${v.distanzMeter} m entfernt` : 'kein Ort gesendet'}
-                      </span>
-                      <span style={{ color: '#6B6678' }}>{v.staffLabel || 'ohne Kasse'}</span>
-                      <span style={{ color: '#9A94A8', marginLeft: 'auto' }}>
-                        {new Date(v.passiertAm).toLocaleString('de-DE')}
-                      </span>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            )}
-
             <ScannerMessung />
             <ScannerLage />
             <ZugriffProtokoll />
