@@ -3,6 +3,7 @@ import StatsView from '../components/StatsView'
 import { LogoZeichen } from '../components/Logo'
 import { ALLE, OHNE, auswahlOrdner, benutzteOrdner, imOrdner } from '../lib/adminOrdner'
 import { aboReferenz, aboSchild } from '../lib/adminAbo'
+import { agbSchild, agbText } from '../lib/adminAgb'
 import { anlageMeldung, datum as zahlungDatum, festpreisFrage, festpreisGueltig, promoText, zahlungSchild } from '../lib/zahlung'
 import { supportStarten } from '../lib/supportZugang'
 import AdminKette from '../components/AdminKette'
@@ -1215,6 +1216,8 @@ Der Newsletter ist dann im Dashboard weg. Anmeldung und Bestätigungsmail der Ku
     else if (abo) liste.push(abo)
     const promo = promoText(shop)
     if (promo) liste.push([promo, 'grau'])
+    const agb = agbSchild(shop)
+    if (agb) liste.push(agb)
     if (shop.mailsAus) liste.push(['Newsletter aus', 'rot'])
     if (shop.apiFreigeschaltet) liste.push(['API', 'gruen'])
     if (shop.demo) liste.push(['Demo', 'orange'])
@@ -1383,6 +1386,15 @@ Der Newsletter ist dann im Dashboard weg. Anmeldung und Bestätigungsmail der Ku
                   {shop.active ? 'Sperren' : 'Entsperren'}
                 </button>
               </div>
+              {/* Nur Anzeige: zustimmen kann allein der Inhaber. Fehlt bei aelterem Server. */}
+              {agbText(shop) && (
+                  <div style={{ ...styles.zeile, marginTop: 8 }}>
+                    <span>
+                      AGB
+                      <span style={styles.klein}>{agbText(shop)}</span>
+                    </span>
+                  </div>
+              )}
               {shop.loeschungAm && (
                   <button style={{ ...styles.btnToggle, flex: 'none', background: '#e6f4ea', color: '#2C5F2E', marginTop: 14 }}
                           onClick={() => loeschungZuruecknehmen(shop)}>
@@ -1447,6 +1459,7 @@ Der Newsletter ist dann im Dashboard weg. Anmeldung und Bestätigungsmail der Ku
                 <span style={{ fontWeight: 700, minWidth: 160 }}>{shop.name}</span>
                 <code style={{ color: '#6B6678' }}>{shop.id}</code>
                 {shop.active === false && <span style={{ ...styles.schild, ...SCHILD_FARBEN.rot }}>Gesperrt</span>}
+                {agbText(shop) && <span style={{ color: '#6B6678' }}>AGB: {agbText(shop)}</span>}
                 {/* Konto loeschen beantragt: zuruecknehmen geht im Reiter Laeden (erst zurueckholen). */}
                 {shop.loeschungAm && <span style={{ ...styles.schild, ...SCHILD_FARBEN.rot }}>Wird gelöscht am {zahlungDatum(shop.loeschungAm)}</span>}
                 <span style={{ color: '#9A94A8', marginLeft: 'auto' }}>
