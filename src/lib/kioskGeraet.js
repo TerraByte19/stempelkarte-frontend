@@ -1,23 +1,51 @@
-import { istApp } from './plattform.js'
+import { appPlattform, istApp } from './plattform.js'
 
 /**
  * Was das Kundentablet vom Geraet braucht: Bildschirm an lassen und die
  * Zurueck-Taste abfangen. Beide geben eine Aufraeum-Funktion zurueck.
  */
 
+let bildschirm = null
+
+/**
+ * Eigenes kleines Plugin der iOS-App (BildschirmPlugin.swift). Wirft bei
+ * App-Versionen, die es noch nicht haben.
+ */
+async function iosWach(an) {
+  const { registerPlugin } = await import('@capacitor/core')
+  bildschirm ??= registerPlugin('Bildschirm')
+  await bildschirm.wachHalten({ an })
+}
+
 /**
  * Bildschirm an lassen (Screen Wake Lock). Das System nimmt die Sperre weg,
  * sobald die Seite unsichtbar wird; beim Zurueckkommen wird sie neu geholt.
+ * Android-App: geht genauso, auch ohne Beruehrung (geprueft im Emulator mit
+ * WebView 113); dort haelt ausserdem die laufende Kamera den Bildschirm an.
+ * Safari gibt sie nur direkt nach einer Beruehrung her (WebKit, WakeLock.cpp):
+ * nach einem Neuladen klappt der erste Versuch nicht, deshalb zusaetzlich bei
+ * jedem Antippen. In der iOS-App beruehrt evtl. lange niemand die Seite, dort
+ * haelt die native Seite den Bildschirm an.
  * stand(true|false): haelt sie? false heisst, der Laden muss die automatische
  * Sperre am Geraet selbst ausschalten (alter Browser, Stromsparmodus).
  */
-export function haltWach(stand, nav = navigator, doc = document) {
+export function haltWach(stand, nav = navigator, doc = document, nativ = appPlattform() === 'ios' ? iosWach : null) {
   let sperre = null
   let aus = false
+  let laeuft = false
   async function holen() {
-    if (aus || sperre || doc.visibilityState !== 'visible') return
-    if (!nav.wakeLock?.request) { stand(false); return }
+    if (aus || laeuft || sperre || doc.visibilityState !== 'visible') return
+    laeuft = true
     try {
+      if (nativ) {
+        try {
+          await nativ(true)
+          if (!aus) stand(true)
+          return
+        } catch { nativ = null /* alte App-Version: wie im Browser */ }
+      }
+      if (aus) return
+      if (!nav.wakeLock?.request) { stand(false); return }
       const neu = await nav.wakeLock.request('screen')
       if (aus) { neu.release().catch(() => {}); return }
       sperre = neu
@@ -25,9 +53,12 @@ export function haltWach(stand, nav = navigator, doc = document) {
       stand(true)
     } catch {
       if (!aus) stand(false)
+    } finally {
+      laeuft = false
     }
   }
   doc.addEventListener('visibilitychange', holen)
+  doc.addEventListener('pointerup', holen)
   // Auch ohne Wechsel nochmal: der Akku war leer, jetzt haengt das Kabel dran.
   const takt = setInterval(holen, 30_000)
   holen()
@@ -35,6 +66,8 @@ export function haltWach(stand, nav = navigator, doc = document) {
     aus = true
     clearInterval(takt)
     doc.removeEventListener('visibilitychange', holen)
+    doc.removeEventListener('pointerup', holen)
+    nativ?.(false).catch(() => {})
     sperre?.release().catch(() => {})
     sperre = null
   }

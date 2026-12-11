@@ -46,6 +46,48 @@ test('Bildschirm: nicht unterstuetzt oder abgelehnt wird gemeldet', async () => 
   }
 })
 
+test('Bildschirm: Safari lehnt ohne Beruehrung ab, beim Antippen klappt es', async () => {
+  const doc = seite()
+  let beruehrt = false
+  const nav = { wakeLock: { request: async () => {
+    if (!beruehrt) throw new Error('NotAllowedError')
+    return Object.assign(new EventTarget(), { release: async () => {} })
+  } } }
+  const stand = []
+  const ende = haltWach(w => stand.push(w), nav, doc)
+  await kurz()
+  beruehrt = true
+  doc.dispatchEvent(new Event('pointerup'))
+  await kurz()
+  ende()
+  assert.deepEqual(stand, [false, true])
+})
+
+test('Bildschirm: iOS-App haelt ihn nativ an und gibt ihn am Ende frei', async () => {
+  const rufe = []
+  const stand = []
+  const nav = { wakeLock: { request: async () => assert.fail('Wake Lock nicht gebraucht') } }
+  const ende = haltWach(w => stand.push(w), nav, seite(), async an => { rufe.push(an) })
+  await kurz()
+  ende()
+  assert.deepEqual(rufe, [true, false])
+  assert.deepEqual(stand, [true])
+})
+
+test('Bildschirm: iOS-App ohne das Plugin faellt auf den Wake Lock zurueck', async () => {
+  let geholt = 0
+  const stand = []
+  const nav = { wakeLock: { request: async () => {
+    geholt++
+    return Object.assign(new EventTarget(), { release: async () => {} })
+  } } }
+  const ende = haltWach(w => stand.push(w), nav, seite(), async () => { throw new Error('UNIMPLEMENTED') })
+  await kurz()
+  ende()
+  assert.equal(geholt, 1)
+  assert.deepEqual(stand, [true])
+})
+
 test('Zurueck: legt den Eintrag jedes Mal neu an, mit dem Zustand des Routers', () => {
   const win = new EventTarget()
   const eintraege = []

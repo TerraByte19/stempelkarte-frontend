@@ -33,6 +33,9 @@ const ERLAUBNIS_MS = 5000
 const ZUGANG_MS = 60_000
 // So oft nachsehen, ob das Kamerabild noch laeuft (Website).
 const BILD_MS = 3000
+// Bleibt der Bildschirm nicht an: so lange steht der Hinweis offen da, solange
+// das Personal beim Einrichten noch davorsteht. Danach nur noch im Menue.
+const EINRICHTEN_MS = 60_000
 
 /**
  * Selbst-Stempeln am Tablet: ein Zugang mit Rolle KIOSK sieht statt dem
@@ -62,6 +65,7 @@ export default function Kiosk({ shopName, ortPflicht }) {
   const [kameraArt, setKameraArt] = useState(null)
   const [kamera, setKamera] = useState(() => kioskKamera())
   const [wach, setWach] = useState(true)
+  const [einrichten, setEinrichten] = useState(true)
   const qrRef = useRef(null)
   const startLauf = useRef(Promise.resolve())
   const lebt = useRef(false)
@@ -83,12 +87,14 @@ export default function Kiosk({ shopName, ortPflicht }) {
     // bleibt die ganze Zeit stehen, deshalb reicht ein Beobachter.
     const lageEnde = beobachteLage(document.getElementById('kiosk-reader'), () => qrRef.current)
     const wachEnde = haltWach(setWach)
+    const einrichtenUhr = setTimeout(() => setEinrichten(false), EINRICHTEN_MS)
     const zurueckEnde = sperreZurueck()
     const bildEnde = beobachteBild()
     return () => {
       lebt.current = false
       lageEnde()
       wachEnde()
+      clearTimeout(einrichtenUhr)
       zurueckEnde()
       bildEnde()
       clearTimeout(timerRef.current)
@@ -327,6 +333,7 @@ export default function Kiosk({ shopName, ortPflicht }) {
         )}
 
         {zustand === 'kamera' && <h1 style={s.prompt}>{t('kiosk_prompt')}</h1>}
+        {zustand === 'kamera' && einrichten && !wach && <KioskPersonal t={t} text={t('kiosk_wach_hinweis')} />}
         {zustand === 'aus' && !kameraArt && <div style={s.box} />}
         {zustand === 'aus' && kameraArt && (
             <KioskPanne t={t} personal={t(kameraArt === 'verweigert' ? 'kiosk_kamera_verweigert' : 'kiosk_kamera_fehler')}>
