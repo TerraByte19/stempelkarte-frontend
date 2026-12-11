@@ -102,7 +102,7 @@
    "slug": "cafe",
    "de": {
     "name": "Café & Bäckerei",
-    "title": "Der zehnte Kaffee geht aufs Haus.",
+    "title": "Der elfte Kaffee geht aufs Haus.",
     "sub": "Kaffee kauft man jeden Tag, oft beim gleichen Laden. Eine Stempelkarte im Handy macht aus dem Gewohnheitskauf einen Grund, wiederzukommen.",
     "cardShop": "Café Morgenrot",
     "cardReward": "Ein Kaffee gratis",
@@ -154,7 +154,7 @@
    },
    "en": {
     "name": "Café & bakery",
-    "title": "The tenth coffee is on the house.",
+    "title": "The eleventh coffee is on the house.",
     "sub": "People buy coffee every day, often at the same place. A stamp card on the phone turns a habit into a reason to come back.",
     "cardShop": "Café Morgenrot",
     "cardReward": "One free coffee",
@@ -206,7 +206,7 @@
    },
    "ar": {
     "name": "مقهى ومخبز",
-    "title": "القهوة العاشرة هدية من المحل.",
+    "title": "القهوة الحادية عشرة هدية من المحل.",
     "sub": "الناس يشترون القهوة كل يوم، وغالبًا من المكان نفسه. بطاقة الأختام على الهاتف تحوّل هذه العادة إلى سبب للعودة إليك.",
     "cardShop": "Café Morgenrot",
     "cardReward": "قهوة مجانية",
@@ -258,7 +258,7 @@
    },
    "tr": {
     "name": "Kafe & Fırın",
-    "title": "Onuncu kahve bizden.",
+    "title": "On birinci kahve bizden.",
     "sub": "Kahve her gün alınır, çoğu zaman da aynı yerden. Telefondaki damga kartı bu alışkanlığı tekrar gelmek için bir sebebe dönüştürür.",
     "cardShop": "Café Morgenrot",
     "cardReward": "Bir kahve bedava",
@@ -313,7 +313,7 @@
    "slug": "friseur",
    "de": {
     "name": "Friseur & Barbershop",
-    "title": "Der zehnte Haarschnitt geht aufs Haus.",
+    "title": "Der elfte Haarschnitt geht aufs Haus.",
     "sub": "Haare wachsen nach. Wer alle vier Wochen kommt, soll nicht zum Laden gegenüber abwandern. Die Stempelkarte im Handy hält den Kontakt, auch zwischen zwei Terminen.",
     "cardShop": "Barber Kreuzberg",
     "cardReward": "Ein Haarschnitt gratis",
@@ -365,7 +365,7 @@
    },
    "en": {
     "name": "Hair salon & barbershop",
-    "title": "The tenth haircut is on the house.",
+    "title": "The eleventh haircut is on the house.",
     "sub": "Hair grows back. Someone who comes every four weeks should not drift to the shop across the street. The stamp card on the phone keeps the contact, even between two appointments.",
     "cardShop": "Barber Kreuzberg",
     "cardReward": "One free haircut",
@@ -417,7 +417,7 @@
    },
    "ar": {
     "name": "صالون شعر وباربر شوب",
-    "title": "قصة الشعر العاشرة هدية من المحل.",
+    "title": "قصة الشعر الحادية عشرة هدية من المحل.",
     "sub": "الشعر ينمو من جديد. والزبون الذي يأتيك كل أربعة أسابيع لا يجب أن يذهب إلى المحل المقابل. بطاقة الأختام على الهاتف تُبقي التواصل قائمًا، حتى بين موعد وآخر.",
     "cardShop": "Barber Kreuzberg",
     "cardReward": "قصة شعر مجانية",
@@ -469,7 +469,7 @@
    },
    "tr": {
     "name": "Kuaför & Berber",
-    "title": "Onuncu saç kesimi bizden.",
+    "title": "On birinci saç kesimi bizden.",
     "sub": "Saç uzar. Dört haftada bir gelen müşterin karşıdaki dükkana kaymasın. Telefondaki damga kartı, iki randevu arasında da bağı canlı tutar.",
     "cardShop": "Barber Kreuzberg",
     "cardReward": "Bir saç kesimi bedava",
@@ -524,7 +524,7 @@
    "slug": "doener",
    "de": {
     "name": "Döner, Imbiss & Pizza",
-    "title": "Der zehnte Döner geht aufs Haus.",
+    "title": "Der elfte Döner geht aufs Haus.",
     "sub": "Mittags geht es schnell, und die Konkurrenz ist zwei Türen weiter. Die Stempelkarte im Handy gibt deinen Kunden einen Grund, genau zu dir zu kommen.",
     "cardShop": "Döner Palast",
     "cardReward": "Ein Döner gratis",
@@ -560,7 +560,7 @@
     "faq": [
      {
       "q": "Lohnt sich das bei kleinen Beträgen?",
-      "a": "Gerade da. Ein Gratis-Döner nach zehn Besuchen kostet dich wenig, bringt aber neun bezahlte Besuche."
+      "a": "Gerade da. Ein Gratis-Döner nach zehn Besuchen kostet dich wenig, bringt aber zehn bezahlte Besuche."
      },
      {
       "q": "Ich habe keine Zeit für Technik.",
@@ -576,7 +576,7 @@
    },
    "en": {
     "name": "Kebab, snack bar & pizza",
-    "title": "The tenth kebab is on the house.",
+    "title": "The eleventh kebab is on the house.",
     "sub": "Lunch is quick, and the competition is two doors down. The stamp card on the phone gives your customers a reason to come to you.",
     "cardShop": "Döner Palast",
     "cardReward": "One free kebab",
@@ -612,7 +612,7 @@
     "faq": [
      {
       "q": "Is it worth it for small amounts?",
-      "a": "Especially then. A free kebab after ten visits costs you little but brings nine paid visits."
+      "a": "Especially then. A free kebab after ten visits costs you little but brings ten paid visits."
      },
      {
       "q": "I have no time for tech.",
@@ -628,7 +628,7 @@
    },
    "ar": {
     "name": "دونر ووجبات سريعة وبيتزا",
-    "title": "الدونر العاشر هدية من المحل.",
+    "title": "الدونر الحادي عشر هدية من المحل.",
     "sub": "وقت الغداء كل شيء سريع، والمنافس على بُعد بابين منك. بطاقة الأختام على الهاتف تعطي زبائنك سببًا ليأتوا إليك أنت بالذات.",
     "cardShop": "Döner Palast",
     "cardReward": "دونر مجاني",
@@ -664,7 +664,7 @@
     "faq": [
      {
       "q": "هل يستحق الأمر مع المبالغ الصغيرة؟",
-      "a": "بالذات مع المبالغ الصغيرة. دونر مجاني بعد عشر زيارات يكلّفك القليل، لكنه يجلب لك تسع زيارات مدفوعة."
+      "a": "بالذات مع المبالغ الصغيرة. دونر مجاني بعد عشر زيارات يكلّفك القليل، لكنه يجلب لك عشر زيارات مدفوعة."
      },
      {
       "q": "ليس لدي وقت للتقنية.",
@@ -680,7 +680,7 @@
    },
    "tr": {
     "name": "Döner, Büfe & Pizza",
-    "title": "Onuncu döner bizden.",
+    "title": "On birinci döner bizden.",
     "sub": "Öğle saatleri hızlı geçer, rakip de iki kapı ötede. Telefondaki damga kartı müşterilerine tam da sana gelmeleri için bir sebep verir.",
     "cardShop": "Döner Palast",
     "cardReward": "Bir döner bedava",
@@ -716,7 +716,7 @@
     "faq": [
      {
       "q": "Küçük tutarlarda buna değer mi?",
-      "a": "Asıl orada değer. On ziyaretten sonra bedava bir döner sana az mal olur ama dokuz ücretli ziyaret getirir."
+      "a": "Asıl orada değer. On ziyaretten sonra bedava bir döner sana az mal olur ama on ücretli ziyaret getirir."
      },
      {
       "q": "Teknolojiyle uğraşacak vaktim yok.",
@@ -735,7 +735,7 @@
    "slug": "eiscafe",
    "de": {
     "name": "Eiscafé & Bubble Tea",
-    "title": "Die zehnte Kugel schenkt das Haus.",
+    "title": "Die elfte Kugel schenkt das Haus.",
     "sub": "Eis, Bubble Tea und Smoothies kauft man spontan und oft, gerade im Sommer. Genau da wirkt eine Stempelkarte am besten.",
     "cardShop": "Eis am Markt",
     "cardReward": "Eine Kugel gratis",
@@ -787,7 +787,7 @@
    },
    "en": {
     "name": "Ice cream & bubble tea",
-    "title": "The tenth scoop is on the house.",
+    "title": "The eleventh scoop is on the house.",
     "sub": "Ice cream, bubble tea and smoothies are bought on impulse and often, especially in summer. That is exactly where a stamp card works best.",
     "cardShop": "Eis am Markt",
     "cardReward": "One free scoop",
@@ -839,7 +839,7 @@
    },
    "ar": {
     "name": "آيس كريم وبابل تي",
-    "title": "كرة الآيس كريم العاشرة هدية من المحل.",
+    "title": "كرة الآيس كريم الحادية عشرة هدية من المحل.",
     "sub": "الآيس كريم والبابل تي والسموذي يشتريها الناس بعفوية وبكثرة، خاصة في الصيف. وهنا بالذات تعطي بطاقة الأختام أفضل نتيجة.",
     "cardShop": "Eis am Markt",
     "cardReward": "كرة آيس كريم مجانية",
@@ -891,7 +891,7 @@
    },
    "tr": {
     "name": "Dondurmacı & Bubble Tea",
-    "title": "Onuncu top bizden.",
+    "title": "On birinci top bizden.",
     "sub": "Dondurma, bubble tea ve smoothie anlık bir istekle ve sık sık alınır, özellikle yazın. Damga kartı tam da burada en iyi sonucu verir.",
     "cardShop": "Eis am Markt",
     "cardReward": "Bir top bedava",
