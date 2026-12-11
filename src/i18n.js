@@ -6,6 +6,7 @@ import { ausbau2 } from './i18n.ausbau2.js'
 import { anmeldung } from './i18n.anmeldung.js'
 import { app } from './i18n.app.js'
 import { installieren } from './i18n.installieren.js'
+import { kiosk } from './i18n.kiosk.js'
 
 // Die Texte des Ausbau-Durchgangs (i18n.ausbau.js) werden je Sprache
 // eingemischt; sie liegen in einer eigenen Datei, damit diese hier nicht
@@ -20,6 +21,7 @@ export const translations = {
     ...anmeldung.de,
     ...app.de,
     ...installieren.de,
+    ...kiosk.de,
     // Navigation
     nav_scanner: 'Scanner', nav_dashboard: 'Dashboard', nav_cards: 'Karten',
     nav_stats: 'Statistik', nav_customers: 'Kunden',
@@ -677,6 +679,7 @@ export const translations = {
     ...anmeldung.en,
     ...app.en,
     ...installieren.en,
+    ...kiosk.en,
     // Navigation
     nav_scanner: 'Scanner', nav_dashboard: 'Dashboard', nav_cards: 'Cards',
     nav_stats: 'Statistics', nav_customers: 'Customers',
@@ -1333,6 +1336,7 @@ export const translations = {
     ...anmeldung.ar,
     ...app.ar,
     ...installieren.ar,
+    ...kiosk.ar,
     // التنقل
     nav_scanner: 'الماسح الضوئي', nav_dashboard: 'لوحة التحكم', nav_cards: 'البطاقات',
     nav_stats: 'الإحصائيات', nav_customers: 'العملاء',
@@ -1988,6 +1992,7 @@ export const translations = {
     ...anmeldung.tr,
     ...app.tr,
     ...installieren.tr,
+    ...kiosk.tr,
     nav_scanner: 'Tarayıcı',
     nav_dashboard: 'Panel',
     nav_cards: 'Kartlar',

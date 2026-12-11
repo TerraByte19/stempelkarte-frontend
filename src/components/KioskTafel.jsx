@@ -1,0 +1,43 @@
+import { useEffect } from 'react'
+import { useLang } from '../LangContext'
+import { sperreZurueck } from '../lib/kioskGeraet'
+import { kioskStil as s } from '../lib/kioskStil'
+import KioskBeenden from './KioskBeenden'
+
+/** Was der Laden wissen muss, klein unter dem Satz fuer den Kunden. */
+export function KioskPersonal({ t, text }) {
+  return <p style={s.personal} dir="auto"><b>{t('kiosk_fuers_personal')}</b> {text}</p>
+}
+
+/** Das Tablet kann gerade nicht stempeln: ein Satz fuer den Kunden, einer fuer den Laden. */
+export function KioskPanne({ t, personal, children }) {
+  return (
+      <div style={s.box} role="status">
+        <h1 style={s.titel}>{t('kiosk_gesperrt_title')}</h1>
+        <p style={s.text}>{t('kiosk_personal')}</p>
+        <KioskPersonal t={t} text={personal} />
+        {children}
+      </div>
+  )
+}
+
+/**
+ * Scanner.jsx zeigt das auf einem bekannten Tablet, solange die
+ * Einstellungen fehlen (Neuladen ohne Netz, Zugang entzogen): kein
+ * "Abmelden" fuer den Kunden, den Ausgang hat nur das Personal.
+ * personal = null: wird gerade geladen.
+ */
+export default function KioskWarten({ personal, onNochmal }) {
+  const { t } = useLang()
+  useEffect(() => sperreZurueck(), [])
+  return (
+      <div className="kiosk-seite" style={s.seite}>
+        {personal
+            ? <KioskPanne t={t} personal={personal}>
+                <button style={s.btnLeise} onClick={onNochmal}>{t('scan_geo_retry')}</button>
+              </KioskPanne>
+            : <div style={s.box}><h1 style={s.titel}>{t('kiosk_wait')}</h1></div>}
+        <KioskBeenden />
+      </div>
+  )
+}

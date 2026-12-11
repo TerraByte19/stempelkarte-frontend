@@ -9,6 +9,7 @@ import { tokenAusLink } from '../lib/einrichtung'
 import { merken, vergessen } from '../lib/geraet/speicher'
 import { tabLoesen } from '../lib/tabLaden'
 import { istApp } from '../lib/plattform'
+import { warKiosk } from '../lib/kiosk'
 import NativScanner from '../components/NativScanner'
 
 export default function Login() {
@@ -33,7 +34,12 @@ export default function Login() {
   // Geraet anmelden und gleich in den Scanner, wie frueher ScannerSetup.jsx.
   useEffect(() => {
     const link = tokenAusLink(location.search)
-    if (!link) return
+    if (!link) {
+      // Kundentablet, jemand hat "Zurueck" gedrueckt: wieder an den Tresen.
+      // Abmelden geht dort ueber KioskBeenden, das den Merker loescht.
+      if (warKiosk()) navigate('/scanner', { replace: true })
+      return
+    }
     merken('staffToken', link.token)
     merken('staffTokenLabel', link.label)
     navigate('/scanner', { replace: true })
@@ -75,7 +81,10 @@ export default function Login() {
           headers: { Authorization: `Bearer ${res.data.token}` }
         })
         if (Array.isArray(tokensRes.data) && tokensRes.data.length > 0) {
-          merken('staffToken', tokensRes.data[0].token)
+          // Nicht den Zugang des Kundentablets: damit waere der eigene Scanner
+          // gesperrt. Aelteres Backend schickt keine Rolle, dann wie bisher.
+          const eigener = tokensRes.data.find(z => z.rolle !== 'KIOSK') || tokensRes.data[0]
+          merken('staffToken', eigener.token)
         }
       } catch (e) {
         // Staff-Token optional — kein Fehler

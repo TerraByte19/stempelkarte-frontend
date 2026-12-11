@@ -7,6 +7,8 @@ import BestaetigenDialog from '../components/BestaetigenDialog'
 import { punkteFuer, formatierePunkte, centsAusEingabe } from '../lib/pointsOf'
 import { holeStandort, erlaubnisStatus, warSchonFreigegeben, merkeFreigabe, plattform, alsAppInstalliert } from '../lib/standort'
 import Kiosk from './Kiosk'
+import KioskWarten from '../components/KioskTafel'
+import { vergissKiosk, warKiosk } from '../lib/kiosk'
 import { lade as ladeWahl, speichere as speichereWahl, rundeHinzu, naechsterGegner, messenJetzt, statusText } from '../lib/scannerWahl'
 import { starteLeser, verfuegbareLeser } from '../lib/scannerLeser'
 import { beobachteLage, lageDaten } from '../lib/scannerLage'
@@ -21,6 +23,7 @@ import { scanMeldung, scanPraemie } from '../lib/scanMeldung'
 import { hapticArt, vibriere } from '../lib/geraet/haptik'
 import { einstellungenOeffnen } from '../lib/geraet/einstellungen'
 import NativScanner from '../components/NativScanner'
+import KioskBeenden from '../components/KioskBeenden'
 import AppAnleitung from '../components/AppAnleitung'
 import { useInstallPrompt } from '../hooks/useInstallPrompt'
 
@@ -94,6 +97,10 @@ export default function Scanner() {
   // Personal-Masken - auf einem Kundentablet waere "Karte zuruecksetzen"
   // fuer jeden erreichbar (der Server lehnt ab, aber zeigen muss man es nicht).
   const [kiosk, setKiosk] = useState(null)
+  // Dieses Geraet war schon ein Kundentablet (lib/kiosk): dann bekommt der
+  // Kunde auch beim Laden, ohne Netz und bei entzogenem Zugang kein "Abmelden".
+  const [kioskGemerkt] = useState(() => warKiosk())
+  const [zugangWeg, setZugangWeg] = useState(false)
 
   // Besitzer (mit token) → Zurück-Pfeil zum Dashboard.
   // Mitarbeiter (nur staffToken) → Abmelden-Button zurück zum Login.
@@ -164,8 +171,10 @@ export default function Scanner() {
       const res = await fetch(`${API_URL}/api/scan/einstellungen`, {
         headers: { 'X-Staff-Token': geraeteToken() },
       })
+      setZugangWeg(res.status === 401 || res.status === 403)
       if (!res.ok) { setKiosk('fehler'); return true }
       const data = await res.json()
+      if (data.kiosk !== true) vergissKiosk()
       setKiosk(data.kiosk === true ? { shopName: data.shopName || '' } : false)
       return data.standortPflicht !== false
     } catch {
@@ -173,6 +182,32 @@ export default function Scanner() {
       return true
     }
   }
+
+  function einstellungenNochmal() {
+    setKiosk(null)
+    standortPflicht().then(p => { if (!p) { setOrtPflicht(false); setOrtStatus('frei') } })
+  }
+
+  // Kundentablet ohne Aufsicht: Server oder Standort nicht da - von selbst
+  // weiter versuchen. Verweigerter Standort wird nur nachgesehen, nicht neu
+  // gefragt; beim allerersten Mal drueckt das Personal den Knopf.
+  const tablet = isScannerDevice && kiosk !== false && (kioskGemerkt || (!!kiosk && kiosk !== 'fehler'))
+  useEffect(() => {
+    if (!tablet) return
+    if (kiosk === 'fehler') {
+      const uhr = setTimeout(einstellungenNochmal, 10_000)
+      window.addEventListener('online', einstellungenNochmal)
+      return () => { clearTimeout(uhr); window.removeEventListener('online', einstellungenNochmal) }
+    }
+    if (!kiosk || ortStatus === 'frei' || ortStatus === 'pruefe') return
+    const takt = setInterval(async () => {
+      const erlaubnis = await erlaubnisStatus()
+      if (erlaubnis?.state === 'granted') setOrtStatus('frei')
+      else if (erlaubnis?.state !== 'denied' && warSchonFreigegeben()) ortFreigeben()
+    }, 10_000)
+    return () => clearInterval(takt)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [tablet, kiosk, ortStatus])
 
   async function ortFreigeben() {
     setOrtStatus('pruefe')
@@ -656,6 +691,11 @@ export default function Scanner() {
         </div>
   )
 
+  if (tablet && (kiosk === null || kiosk === 'fehler')) return (
+      <KioskWarten onNochmal={einstellungenNochmal}
+                   personal={kiosk === null ? null : t(zugangWeg ? 'kiosk_gesperrt_personal' : 'kiosk_verbindung_personal')} />
+  )
+
   // Einstellungen noch nicht da (Render-Kaltstart, kein Netz): warten und
   // neu versuchen, nicht raten.
   if (kiosk === null || kiosk === 'fehler') return (
@@ -664,7 +704,7 @@ export default function Scanner() {
         <div style={styles.popup}>
           <h2 style={styles.popupTitle}>{kiosk === 'fehler' ? t('scan_settings_error') : t('scan_settings_loading')}</h2>
           {kiosk === 'fehler' && (
-              <button style={styles.confirmBtn} onClick={() => { setKiosk(null); standortPflicht().then(p => { if (!p) { setOrtPflicht(false); setOrtStatus('frei') } }) }}>
+              <button style={styles.confirmBtn} onClick={einstellungenNochmal}>
                 {t('scan_geo_retry')}
               </button>
           )}
@@ -672,9 +712,30 @@ export default function Scanner() {
       </div>
   )
 
-  if (ortStatus !== 'frei') return (
+  // Zugang eines Kundentablets, aber der Laden ist hier noch angemeldet:
+  // ueber "/" oder die Zurueck-Taste stuende der Kunde im Dashboard.
+  if (kiosk && !isScannerDevice) return (
       <div style={styles.seite}>
         {kopf}
+        <div style={styles.popup}>
+          <h2 style={styles.popupTitle}>{t('kiosk_inhaber_title')}</h2>
+          <p style={styles.popupSubtitle}>{t('kiosk_inhaber_text')}</p>
+          <button style={styles.confirmBtn} onClick={async () => { await vergessen('token', 'shop'); window.location.reload() }}>
+            {t('kiosk_inhaber_btn')}
+          </button>
+        </div>
+      </div>
+  )
+
+  if (ortStatus !== 'frei') return (
+      <div className={tablet ? 'kiosk-seite' : undefined} style={styles.seite}>
+        {/* Kundentablet: Ladenname statt "Abmelden", der Ausgang wie ueberall dort. */}
+        {tablet ? (
+            <>
+              <div style={styles.header}><h1 style={styles.title}>{kiosk.shopName}</h1></div>
+              <KioskBeenden dunkel />
+            </>
+        ) : kopf}
         <div style={styles.popup}>
           <div style={{ ...styles.popupIcon, display: 'flex', justifyContent: 'center', color: ortStatus === 'verweigert' ? '#c0392b' : '#3C3489' }}>
             <svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
