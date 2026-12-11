@@ -130,7 +130,7 @@ h1, h2, h3 {
   }
 }
 /* Tablet zum Selbst-Stempeln: das Banner gehoert dem Laden, nicht den Kunden. */
-body:has(#kiosk-reader) .install-banner { display: none !important; }
+body:has(.kiosk-seite) .install-banner { display: none !important; }
 
 /* Kartenuebersicht: die ganze Kachel ist der Bearbeiten-Knopf. */
 .sk-kartenkachel:focus-visible {
@@ -140,9 +140,10 @@ body:has(#kiosk-reader) .install-banner { display: none !important; }
 
 /* Laden-App: ML Kit zeigt die Kamera HINTER der WebView (lib/scanner/nativ.js).
    Solange gescannt wird, ist die Seite durchsichtig und unsichtbar - bis auf
-   das Scanner-Fenster. Auf der Website wird die Klasse nie gesetzt. */
+   das Scanner-Fenster und den Ausgang des Kundentablets. Auf der Website wird die Klasse nie gesetzt. */
 html.nativ-scanner-an,
 html.nativ-scanner-an body,
 html.nativ-scanner-an #root { background: transparent !important; }
 html.nativ-scanner-an body { visibility: hidden; }
-html.nativ-scanner-an .nativ-scanner { visibility: visible; }
+html.nativ-scanner-an .nativ-scanner,
+html.nativ-scanner-an .kiosk-beenden { visibility: visible; }

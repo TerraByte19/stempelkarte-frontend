@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import api from '../api'
 import { useLang } from '../LangContext'
+import KioskAnleitung from './KioskAnleitung'
 import { einrichtungsLink } from '../lib/website'
 import { kopiere } from '../lib/geraet/kopieren'
 
@@ -191,6 +192,7 @@ export default function TeamSection() {
             <div style={{ marginTop: 18, paddingTop: 14, borderTop: '1px solid #eee' }}>
               <div style={{ fontWeight: 600, fontSize: 14, marginBottom: 4 }}>{t('team_kiosk_title')}</div>
               <p style={{ ...s.hint, margin: '0 0 10px' }}>{t('team_kiosk_hint')}</p>
+              <KioskAnleitung />
               <label style={{ display: 'flex', alignItems: 'center', gap: 10, fontSize: 14 }}>
                 {t('team_kiosk_sperre')}
                 <select style={{ ...s.input, marginBottom: 0, width: 'auto' }} value={kioskSperre}
