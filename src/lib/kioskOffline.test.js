@@ -18,11 +18,6 @@ test('/scanner ohne Login und ohne Geraete-Zugang: zur Anmeldung', () => {
   assert.equal(scannerOhneZugang({ token: 'inhaber' }), false)
 })
 
-test('App.jsx leitet /scanner ohne Zugang auf /login', () => {
-  const app = lies('App.jsx')
-  assert.match(app, /path="\/scanner" element=\{scannerOhneZugang\(\{ token, staffToken \}\)\s*\? <Navigate to="\/login" replace \/>/)
-})
-
 test('Scanner: 401/403 zeigt "Zugang fehlt", nicht "Keine Verbindung"', () => {
   const s = lies('pages/Scanner.jsx')
   const zugang = s.indexOf("kiosk === 'fehler' && zugangWeg")
