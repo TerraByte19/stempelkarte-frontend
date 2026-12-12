@@ -56,7 +56,8 @@ test('geschuetzter Laden (Demo, Intern, Liste): eigener Text statt "Passwort fal
 // dann fehlte zum Loeschen des ganzen Ladens nur noch der Satz.
 test('Felder: kein Ausfuellen durch Browser oder Passwort-Manager', () => {
   assert.equal(SATZ_FELD.autoComplete, 'off')
-  assert.equal(PASSWORT_FELD.autoComplete, 'new-password')
+  // Kein new-password: das loeste "Starkes Passwort vorschlagen" aus.
+  assert.equal(PASSWORT_FELD.autoComplete, 'one-time-code')
   assert.equal(PASSWORT_FELD.type, 'password')
   for (const feld of [SATZ_FELD, PASSWORT_FELD]) {
     assert.doesNotMatch(feld.name, /mail|user|login|pass/i, feld.name)

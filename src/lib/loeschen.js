@@ -36,7 +36,7 @@ export function loeschenBereit(eingabe, passwort, lang) {
  * Satz-Feld vor dem Passwort fuer den Benutzernamen und fuellten E-Mail und
  * Passwort von selbst ein - dann fehlte nur noch der Satz zum Loeschen.
  * Deshalb: kein Name mit "email"/"user"/"password", autoComplete off bzw.
- * new-password (gespeicherte Passwoerter fuellt der Browser dort nicht ein)
+ * one-time-code (gespeicherte Passwoerter fuellt der Browser dort nicht ein)
  * und die Abschalter der gaengigen Passwort-Manager (LastPass, 1Password,
  * Bitwarden, Dashlane). Das Passwort wird trotzdem von Hand getippt und vom
  * Backend geprueft.
@@ -60,7 +60,10 @@ export const SATZ_FELD = {
 export const PASSWORT_FELD = {
   name: 'konto-loeschen-bestaetigung',
   type: 'password',
-  autoComplete: 'new-password',
+  // one-time-code statt new-password: bei new-password boten Safari und
+  // Chrome "Starkes Passwort vorschlagen" an (Fable-Pruefung 12.12.).
+  // Gespeicherte Passwoerter fuellen beide in ein one-time-code-Feld nicht ein.
+  autoComplete: 'one-time-code',
   ...OHNE_MANAGER,
 }
 
