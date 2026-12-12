@@ -41,18 +41,20 @@ export default function Vertrauen() {
       </ul>
       <p>Zu dir als Laden speichern wir das Konto (E-Mail, Name, Passwort nur als Hash), deine Einstellungen,
         den Standort des Ladens für die Mitteilung in der Nähe, die Zugänge deines Teams und das Protokoll der
-        Stempel. Scannt das Personal, prüft die App einmalig den Standort des Geräts, ob der Scan im Laden
-        passiert; nur abgelehnte Scans werden mit Standort und Entfernung protokolliert.</p>
+        Stempel. Scannt das Personal oder ein Kunde am Tablet, prüft die App den Standort des Geräts, ob der Scan im
+        Laden passiert. Der Standort wird nur verglichen, nicht gespeichert, seit dem 11. Dezember 2026 auch
+        nicht mehr bei abgelehnten Scans.</p>
 
       <h2>So kommen Kunden an ihre Karte, so werden sie wieder los</h2>
       <ul>
         <li><strong>Doppelte Bestätigung:</strong> Wer sich mit E-Mail anmeldet, bestätigt die Adresse per Link,
           erst dann wird die Karte aktiv. Bei „Mit Google anmelden“ oder „Mit Apple anmelden“ hat Google bzw.
           Apple die Adresse schon geprüft.</li>
-        <li><strong>Lösch-Link in jeder Mail:</strong> Ein Klick, eine Bestätigung, und alle Daten des Kunden sind
-          weg, unwiderruflich. Das geht ohne dich und ohne uns.</li>
-        <li><strong>Newsletter nur mit Einwilligung:</strong> Werbung per Mail bekommt nur, wer den Haken gesetzt
-          hat. Abmelden geht in jeder Mail.</li>
+        <li><strong>Lösch-Link in jeder Mail:</strong> Der Kunde bestätigt per Sicherheits-Mail und wählt: nur seine
+          Karte bei deinem Laden oder alles bei allen Läden. Dann ist es weg, unwiderruflich. Das geht ohne dich und
+          ohne uns.</li>
+        <li><strong>Newsletter nur mit Einwilligung:</strong> Den Newsletter per Mail bekommt nur, wer den Haken gesetzt
+          und seine Adresse bestätigt hat. Abmelden geht in jedem Newsletter.</li>
         <li><strong>Karte aus dem Wallet entfernen</strong> kann der Kunde jederzeit selbst. Mitteilungen enden damit.</li>
         <li><strong>Auskunft, Berichtigung, Löschung</strong> auf Wunsch über dich oder direkt bei uns:
           <a href={`mailto:${BETREIBER.email}`}> {BETREIBER.email}</a>.</li>

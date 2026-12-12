@@ -34,3 +34,21 @@ test('keine internen Notizen und keine langen Striche im Text', () => {
     assert.doesNotMatch(sichtbar, muster)
   }
 })
+
+test('Stand 12.12.: Loesch-Link mit Wahl, abgelehnte Scans, Google, Tablet', () => {
+  // Inhaber 10.12.2026: Link in der Mail eines Ladens loescht wahlweise nur dort oder alles.
+  assert.match(datenschutz, /nur deine Karte bei diesem Laden löschen oder alle deine Daten bei Stampit/)
+  assert.doesNotMatch(datenschutz, /mit dem du alle deine Daten bei Stampit unwiderruflich löschst/)
+  // Seit dem Paket vom 11.12. werden abgelehnte Scans nicht mehr gespeichert.
+  assert.match(datenschutz, /seit dem 11\. Dezember 2026 speichern wir dazu nichts mehr/)
+  // Google: Eintrag erst auf Knopfdruck, beim Loeschen geleert.
+  assert.match(datenschutz, /erst an, wenn du auf „Zu Google Wallet“ tippst/)
+  assert.match(datenschutz, /leeren wir ihn deshalb sofort/)
+  // Apple bekommt nur ein leeres Signal, nicht den Inhalt der Karte.
+  assert.match(datenschutz, /Den Inhalt der Karte schicken wir dabei nicht an Apple/)
+  // Tablet: Kamera nur lokal.
+  assert.match(datenschutz, /<h3>Selbst-Stempeln am Tablet<\/h3>/)
+  assert.match(datenschutz, /Kamerabilder werden weder gespeichert noch übertragen/)
+  // Kunden bekommen keine Erinnerungen per Mail, die laufen ueber die Wallet-Karte.
+  assert.doesNotMatch(datenschutz, /Bestätigung, Karte und Erinnerungen gehen per E-Mail/)
+})
