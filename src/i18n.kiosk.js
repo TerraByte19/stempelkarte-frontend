@@ -26,6 +26,10 @@ export const kiosk = {
     kiosk_anl_beenden: 'Beenden kann nur das Personal: unten rechts auf „Tablet-Modus beenden“ 3 Sekunden gedrückt halten, auch während die Kamera läuft. Dort wechselst du auch zwischen vorderer und hinterer Kamera.',
     kiosk_anl_wach: 'Tablet ans Ladekabel. Der Tablet-Modus lässt den Bildschirm an. Geht er trotzdem aus, stell die automatische Sperre in den Einstellungen auf „Nie“ oder auf die längste Zeit.',
     kiosk_anl_fest: 'Damit niemand die App verlässt: am iPad den „Geführten Zugriff“ einschalten, bei Android „App anpinnen“.',
+    kiosk_offline_hinweis: 'Gerade keine Verbindung - bitte kurz warten oder Personal fragen.',
+    scan_zugang_weg_title: 'Zugang fehlt oder ist abgelaufen',
+    scan_zugang_weg_text: 'Dieses Gerät ist nicht mehr angemeldet. Melde dich neu an oder lass dir vom Laden einen neuen Zugang geben.',
+    scan_zugang_weg_btn: 'Zur Anmeldung',
   },
   en: {
     kiosk_unlesbar: 'This is not a stamp card. Open your card and hold up its QR code.',
@@ -50,6 +54,10 @@ export const kiosk = {
     kiosk_anl_beenden: 'Only staff can exit: hold "Exit tablet mode" at the bottom right for 3 seconds, even while the camera is running. You can also switch between front and back camera there.',
     kiosk_anl_wach: 'Keep the tablet plugged in. Tablet mode keeps the screen on. If it still turns off, set auto-lock to "Never" or the longest time in the settings.',
     kiosk_anl_fest: 'To keep people from leaving the app: turn on "Guided Access" on an iPad, or "App pinning" on Android.',
+    kiosk_offline_hinweis: 'No connection right now - please wait a moment or ask the staff.',
+    scan_zugang_weg_title: 'Access missing or expired',
+    scan_zugang_weg_text: 'This device is no longer signed in. Sign in again or ask the shop for a new access.',
+    scan_zugang_weg_btn: 'Go to sign-in',
   },
   ar: {
     kiosk_unlesbar: 'هذه ليست بطاقة أختام. افتح بطاقتك وضع رمز QR أمام الكاميرا.',
@@ -74,6 +82,10 @@ export const kiosk = {
     kiosk_anl_beenden: 'الإنهاء للموظفين فقط: اضغط مطولًا 3 ثوانٍ على «إنهاء وضع الجهاز اللوحي» في أسفل اليمين، حتى أثناء عمل الكاميرا. ويمكنك هناك أيضًا التبديل بين الكاميرا الأمامية والخلفية.',
     kiosk_anl_wach: 'أبقِ الجهاز موصولًا بالشاحن. وضع الجهاز اللوحي يبقي الشاشة مضاءة. وإذا انطفأت رغم ذلك فاضبط القفل التلقائي في الإعدادات على «أبدًا» أو على أطول مدة.',
     kiosk_anl_fest: 'حتى لا يغادر أحد التطبيق: فعّل «الوصول الموجّه» على iPad، أو «تثبيت التطبيق» على Android.',
+    kiosk_offline_hinweis: 'لا يوجد اتصال حاليًا - يُرجى الانتظار قليلًا أو سؤال الموظفين.',
+    scan_zugang_weg_title: 'الوصول غير موجود أو انتهت صلاحيته',
+    scan_zugang_weg_text: 'هذا الجهاز لم يعد مسجّل الدخول. سجّل الدخول من جديد أو اطلب من المتجر وصولًا جديدًا.',
+    scan_zugang_weg_btn: 'الانتقال إلى تسجيل الدخول',
   },
   tr: {
     kiosk_unlesbar: 'Bu bir damga kartı değil. Kartını aç ve QR kodunu kameraya tut.',
@@ -98,5 +110,9 @@ export const kiosk = {
     kiosk_anl_beenden: 'Yalnızca personel çıkabilir: sağ alttaki “Tablet modundan çık” düğmesini 3 saniye basılı tut, kamera çalışırken de olur. Ön ve arka kamera arasında da oradan geçersin.',
     kiosk_anl_wach: 'Tableti şarja tak. Tablet modu ekranı açık tutar. Yine de kapanırsa ayarlardan otomatik kilidi “Hiçbir zaman” ya da en uzun süre yap.',
     kiosk_anl_fest: 'Kimse uygulamadan çıkmasın diye: iPad\'de “Güdümlü Erişim”, Android\'de “Uygulama sabitleme” özelliğini aç.',
+    kiosk_offline_hinweis: 'Şu anda bağlantı yok - lütfen biraz bekle veya personele sor.',
+    scan_zugang_weg_title: 'Erişim yok veya süresi dolmuş',
+    scan_zugang_weg_text: 'Bu cihazda artık oturum açık değil. Yeniden giriş yap veya işletmeden yeni bir erişim iste.',
+    scan_zugang_weg_btn: 'Girişe git',
   },
 }

@@ -40,3 +40,17 @@ export function netzfehlerZaehler({ grenze = NETZFEHLER_GRENZE, fensterMs = NETZ
 export function nachErneutVersuchen(online) {
   return online === true ? 'ausblenden' : 'neu_laden'
 }
+
+/**
+ * Vollbild "Stampit Business braucht Internet" ist fuers Personal. Auf dem
+ * Kundentablet legte es sich 6 s ueber das Kiosk-Ergebnis (Kiosk-Test 12.12.);
+ * dort zeigt KioskOffline einen kleinen Hinweis fuer Kunden.
+ */
+export function personalAnzeigeZeigen(offline, kiosk) {
+  return offline === true && !kiosk
+}
+
+/** Kundentablet: Hinweis an, solange der Browser offline meldet (online/offline-Ereignisse). */
+export function kioskOfflineStart(online) {
+  return online === false
+}

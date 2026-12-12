@@ -12,6 +12,7 @@ import { ablehnung, bildStand, bildSteht, kameraFehler, kioskKamera, kioskKamera
 import { haltWach, sperreZurueck } from '../lib/kioskGeraet'
 import NativScanner from '../components/NativScanner'
 import KioskBeenden from '../components/KioskBeenden'
+import KioskOffline from '../components/KioskOffline'
 import { KioskPanne, KioskPersonal } from '../components/KioskTafel'
 import { kioskStil as s } from '../lib/kioskStil'
 
@@ -356,6 +357,7 @@ export default function Kiosk({ shopName, ortPflicht }) {
             </div>
         )}
 
+        <KioskOffline />
         <KioskBeenden onMenue={offen => { menueOffen.current = offen }} onKamera={kameraWechseln} vorher={vorBeenden}
                       hinweis={wach ? null : t('kiosk_wach_hinweis')} />
       </div>

@@ -697,6 +697,19 @@ export default function Scanner() {
                    personal={kiosk === null ? null : t(zugangWeg ? 'kiosk_gesperrt_personal' : 'kiosk_verbindung_personal')} />
   )
 
+  // Server hat geantwortet, aber der Zugang gilt nicht (401/403): kein
+  // "Keine Verbindung", sondern ehrlich "Zugang fehlt" und der Weg zur Anmeldung.
+  if (kiosk === 'fehler' && zugangWeg) return (
+      <div style={styles.seite}>
+        {kopf}
+        <div style={styles.popup}>
+          <h2 style={styles.popupTitle}>{t('scan_zugang_weg_title')}</h2>
+          <p style={styles.popupSubtitle}>{t('scan_zugang_weg_text')}</p>
+          <button style={styles.confirmBtn} onClick={logout}>{t('scan_zugang_weg_btn')}</button>
+        </div>
+      </div>
+  )
+
   // Einstellungen noch nicht da (Render-Kaltstart, kein Netz): warten und
   // neu versuchen, nicht raten.
   if (kiosk === null || kiosk === 'fehler') return (
