@@ -2,11 +2,16 @@
 // ohne React, damit node --test sie prueft. Spec im Backend:
 // docs/specs/2026-12-07-selbst-anmeldung-design.md
 
+import { SPRACHEN } from './sprache.js'
+
 /** Reihenfolge wie im Backend (KartenVorlage). */
 export const BRANCHEN = ['CAFE', 'FRISEUR', 'DOENER', 'EISCAFE', 'SONSTIGES']
 
-/** Die fuenf Schritte des Assistenten. Nur der erste ist Pflicht. */
-export const SCHRITTE = ['adresse', 'branche', 'logo', 'praemie', 'farben']
+/**
+ * Die Schritte des Assistenten. Nur der erste ist Pflicht. Der Stempel kommt
+ * nach dem Logo (beides Bilder) und vor der Frage, wie viele Stempel es sind.
+ */
+export const SCHRITTE = ['adresse', 'branche', 'logo', 'stempel', 'praemie', 'farben']
 
 export const PASSWORT_MIN = 8
 // BCrypt schneidet nach 72 Bytes still ab - Umlaute zaehlen doppelt.
@@ -87,6 +92,17 @@ export function linkToken(search) {
 }
 
 /**
+ * ?lang=... aus dem Link der Mail: die Sprache der Anmeldung. Die Mail wird
+ * oft auf einem anderen Geraet oder im Browser der Mail-App geoeffnet, dort
+ * ist keine Sprache gespeichert. Eine gespeicherte gewinnt (dann null).
+ */
+export function linkSprache(search, gespeichert) {
+  if (SPRACHEN.includes(gespeichert)) return null
+  const l = new URLSearchParams(search || '').get('lang')
+  return SPRACHEN.includes(l) ? l : null
+}
+
+/**
  * Ist die Selbst-Anmeldung an? holen() liefert die Antwort von
  * GET /api/public/anmeldung. Jeder Fehler (aelteres Backend, Netz) heisst
  * "aus": lieber kein Knopf als einer, hinter dem nichts kommt.
@@ -125,6 +141,73 @@ export function startSchritt(stand) {
   return stand?.adresse ? 1 : 0
 }
 
+/** Grenzen der Adressfelder wie im Backend (EinrichtungService.adresse). */
+export const ADRESSE_MAX = { strasse: 100, plz: 10, ort: 60 }
+
+const sauber = wert => String(wert ?? '').replace(/\s+/g, ' ').trim()
+
+/**
+ * Welches Adressfeld stimmt nicht? null = alles gut, sonst der
+ * i18n-Schluessel. Das Backend prueft dasselbe, schickt den Grund aber nur
+ * auf Deutsch - vorher stand deshalb nur "Das hat nicht geklappt" da.
+ */
+export function adressFehler({ strasse, plz, ort }) {
+  const s = sauber(strasse), p = sauber(plz), o = sauber(ort)
+  if (s.length < 3 || s.length > ADRESSE_MAX.strasse) return 'einr_err_strasse'
+  if (!/^[0-9A-Za-z -]{4,10}$/.test(p)) return 'einr_err_plz'
+  if (o.length < 2 || o.length > ADRESSE_MAX.ort) return 'einr_err_ort'
+  return null
+}
+
+/** So speichert das Backend die Adresse: "Strasse Nr, PLZ Ort". */
+export function adresseText(strasse, plz, ort) {
+  return `${sauber(strasse)}, ${sauber(plz)} ${sauber(ort)}`
+}
+
+/** Gespeicherte Adresse zurueck in die drei Felder, null wenn das nicht eindeutig geht. */
+export function adressTeile(adresse) {
+  const m = /^(.+), (?=\S*\d)([0-9A-Za-z-]{4,10}) (.+)$/.exec(String(adresse ?? ''))
+  return m ? { strasse: m[1], plz: m[2], ort: m[3] } : null
+}
+
+/** Grenze des Praemien-Textes wie im Backend (EinrichtungService.PRAEMIE_MAX). */
+export const PRAEMIE_MAX = 25
+
+/** Nur Leerzeichen: das Feld ist fuer den Browser "ausgefuellt", das Backend lehnt ab. */
+export function praemieFehler(text) {
+  const n = sauber(text).length
+  return n < 1 || n > PRAEMIE_MAX ? 'einr_err_praemie' : null
+}
+
+/**
+ * Felder der Schritte 4 und 5 zum gespeicherten Stand. Ohne Karte (Branche
+ * uebersprungen) die Startwerte, damit "Spaeter machen" auch dann verwirft,
+ * was nur getippt war.
+ */
+export function kartenFelder(karte) {
+  return {
+    stempel: karte?.rewardThreshold || 10,
+    praemie: karte?.rewardText || '',
+    farben: {
+      colorBackground: karte?.colorBackground || '#3C3489',
+      colorForeground: karte?.colorForeground || '#FFFFFF',
+      colorLabel: karte?.colorLabel || '#FAC875',
+    },
+  }
+}
+
+// CloudinaryService nimmt hoechstens 5 MB je Bild, mit etwas Luft.
+const ORIGINAL_MAX_BYTES = 5_000_000
+
+/**
+ * Das unbeschnittene Original ist nur fuer spaeteres Zuschneiden da. Ist es
+ * zu gross (Foto vom Handy), lehnt das Backend sonst den ganzen Upload ab,
+ * obwohl der fertige Ausschnitt klein genug ist.
+ */
+export function originalMitschicken(datei) {
+  return !!datei && datei.size <= ORIGINAL_MAX_BYTES
+}
+
 /** Vorlage einer Branche aus GET /api/shop/me/einrichtung, sonst null. */
 export function vorlageFuer(vorlagen, branche) {
   return (Array.isArray(vorlagen) ? vorlagen : []).find(v => v.branche === branche) || null
@@ -151,7 +234,7 @@ export function farbeOk(wert) {
 
 /**
  * Text des Checklisten-Punkts "Aushang": auf der Website ausdrucken
- * (/drucken), in der App den QR-Code teilen - dort gibt es kein Druckfenster.
+ * (Knopf am QR-Code im Dashboard), in der App den QR-Code teilen - dort gibt es kein Druckfenster.
  */
 export function aushangText(app) {
   return app ? 'setup_aushang_text_app' : 'setup_aushang_text'

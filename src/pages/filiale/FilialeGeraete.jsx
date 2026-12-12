@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { QRCodeSVG } from 'qrcode.react'
 import api from '../../api'
 import FilialeStandort from '../../components/FilialeStandort'
+import KioskAnleitung from '../../components/KioskAnleitung'
 import { useLang, localeTag } from '../../LangContext'
 import { einrichtungsLink } from '../../lib/website'
 
@@ -122,6 +123,7 @@ export default function FilialeGeraete() {
           <select value={rolle} onChange={e => setRolle(e.target.value)} style={{ ...s.select, width: '100%', marginTop: 8 }}>
             {ROLLEN.map(r => <option key={r} value={r}>{t(`kette_rolle_${r}`)}</option>)}
           </select>
+          {(rolle === 'KIOSK' || geraete?.some(g => g.rolle === 'KIOSK')) && <div style={{ marginTop: 12 }}><KioskAnleitung /></div>}
           <button type="submit" style={s.primaer} disabled={laeuft || !name.trim()}>{t('kette_ger_add')}</button>
         </form>
       </div>

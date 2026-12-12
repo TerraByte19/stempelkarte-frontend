@@ -3,7 +3,7 @@ import { useLang } from '../LangContext'
 import { useTarif } from '../tarif'
 import api from '../api'
 import { preisZeile } from '../lib/preis'
-import { datum, preisDerZahlweise, rechnungZeilen, zahlungAnsicht, zahlweisen, zeigtRechnungen } from '../lib/zahlung'
+import { datum, gratisMonatLaeuft, preisDerZahlweise, rechnungZeilen, zahlungAnsicht, zahlweisen, zeigtRechnungen } from '../lib/zahlung'
 
 /**
  * Profil: was der Laden zahlt und wie. Gerechnet wird im Backend; solange
@@ -83,6 +83,7 @@ export default function PreisSection() {
               <h3 style={s.unterTitel}>{t('zahlung_title')}</h3>
               <p style={{ ...s.text, marginTop: 0 }}>
                 {t(ansicht.beendet ? 'zahlung_beendet_text' : 'zahlung_einrichten_text')}
+                {!ansicht.beendet && gratisMonatLaeuft(stand) && ` ${t('zahlung_einrichten_gratis')}`}
               </p>
               <div role="radiogroup" aria-label={t('zahlung_weise')} style={s.wahlListe}>
                 {liste.map(z => {

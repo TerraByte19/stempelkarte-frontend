@@ -35,7 +35,7 @@ function CoffeeIcon({ cx, cy, size, color }) {
   const bw=size*.65,bh=size*.78,bx=cx-size*.38,by=cy-bh/2
   return <g><rect x={bx} y={by} width={bw} height={bh} rx={bw*.18} fill={color}/><path d={`M ${bx+bw*.85} ${by+bh*.18} a ${size*.18} ${bh*.28} 0 0 1 0 ${bh*.52}`} stroke={color} strokeWidth={size*.1} fill="none" strokeLinecap="round"/></g>
 }
-function PresetIcon({ preset, cx, cy, size, color, alpha=1, useUpload, stampIconUrl }) {
+export function PresetIcon({ preset, cx, cy, size, color, alpha=1, useUpload, stampIconUrl }) {
   if (useUpload && stampIconUrl) return <image href={stampIconUrl} x={cx-size/2} y={cy-size/2} width={size} height={size} opacity={alpha} preserveAspectRatio="xMidYMid meet"/>
   switch(preset) {
     case 'star':   return <StarIcon cx={cx} cy={cy} r={size/2} color={color}/>

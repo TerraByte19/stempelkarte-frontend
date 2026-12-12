@@ -1,6 +1,6 @@
 import test, { afterEach, beforeEach } from 'node:test'
 import assert from 'node:assert/strict'
-import { ersterCode, pluginErsetzen, starteDauerScan } from './nativ.js'
+import { ersterCode, kameraStand, pluginErsetzen, starteDauerScan } from './nativ.js'
 
 test('Ereignis mit einem Code', () => {
   assert.equal(ersterCode({ barcode: { rawValue: 'STK:abc', displayValue: 'STK:abc' } }), 'STK:abc')
@@ -148,4 +148,26 @@ test('scanError: Scan gestoppt, Seite sichtbar, onFehler mit Meldung', async () 
   assert.deepEqual(codes, [])
   await stopp()            // zweiter Stopp tut nichts
   assert.equal(p.stopps, 1)
+})
+
+test('Kundentablet: vordere Kamera nur auf Wunsch', async () => {
+  const p = scannerAttrappe()
+  const optionen = []
+  p.BarcodeScanner.startScan = async o => { optionen.push(o) }
+  pluginErsetzen(p)
+  await (await starteDauerScan(() => {}))()
+  await (await starteDauerScan(() => {}, null, { vorne: true }))()
+  assert.deepEqual(optionen, [{ formats: ['QR_CODE'] }, { formats: ['QR_CODE'], lensFacing: 'FRONT' }])
+})
+
+test('kameraStand fragt nie nach', async () => {
+  const p = scannerAttrappe()
+  let gefragt = 0
+  p.BarcodeScanner.requestPermissions = async () => { gefragt++; return { camera: 'granted' } }
+  pluginErsetzen(p)
+  for (const [roh, erwartet] of [['denied', 'denied'], ['prompt', 'prompt'], ['limited', 'granted'], ['granted', 'granted']]) {
+    p.BarcodeScanner.checkPermissions = async () => ({ camera: roh })
+    assert.equal(await kameraStand(), erwartet)
+  }
+  assert.equal(gefragt, 0)
 })

@@ -57,7 +57,7 @@ export default function ScannerLogin() {
       )
     } catch (e) {
       console.error(e)
-      setError('Kamera konnte nicht gestartet werden')
+      setError(t('common_camera_error'))
       setCameraActive(false)
     }
   }

@@ -91,7 +91,9 @@
     font-family: inherit;
   }
   .mehr-eintrag.aktiv { color: #3C3489; font-weight: 700; }
-  .mehr-eintrag:first-of-type { border-top: none; }
+  /* Nicht :first-of-type: das zaehlt Links, Knoepfe und Label getrennt, dann
+     fehlt die Linie mitten im Blatt. */
+  .mehr-griff + .mehr-eintrag { border-top: none; }
 }
 
 /* Unterkonto einer Filiale (FilialeLayout): Kopfzeile mit Kette, Filiale,

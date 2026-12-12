@@ -21,6 +21,9 @@ export default function BildCropper({ datei, form = 'kreis', ratio = 3, ausgabe 
   const zustand = useRef({ skala: 1, minSkala: 1, maxSkala: 4, x: 0, y: 0 })
   const zeiger = useRef(new Map())
   const letzterPinch = useRef(0)
+  // toBlob antwortet erst spaeter, so lange steht der Dialog noch da. Ein
+  // Doppeltipp auf "Uebernehmen" lud das Bild sonst zweimal hoch.
+  const uebernommen = useRef(false)
   const [bereit, setBereit] = useState(false)
   const [zoom, setZoom] = useState(1)
 
@@ -31,6 +34,7 @@ export default function BildCropper({ datei, form = 'kreis', ratio = 3, ausgabe 
 
   // Bild laden
   useEffect(() => {
+    uebernommen.current = false
     if (!datei) return
     const url = URL.createObjectURL(datei)
     const img = new Image()
@@ -166,7 +170,8 @@ export default function BildCropper({ datei, form = 'kreis', ratio = 3, ausgabe 
 
   function uebernehmen() {
     const img = bildRef.current
-    if (!img) return
+    if (!img || uebernommen.current) return
+    uebernommen.current = true
     const z = zustand.current
     // Vor dem Export gegen die AKTUELLE Maskengroesse begrenzen, damit der
     // Zuschnitt exakt dem entspricht, was zuletzt sichtbar war.

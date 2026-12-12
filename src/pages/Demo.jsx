@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import api from '../api'
 import { useLang } from '../LangContext'
+import { wirdAngeboten } from '../lib/kartenarten'
 
 const baseUrl = import.meta.env.VITE_API_URL || 'http://localhost:8080'
 
@@ -9,6 +10,7 @@ const baseUrl = import.meta.env.VITE_API_URL || 'http://localhost:8080'
  * Oeffentliche Demo-Seite: die Karten der Demo-Laeden (Admin: "Demo") mit
  * QR und Link zur Anmeldeseite. Wer sich eine holt, stempelt sich auf der
  * Kartenseite selbst ("Naechster Schritt"). Kein Login noetig.
+ * Nur Kartenarten, die es gerade neu gibt (lib/kartenarten.js).
  *
  * "Per WhatsApp schicken": fuer Akquisenten. Oeffnet WhatsApp mit fertigem
  * Text und dem Link der Karte, damit der Ladenbesitzer sie sich direkt aufs
@@ -36,7 +38,7 @@ export default function Demo() {
 
   useEffect(() => {
     api.get('/api/public/demo')
-        .then(r => setKarten(Array.isArray(r.data) ? r.data : []))
+        .then(r => setKarten(Array.isArray(r.data) ? r.data.filter(k => wirdAngeboten(k.type)) : []))
         .catch(() => setKarten([]))
   }, [])
 

@@ -31,7 +31,8 @@ function lokal(d) {
 
 export default function KampagnenSection() {
     const { t, lang } = useLang()
-    const shop = JSON.parse(localStorage.getItem('shop') || '{}')
+    // Einmal lesen: wechselt ein anderer Tab den Laden, landete der Entwurf sonst beim falschen.
+    const [shop] = useState(() => JSON.parse(localStorage.getItem('shop') || '{}'))
     const entwurfKey = `kamp_entwurf_${shop.id || ''}`
     // null = noch nicht geladen, false = Backend kennt den Endpunkt nicht (alter Server)
     const [stand, setStand] = useState(null)

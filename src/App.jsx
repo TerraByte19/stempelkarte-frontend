@@ -8,12 +8,14 @@ import Profil from './pages/Profil'
 import Layout from './components/Layout'
 import InstallBanner from './components/InstallBanner'
 import OfflineAnzeige from './components/OfflineAnzeige'
+import TabWaechter from './components/TabWaechter'
 import Landing from './pages/Landing/Landing'
 import FilialeLayout from './components/FilialeLayout'
 import { istFiliale } from './lib/rolle'
 import { istApp } from './lib/plattform'
 import { startZiel } from './lib/appModus'
 import { rueckkehrErgebnis } from './lib/zahlung'
+import { anmeldungStatt } from './lib/loginZiel'
 import { PREIS_PFADE, PREIS_ZIEL, kundenZiel } from './lib/adressen'
 
 // Nachgeladen statt mitgebundelt. Scanner zieht html5-qrcode (~3 MB) nach
@@ -25,7 +27,6 @@ const Admin = lazy(() => import('./pages/Admin'))
 const Kunden = lazy(() => import('./pages/Kunden'))
 const Nachrichten = lazy(() => import('./pages/Nachrichten'))
 const Team = lazy(() => import('./pages/Team'))
-const Drucken = lazy(() => import('./pages/Drucken'))
 const Demo = lazy(() => import('./pages/Demo'))
 // Unterkonto einer Filiale (Tarif Kette): eigene, kleine Seiten.
 const FilialeStatistik = lazy(() => import('./pages/filiale/FilialeStatistik'))
@@ -58,13 +59,22 @@ const NichtGefunden = lazy(() => import('./pages/Landing/NichtGefunden'))
 /**
  * /dashboard gibt es nicht als eigene Seite: das Dashboard liegt auf "/".
  * Alte Rueckkehr-Adressen von Stripe (?zahlung=ok|abbruch, vor
- * /zahlung/fertig) gehen auf die neue Rueckkehr-Seite.
+ * /zahlung/fertig) gehen auf die neue Rueckkehr-Seite. Wer nicht angemeldet
+ * ist, kommt ueber eine Mail an den Laden: zur Anmeldung, nicht zur Werbeseite.
  */
-function ZumDashboard() {
+function ZumDashboard({ start }) {
   const { search } = useLocation()
   const alt = rueckkehrErgebnis(new URLSearchParams(search).get('zahlung'))
   if (alt) return <Navigate to={{ pathname: '/zahlung/fertig', search: `?ergebnis=${alt}` }} replace />
+  if (start === 'werbung') return <Navigate to="/login" replace />
   return <Navigate to={{ pathname: '/', search }} replace />
+}
+
+/** Seite des Ladens ohne Login geoeffnet: anmelden und danach dorthin (lib/loginZiel.js). */
+function OhneLogin({ start, children }) {
+  const { pathname } = useLocation()
+  const anmeldung = anmeldungStatt(pathname, start)
+  return anmeldung ? <Navigate to={anmeldung} replace /> : children
 }
 
 /**
@@ -132,11 +142,11 @@ function App() {
 
   function rootElement() {
     switch (ziel) {
-      case 'scanner': return <Navigate to="/scanner" replace />   // Scanner-Gerät
-      case 'filiale': return <FilialeLayout />                     // Unterkonto einer Filiale
-      case 'laden': return <Layout />                              // Besitzer eingeloggt
-      case 'login': return <Navigate to="/login" replace />        // App oder installierte PWA
-      default: return <Landing />                                  // Besucher
+      case 'scanner': return <OhneLogin start={ziel}><Navigate to="/scanner" replace /></OhneLogin>  // Scanner-Gerät
+      case 'filiale': return <><TabWaechter /><FilialeLayout /></>  // Unterkonto einer Filiale
+      case 'laden': return <><TabWaechter /><Layout /></>           // Besitzer eingeloggt
+      case 'login': return <OhneLogin start={ziel}><Navigate to="/login" replace /></OhneLogin>  // App oder installierte PWA
+      default: return <OhneLogin start={ziel}><Landing /></OhneLogin>  // Besucher
     }
   }
 
@@ -150,7 +160,7 @@ function App() {
         {/* /scanner-login entfällt — Mitarbeiter melden sich auf /login an */}
         <Route path="/scanner-login" element={<Navigate to="/login" replace />} />
         <Route path="/scanner-setup" element={<ZumLogin />} />
-        <Route path="/scanner" element={<Scanner />} />
+        <Route path="/scanner" element={<><TabWaechter /><Scanner /></>} />
         {/* Nur auf der Website (Liste in lib/appModus.js, NUR_WEB). */}
         {!app && (
           <>
@@ -175,7 +185,9 @@ function App() {
           </>
         )}
         {/* Die Mails an den Laden fuehren auf /dashboard. */}
-        <Route path="/dashboard" element={<ZumDashboard />} />
+        <Route path="/dashboard" element={<ZumDashboard start={ziel} />} />
+        {/* Druckseite entfernt (Dezember 2026): alte Lesezeichen gehen aufs Dashboard. */}
+        <Route path="/drucken" element={<ZumDashboard start={ziel} />} />
         <Route path="/" element={rootElement()}>
           {filiale ? (
             <>
@@ -194,8 +206,6 @@ function App() {
               <Route path="team" element={<Team />} />
               <Route path="statistik" element={<Statistik />} />
               <Route path="profil" element={<Profil />} />
-              {/* Druckvorlagen: window.print() gibt es in der App nicht (NUR_WEB). */}
-              {!app && <Route path="drucken" element={<Drucken />} />}
               <Route path="einrichtung" element={<Einrichtung />} />
             </>
           )}
@@ -205,7 +215,7 @@ function App() {
             die innere "*"-Route oben vorher ab. */}
         {app
           ? <Route path="*" element={<Navigate to="/" replace />} />
-          : <Route path="*" element={<Unbekannt angemeldet={angemeldet} />} />}
+          : <Route path="*" element={<OhneLogin start={ziel}><Unbekannt angemeldet={angemeldet} /></OhneLogin>} />}
       </Routes>
       </Suspense>
 

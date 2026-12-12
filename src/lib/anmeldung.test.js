@@ -2,8 +2,9 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import {
   passwortFehler, fehlerSchluessel, fehlerWerte, deckelAb, assistentZeigen, linkFuehrtZumLogin, linkToken, anmeldungAktiv,
-  startSchritt, vorlageFuer, checkliste, aushangText, farbeOk, SCHRITTE, BRANCHEN,
+  startSchritt, vorlageFuer, checkliste, adresseText, adressFehler, adressTeile, linkSprache, originalMitschicken, aushangText, farbeOk, kartenFelder, praemieFehler, SCHRITTE, BRANCHEN,
 } from './anmeldung.js'
+import { stempelAenderung } from './cardDesign.js'
 
 /**
  * Selbst-Anmeldung: der Knopf auf der Website darf nur erscheinen, wenn das
@@ -108,6 +109,81 @@ test('Assistent startet ohne Adresse bei der Adresse', () => {
   assert.equal(SCHRITTE[startSchritt({ adresse: null })], 'adresse')
   assert.equal(SCHRITTE[startSchritt({ adresse: 'Weg 1, 10115 Berlin' })], 'branche')
   assert.equal(startSchritt(null), 0)
+})
+
+test('Sechs Schritte, der Stempel zwischen Logo und Praemie, Titel nennt dieselbe Zahl', async () => {
+  assert.deepEqual(SCHRITTE, ['adresse', 'branche', 'logo', 'stempel', 'praemie', 'farben'])
+  const { anmeldung } = await import('../i18n.anmeldung.js')
+  for (const sprache of ['de', 'en', 'tr', 'ar']) {
+    assert.ok(anmeldung[sprache].einr_titel.includes(String(SCHRITTE.length)), sprache)
+  }
+})
+
+test('Stempel: nur speichern, was sich aendert, und immer sichtbar auf der Karte', () => {
+  assert.equal(stempelAenderung({ walletStyle: 'grid' }, null), null)
+  // Karte von vor der Umstellung: "Weiter" macht die Stempel sichtbar.
+  assert.deepEqual(stempelAenderung({ walletStyle: 'number' }, null), { walletStyle: 'grid' })
+  assert.deepEqual(stempelAenderung({ walletStyle: 'number' }, { stampIconType: 'preset', stampPreset: 'dot' }),
+    { walletStyle: 'grid', stampIconType: 'preset', stampPreset: 'dot' })
+  assert.deepEqual(stempelAenderung({ walletStyle: 'grid' }, { stampIconType: 'upload' }),
+    { walletStyle: 'grid', stampIconType: 'upload' })
+})
+
+test('Adresse: jedes falsche Feld hat seinen eigenen Text', () => {
+  const gut = { strasse: 'Hauptstraße 5', plz: '10178', ort: 'Berlin' }
+  assert.equal(adressFehler(gut), null)
+  assert.equal(adressFehler({ ...gut, strasse: ' a ' }), 'einr_err_strasse')
+  assert.equal(adressFehler({ ...gut, plz: '1' }), 'einr_err_plz')
+  assert.equal(adressFehler({ ...gut, plz: '10178!' }), 'einr_err_plz')
+  assert.equal(adressFehler({ ...gut, ort: '' }), 'einr_err_ort')
+})
+
+test('Gespeicherte Adresse kommt nach dem Neuladen zurueck in die Felder', () => {
+  const teile = { strasse: 'Hauptstraße 5, Hof 2', plz: '10178', ort: 'Berlin Mitte' }
+  assert.deepEqual(adressTeile(adresseText(teile.strasse, teile.plz, teile.ort)), teile)
+  assert.equal(adresseText('  Weg   1 ', '10115', ' Berlin '), 'Weg 1, 10115 Berlin')
+  assert.equal(adressTeile('irgendwas'), null)
+  assert.equal(adressTeile(null), null)
+})
+
+test('Logo: zu grosses Original bleibt weg, sonst scheitert der ganze Upload', () => {
+  assert.equal(originalMitschicken({ size: 200_000 }), true)
+  assert.equal(originalMitschicken({ size: 6 * 1024 * 1024 }), false)
+  assert.equal(originalMitschicken(null), false)
+})
+
+test('Sprache aus dem Mail-Link nur, wenn das Geraet keine gespeichert hat', () => {
+  assert.equal(linkSprache('?lang=ar&token=x', null), 'ar')
+  assert.equal(linkSprache('?lang=ar&token=x', 'tr'), null)
+  assert.equal(linkSprache('?lang=xx&token=x', null), null)
+  assert.equal(linkSprache('?token=x', null), null)
+})
+
+test('Honigtopf liegt nicht weit ausserhalb der Seite (Arabisch: sonst seitlich scrollbar)', async () => {
+  const { s } = await import('../pages/anmeldungStil.js')
+  for (const k of ['left', 'right', 'insetInlineStart', 'insetInlineEnd']) assert.equal(s.honig[k], undefined, k)
+  assert.equal(s.honig.opacity, 0)
+})
+
+test('Praemie: nur Leerzeichen hat einen eigenen Text in allen vier Sprachen', async () => {
+  assert.equal(praemieFehler('1 Kaffee gratis'), null)
+  assert.equal(praemieFehler('   '), 'einr_err_praemie')
+  assert.equal(praemieFehler(''), 'einr_err_praemie')
+  assert.equal(praemieFehler('x'.repeat(26)), 'einr_err_praemie')
+  const { anmeldung } = await import('../i18n.anmeldung.js')
+  for (const sprache of ['de', 'en', 'tr', 'ar']) assert.ok(anmeldung[sprache].einr_err_praemie, sprache)
+})
+
+test('Ohne Karte gehen die Felder auf die Startwerte zurueck, mit Karte auf ihren Stand', () => {
+  assert.deepEqual(kartenFelder(null), {
+    stempel: 10, praemie: '',
+    farben: { colorBackground: '#3C3489', colorForeground: '#FFFFFF', colorLabel: '#FAC875' },
+  })
+  const k = { rewardThreshold: 8, rewardText: '1 Eis', colorBackground: '#111111', colorForeground: '#222222', colorLabel: '#333333' }
+  assert.deepEqual(kartenFelder(k), {
+    stempel: 8, praemie: '1 Eis',
+    farben: { colorBackground: '#111111', colorForeground: '#222222', colorLabel: '#333333' },
+  })
 })
 
 test('Vorlage je Branche', () => {

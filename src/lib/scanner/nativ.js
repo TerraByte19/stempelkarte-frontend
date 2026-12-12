@@ -43,6 +43,13 @@ export async function kameraErlauben() {
   return camera === 'denied' ? 'denied' : 'prompt'
 }
 
+/** Nur nachsehen, nie fragen (Kundentablet): 'granted' | 'denied' | 'prompt'. */
+export async function kameraStand() {
+  const { BarcodeScanner } = await plugin()
+  const { camera } = await BarcodeScanner.checkPermissions()
+  return camera === 'limited' ? 'granted' : camera
+}
+
 /**
  * Kamera an, jeder erkannte QR geht an onCode. Rueckgabe: stopp().
  * Das Plugin meldet einen Code in jedem Bild, solange er zu sehen ist:
@@ -53,10 +60,12 @@ export async function kameraErlauben() {
  * onFehler(meldung): das Plugin meldet 'scanError' waehrend des Scans. Der
  * Scan ist dann schon gestoppt (Seite wieder sichtbar), bevor onFehler kommt.
  *
+ * vorne: vordere Kamera (Kundentablet), sonst wie immer die hintere.
+ *
  * Die Seite wird erst durchsichtig, wenn die Horcher stehen; scheitert
  * irgendein Schritt, wird sie im catch wieder sichtbar.
  */
-export async function starteDauerScan(onCode, onFehler) {
+export async function starteDauerScan(onCode, onFehler, { vorne = false } = {}) {
   const { BarcodeScanner, BarcodeFormat } = await plugin()
   const meine = ++zaehler
   aktuelle = meine
@@ -89,7 +98,7 @@ export async function starteDauerScan(onCode, onFehler) {
     }))
     if (aktuelle !== meine) throw new Error('von neuerem Scanner abgeloest')
     html.classList.add(KLASSE)
-    await BarcodeScanner.startScan({ formats: [BarcodeFormat.QrCode] })
+    await BarcodeScanner.startScan({ formats: [BarcodeFormat.QrCode], ...(vorne && { lensFacing: 'FRONT' }) })
   } catch (e) {
     await beenden(false)
     throw e

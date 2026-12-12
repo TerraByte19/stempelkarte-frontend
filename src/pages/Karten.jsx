@@ -8,6 +8,7 @@ import PointsSettings from '../components/PointsSettings'
 import RewardCatalog from '../components/RewardCatalog'
 import WillkommenSettings from '../components/WillkommenSettings'
 import StufenSettings from '../components/StufenSettings'
+import { ANGEBOTENE_KARTENARTEN } from '../lib/kartenarten'
 
 import AufkleberSettings from '../components/AufkleberSettings'
 import NfcFilialen from '../components/NfcFilialen'
@@ -16,11 +17,12 @@ import PaketSettings from '../components/PaketSettings'
 
 // Vier Kartentypen; MEMBER und PACKAGE brauchen weder Praemie noch Stempel-Design.
 const TYPEN = { STAMP: 'cards_type_stamp', POINTS: 'cards_type_points', MEMBER: 'cards_type_member', PACKAGE: 'cards_type_package' }
-import { DEFAULT_DESIGN, MAX_STEMPEL_BILDER, stempelBilder } from '../lib/cardDesign'
+import { DEFAULT_DESIGN, MAX_STEMPEL_BILDER, stempelBilder, PRESET_KEYS } from '../lib/cardDesign'
 import { blobZuBase64 } from '../lib/bild'
+import { BILD_ARTEN, bildAnfrage, designNachUpload, istVorschau, ladenLogoFehlt } from '../lib/kartenBilder'
 import { formatierePunkte } from '../lib/pointsOf'
+import { paketText } from '../lib/paketText'
 
-const PRESET_KEYS = ['coffee', 'star', 'heart', 'dot', 'square']
 // Dieselbe Grenze prueft der Server beim Umbenennen.
 const MAX_NAME = 18
 // Name neben dem Logo im Apple-Pass (Card.WALLET_NAME_MAX im Backend).
@@ -66,7 +68,8 @@ function AndroidAbzeichen() {
 
 // ─── Komplettes Design Panel ─────────────────────────────────────────────────
 
-function DesignPanel({ design, onChange, cardId=null, onStampFile=null, onStripFile=null, t,
+// wartend / onWartend: Bilder einer Karte, die es noch nicht gibt (siehe nimmBild).
+function DesignPanel({ design, onChange, cardId=null, wartend={}, onWartend=null, t,
                       zeigeStempelDesign=true }) {
   const logoRef = useRef()
   const heroRef = useRef()
@@ -74,32 +77,24 @@ function DesignPanel({ design, onChange, cardId=null, onStampFile=null, onStripF
   const stampMehrRef = useRef()
   const stripRef = useRef()
   const [uploading, setUploading] = useState('')
-  // Bild-Zuschnitt-Dialog: {datei, form, ratio, ausgabe, aufFertig}
+  // Bild-Zuschnitt-Dialog: {datei, zuschnitt, aufFertig}
   const [cropper, setCropper] = useState(null)
   const d = design
 
   // Datei ausgewaehlt -> erst zuschneiden lassen, dann hochladen
-  function waehleBild(e, config) {
+  function waehleBild(e, art, aufFertig) {
     const f = e.target.files && e.target.files[0]
     e.target.value = ''            // gleiche Datei erneut waehlbar
-    if (f) setCropper({ ...config, datei: f })
+    if (f) setCropper({ datei: f, zuschnitt: BILD_ARTEN[art].zuschnitt,
+      aufFertig: aufFertig || (blob => nimmBild(art, blob, f)) })
   }
 
-  async function upload(fileOrBlob, endpoint, field, originalBlob) {
-    if (!fileOrBlob) return
-    setUploading(field)
+  async function upload(art, blob, original, originalUrl) {
+    setUploading(art)
     try {
-      const base64 = await blobZuBase64(fileOrBlob)
-      const ext = fileOrBlob.name ? fileOrBlob.name.split('.').pop() : 'png'
-      const body = { base64, extension: ext }
-      // Original mitschicken -> spaeter erneut zuschneidbar
-      if (originalBlob) body.originalBase64 = await blobZuBase64(originalBlob)
-      const res = await api.post(endpoint, body)
-      // Der einzelne Stempel-Upload ersetzt das erste Bild. Den Knopf gibt
-      // es nur bei hoechstens einem Bild - die Liste ist danach genau dieses.
-      const liste = field==='stamp' && res.data.stampIconUrl
-          ? { stampIconUrls: [res.data.stampIconUrl] } : {}
-      onChange({ ...d, ...res.data, ...liste })
+      const res = await api.post(`/api/shop/cards/${cardId}/${BILD_ARTEN[art].pfad}`,
+        await bildAnfrage(blob, original, originalUrl))
+      onChange(designNachUpload(d, art, res.data, originalUrl))
     } catch { alert(t('common_upload_failed')) }
     setUploading('')
   }
@@ -128,64 +123,57 @@ function DesignPanel({ design, onChange, cardId=null, onStampFile=null, onStripF
     setUploading('')
   }
 
-  // Gespeichertes Bild erneut in den Zuschnitt-Editor laden (Original holen).
-  async function bearbeite(originalUrl, config) {
-    if (!originalUrl) return
+  // Original zum erneuten Zuschneiden: die noch nicht hochgeladene Datei,
+  // sonst die gespeicherte Adresse.
+  const originalVon = art => wartend[art]?.original || d[BILD_ARTEN[art].original]
+
+  async function bearbeite(art) {
+    const original = originalVon(art)
+    if (!original) return
+    const { zuschnitt } = BILD_ARTEN[art]
+    if (original instanceof Blob) {
+      setCropper({ datei: original, zuschnitt, aufFertig: blob => nimmBild(art, blob, original) })
+      return
+    }
     try {
-      const r = await fetch(originalUrl, { mode: 'cors' })
-      const blob = await r.blob()
-      setCropper({ ...config, datei: blob })
+      const r = await fetch(original, { mode: 'cors' })
+      const datei = await r.blob()
+      setCropper({ datei, zuschnitt, aufFertig: blob => nimmBild(art, blob, datei, original) })
     } catch { alert(t('common_upload_failed')) }
   }
 
-  // Stempel-Bild: Im Erstell-Modus (keine cardId) NICHT sofort hochladen —
-  // sonst landet es am Shop und färbt auf andere Karten ab. Stattdessen lokal
-  // als Vorschau zeigen und die Datei nach oben geben; createCard lädt sie
+  // Im Erstell-Modus (keine cardId) NICHT sofort hochladen: Logo und Banner
+  // ueberschrieben sonst die Bilder des Ladens und damit die aller Karten, die
+  // sie zeigen - auch wenn die neue Karte nie angelegt wird. Stattdessen lokal
+  // als Vorschau zeigen und die Datei nach oben geben; createCard laedt sie
   // nach dem Anlegen an die frische Karte hoch.
-  function handleStampFile(file, original) {
-    if (!file) return
+  function nimmBild(art, blob, original, originalUrl) {
+    if (!blob) return
     if (cardId) {
-      upload(file, `/api/shop/cards/${cardId}/stamp-icon`, 'stamp', original)
+      upload(art, blob, original, originalUrl)
     } else {
       const reader = new FileReader()
       reader.onload = (ev) => {
-        onChange({...d, stampIconUrl: ev.target.result})  // lokale Data-URL als Vorschau
-        if (onStampFile) onStampFile({ blob: file, original })
+        onChange({ ...d, [BILD_ARTEN[art].bild]: ev.target.result })  // lokale Data-URL als Vorschau
+        onWartend(art, { blob, original })
       }
-      reader.readAsDataURL(file)
+      reader.readAsDataURL(blob)
     }
+  }
+
+  function entferneBild(art) {
+    onChange({ ...d, [BILD_ARTEN[art].bild]: '' })
+    if (!cardId) onWartend(art, null)
   }
 
   const cropDialog = cropper && (
     <BildCropper
       datei={cropper.datei}
-      form={cropper.form}
-      ratio={cropper.ratio}
-      ausgabe={cropper.ausgabe}
-      onFertig={(blob) => { const cb = cropper.aufFertig; const orig = cropper.datei; setCropper(null); if (blob) cb(blob, orig) }}
+      {...cropper.zuschnitt}
+      onFertig={(blob) => { const cb = cropper.aufFertig; setCropper(null); if (blob) cb(blob) }}
       onAbbrechen={() => setCropper(null)}
     />
   )
-
-  // Streifenbild gehoert immer zu EINER Karte - es gibt keinen Shop-Endpunkt.
-  // Beim Anlegen ist die Karte noch nicht da: Bild lokal zeigen und nach dem
-  // Anlegen hochladen, genau wie beim Stempel-Bild.
-  function handleStripFile(file, original) {
-    if (!file) return
-    if (cardId) {
-      upload(file, `/api/shop/cards/${cardId}/strip`, 'strip', original)
-    } else {
-      const reader = new FileReader()
-      reader.onload = (ev) => {
-        onChange({ ...d, stripImageUrl: ev.target.result })
-        if (onStripFile) onStripFile({ blob: file, original })
-      }
-      reader.readAsDataURL(file)
-    }
-  }
-
-  const logoEndpoint = cardId ? `/api/shop/cards/${cardId}/logo` : '/api/shop/logo'
-  const heroEndpoint = cardId ? `/api/shop/cards/${cardId}/hero` : '/api/shop/hero'
 
   return (
       <div>
@@ -221,10 +209,9 @@ function DesignPanel({ design, onChange, cardId=null, onStampFile=null, onStripF
                 <button style={dp.uploadBtn} onClick={()=>logoRef.current?.click()} disabled={uploading==='logo'}>
                   {uploading==='logo'?t('common_loading'):t('profil_logo_upload')}
                 </button>
-                {d.logoOriginalUrl && (
+                {originalVon('logo') && (
                     <button style={dp.uploadBtn} disabled={uploading==='logo'}
-                            onClick={()=>bearbeite(d.logoOriginalUrl, { form:'kreis', ausgabe:600,
-                              aufFertig:(b,orig)=>upload(b, logoEndpoint, 'logo', orig) })}>
+                            onClick={()=>bearbeite('logo')}>
                       {t('common_edit')}
                     </button>
                 )}
@@ -232,8 +219,7 @@ function DesignPanel({ design, onChange, cardId=null, onStampFile=null, onStripF
               <div style={{fontSize:11,color:'#aaa',marginTop:4}}>{t('design_logo_hint')}</div>
             </div>
             <input ref={logoRef} type="file" accept="image/*" style={{display:'none'}}
-                   onChange={e=>waehleBild(e, { form:'kreis', ausgabe:600,
-                     aufFertig:(b,orig)=>upload(b, logoEndpoint, 'logo', orig) })}/>
+                   onChange={e=>waehleBild(e, 'logo')}/>
           </div>
         </div>
 
@@ -263,23 +249,21 @@ function DesignPanel({ design, onChange, cardId=null, onStampFile=null, onStripF
             <button style={dp.uploadBtn} onClick={()=>heroRef.current?.click()} disabled={uploading==='hero'}>
               {uploading==='hero'?t('common_loading'):d.heroImageUrl?t('design_banner_change'):t('profil_hero_upload')}
             </button>
-            {d.heroOriginalUrl && (
+            {originalVon('hero') && (
                 <button style={dp.uploadBtn} disabled={uploading==='hero'}
-                        onClick={()=>bearbeite(d.heroOriginalUrl, { form:'breit', ratio:3, ausgabe:1200,
-                          aufFertig:(b,orig)=>upload(b, heroEndpoint, 'hero', orig) })}>
+                        onClick={()=>bearbeite('hero')}>
                   {t('common_edit')}
                 </button>
             )}
             {d.heroImageUrl && (
-                <button style={dp.removeBtn} onClick={()=>onChange({...d, heroImageUrl:''})} disabled={uploading==='hero'}>
+                <button style={dp.removeBtn} onClick={()=>entferneBild('hero')} disabled={uploading==='hero'}>
                   {t('common_remove')}
                 </button>
             )}
           </div>
           <div style={{fontSize:11,color:'#aaa',marginTop:4}}>{t('design_banner_hint')}</div>
           <input ref={heroRef} type="file" accept="image/*" style={{display:'none'}}
-                 onChange={e=>waehleBild(e, { form:'breit', ratio:3, ausgabe:1200,
-                   aufFertig:(b,orig)=>upload(b, heroEndpoint, 'hero', orig) })}/>
+                 onChange={e=>waehleBild(e, 'hero')}/>
         </div>
 
         {/* ── Wallet-Stil ── */}
@@ -318,23 +302,21 @@ function DesignPanel({ design, onChange, cardId=null, onStampFile=null, onStripF
             <button style={dp.uploadBtn} onClick={()=>stripRef.current?.click()} disabled={uploading==='strip'}>
               {uploading==='strip'?t('common_loading'):d.stripImageUrl?t('common_change'):t('common_upload')}
             </button>
-            {d.stripOriginalUrl && (
+            {originalVon('strip') && (
                 <button style={dp.uploadBtn} disabled={uploading==='strip'}
-                        onClick={()=>bearbeite(d.stripOriginalUrl, { form:'breit', ratio:375/144, ausgabe:1125,
-                          aufFertig:(b,orig)=>handleStripFile(b,orig) })}>
+                        onClick={()=>bearbeite('strip')}>
                   {t('common_edit')}
                 </button>
             )}
             {d.stripImageUrl && (
-                <button style={dp.removeBtn} onClick={()=>onChange({...d, stripImageUrl:''})} disabled={uploading==='strip'}>
+                <button style={dp.removeBtn} onClick={()=>entferneBild('strip')} disabled={uploading==='strip'}>
                   {t('common_remove')}
                 </button>
             )}
           </div>
           <div style={{fontSize:11,color:'#aaa',marginTop:4}}>{t('design_strip_hint')}</div>
           <input ref={stripRef} type="file" accept="image/*" style={{display:'none'}}
-                 onChange={e=>waehleBild(e, { form:'breit', ratio:375/144, ausgabe:1125,
-                   aufFertig:(b,orig)=>handleStripFile(b,orig) })}/>
+                 onChange={e=>waehleBild(e, 'strip')}/>
         </div>
         )}
 
@@ -387,16 +369,14 @@ function DesignPanel({ design, onChange, cardId=null, onStampFile=null, onStripF
                 <button style={dp.uploadBtn} onClick={()=>stampRef.current?.click()} disabled={uploading==='stamp'}>
                   {uploading==='stamp'?t('common_loading'):d.stampIconUrl?t('common_change'):t('common_upload')}
                 </button>
-                {d.stampIconOriginalUrl && (
+                {originalVon('stamp') && (
                     <button style={dp.uploadBtn} disabled={uploading==='stamp'}
-                            onClick={()=>bearbeite(d.stampIconOriginalUrl, { form:'kreis', ausgabe:600,
-                              aufFertig:(b,orig)=>handleStampFile(b,orig) })}>
+                            onClick={()=>bearbeite('stamp')}>
                       {t('common_edit')}
                     </button>
                 )}
                 <input ref={stampRef} type="file" accept="image/*" style={{display:'none'}}
-                       onChange={e=>waehleBild(e, { form:'kreis', ausgabe:600,
-                         aufFertig:(b,orig)=>handleStampFile(b,orig) })}/>
+                       onChange={e=>waehleBild(e, 'stamp')}/>
               </div>
           )}
           {/* Weitere Bilder erst an einer gespeicherten Karte und nur, wenn
@@ -411,8 +391,7 @@ function DesignPanel({ design, onChange, cardId=null, onStampFile=null, onStripF
                 )}
                 <div style={{fontSize:11,color:'#aaa',marginTop:4}}>{t('design_stamp_multi_hint',{n:MAX_STEMPEL_BILDER})}</div>
                 <input ref={stampMehrRef} type="file" accept="image/*" style={{display:'none'}}
-                       onChange={e=>waehleBild(e, { form:'kreis', ausgabe:600,
-                         aufFertig:(b)=>weiteresStempelBild(b) })}/>
+                       onChange={e=>waehleBild(e, 'stamp', weiteresStempelBild)}/>
               </div>
           )}
         </div>
@@ -482,8 +461,9 @@ export default function Karten() {
 
   const [form, setForm] = useState({name:'',description:'',rewardThreshold:10,rewardText:''})
   const [design, setDesign] = useState({...DEFAULT_DESIGN})
-  const [pendingStampFile, setPendingStampFile] = useState(null)
-  const [pendingStripFile, setPendingStripFile] = useState(null)
+  // Bilder der Karte, die gerade angelegt wird: art -> { blob: zugeschnitten,
+  // original: unbeschnitten }. Gehen erst nach dem Anlegen zum Server.
+  const [wartend, setWartend] = useState({})
 
   // Kartentyp: nur beim Anlegen waehlbar, danach fest. Ein Wechsel wuerde
   // bestehende Staende bedeutungslos machen - 7 Stempel sind keine 7 Punkte.
@@ -525,8 +505,9 @@ export default function Karten() {
         colorBackground: r.data.colorBackground||'#3C3489',
         colorForeground: r.data.colorForeground||'#FFFFFF',
         colorLabel: r.data.colorLabel||'#FAC875',
-        logoUrl: r.data.logoUrl||'',
-        heroImageUrl: r.data.heroImageUrl||'',
+        // Schon ein Bild gewaehlt, bevor die Antwort da war: Vorschau behalten.
+        logoUrl: istVorschau(d.logoUrl) ? d.logoUrl : r.data.logoUrl||'',
+        heroImageUrl: istVorschau(d.heroImageUrl) ? d.heroImageUrl : r.data.heroImageUrl||'',
         logoOriginalUrl: r.data.logoOriginalUrl||'',
         heroOriginalUrl: r.data.heroOriginalUrl||'',
       }))
@@ -557,12 +538,31 @@ export default function Karten() {
         alert(t('kette_karte_nach_anlegen'))
       }
     }
+    // Gewaehlte Bilder an die frisch angelegte Karte haengen.
+    const ladeBilderHoch = async (id, arten) => {
+      let fehlt = false
+      for (const art of arten) {
+        if (!id || !wartend[art]) continue
+        try {
+          const body = await bildAnfrage(wartend[art].blob, wartend[art].original)
+          await api.post(`/api/shop/cards/${id}/${BILD_ARTEN[art].pfad}`, body)
+          if (art==='logo' && ladenLogoFehlt(shop, cards)) {
+            // Die Karte hat ihr Logo schon. Klappt es beim Laden nicht, fehlt
+            // es nur in den Mails - dafuer keine Meldung.
+            await api.post('/api/shop/logo', body).then(r=>setShop(l=>({...l, ...r.data})), ()=>{})
+          }
+        } catch { fehlt = true }
+      }
+      if (fehlt) alert(t('cards_err_bild_upload'))
+    }
     try {
-      // Falls ein eigenes Stempel-Bild ausgewählt wurde, ist stampIconUrl aktuell
-      // eine lokale Data-URL (Vorschau) — die NICHT speichern. Wird nach dem
-      // Anlegen separat an die neue Karte hochgeladen.
-      // stripImageUrl ist im Anlege-Modus ebenfalls nur eine Data-URL.
-      const { stampIconUrl, stripImageUrl, stripOriginalUrl, ...designToSave } = design
+      // Gewaehlte Bilder stehen hier nur als lokale Data-URL (Vorschau) - die
+      // NICHT speichern. Ohne Logo- und Banner-Feld nimmt der Server bis zum
+      // Upload das Bild des Ladens. Stempel-Bild und Streifen hat nur die Karte.
+      const designToSave = { ...design }
+      for (const [art, { bild }] of Object.entries(BILD_ARTEN)) {
+        if (wartend[art] || art==='stamp' || art==='strip') delete designToSave[bild]
+      }
 
       if (cardType==='POINTS') {
         const res = await api.post('/api/shop/cards/points', {
@@ -584,6 +584,7 @@ export default function Karten() {
           })
         }
         await setzeGeltung(res.data?.id)
+        await ladeBilderHoch(res.data?.id, ['logo', 'hero'])
         zurueckZurListe()
         return
       }
@@ -597,12 +598,14 @@ export default function Karten() {
         if (cardType==='MEMBER') {
           const neu = await api.post('/api/shop/cards/member', { name: form.name, description: form.description || form.name, ...farben })
           await setzeGeltung(neu.data?.id)
+          await ladeBilderHoch(neu.data?.id, ['logo', 'hero'])
         } else {
           const neu = await api.post('/api/shop/cards/package', {
             name: form.name, description: form.description || form.name,
             groesse: parseInt(paketForm.groesse) || 10, einheit: paketForm.einheit, ...farben,
           })
           await setzeGeltung(neu.data?.id)
+          await ladeBilderHoch(neu.data?.id, ['logo', 'hero'])
         }
         zurueckZurListe()
         return
@@ -616,42 +619,7 @@ export default function Karten() {
       })
       await setzeGeltung(res.data?.id)
 
-      // Stempel-Bild jetzt an die frisch erstellte Karte hochladen
-      // (pendingStampFile = { blob: zugeschnitten, original: unbeschnitten })
-      if (pendingStampFile?.blob && res.data?.id) {
-        try {
-          const toB64 = (b) => new Promise((resolve, reject) => {
-            const reader = new FileReader()
-            reader.onload = () => resolve(reader.result.split(',')[1])
-            reader.onerror = reject
-            reader.readAsDataURL(b)
-          })
-          const ext = pendingStampFile.blob.name ? pendingStampFile.blob.name.split('.').pop() : 'png'
-          const body = { base64: await toB64(pendingStampFile.blob), extension: ext }
-          if (pendingStampFile.original) body.originalBase64 = await toB64(pendingStampFile.original)
-          await api.post(`/api/shop/cards/${res.data.id}/stamp-icon`, body)
-        } catch {
-          alert(t('cards_err_stamp_upload'))
-        }
-      }
-
-      // Streifenbild derselbe Weg: erst die Karte, dann das Bild.
-      if (pendingStripFile?.blob && res.data?.id) {
-        try {
-          const toB64 = (b) => new Promise((resolve, reject) => {
-            const reader = new FileReader()
-            reader.onload = () => resolve(reader.result.split(',')[1])
-            reader.onerror = reject
-            reader.readAsDataURL(b)
-          })
-          const ext = pendingStripFile.blob.name ? pendingStripFile.blob.name.split('.').pop() : 'png'
-          const body = { base64: await toB64(pendingStripFile.blob), extension: ext }
-          if (pendingStripFile.original) body.originalBase64 = await toB64(pendingStripFile.original)
-          await api.post(`/api/shop/cards/${res.data.id}/strip`, body)
-        } catch {
-          alert(t('cards_err_stamp_upload'))
-        }
-      }
+      await ladeBilderHoch(res.data?.id, Object.keys(BILD_ARTEN))
 
       zurueckZurListe()
     } catch (e) {
@@ -685,7 +653,7 @@ export default function Karten() {
     setMode('list')
     setForm({name:'',description:'',rewardThreshold:10,rewardText:''})
     setDesign({...DEFAULT_DESIGN})
-    setPendingStampFile(null)
+    setWartend({})
     setPendingRewards([])
     setPointsForm({pointsPerEuroX100:100, pointsRounding:'GENAU'})
     setPaketForm({ groesse: 10, einheit: '' })
@@ -881,7 +849,7 @@ export default function Karten() {
     const typ = card.type ?? 'STAMP'
     if (typ === 'POINTS') return t('cards_type_points')
     if (typ === 'MEMBER') return t('cards_badge_member')
-    if (typ === 'PACKAGE') return `${card.rewardThreshold} ${card.paketEinheit || ''}`.trim()
+    if (typ === 'PACKAGE') return paketText(t, card.rewardThreshold, card.paketEinheit)
     return t('cards_stamp_count', { n: card.rewardThreshold })
   }
 
@@ -979,9 +947,11 @@ export default function Karten() {
             <div style={s.panelTitle}>{t('cards_info_panel')}</div>
 
             {/* Typ zuerst: er entscheidet, welche Felder darunter stehen,
-                und ist nach dem Anlegen fest. */}
+                und ist nach dem Anlegen fest. Bei nur einer angebotenen Art
+                (lib/kartenarten.js) gibt es nichts zu waehlen. */}
+            {ANGEBOTENE_KARTENARTEN.length > 1 && (<>
             <div style={s.typeRow}>
-              {Object.keys(TYPEN).map(typ=>(
+              {ANGEBOTENE_KARTENARTEN.map(typ=>(
                 <button key={typ}
                         style={{...s.typeBtn,
                           background: cardType===typ ? '#3C3489' : '#f0f0f0',
@@ -994,6 +964,7 @@ export default function Karten() {
             <div style={s.typeHint}>
               {t(cardType==='MEMBER' ? 'cards_type_member_hint' : cardType==='PACKAGE' ? 'cards_type_package_hint' : 'cards_type_hint')}
             </div>
+            </>)}
 
             {/* Beschreibung nur bei Stempelkarten. Das Feld wird nirgends
                 angezeigt - nicht auf der Kundenkarte, nicht im Wallet-Pass,
@@ -1028,6 +999,7 @@ export default function Karten() {
                 <div style={s.field}>
                   <label style={s.label}>{t('cards_threshold')}</label>
                   <input style={s.input} type="number" min="1" max="100" value={form.rewardThreshold} onChange={e=>setForm({...form,rewardThreshold:e.target.value})}/>
+                  <div style={s.fieldHint}>{t('cards_threshold_tipp')}</div>
                 </div>
                 <div style={{margin:'16px 0'}}>
                   <div style={{fontSize:12,fontWeight:600,color:'#3C3489',marginBottom:6}}>{t('cards_preview_count', { n: previewStamps, threshold })}</div>
@@ -1085,7 +1057,8 @@ export default function Karten() {
           {/* Spalte 2: Design */}
           <div className="sk-design-col" style={s.panel}>
             <div style={s.panelTitle}>{t('cards_design_panel')}</div>
-            <DesignPanel design={design} onChange={setDesign} onStampFile={setPendingStampFile} onStripFile={setPendingStripFile} t={t} zeigeStempelDesign={cardType==='STAMP'}/>
+            <DesignPanel design={design} onChange={setDesign} wartend={wartend}
+                         onWartend={(art,datei)=>setWartend(w=>({...w,[art]:datei}))} t={t} zeigeStempelDesign={cardType==='STAMP'}/>
           </div>
 
           {/* Vorschau — volle Breite, nebeneinander. Mitglieds- und 10er-Karte
@@ -1183,6 +1156,7 @@ export default function Karten() {
                   <input style={{width:'100%',padding:'8px 12px',borderRadius:8,border:'1.5px solid #e0e0e0',fontSize:13,outline:'none',boxSizing:'border-box'}}
                          type="number" min="1" max="100" value={editStamps}
                          onChange={e=>setEditStamps(e.target.value)}/>
+                  <div style={s.fieldHint}>{t('cards_threshold_tipp')}</div>
                   {parseInt(editStamps) !== editCard.rewardThreshold && (
                       <div style={{fontSize:11,color:'#B35309',marginTop:6,lineHeight:1.45}}>
                         {t('cards_threshold_warn', { from: editCard.rewardThreshold, to: parseInt(editStamps) || '-' })}

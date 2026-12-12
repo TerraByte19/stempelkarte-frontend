@@ -7,7 +7,10 @@ import { LogoZeichen, MARKE } from '../components/Logo'
 import { istFiliale } from '../lib/rolle'
 import { tokenAusLink } from '../lib/einrichtung'
 import { merken, vergessen } from '../lib/geraet/speicher'
+import { tabLoesen } from '../lib/tabLaden'
+import { ablaufVergessen, zielNachLogin } from '../lib/loginZiel'
 import { istApp } from '../lib/plattform'
+import { vergissKiosk, warKiosk } from '../lib/kiosk'
 import NativScanner from '../components/NativScanner'
 
 export default function Login() {
@@ -25,11 +28,20 @@ export default function Login() {
   const html5QrRef = useRef(null)
   const location = useLocation()
 
+  // Hier ist kein Laden mehr zu sehen: der naechste Login gilt fuer diesen Tab.
+  useEffect(tabLoesen, [])
+
   // Einrichtungs-Link (/scanner-setup?token=…, App.jsx leitet hierher):
   // Geraet anmelden und gleich in den Scanner, wie frueher ScannerSetup.jsx.
   useEffect(() => {
     const link = tokenAusLink(location.search)
-    if (!link) return
+    if (!link) {
+      // Kundentablet, jemand hat "Zurueck" gedrueckt: wieder an den Tresen.
+      // Abmelden geht dort ueber KioskBeenden, das den Merker loescht.
+      if (warKiosk()) navigate('/scanner', { replace: true })
+      return
+    }
+    ablaufVergessen()
     merken('staffToken', link.token)
     merken('staffTokenLabel', link.label)
     navigate('/scanner', { replace: true })
@@ -48,6 +60,8 @@ export default function Login() {
       }
 
       merken('token', res.data.token)
+      ablaufVergessen()
+      vergissKiosk()
       tarifVergessen()
       // Nichts vom vorigen Konto mitnehmen: ein Scanner-Zugang eines anderen
       // Ladens wuerde sonst dort stempeln.
@@ -60,7 +74,7 @@ export default function Login() {
           id: res.data.shopId, name: res.data.name, ortId: res.data.ortId, ortLabel: res.data.ortLabel,
         }))
         await filialScanner(res.data.ortLabel)
-        window.location.href = '/'
+        window.location.href = zielNachLogin(location.search, true)
         return
       }
 
@@ -71,13 +85,16 @@ export default function Login() {
           headers: { Authorization: `Bearer ${res.data.token}` }
         })
         if (Array.isArray(tokensRes.data) && tokensRes.data.length > 0) {
-          merken('staffToken', tokensRes.data[0].token)
+          // Nicht den Zugang des Kundentablets: damit waere der eigene Scanner
+          // gesperrt. Aelteres Backend schickt keine Rolle, dann wie bisher.
+          const eigener = tokensRes.data.find(z => z.rolle !== 'KIOSK') || tokensRes.data[0]
+          merken('staffToken', eigener.token)
         }
       } catch (e) {
         // Staff-Token optional — kein Fehler
       }
 
-      window.location.href = '/'
+      window.location.href = zielNachLogin(location.search, false)
     } catch (err) {
       setError(t('login_error'))
     } finally {
@@ -115,6 +132,7 @@ export default function Login() {
   function staffLogin(rawToken) {
     const tk = extractToken(rawToken)
     if (tk.length < 8) { setError(t('scan_login_error')); return }
+    ablaufVergessen()
     merken('staffToken', tk)
     navigate('/scanner')
   }

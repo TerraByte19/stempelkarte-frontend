@@ -7,6 +7,14 @@ export function euro(cent) {
 }
 
 /**
+ * "49 €" in einem Text mit festem Leerzeichen: auf schmalen Handys rutschte
+ * das Eurozeichen sonst allein in die naechste Zeile.
+ */
+export function betragZusammen(text) {
+  return String(text).replace(/(\d) €/g, '$1\u00a0€')
+}
+
+/**
  * null, solange der Stand fehlt oder das Backend den Preis noch nicht
  * liefert. betrag ist null bei "auf Anfrage".
  */

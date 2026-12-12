@@ -19,10 +19,13 @@ export default function InstallBanner() {
 
     // Auch ohne Frage des Browsers zeigen (Samsung, iPhone): dann fuehrt der
     // Knopf zur Anleitung. Am Rechner nur, wenn der Browser es anbietet.
-    if (anleitung) return <AppAnleitung onZu={() => setAnleitung(false)} />
-    if (installiert || dismissed || (!kannInstallieren && geraet === 'desktop')) return null
+    // Das Banner bleibt unter der Anleitung stehen, damit der Fokus beim
+    // Schliessen auf seinen Knopf zurueck kann.
+    const weg = installiert || dismissed || (!kannInstallieren && geraet === 'desktop')
 
     return (
+        <>
+        {!weg && (
         <div className="install-banner" style={styles.banner}>
             <div style={styles.left}>
                 <div style={{ ...styles.icon, display: 'flex' }}><Icon name="download" size={26} strokeWidth={1.8} /></div>
@@ -40,6 +43,9 @@ export default function InstallBanner() {
                 <button style={styles.btnDismiss} onClick={dismiss}>✕</button>
             </div>
         </div>
+        )}
+        {anleitung && <AppAnleitung onZu={() => setAnleitung(false)} />}
+        </>
     )
 }
 

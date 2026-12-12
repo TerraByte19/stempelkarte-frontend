@@ -7,19 +7,26 @@ import BestaetigenDialog from '../components/BestaetigenDialog'
 import { punkteFuer, formatierePunkte, centsAusEingabe } from '../lib/pointsOf'
 import { holeStandort, erlaubnisStatus, warSchonFreigegeben, merkeFreigabe, plattform, alsAppInstalliert } from '../lib/standort'
 import Kiosk from './Kiosk'
+import KioskWarten from '../components/KioskTafel'
+import { vergissKiosk, warKiosk } from '../lib/kiosk'
 import { lade as ladeWahl, speichere as speichereWahl, rundeHinzu, naechsterGegner, messenJetzt, statusText } from '../lib/scannerWahl'
 import { starteLeser, verfuegbareLeser } from '../lib/scannerLeser'
 import { beobachteLage, lageDaten } from '../lib/scannerLage'
 import { neueSperre } from '../lib/scanSperre'
 import { resetText } from '../lib/resetFrage'
+import { paketText } from '../lib/paketText'
 import { websiteUrl } from '../lib/website'
 import { vergessen } from '../lib/geraet/speicher'
+import { geraeteToken, tabFremd } from '../lib/tabLaden'
 import { istApp, appPlattform } from '../lib/plattform'
 import { appSperrText } from '../lib/zahlung'
 import { scanMeldung, scanPraemie } from '../lib/scanMeldung'
 import { hapticArt, vibriere } from '../lib/geraet/haptik'
 import { einstellungenOeffnen } from '../lib/geraet/einstellungen'
 import NativScanner from '../components/NativScanner'
+import KioskBeenden from '../components/KioskBeenden'
+import AppAnleitung from '../components/AppAnleitung'
+import { useInstallPrompt } from '../hooks/useInstallPrompt'
 
 const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:8080'
 
@@ -91,20 +98,27 @@ export default function Scanner() {
   // Personal-Masken - auf einem Kundentablet waere "Karte zuruecksetzen"
   // fuer jeden erreichbar (der Server lehnt ab, aber zeigen muss man es nicht).
   const [kiosk, setKiosk] = useState(null)
+  // Dieses Geraet war schon ein Kundentablet (lib/kiosk): dann bekommt der
+  // Kunde auch beim Laden, ohne Netz und bei entzogenem Zugang kein "Abmelden".
+  const [kioskGemerkt] = useState(() => warKiosk())
+  const [zugangWeg, setZugangWeg] = useState(false)
 
   // Besitzer (mit token) → Zurück-Pfeil zum Dashboard.
   // Mitarbeiter (nur staffToken) → Abmelden-Button zurück zum Login.
   const isScannerDevice = !localStorage.getItem('token')
+
+  // Mitarbeiter-Geraet: "App aufs Handy" steht hier, es hat kein Menue. Besitzer
+  // und Filiale finden es in ihrem. Nicht am Rechner, dort fehlt auch das Banner.
+  const [anleitung, setAnleitung] = useState(false)
+  const { installiert, geraet } = useInstallPrompt()
+  const zeigeAnleitung = isScannerDevice && !istApp() && !installiert && geraet !== 'desktop'
 
   function logout() {
     vergessen('staffToken', 'staffTokenLabel')
     navigate('/login')
   }
 
-  useEffect(() => {
-    inputRef.current?.focus()
-    return () => stopCamera()
-  }, [])
+  useEffect(() => () => stopCamera(), [])
 
   useEffect(() => {
     let status = null
@@ -141,19 +155,27 @@ export default function Scanner() {
     }
   }, [])
 
+  // Ein USB- oder Bluetooth-Scanner tippt in das versteckte Feld. Immer wenn es
+  // (wieder) da ist, bekommt es den Fokus: am Anfang, nach "Kamera stoppen" und
+  // nach der Anleitung. Sonst geht der naechste Scan verloren, und sein Enter
+  // oeffnet die Anleitung noch einmal. Laeuft nach dem Aufraeumen von
+  // useDialogFokus, das den Fokus auf den Knopf zuruecklegt.
+  const feldBereit = kiosk === false && ortStatus === 'frei' && !pendingScan && !result && !cameraActive && !anleitung
   useEffect(() => {
-    if (ortStatus === 'frei') inputRef.current?.focus()
-  }, [ortStatus])
+    if (feldBereit) inputRef.current?.focus()
+  }, [feldBereit])
 
   // Fragt den Server, ob dieser Laden einen Standort braucht. Geht das
   // schief (alter Server, kein Netz), gilt die Pflicht - sicherer Rueckfall.
   async function standortPflicht() {
     try {
       const res = await fetch(`${API_URL}/api/scan/einstellungen`, {
-        headers: { 'X-Staff-Token': localStorage.getItem('staffToken') },
+        headers: { 'X-Staff-Token': geraeteToken() },
       })
+      setZugangWeg(res.status === 401 || res.status === 403)
       if (!res.ok) { setKiosk('fehler'); return true }
       const data = await res.json()
+      if (data.kiosk !== true) vergissKiosk()
       setKiosk(data.kiosk === true ? { shopName: data.shopName || '' } : false)
       return data.standortPflicht !== false
     } catch {
@@ -161,6 +183,32 @@ export default function Scanner() {
       return true
     }
   }
+
+  function einstellungenNochmal() {
+    setKiosk(null)
+    standortPflicht().then(p => { if (!p) { setOrtPflicht(false); setOrtStatus('frei') } })
+  }
+
+  // Kundentablet ohne Aufsicht: Server oder Standort nicht da - von selbst
+  // weiter versuchen. Verweigerter Standort wird nur nachgesehen, nicht neu
+  // gefragt; beim allerersten Mal drueckt das Personal den Knopf.
+  const tablet = isScannerDevice && kiosk !== false && (kioskGemerkt || (!!kiosk && kiosk !== 'fehler'))
+  useEffect(() => {
+    if (!tablet) return
+    if (kiosk === 'fehler') {
+      const uhr = setTimeout(einstellungenNochmal, 10_000)
+      window.addEventListener('online', einstellungenNochmal)
+      return () => { clearTimeout(uhr); window.removeEventListener('online', einstellungenNochmal) }
+    }
+    if (!kiosk || ortStatus === 'frei' || ortStatus === 'pruefe') return
+    const takt = setInterval(async () => {
+      const erlaubnis = await erlaubnisStatus()
+      if (erlaubnis?.state === 'granted') setOrtStatus('frei')
+      else if (erlaubnis?.state !== 'denied' && warSchonFreigegeben()) ortFreigeben()
+    }, 10_000)
+    return () => clearInterval(takt)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [tablet, kiosk, ortStatus])
 
   async function ortFreigeben() {
     setOrtStatus('pruefe')
@@ -206,7 +254,7 @@ export default function Scanner() {
 
     // Welcher Kartentyp? Steht nicht im QR, sondern hinter der cardId.
     try {
-      const token = localStorage.getItem('staffToken')
+      const token = geraeteToken()
       const res = await fetch(`${API_URL}/api/scan/state`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', 'X-Staff-Token': token },
@@ -288,6 +336,7 @@ export default function Scanner() {
     speichereWahl(localStorage, wahlRef.current)
     setWahlStatus(statusText(wahlRef.current))
     // Fuer die Uebersicht im Admin, ohne Kundendaten. Fehler sind egal.
+    if (tabFremd()) return
     fetch(`${API_URL}/api/scan/messung`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', 'X-Staff-Token': localStorage.getItem('staffToken') },
@@ -322,7 +371,7 @@ export default function Scanner() {
         setPointsError(t('scan_geo_none'))
         return
       }
-      const token = localStorage.getItem('staffToken')
+      const token = geraeteToken()
       const res = await fetch(`${API_URL}${pfad}`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', 'X-Staff-Token': token },
@@ -388,7 +437,7 @@ export default function Scanner() {
         setResult({ success: false, message: t('scan_geo_none') })
         return
       }
-      const token = localStorage.getItem('staffToken')
+      const token = geraeteToken()
       const res = await fetch(`${API_URL}/api/scan`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', 'X-Staff-Token': token },
@@ -424,7 +473,7 @@ export default function Scanner() {
         setResult({ success: false, message: t('scan_geo_none') })
         return
       }
-      const token = localStorage.getItem('staffToken')
+      const token = geraeteToken()
       const res = await fetch(`${API_URL}/api/scan/willkommen`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', 'X-Staff-Token': token },
@@ -461,7 +510,7 @@ export default function Scanner() {
         setResult({ success: false, message: t('scan_geo_none') })
         return
       }
-      const token = localStorage.getItem('staffToken')
+      const token = geraeteToken()
       const res = await fetch(`${API_URL}/api/scan/aufladen`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', 'X-Staff-Token': token },
@@ -487,7 +536,7 @@ export default function Scanner() {
     setLoading(true)
     setResult(null)
     try {
-      const token = localStorage.getItem('staffToken')
+      const token = geraeteToken()
       const res = await fetch(`${API_URL}/api/scan/reset`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', 'X-Staff-Token': token },
@@ -643,6 +692,11 @@ export default function Scanner() {
         </div>
   )
 
+  if (tablet && (kiosk === null || kiosk === 'fehler')) return (
+      <KioskWarten onNochmal={einstellungenNochmal}
+                   personal={kiosk === null ? null : t(zugangWeg ? 'kiosk_gesperrt_personal' : 'kiosk_verbindung_personal')} />
+  )
+
   // Einstellungen noch nicht da (Render-Kaltstart, kein Netz): warten und
   // neu versuchen, nicht raten.
   if (kiosk === null || kiosk === 'fehler') return (
@@ -651,7 +705,7 @@ export default function Scanner() {
         <div style={styles.popup}>
           <h2 style={styles.popupTitle}>{kiosk === 'fehler' ? t('scan_settings_error') : t('scan_settings_loading')}</h2>
           {kiosk === 'fehler' && (
-              <button style={styles.confirmBtn} onClick={() => { setKiosk(null); standortPflicht().then(p => { if (!p) { setOrtPflicht(false); setOrtStatus('frei') } }) }}>
+              <button style={styles.confirmBtn} onClick={einstellungenNochmal}>
                 {t('scan_geo_retry')}
               </button>
           )}
@@ -659,9 +713,30 @@ export default function Scanner() {
       </div>
   )
 
-  if (ortStatus !== 'frei') return (
+  // Zugang eines Kundentablets, aber der Laden ist hier noch angemeldet:
+  // ueber "/" oder die Zurueck-Taste stuende der Kunde im Dashboard.
+  if (kiosk && !isScannerDevice) return (
       <div style={styles.seite}>
         {kopf}
+        <div style={styles.popup}>
+          <h2 style={styles.popupTitle}>{t('kiosk_inhaber_title')}</h2>
+          <p style={styles.popupSubtitle}>{t('kiosk_inhaber_text')}</p>
+          <button style={styles.confirmBtn} onClick={async () => { await vergessen('token', 'shop'); window.location.reload() }}>
+            {t('kiosk_inhaber_btn')}
+          </button>
+        </div>
+      </div>
+  )
+
+  if (ortStatus !== 'frei') return (
+      <div className={tablet ? 'kiosk-seite' : undefined} style={styles.seite}>
+        {/* Kundentablet: Ladenname statt "Abmelden", der Ausgang wie ueberall dort. */}
+        {tablet ? (
+            <>
+              <div style={styles.header}><h1 style={styles.title}>{kiosk.shopName}</h1></div>
+              <KioskBeenden dunkel />
+            </>
+        ) : kopf}
         <div style={styles.popup}>
           <div style={{ ...styles.popupIcon, display: 'flex', justifyContent: 'center', color: ortStatus === 'verweigert' ? '#c0392b' : '#3C3489' }}>
             <svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
@@ -916,7 +991,7 @@ export default function Scanner() {
                 <div style={{ ...styles.popupIcon, display: 'flex', justifyContent: 'center', color: rest > 0 ? '#3C3489' : '#B35309' }}><Icon name="check-circle" size={44} strokeWidth={1.8} /></div>
                 <h2 style={styles.popupTitle}>{scanState.customerName}</h2>
                 <p style={{ ...styles.popupSubtitle, fontWeight: 700, color: rest > 0 ? '#1a1a1a' : '#B35309' }}>
-                  {t('scan_package_stand', { n: rest, paket: `${scanState.rewardThreshold} ${scanState.paketEinheit || ''}`.trim() })}
+                  {t('scan_package_stand', { n: rest, paket: paketText(t, scanState.rewardThreshold, scanState.paketEinheit) })}
                 </p>
                 {rest > 0 && (
                     <>
@@ -1078,7 +1153,8 @@ export default function Scanner() {
         {!pendingScan && !result && !cameraActive && (
             <>
               <p style={styles.subtitle}>{t('scan_ready')}</p>
-              <input ref={inputRef} style={styles.hiddenInput} type="text" value={qrInput} onChange={e => setQrInput(e.target.value)} disabled={loading} autoComplete="off" autoCorrect="off" autoCapitalize="off" spellCheck="false" />
+              {/* inputMode none: auf dem Handy keine Bildschirmtastatur, der Scanner tippt trotzdem. */}
+              <input ref={inputRef} style={styles.hiddenInput} type="text" inputMode="none" value={qrInput} onChange={e => setQrInput(e.target.value)} disabled={loading} autoComplete="off" autoCorrect="off" autoCapitalize="off" spellCheck="false" />
               <div style={styles.scanArea} onClick={() => inputRef.current?.focus()}>
                 <div style={styles.scanIcon}>
                   <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#3C3489" strokeWidth="1.5">
@@ -1091,8 +1167,15 @@ export default function Scanner() {
                 <div style={styles.scanHint}>{t('scan_hint')}</div>
               </div>
               <button style={styles.btnCamera} onClick={startCamera}>{t('scan_camera')}</button>
+              {zeigeAnleitung && (
+                  <button type="button" style={styles.btnHandy} onClick={() => setAnleitung(true)}>
+                    <Icon name="download" size={18} />
+                    {t('inst_menu')}
+                  </button>
+              )}
             </>
         )}
+        {anleitung && <AppAnleitung onZu={() => setAnleitung(false)} />}
       </div>
   )
 }
@@ -1182,12 +1265,14 @@ const styles = {
   heroSub: { fontSize: '16px', fontWeight: '600', marginBottom: '14px' },
   almostHint: { fontSize: '14px', fontWeight: '700', color: '#B8860B', background: '#FFF8E1', borderRadius: '10px', padding: '8px 12px', marginBottom: '14px' },
   btnNext: { border: 'none', borderRadius: '12px', padding: '14px 24px', fontSize: '16px', fontWeight: '800', cursor: 'pointer', width: '100%' },
-  hiddenInput: { position: 'fixed', top: '-1000px', left: '-1000px', opacity: 0, width: '1px', height: '1px' },
+  // 16px: unter dieser Schriftgroesse zoomt iPhone-Safari beim Fokus in die Seite.
+  hiddenInput: { position: 'fixed', top: '-1000px', left: '-1000px', opacity: 0, width: '1px', height: '1px', fontSize: '16px' },
   scanArea: { borderRadius: '16px', padding: '60px 24px', textAlign: 'center', cursor: 'pointer', border: '2px dashed #e0e0e0', background: '#f8f8f8', transition: 'all 0.2s', marginBottom: '16px' },
   scanIcon: { marginBottom: '16px', display: 'flex', justifyContent: 'center' },
   scanText: { fontSize: '18px', fontWeight: '600', color: '#1a1a1a', marginBottom: '8px' },
   scanHint: { fontSize: '13px', color: '#aaa' },
   camHint: { fontSize: '12px', color: '#999', textAlign: 'center', margin: '0 0 12px' },
   btnStop: { width: '100%', padding: '12px', background: '#ff4444', color: 'white', border: 'none', borderRadius: '12px', fontSize: '14px', fontWeight: '600', cursor: 'pointer', marginBottom: '16px' },
+  btnHandy: { width: '100%', marginTop: '12px', padding: '12px', background: 'transparent', color: '#3C3489', border: 'none', borderRadius: '12px', fontSize: '14px', fontWeight: '600', fontFamily: 'inherit', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px' },
   btnCamera: { width: '100%', padding: '14px', background: '#f0eeff', color: '#3C3489', border: 'none', borderRadius: '12px', fontSize: '15px', fontWeight: '600', cursor: 'pointer' },
 }

@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { rolleAusToken, istFiliale, FILIALE_SEITEN, zeitraum, tokenAbgelaufen } from './rolle.js'
+import { rolleAusToken, kontoAusToken, istFiliale, FILIALE_SEITEN, zeitraum, tokenAbgelaufen } from './rolle.js'
 
 function token(payload) {
   const b64 = o => Buffer.from(JSON.stringify(o)).toString('base64url')
@@ -22,6 +22,13 @@ test('kaputter, fehlender oder fremder Token ist niemand', () => {
     assert.equal(rolleAusToken(t), null)
     assert.equal(istFiliale(t), false)
   }
+})
+
+test('Konto: Rolle und Kennung, unabhaengig vom Rest des Tokens', () => {
+  assert.equal(kontoAusToken(token({ sub: 'S-1', role: 'SHOP', iat: 1 })), 'SHOP:S-1')
+  assert.equal(kontoAusToken(token({ sub: 'S-1', role: 'SHOP', support: true })), 'SHOP:S-1')
+  assert.equal(kontoAusToken(token({ sub: 'FZ-1', role: 'FILIALE', shop: 'S-1' })), 'FILIALE:FZ-1')
+  for (const t of [null, 'a.b.c', token({ role: 'SHOP' }), token({ sub: 'admin', role: 'ADMIN' })]) assert.equal(kontoAusToken(t), null)
 })
 
 test('Menue des Unterkontos: nur Scanner, Statistik, Geraete, Korrektur', () => {
