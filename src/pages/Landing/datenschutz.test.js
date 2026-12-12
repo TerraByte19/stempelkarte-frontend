@@ -72,3 +72,14 @@ test('Stand 12.12. nach Pruefung: was nach dem Loeschen bleibt, keine falschen V
   // Der AVV bleibt unveraendert: eigene Listen nur fuer Datenschutz und Vertrauen.
   assert.doesNotMatch(lies('./Avv.jsx'), /KUNDENDATEN_DATENSCHUTZ|UAV_DATENSCHUTZ|SERVER_ORT/)
 })
+
+test('Stand 12.12. nach zweiter Pruefung: Anmeldung, Anfragen, Protokolle', () => {
+  assert.match(datenschutz, /auch wenn du den\s+Link in der E-Mail nicht anklickst/)
+  assert.doesNotMatch(datenschutz, /du kannst die Karte gleich nutzen/)
+  assert.match(datenschutz, /Eine feste Frist gibt es derzeit nicht/)
+  assert.match(datenschutz, /a\*\*\*@gmail\.com/)
+  assert.match(datenschutz, /an welche Kartennummer der Laden welche Nachrichten geschickt hat/)
+  const vertrauen = lies('./Vertrauen.jsx')
+  assert.match(vertrauen, /bekommt den\s+Link zur Karte per E-Mail/)
+  assert.doesNotMatch(vertrauen, /hat die Karte\s+sofort/)
+})

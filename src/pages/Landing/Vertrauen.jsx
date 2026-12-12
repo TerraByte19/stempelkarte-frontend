@@ -41,19 +41,20 @@ export default function Vertrauen() {
       </ul>
       <p>Zu dir als Laden speichern wir das Konto (E-Mail, Name, Passwort nur als Hash), deine Einstellungen,
         den Standort des Ladens für die Mitteilung in der Nähe, die Zugänge deines Teams und das Protokoll der
-        Stempel. Scannt das Personal oder ein Kunde am Tablet, prüft die App am Standort des Geräts, ob im Laden
-        gescannt wird. Der Standort wird nur verglichen, nicht gespeichert, seit dem 11. Dezember 2026 auch
+        Stempel. Scannt das Personal oder ein Kunde am Tablet, prüfen wir anhand des Standorts des Geräts, ob im
+        Laden gescannt wird. Der Standort wird nur verglichen, nicht gespeichert, seit dem 11. Dezember 2026 auch
         nicht mehr bei abgelehnten Scans. Ältere Einträge über abgelehnte Scans mit Standort sind noch gespeichert,
         bis dein Laden gelöscht wird.</p>
 
       <h2>So kommen Kunden an ihre Karte, so werden sie sie wieder los</h2>
       <ul>
-        <li><strong>Doppelte Bestätigung für den Newsletter:</strong> Wer sich mit E-Mail anmeldet, hat die Karte
-          sofort und bestätigt seine Adresse per Link. Erst mit bestätigter Adresse kann ihn der Newsletter erreichen.
+        <li><strong>Doppelte Bestätigung für den Newsletter:</strong> Wer sich mit E-Mail anmeldet, bekommt den
+          Link zur Karte per E-Mail und bestätigt damit seine Adresse. Erst mit bestätigter Adresse kann ihn der Newsletter erreichen.
           Bei „Mit Google anmelden“ oder „Mit Apple anmelden“ hat Google bzw. Apple die Adresse schon geprüft.</li>
         <li><strong>Lösch-Link in der Bestätigungs-Mail und jedem Newsletter:</strong> Der Kunde bestätigt per
           Sicherheits-Mail und wählt: nur seine Karte bei deinem Laden oder alles bei allen Läden. Die Karte ist dann
-          sofort weg, unwiderruflich, Name und E-Mail-Adresse, sobald er keine Karte mehr hat. Was danach noch bleibt
+          sofort und unwiderruflich gelöscht. Name und E-Mail-Adresse löschen wir, sobald er bei keinem Laden mehr eine
+          Karte hat. Was danach noch bleibt
           und wie lange, steht in der <Link to="/datenschutz">Datenschutzerklärung</Link>. Das geht ohne dich und ohne uns.</li>
         <li><strong>Newsletter nur mit Einwilligung:</strong> Den Newsletter per Mail bekommt nur, wer den Haken gesetzt
           und seine Adresse bestätigt hat. Abmelden geht in jedem Newsletter.</li>

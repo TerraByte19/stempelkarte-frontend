@@ -42,7 +42,8 @@ export default function Datenschutz() {
         Nachricht, bei Terminen Wunschtag, Uhrzeit, Art und Adresse), um dir zu antworten und den Termin zu
         vereinbaren. Rechtsgrundlage: Art. 6 Abs. 1 lit. b DSGVO (Anbahnung eines Vertrags). Zum Schutz vor
         Missbrauch begrenzen wir die Anzahl der Anfragen je IP-Adresse; die IP-Adresse wird dafür nur kurz im
-        Arbeitsspeicher gehalten. Wir löschen Anfragen, sobald sie erledigt sind.</p>
+        Arbeitsspeicher gehalten. Erledigte Anfragen löschen wir von Hand, wenn wir sie nicht mehr
+        brauchen. Eine feste Frist gibt es derzeit nicht.</p>
       <h3>Demo-Karte</h3>
       <p>Auf der Demo-Seite kannst du eine Beispielkarte in dein Wallet legen. Dafür gelten die Regeln unter
         Punkt 4, der „Laden“ ist dabei unsere eigene Demo. Demo-Daten löschen wir auf Wunsch sofort.</p>
@@ -131,8 +132,9 @@ export default function Datenschutz() {
         {KUNDENDATEN_DATENSCHUTZ.map(x => <li key={x}>{x}</li>)}
       </ul>
       <h3>Anmeldung</h3>
-      <p>Meldest du dich mit E-Mail an, legen wir dich und deine Karte sofort an; du kannst die Karte gleich nutzen.
-        Zusätzlich schicken wir dir einen Bestätigungslink. Erst nach dem Klick ist deine E-Mail-Adresse bestätigt,
+      <p>Meldest du dich mit E-Mail an, speichern wir deine Angaben und legen deine Karte sofort an, auch wenn du den
+        Link in der E-Mail nicht anklickst. Zur Karte kommst du über diesen Link. Erst nach dem Klick ist deine
+        E-Mail-Adresse bestätigt,
         und erst dann kann dich der Newsletter erreichen, falls du ihn angehakt hast (Double-Opt-In). Bei „Mit Google
         anmelden“ oder „Mit Apple anmelden“ erhalten wir von Google bzw. Apple deine E-Mail-Adresse und deinen Namen;
         die Adresse gilt dann als bestätigt. Zeigt die Anmeldeseite diese Knöpfe, lädt dein Browser schon beim Öffnen
@@ -168,8 +170,9 @@ export default function Datenschutz() {
         letzten Öffnen der Kartenseite, je Karte gibt es eins. Wir nutzen es nur dafür, nicht zur Nachverfolgung.
         Rechtsgrundlage: § 25 Abs. 2 Nr. 2 TDDDG und Art. 6 Abs. 1 lit. b DSGVO.</p>
       <h3>Mitteilungen</h3>
-      <p>Über die Wallet-Karte kommen Mitteilungen: neuer Stempel, Karte fast voll oder voll, Prämie bereit,
-        Willkommensgeschenk, zweiter Besuch, Aufstieg in eine höhere Stufe oder zum VIP-Kunden, Angebote und
+      <p>Über die Wallet-Karte kommen Mitteilungen, zum Beispiel: neuer Stempel, Karte fast voll oder voll, Prämie bereit,
+        Willkommensgeschenk, zweiter Besuch, Aufstieg in eine höhere Stufe oder zum VIP-Kunden, ein fast oder ganz
+        aufgebrauchtes Paket (zum Beispiel 10 Besuche), Angebote und
         Erinnerungen des Ladens, eine Nachricht, wenn du länger nicht da warst, ein Geburtstagsgruß (nur wenn du deinen
         Geburtstag angegeben hast), eine Bitte um eine Bewertung bei Google und die Mitteilung in der Nähe des Ladens.
         Diese Mitteilungen hängen nicht an der Einwilligung zum Newsletter; der Abmelde-Link im Newsletter stoppt sie
@@ -190,12 +193,15 @@ export default function Datenschutz() {
         Telefonnummer, und hast du danach bei keinem Laden mehr eine Karte, auch dein Name und deine E-Mail-Adresse.
         Ohne Namen und E-Mail-Adresse bleiben bis zur Löschung der Daten des Ladens beim Laden gespeichert:</p>
       <ul>
-        <li>das Protokoll der Stempel und Punkte mit Zeitpunkt (und bei Punktekarten Einkaufsbetrag), bei der Löschung
-          nur bei diesem Laden mit einer zufälligen Nummer statt deiner Kundennummer, bei der Löschung von allem mit
-          deiner bisherigen Kundennummer, zu der es dann keine Person mehr gibt,</li>
+        <li>das Protokoll der Stempel und Punkte mit Zeitpunkt (und bei Punktekarten Einkaufsbetrag); bei den Punkten
+          steht außerdem die Kartennummer dabei,</li>
+        <li>an welche Kartennummer der Laden welche Nachrichten geschickt hat,</li>
         <li>deine Rückmeldungen an den Laden (Sterne, Text) mit der Kartennummer,</li>
         <li>ältere Einträge über abgelehnte Scans mit Karten- und Kundennummer (siehe Punkt 3).</li>
       </ul>
+      <p>Löschst du nur bei diesem Laden, steht im Protokoll der Stempel und Punkte eine zufällige Nummer statt deiner
+        Kundennummer; in älteren Einträgen über abgelehnte Scans bleibt deine Kundennummer stehen. Löschst du alles,
+        bleibt die alte Kundennummer stehen; zu ihr gibt es dann keine Person mehr.</p>
       <p>Mit Name oder E-Mail-Adresse bleiben bis zur Löschung der Daten des Ladens: bei Läden, die den Webhook nutzen,
         die dafür erzeugten Nachrichten (bei der Anmeldung mit Name und E-Mail-Adresse), und bei einem Newsletter, der
         an einzelne Adressen nicht zugestellt werden konnte, bis zu fünf dieser Adressen als Beispiel. Was der Laden
@@ -226,8 +232,9 @@ export default function Datenschutz() {
       <h3>Server-Protokolle</h3>
       <p>Bei jedem Aufruf unseres Servers protokollieren Render und Cloudflare (das Netz vor unserem Server)
         technische Daten: IP-Adresse, Zeitpunkt und aufgerufene Adresse. Die Adresse einer Kartenseite enthält deine
-        Kundennummer. Unsere eigenen Protokolle enthalten Nummern (zum Beispiel von Laden, Karte und Kunde), aber keine
-        Namen und keine E-Mail-Adressen. Rechtsgrundlage: Art. 6 Abs. 1 lit. f DSGVO (sicherer Betrieb, Fehlersuche).</p>
+        Kundennummer. Unsere eigenen Protokolle enthalten Nummern (zum Beispiel von Laden, Karte und Kunde) und keine Namen.
+        Beim Versand einer E-Mail steht dort die Empfänger-Adresse gekürzt (zum Beispiel a***@gmail.com) mit dem
+        Betreff. Rechtsgrundlage: Art. 6 Abs. 1 lit. f DSGVO (sicherer Betrieb, Fehlersuche).</p>
       <p>Für Läden kommen Stripe (Zahlung) und Nominatim von OpenStreetMap (Suche nach der Adresse) dazu, siehe Punkt 3.
         Daten von Kunden mit einer Stempelkarte gehen nicht an diese beiden Dienste.</p>
       <p>Soweit Dienste Daten in den USA oder in Israel verarbeiten, geschieht das auf Grundlage von
