@@ -232,9 +232,9 @@ export default function Datenschutz() {
       <h3>Server-Protokolle</h3>
       <p>Bei jedem Aufruf unseres Servers protokollieren Render und Cloudflare (das Netz vor unserem Server)
         technische Daten: IP-Adresse, Zeitpunkt und aufgerufene Adresse. Die Adresse einer Kartenseite enthält deine
-        Kundennummer. Unsere eigenen Protokolle enthalten Nummern (zum Beispiel von Laden, Karte und Kunde) und keine Namen.
+        Kundennummer. Unsere eigenen Protokolle enthalten Nummern (zum Beispiel von Laden, Karte und Kunde) und keine Namen von Kunden.
         Beim Versand einer E-Mail steht dort die Empfänger-Adresse gekürzt (zum Beispiel a***@gmail.com) mit dem
-        Betreff. Rechtsgrundlage: Art. 6 Abs. 1 lit. f DSGVO (sicherer Betrieb, Fehlersuche).</p>
+        Betreff; im Betreff kann der Name des Ladens stehen. Rechtsgrundlage: Art. 6 Abs. 1 lit. f DSGVO (sicherer Betrieb, Fehlersuche).</p>
       <p>Für Läden kommen Stripe (Zahlung) und Nominatim von OpenStreetMap (Suche nach der Adresse) dazu, siehe Punkt 3.
         Daten von Kunden mit einer Stempelkarte gehen nicht an diese beiden Dienste.</p>
       <p>Soweit Dienste Daten in den USA oder in Israel verarbeiten, geschieht das auf Grundlage von
