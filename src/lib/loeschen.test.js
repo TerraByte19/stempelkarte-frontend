@@ -1,6 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { SATZ, loeschenBereit, loeschenBody, loeschFehlerSchluessel, satzFuer, satzRichtig } from './loeschen.js'
+import { readFileSync } from 'node:fs'
+import { PASSWORT_FELD, SATZ, SATZ_FELD, loeschenBereit, loeschenBody, loeschFehlerSchluessel, satzFuer, satzRichtig } from './loeschen.js'
 
 test('der Satz der gewaehlten Sprache schaltet frei', () => {
   for (const lang of ['de', 'en', 'ar', 'tr']) assert.equal(satzRichtig(SATZ[lang], lang), true, lang)
@@ -49,4 +50,26 @@ test('Ablehnung: 400 Passwort falsch, 429 zu viele, sonst null', () => {
 test('geschuetzter Laden (Demo, Intern, Liste): eigener Text statt "Passwort falsch"', () => {
   assert.equal(loeschFehlerSchluessel(400, 'KONTO_GESCHUETZT'), 'konto_loeschen_geschuetzt')
   assert.equal(loeschFehlerSchluessel(400, 'ANDERS'), 'konto_loeschen_passwort_falsch')
+})
+
+// Browser und Passwort-Manager fuellten E-Mail und Passwort von selbst ein:
+// dann fehlte zum Loeschen des ganzen Ladens nur noch der Satz.
+test('Felder: kein Ausfuellen durch Browser oder Passwort-Manager', () => {
+  assert.equal(SATZ_FELD.autoComplete, 'off')
+  assert.equal(PASSWORT_FELD.autoComplete, 'new-password')
+  assert.equal(PASSWORT_FELD.type, 'password')
+  for (const feld of [SATZ_FELD, PASSWORT_FELD]) {
+    assert.doesNotMatch(feld.name, /mail|user|login|pass/i, feld.name)
+    assert.equal(feld['data-lpignore'], 'true')
+    assert.equal(feld['data-1p-ignore'], 'true')
+    assert.equal(feld['data-bwignore'], 'true')
+  }
+  assert.notEqual(SATZ_FELD.name, PASSWORT_FELD.name)
+})
+
+test('KontoLoeschenSection nutzt die Feld-Attribute und kein current-password', () => {
+  const quelle = readFileSync(new URL('../components/KontoLoeschenSection.jsx', import.meta.url), 'utf8')
+  assert.match(quelle, /\{\.\.\.SATZ_FELD\}/)
+  assert.match(quelle, /\{\.\.\.PASSWORT_FELD\}/)
+  assert.doesNotMatch(quelle, /current-password|autoComplete="(email|username)"/)
 })
