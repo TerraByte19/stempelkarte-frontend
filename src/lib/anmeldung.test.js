@@ -3,7 +3,10 @@ import assert from 'node:assert/strict'
 import {
   passwortFehler, fehlerSchluessel, fehlerWerte, deckelAb, assistentZeigen, linkFuehrtZumLogin, linkToken, anmeldungAktiv,
   startSchritt, vorlageFuer, checkliste, adresseText, adressFehler, adressTeile, linkSprache, originalMitschicken, aushangText, farbeOk, kartenFelder, praemieFehler, SCHRITTE, BRANCHEN,
+  ZUSTIMMUNG_LINKS, zustimmungTeile, anmeldenBody, bestaetigenBody,
 } from './anmeldung.js'
+import { readFileSync } from 'node:fs'
+import { translations } from '../i18n.js'
 import { stempelAenderung } from './cardDesign.js'
 
 /**
@@ -222,4 +225,50 @@ test('assistentZeigen: nur wenn offen gemeldet und kein Support-Zugang', () => {
 test('Aushang-Punkt: Website druckt, App teilt den QR-Code', () => {
   assert.equal(aushangText(false), 'setup_aushang_text')
   assert.equal(aushangText(true), 'setup_aushang_text_app')
+})
+
+// ── Pflicht-Haken AGB / AVV / Datenschutz ──────────────────────────────
+
+test('Haken: Satz jeder Sprache hat genau die drei Links, jeder fuehrt auf eine Seite', () => {
+  for (const lang of ['de', 'en', 'ar', 'tr']) {
+    const teile = zustimmungTeile(translations[lang].anm_zustimmung)
+    const links = teile.filter(t => t.link).map(t => t.link).sort()
+    assert.deepEqual(links, ['agb', 'avv', 'datenschutz'], lang)
+    for (const l of links) assert.ok(translations[lang][`anm_zustimmung_${l}`], `${lang} anm_zustimmung_${l}`)
+    assert.ok(translations[lang].anm_err_zustimmung, lang)
+  }
+  assert.deepEqual(ZUSTIMMUNG_LINKS, { agb: '/agb', avv: '/avv', datenschutz: '/datenschutz' })
+  const app = readFileSync(new URL('../App.jsx', import.meta.url), 'utf8')
+  for (const pfad of Object.values(ZUSTIMMUNG_LINKS)) assert.match(app, new RegExp(`path="${pfad}"`), pfad)
+})
+
+test('Haken: Satz in Text und Links zerlegt, Reihenfolge bleibt', () => {
+  assert.deepEqual(zustimmungTeile('Ich stimme den {agb} und dem {avv} zu und habe die {datenschutz} gelesen.'), [
+    { text: 'Ich stimme den ' }, { link: 'agb' }, { text: ' und dem ' }, { link: 'avv' },
+    { text: ' zu und habe die ' }, { link: 'datenschutz' }, { text: ' gelesen.' },
+  ])
+  assert.deepEqual(zustimmungTeile('{agb}'), [{ link: 'agb' }])
+  assert.deepEqual(zustimmungTeile('ohne {x}'), [{ text: 'ohne {x}' }])
+  assert.deepEqual(zustimmungTeile(undefined), [])
+})
+
+test('Haken: beide Anfragen schicken zustimmung, nur echtes true zaehlt', () => {
+  assert.deepEqual(anmeldenBody({ name: ' Laden ', email: ' a@b.de ', lang: 'tr', website: '', zustimmung: true }),
+    { name: 'Laden', email: 'a@b.de', language: 'tr', website: '', zustimmung: true })
+  assert.equal(anmeldenBody({ name: 'L', email: 'e', zustimmung: 'ja' }).zustimmung, false)
+  assert.deepEqual(bestaetigenBody('tok', 'geheim123', true), { token: 'tok', password: 'geheim123', zustimmung: true })
+  assert.equal(bestaetigenBody('tok', 'geheim123', undefined).zustimmung, false)
+})
+
+test('Haken: Backend-Kennung ZUSTIMMUNG wird zum eigenen Text', () => {
+  assert.equal(fehlerSchluessel({ response: { status: 400, data: { fehler: 'ZUSTIMMUNG' } } }), 'anm_err_zustimmung')
+})
+
+test('Haken: steht im Formular und hinter dem Link, beide Anfragen nutzen die Bodies', () => {
+  const anmelden = readFileSync(new URL('../pages/Anmelden.jsx', import.meta.url), 'utf8')
+  const best = readFileSync(new URL('../pages/AnmeldungBestaetigen.jsx', import.meta.url), 'utf8')
+  assert.match(anmelden, /<ZustimmungHaken /)
+  assert.match(anmelden, /anmeldenBody\(/)
+  assert.match(best, /<ZustimmungHaken /)
+  assert.match(best, /bestaetigenBody\(token, passwort, zustimmung\)/)
 })

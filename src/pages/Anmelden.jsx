@@ -3,7 +3,8 @@ import { Link } from 'react-router-dom'
 import { useLang } from '../LangContext'
 import api from '../api'
 import { LogoZeichen, MARKE } from '../components/Logo'
-import { fehlerSchluessel, fehlerWerte } from '../lib/anmeldung'
+import { anmeldenBody, fehlerSchluessel, fehlerWerte } from '../lib/anmeldung'
+import ZustimmungHaken from '../components/ZustimmungHaken'
 import { s } from './anmeldungStil'
 
 /**
@@ -14,6 +15,10 @@ import { s } from './anmeldungStil'
  * Die Antwort ist immer "Mail ist raus", auch wenn es die E-Mail schon
  * gibt (dann bekommt der Inhaber einen Hinweis statt eines Links). Ist der
  * Schalter im Backend aus, kommt 404 - dann ein Hinweis aufs Kontaktformular.
+ *
+ * Pflicht-Haken AGB/AVV/Datenschutz (ZustimmungHaken). Er kommt hinter dem
+ * Link noch einmal, und nur der zaehlt: hier kann jeder eine fremde Adresse
+ * eintippen.
  */
 export default function Anmelden() {
   const { t, lang } = useLang()
@@ -21,6 +26,7 @@ export default function Anmelden() {
   const [email, setEmail] = useState('')
   // Honigtopf: unsichtbar, nur Bots fuellen ihn.
   const [website, setWebsite] = useState('')
+  const [zustimmung, setZustimmung] = useState(false)
   const [laeuft, setLaeuft] = useState(false)
   const [fehler, setFehler] = useState('')
   // Platzhalter zur Meldung (Uhrzeit bei MAIL_DECKEL), gilt fuer fehler und erneutStand.
@@ -30,10 +36,11 @@ export default function Anmelden() {
 
   async function absenden(e) {
     e.preventDefault()
+    if (!zustimmung) { setFehler('anm_err_zustimmung'); setFehlerVars(undefined); return }
     setFehler('')
     setLaeuft(true)
     try {
-      await api.post('/api/public/anmeldung', { name: name.trim(), email: email.trim(), language: lang, website })
+      await api.post('/api/public/anmeldung', anmeldenBody({ name, email, lang, website, zustimmung }))
       setGesendetAn(email.trim())
     } catch (err) {
       setFehler(fehlerSchluessel(err))
@@ -99,6 +106,7 @@ export default function Anmelden() {
                   <input type="text" name="website" value={website} onChange={e => setWebsite(e.target.value)}
                          tabIndex={-1} autoComplete="off" aria-hidden="true" style={s.honig} />
                   <p style={s.hinweis}>{t('anm_hinweis_pw')}</p>
+                  <ZustimmungHaken id="anm-zustimmung" checked={zustimmung} onChange={setZustimmung} />
                   <button style={s.button} type="submit" disabled={laeuft}>
                     {laeuft ? t('anm_laeuft') : t('anm_btn')}
                   </button>

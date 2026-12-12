@@ -4,7 +4,8 @@ import { useLang } from '../LangContext'
 import api from '../api'
 import { tarifVergessen } from '../tarif'
 import { LogoZeichen, MARKE } from '../components/Logo'
-import { fehlerSchluessel, linkFuehrtZumLogin, linkSprache, linkToken, passwortFehler } from '../lib/anmeldung'
+import { bestaetigenBody, fehlerSchluessel, linkFuehrtZumLogin, linkSprache, linkToken, passwortFehler } from '../lib/anmeldung'
+import ZustimmungHaken from '../components/ZustimmungHaken'
 import { s } from './anmeldungStil'
 
 /**
@@ -12,6 +13,10 @@ import { s } from './anmeldungStil'
  * (legt nichts an), dann das Passwort festlegen - das darf nur, wer das
  * Postfach hat. Danach ist der Laden wie nach dem Login angemeldet und
  * geht direkt in den Assistenten.
+ *
+ * Der Haken AGB/AVV/Datenschutz steht hier noch einmal und ist Pflicht: erst
+ * hier ist bewiesen, dass der Inhaber des Postfachs zustimmt. Das Backend
+ * speichert genau diese Zustimmung (Fassung, Zeitpunkt) am neuen Laden.
  */
 export default function AnmeldungBestaetigen() {
   const { t, setLang } = useLang()
@@ -22,6 +27,7 @@ export default function AnmeldungBestaetigen() {
   const [linkFehler, setLinkFehler] = useState(token ? null : 'anm_link_ungueltig')
   const [passwort, setPasswort] = useState('')
   const [zeigen, setZeigen] = useState(false)
+  const [zustimmung, setZustimmung] = useState(false)
   const [laeuft, setLaeuft] = useState(false)
   const [fehler, setFehler] = useState('')
 
@@ -44,10 +50,11 @@ export default function AnmeldungBestaetigen() {
     e.preventDefault()
     const pf = passwortFehler(passwort)
     if (pf) { setFehler(pf); return }
+    if (!zustimmung) { setFehler('anm_err_zustimmung'); return }
     setFehler('')
     setLaeuft(true)
     try {
-      const res = await api.post('/api/public/anmeldung/bestaetigen', { token, password: passwort })
+      const res = await api.post('/api/public/anmeldung/bestaetigen', bestaetigenBody(token, passwort, zustimmung))
       if (!res.data?.token) { setFehler('anm_err_allg'); return }
       // Wie Login.jsx: Login merken, Tarif neu laden, Scanner-Zugang holen.
       localStorage.removeItem('staffToken')
@@ -103,6 +110,7 @@ export default function AnmeldungBestaetigen() {
                     <input type="checkbox" checked={zeigen} onChange={e => setZeigen(e.target.checked)} />
                     {t('anm_pw_zeigen')}
                   </label>
+                  <ZustimmungHaken id="anm-best-zustimmung" checked={zustimmung} onChange={setZustimmung} />
                   <button style={s.button} type="submit" disabled={laeuft}>
                     {laeuft ? t('anm_best_laeuft') : t('anm_best_btn')}
                   </button>
