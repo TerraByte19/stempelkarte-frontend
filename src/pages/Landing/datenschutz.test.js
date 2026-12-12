@@ -40,7 +40,7 @@ test('Stand 12.12.: Loesch-Link mit Wahl, abgelehnte Scans, Google, Tablet', () 
   assert.match(datenschutz, /nur deine Karte bei diesem Laden löschen oder alle deine Daten bei Stampit/)
   assert.doesNotMatch(datenschutz, /mit dem du alle deine Daten bei Stampit unwiderruflich löschst/)
   // Seit dem Paket vom 11.12. werden abgelehnte Scans nicht mehr gespeichert.
-  assert.match(datenschutz, /seit dem 11\. Dezember 2026 speichern wir dazu nichts mehr/)
+  assert.match(datenschutz, /Seit dem 11\. Dezember 2026 legen wir dazu keinen Eintrag mehr an/)
   // Google: Eintrag erst auf Knopfdruck, beim Loeschen geleert.
   assert.match(datenschutz, /erst an, wenn du auf „Zu Google Wallet“ tippst/)
   assert.match(datenschutz, /leeren wir ihn deshalb sofort/)
@@ -51,4 +51,24 @@ test('Stand 12.12.: Loesch-Link mit Wahl, abgelehnte Scans, Google, Tablet', () 
   assert.match(datenschutz, /Kamerabilder werden weder gespeichert noch übertragen/)
   // Kunden bekommen keine Erinnerungen per Mail, die laufen ueber die Wallet-Karte.
   assert.doesNotMatch(datenschutz, /Bestätigung, Karte und Erinnerungen gehen per E-Mail/)
+})
+
+test('Stand 12.12. nach Pruefung: was nach dem Loeschen bleibt, keine falschen Versprechen', () => {
+  // Nach dem Loeschen bleibt einiges ohne Namen beim Laden: kein pauschales "sofort weg".
+  assert.doesNotMatch(datenschutz, /Gelöscht wird sofort und unwiderruflich|sind sie sofort weg/)
+  assert.match(datenschutz, /bleiben bis zur Löschung der Daten des Ladens/)
+  // Keine Loeschung nach Inaktivitaet, keine 12-Monats-Zusage bei abgeschaltetem Schalter.
+  assert.doesNotMatch(datenschutz, /solange du die Karte nutzt|spätestens nach zwölf Monaten/)
+  // Karte wird bei der Anmeldung sofort angelegt, Bestaetigung nur fuer den Newsletter.
+  assert.doesNotMatch(datenschutz, /erst nach dem Klick wird die Karte\s+aktiv/)
+  for (const teil of [/<h3>Karte ohne Anmeldung<\/h3>/, /<h3>Server-Protokolle<\/h3>/, /<h3>Bilder des Ladens<\/h3>/,
+    /<h3>Kundendaten exportieren<\/h3>/, /§ 25 Abs\. 2 Nr\. 2 TDDDG/, /g_state/, /leere, abgelaufene Hülle/]) {
+    assert.match(datenschutz, teil)
+  }
+  const vertrauen = lies('./Vertrauen.jsx')
+  assert.match(vertrauen, /so werden sie sie wieder los/)
+  assert.match(vertrauen, /Ältere Einträge über abgelehnte Scans mit Standort sind noch gespeichert/)
+  assert.match(vertrauen, /\{SERVER_ORT\}/)
+  // Der AVV bleibt unveraendert: eigene Listen nur fuer Datenschutz und Vertrauen.
+  assert.doesNotMatch(lies('./Avv.jsx'), /KUNDENDATEN_DATENSCHUTZ|UAV_DATENSCHUTZ|SERVER_ORT/)
 })

@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom'
 import RechtSeite, { UavTabelle } from './RechtSeite'
-import { BETREIBER, KUNDENDATEN, NICHT_GESPEICHERT, SERVER_REGION, STAND_DATENSCHUTZ } from './rechtliches'
+import { BETREIBER, KUNDENDATEN_DATENSCHUTZ, NICHT_GESPEICHERT, SERVER_ORT, STAND_DATENSCHUTZ, UAV_DATENSCHUTZ } from './rechtliches'
 
 /**
  * /vertrauen: die Seite fuer Laeden, die vor dem Kauf fragen "Was passiert
@@ -17,7 +17,7 @@ export default function Vertrauen() {
       <div className="lp-recht-karten">
         <div className="lp-recht-karte">
           <h3>Wo die Daten liegen</h3>
-          <p>Server und Datenbank laufen bei Render{SERVER_REGION ? ` im Rechenzentrum ${SERVER_REGION}` : ''}. Die Website
+          <p>Server und Datenbank laufen bei Render in einem Rechenzentrum in {SERVER_ORT}. Die Website
             und die Oberfläche der App liefert Vercel aus. Jede Verbindung ist verschlüsselt (HTTPS).</p>
         </div>
         <div className="lp-recht-karte">
@@ -37,22 +37,24 @@ export default function Vertrauen() {
       <h2>Was zu einem Kunden gespeichert wird</h2>
       <p>So wenig wie möglich, so viel wie für die Karte nötig:</p>
       <ul>
-        {KUNDENDATEN.map(x => <li key={x}>{x}</li>)}
+        {KUNDENDATEN_DATENSCHUTZ.map(x => <li key={x}>{x}</li>)}
       </ul>
       <p>Zu dir als Laden speichern wir das Konto (E-Mail, Name, Passwort nur als Hash), deine Einstellungen,
         den Standort des Ladens für die Mitteilung in der Nähe, die Zugänge deines Teams und das Protokoll der
-        Stempel. Scannt das Personal oder ein Kunde am Tablet, prüft die App den Standort des Geräts, ob der Scan im
-        Laden passiert. Der Standort wird nur verglichen, nicht gespeichert, seit dem 11. Dezember 2026 auch
-        nicht mehr bei abgelehnten Scans.</p>
+        Stempel. Scannt das Personal oder ein Kunde am Tablet, prüft die App am Standort des Geräts, ob im Laden
+        gescannt wird. Der Standort wird nur verglichen, nicht gespeichert, seit dem 11. Dezember 2026 auch
+        nicht mehr bei abgelehnten Scans. Ältere Einträge über abgelehnte Scans mit Standort sind noch gespeichert,
+        bis dein Laden gelöscht wird.</p>
 
-      <h2>So kommen Kunden an ihre Karte, so werden sie wieder los</h2>
+      <h2>So kommen Kunden an ihre Karte, so werden sie sie wieder los</h2>
       <ul>
-        <li><strong>Doppelte Bestätigung:</strong> Wer sich mit E-Mail anmeldet, bestätigt die Adresse per Link,
-          erst dann wird die Karte aktiv. Bei „Mit Google anmelden“ oder „Mit Apple anmelden“ hat Google bzw.
-          Apple die Adresse schon geprüft.</li>
-        <li><strong>Lösch-Link in jeder Mail:</strong> Der Kunde bestätigt per Sicherheits-Mail und wählt: nur seine
-          Karte bei deinem Laden oder alles bei allen Läden. Dann ist es weg, unwiderruflich. Das geht ohne dich und
-          ohne uns.</li>
+        <li><strong>Doppelte Bestätigung für den Newsletter:</strong> Wer sich mit E-Mail anmeldet, hat die Karte
+          sofort und bestätigt seine Adresse per Link. Erst mit bestätigter Adresse kann ihn der Newsletter erreichen.
+          Bei „Mit Google anmelden“ oder „Mit Apple anmelden“ hat Google bzw. Apple die Adresse schon geprüft.</li>
+        <li><strong>Lösch-Link in der Bestätigungs-Mail und jedem Newsletter:</strong> Der Kunde bestätigt per
+          Sicherheits-Mail und wählt: nur seine Karte bei deinem Laden oder alles bei allen Läden. Die Karte ist dann
+          sofort weg, unwiderruflich, Name und E-Mail-Adresse, sobald er keine Karte mehr hat. Was danach noch bleibt
+          und wie lange, steht in der <Link to="/datenschutz">Datenschutzerklärung</Link>. Das geht ohne dich und ohne uns.</li>
         <li><strong>Newsletter nur mit Einwilligung:</strong> Den Newsletter per Mail bekommt nur, wer den Haken gesetzt
           und seine Adresse bestätigt hat. Abmelden geht in jedem Newsletter.</li>
         <li><strong>Karte aus dem Wallet entfernen</strong> kann der Kunde jederzeit selbst. Mitteilungen enden damit.</li>
@@ -63,7 +65,7 @@ export default function Vertrauen() {
       <h2>Wer sonst Daten sieht</h2>
       <p>Ohne diese Dienste gäbe es keine Wallet-Karte und keine Mail. Jeder bekommt nur, was er für seine
         Aufgabe braucht.</p>
-      <UavTabelle />
+      <UavTabelle liste={UAV_DATENSCHUTZ} />
       <p className="lp-recht-meta">Dienste mit Sitz außerhalb der EU arbeiten auf Grundlage der
         EU-Standardvertragsklauseln bzw. des EU-US Data Privacy Framework. Details in der
         <Link to="/datenschutz"> Datenschutzerklärung</Link>.</p>

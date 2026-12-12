@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom'
 import RechtSeite, { UavTabelle } from './RechtSeite'
-import { BETREIBER, KUNDENDATEN, SERVER_REGION, STAND_DATENSCHUTZ } from './rechtliches'
+import { BETREIBER, KUNDENDATEN_DATENSCHUTZ, SERVER_ORT, STAND_DATENSCHUTZ, UAV_DATENSCHUTZ } from './rechtliches'
 
 /**
  * /datenschutz: Datenschutzerklaerung fuer drei Gruppen - Besucher der
@@ -24,8 +24,11 @@ export default function Datenschutz() {
         auszuliefern und Angriffe abzuwehren. Rechtsgrundlage: Art. 6 Abs. 1 lit. f DSGVO (berechtigtes
         Interesse an einem sicheren Betrieb).</p>
       <h3>Keine Cookies zur Nachverfolgung, keine Analyse-Dienste</h3>
-      <p>Wir setzen keine Werbe- oder Analyse-Dienste ein. Die Website merkt sich im Browser nur deine gewählte
-        Sprache (Local Storage). Das ist technisch notwendig und erfordert keine Einwilligung.</p>
+      <p>Wir setzen keine Werbe- oder Analyse-Dienste ein. Die Website merkt sich im Browser deine gewählte Sprache
+        (Local Storage). In der App für Läden und im Browser des Personals speichern wir dort außerdem die Anmeldung,
+        den gewählten Laden und Einstellungen des Geräts (zum Beispiel die Kamera am Tablet). Was wir im Browser oder
+        als Cookie speichern, ist für den Dienst, den du nutzt, unbedingt erforderlich (§ 25 Abs. 2 Nr. 2 TDDDG) und
+        braucht deshalb keine Einwilligung. Rechtsgrundlage für die Daten selbst: Art. 6 Abs. 1 lit. b DSGVO.</p>
       <h3>Schriftarten</h3>
       <p>Die Schriftarten der Website liefern wir selbst aus. Es wird keine Verbindung zu Google Fonts oder
         anderen Schriftdiensten aufgebaut.</p>
@@ -39,7 +42,7 @@ export default function Datenschutz() {
         Nachricht, bei Terminen Wunschtag, Uhrzeit, Art und Adresse), um dir zu antworten und den Termin zu
         vereinbaren. Rechtsgrundlage: Art. 6 Abs. 1 lit. b DSGVO (Anbahnung eines Vertrags). Zum Schutz vor
         Missbrauch begrenzen wir die Anzahl der Anfragen je IP-Adresse; die IP-Adresse wird dafür nur kurz im
-        Arbeitsspeicher gehalten. Wir löschen Anfragen, sobald sie erledigt sind, spätestens nach zwölf Monaten.</p>
+        Arbeitsspeicher gehalten. Wir löschen Anfragen, sobald sie erledigt sind.</p>
       <h3>Demo-Karte</h3>
       <p>Auf der Demo-Seite kannst du eine Beispielkarte in dein Wallet legen. Dafür gelten die Regeln unter
         Punkt 4, der „Laden“ ist dabei unsere eigene Demo. Demo-Daten löschen wir auf Wunsch sofort.</p>
@@ -49,14 +52,16 @@ export default function Datenschutz() {
         Einstellungen und Gestaltung der Karten, den Standort des Ladens (für die Mitteilung in der Nähe),
         Zugänge des Teams mit Namen und Rolle, das Protokoll der Stempel und Prämien, Tarif und Testphase sowie
         Rechnungsdaten. Rechtsgrundlage: Art. 6 Abs. 1 lit. b DSGVO (Vertrag).</p>
-      <p>Beim Scannen prüft die App den Standort des Geräts, mit dem gescannt wird, um Stempel außerhalb des
-        Ladens zu erkennen (Art. 6 Abs. 1 lit. f DSGVO, Schutz vor Missbrauch). Der Standort wird nur verglichen und
-        nicht gespeichert. Hat dein Laden mehrere Standorte, speichern wir beim Stempel nur, an welchem davon gescannt
-        wurde. Lehnen wir einen Scan ab, weil das Gerät zu weit weg ist oder keinen Standort schickt, bekommt das
-        Personal eine Meldung; seit dem 11. Dezember 2026 speichern wir dazu nichts mehr. Ältere Einträge über
-        abgelehnte Scans enthalten den Zeitpunkt, den Namen des Zugangs und, falls vorhanden, den Standort des Geräts
-        mit der Entfernung zum Laden. Hinweise zur Testphase, zur Zahlung und zum Konto schicken wir per E-Mail über
-        Brevo.</p>
+      <p>Beim Scannen schickt das Gerät, mit dem gescannt wird, seinen Standort an unseren Server. So erkennen wir
+        Stempel außerhalb des Ladens (Art. 6 Abs. 1 lit. f DSGVO, Schutz vor Missbrauch). Der Standort wird nur
+        verglichen und nicht gespeichert. Hat dein Laden mehrere Standorte, speichern wir beim Stempel nur, an welchem
+        davon gescannt wurde. Lehnen wir einen Scan ab, weil das Gerät zu weit weg ist oder keinen Standort schickt,
+        bekommt das Personal eine Meldung. Seit dem 11. Dezember 2026 legen wir dazu keinen Eintrag mehr an; im
+        technischen Protokoll des Servers steht nur kurz, dass bei deinem Laden ein Scan abgelehnt wurde, ohne
+        Standort. Ältere Einträge über abgelehnte Scans sind noch gespeichert, bis dein Laden gelöscht wird. Sie
+        enthalten den Zeitpunkt, den Namen des Zugangs, die Karten- und die Kundennummer und, falls vorhanden, den
+        Standort des Geräts mit der Entfernung zum Laden.</p>
+      <p>Hinweise zur Testphase, zur Zahlung und zum Konto schicken wir per E-Mail über Brevo.</p>
       <p>Bilder, die du hochlädst (Logo, Hintergrund, eigenes Stempel-Symbol, Bilder für Newsletter), speichern wir
         beim Bilderdienst Cloudinary. Rechtsgrundlage: Art. 6 Abs. 1 lit. b DSGVO (Vertrag).</p>
       <p>Gibst du uns die Adresse deines Ladens oder einer Filiale, damit wir den Ort auf der Karte finden, schickt
@@ -76,7 +81,8 @@ export default function Datenschutz() {
         und zur Verbesserung von ML Kit. Kamerabilder und der Inhalt der QR-Codes werden laut Google nicht übertragen.
         Rechtsgrundlage: Art. 6 Abs. 1 lit. f DSGVO (ein zuverlässiger Scanner).</p>
       <p>Scannst du im Browser statt in der App, liest die Website den QR-Code direkt auf deinem Gerät aus. Auch dabei
-        werden keine Kamerabilder gespeichert oder übertragen; an unseren Server geht nur der Inhalt des QR-Codes.</p>
+        werden keine Kamerabilder gespeichert oder übertragen; an unseren Server gehen nur der Inhalt des QR-Codes und
+        der Standort des Geräts (siehe oben).</p>
       <h3>Selbst-Stempeln am Tablet</h3>
       <p>Du kannst ein Tablet so einrichten, dass Kunden ihre Karte selbst vor die Kamera halten. Die Kamera läuft
         dann dauerhaft. Den QR-Code liest das Tablet selbst aus, im Browser wie oben beschrieben, in der App mit ML Kit.
@@ -84,6 +90,10 @@ export default function Datenschutz() {
         wie beim Scannen durch das Personal, der Standort des Tablets zum Vergleich (siehe oben). Wir speichern den
         Stempel wie jeden anderen, mit Zeitpunkt und Namen des Zugangs. Daraus ergibt sich die Wartezeit bis zum
         nächsten Stempel, die du einstellst. Rechtsgrundlage: Art. 6 Abs. 1 lit. b DSGVO (Vertrag).</p>
+      <h3>Kundendaten exportieren</h3>
+      <p>Du kannst die Daten deiner Kunden als Datei herunterladen oder über eine Schnittstelle (Webhook, API) an dein
+        eigenes System übertragen. Über den Webhook schicken wir zum Beispiel bei einer neuen Anmeldung Name und
+        E-Mail-Adresse des Kunden an die Adresse, die du einträgst. Was du so überträgst, liegt danach auch bei dir.</p>
       <h3>Zahlung über Stripe</h3>
       <p>Richtest du die Zahlung ein, öffnet sich die Bezahlseite des Zahlungsdienstes Stripe (Sitz in Irland). Von uns
         bekommt Stripe die E-Mail-Adresse, den Namen und die interne Nummer deines Ladens sowie Preis und Laufzeit.
@@ -103,7 +113,7 @@ export default function Datenschutz() {
       <p>Kündigst du, löschen wir die Daten deines Ladens 30 Tage nach Ende des Vertrags, soweit keine gesetzlichen
         Aufbewahrungspflichten entgegenstehen. Mindestens 7 Tage vorher kündigen wir dir das per E-Mail an. Löschst du
         dein Konto selbst, löschen wir 30 Tage nach deinem Antrag. Gelöscht werden das Konto, die Karten, die Bilder
-        (auch bei Cloudinary), die Zugänge des Teams, die Protokolle der Stempel und Scans und die Daten deiner Kunden
+        (auch bei Cloudinary, soweit sie deinem Laden zugeordnet sind), die Zugänge des Teams, die Protokolle der Stempel und Scans und die Daten deiner Kunden
         (Näheres unter Punkt 4). Bestehen bleiben:</p>
       <ul>
         <li>Zahlungsbelege bei uns und bei Stripe, solange das Gesetz ihre Aufbewahrung verlangt,</li>
@@ -118,15 +128,22 @@ export default function Datenschutz() {
         verarbeiten sie in seinem Auftrag auf Grundlage eines Auftragsverarbeitungsvertrags
         (<Link to="/avv">AVV</Link>, Art. 28 DSGVO). Gespeichert wird:</p>
       <ul>
-        {KUNDENDATEN.map(x => <li key={x}>{x}</li>)}
+        {KUNDENDATEN_DATENSCHUTZ.map(x => <li key={x}>{x}</li>)}
       </ul>
       <h3>Anmeldung</h3>
-      <p>Bei der Anmeldung mit E-Mail schicken wir einen Bestätigungslink; erst nach dem Klick wird die Karte
-        aktiv (Double-Opt-In). Bei „Mit Google anmelden“ oder „Mit Apple anmelden“ erhalten wir von Google bzw.
-        Apple deine E-Mail-Adresse und deinen Namen; die Adresse gilt dann als bestätigt. Zeigt die Anmeldeseite
-        diese Knöpfe, lädt dein Browser sie direkt von Google bzw. Apple. Google und Apple sehen dabei deine
-        IP-Adresse, auch wenn du die Knöpfe nicht benutzt. Rechtsgrundlage:
+      <p>Meldest du dich mit E-Mail an, legen wir dich und deine Karte sofort an; du kannst die Karte gleich nutzen.
+        Zusätzlich schicken wir dir einen Bestätigungslink. Erst nach dem Klick ist deine E-Mail-Adresse bestätigt,
+        und erst dann kann dich der Newsletter erreichen, falls du ihn angehakt hast (Double-Opt-In). Bei „Mit Google
+        anmelden“ oder „Mit Apple anmelden“ erhalten wir von Google bzw. Apple deine E-Mail-Adresse und deinen Namen;
+        die Adresse gilt dann als bestätigt. Zeigt die Anmeldeseite diese Knöpfe, lädt dein Browser schon beim Öffnen
+        der Seite Programmcode direkt von Google bzw. Apple, auch wenn du die Knöpfe nicht benutzt. Google und Apple
+        sehen dabei deine IP-Adresse; Google kann dabei ein Cookie (g_state) setzen. Rechtsgrundlage:
         Art. 6 Abs. 1 lit. b DSGVO (Teilnahme am Treueprogramm des Ladens).</p>
+      <h3>Karte ohne Anmeldung</h3>
+      <p>Manche Läden bieten eine Karte ohne Anmeldung an. Dann speichern wir weder deinen Namen noch deine
+        E-Mail-Adresse. Dein Browser merkt sich die Kundennummer im Local Storage, damit du beim nächsten Mal dieselbe
+        Karte bekommst. Ohne E-Mail gibt es keinen Lösch-Link: Zum Löschen wendest du dich an den Laden, der es an uns
+        weitergibt, oder du schreibst uns direkt an <a href={`mailto:${BETREIBER.email}`}>{BETREIBER.email}</a>.</p>
       <h3>Wallet-Karte</h3>
       <p>Die Karte enthält den Namen des Ladens und der Karte, deinen Namen, wie du ihn angegeben hast, den
         Stempelstand, die Prämie, einen QR-Code mit deiner Kartennummer und einen Link zu deiner
@@ -139,50 +156,78 @@ export default function Datenschutz() {
         wir diesen Eintrag erst an, wenn du auf „Zu Google Wallet“ tippst, und schicken danach jede Änderung an Google.
         Vorher entstand ein Eintrag bei Google schon beim Öffnen der Kartenseite, auch auf einem iPhone. Solche älteren
         Einträge aktualisieren wir derzeit weiter, wenn bei der Karte etwas passiert.</p>
-      <p>Entfernst du die Karte aus dem Wallet, bekommst du keine Mitteilungen mehr. Rechtsgrundlage:
+      <p>Entfernst du die Karte aus dem Wallet, bekommst du keine Mitteilungen mehr. Deine Daten bleiben dabei
+        gespeichert, bis du sie löschst. Rechtsgrundlage:
         Art. 6 Abs. 1 lit. b DSGVO (Teilnahme am Treueprogramm des Ladens).</p>
+      <h3>Bilder des Ladens</h3>
+      <p>Logo und andere Bilder des Ladens lädt dein Browser oder dein Mail-Programm direkt von Cloudinary, zum
+        Beispiel auf der Kartenseite und in E-Mails. Cloudinary sieht dabei deine IP-Adresse.</p>
       <h3>Cookie für die NFC-Karte im Laden</h3>
       <p>Öffnest du deine Kartenseite im Browser, setzt unser Server ein Cookie mit deiner Kundennummer. Hältst du dein
         Handy später an die NFC-Karte im Laden, erkennt er daran deine Stempelkarte. Das Cookie gilt ein Jahr ab dem
-        letzten Öffnen der Kartenseite, je Karte gibt es eins. Wir nutzen es nur dafür, nicht zur Nachverfolgung.</p>
+        letzten Öffnen der Kartenseite, je Karte gibt es eins. Wir nutzen es nur dafür, nicht zur Nachverfolgung.
+        Rechtsgrundlage: § 25 Abs. 2 Nr. 2 TDDDG und Art. 6 Abs. 1 lit. b DSGVO.</p>
       <h3>Mitteilungen</h3>
-      <p>Über die Wallet-Karte kommen Mitteilungen: neuer Stempel, Karte voll, Angebote und Erinnerungen des Ladens,
-        eine Nachricht, wenn du länger nicht da warst, ein Geburtstagsgruß (nur wenn du deinen Geburtstag angegeben
-        hast), eine Bitte um eine Bewertung bei Google und die Mitteilung in der Nähe des Ladens. Diese Mitteilungen
-        hängen nicht an der Einwilligung zum Newsletter; der Abmelde-Link im Newsletter stoppt sie nicht. Ob und wie sie
-        angezeigt werden, steuerst du in den Einstellungen deines Handys. Den Standort für die Mitteilung in der Nähe
-        ermittelt allein dein Handy; er wird nicht an uns übertragen.</p>
+      <p>Über die Wallet-Karte kommen Mitteilungen: neuer Stempel, Karte fast voll oder voll, Prämie bereit,
+        Willkommensgeschenk, zweiter Besuch, Aufstieg in eine höhere Stufe oder zum VIP-Kunden, Angebote und
+        Erinnerungen des Ladens, eine Nachricht, wenn du länger nicht da warst, ein Geburtstagsgruß (nur wenn du deinen
+        Geburtstag angegeben hast), eine Bitte um eine Bewertung bei Google und die Mitteilung in der Nähe des Ladens.
+        Diese Mitteilungen hängen nicht an der Einwilligung zum Newsletter; der Abmelde-Link im Newsletter stoppt sie
+        nicht. Abschalten kannst du sie in den Einstellungen deines Handys (Mitteilungen der Wallet-Karte) oder indem
+        du die Karte aus dem Wallet entfernst. Den Standort für die Mitteilung in der Nähe ermittelt allein dein Handy;
+        er wird nicht an uns übertragen.</p>
       <h3>E-Mails</h3>
       <p>Per E-Mail über Brevo bekommst du die Bestätigung deiner Anmeldung mit dem Link zu deiner Karte, auf Wunsch die
         Sicherheits-Mail zum Löschen und, nur mit deiner ausdrücklichen Einwilligung, den Newsletter des Ladens
         (Art. 6 Abs. 1 lit. a DSGVO). Den Newsletter bekommst du erst, wenn deine E-Mail-Adresse bestätigt ist. Die
         Einwilligung kannst du in jedem Newsletter widerrufen.</p>
       <h3>Löschen über den Link in der E-Mail</h3>
-      <p>Jede E-Mail enthält einen Lösch-Link. Öffnest du ihn und tippst auf den Knopf, schicken wir dir eine
-        Sicherheits-Mail. Mit
-        deren Link, der 7 Tage gilt, wählst du: nur deine Karte bei diesem Laden löschen oder alle deine Daten bei
-        Stampit, also alle Stempelkarten, die du mit dieser E-Mail-Adresse geholt hast, auch bei anderen Läden.
-        Gelöscht wird sofort und unwiderruflich. Hast du danach bei keinem Laden mehr eine Karte, löschen wir auch
-        deinen Namen und deine E-Mail-Adresse. Löschst du nur bei einem Laden, ersetzen wir in seinem Stempel-Protokoll
-        deine Kundennummer durch eine zufällige.</p>
+      <p>Die Bestätigungs-Mail und jeder Newsletter enthalten unten einen Lösch-Link. Öffnest du ihn und tippst auf den
+        Knopf, schicken wir dir eine Sicherheits-Mail. Der Link darin gilt 7 Tage. Damit wählst du: nur deine Karte bei
+        diesem Laden löschen oder alle deine Daten bei Stampit, also alle Stempelkarten, die du mit dieser
+        E-Mail-Adresse geholt hast, auch bei anderen Läden.</p>
+      <p>Sofort und unwiderruflich gelöscht werden die Karte mit Stempelstand, Punkten, Einwilligungen, Geburtstag und
+        Telefonnummer, und hast du danach bei keinem Laden mehr eine Karte, auch dein Name und deine E-Mail-Adresse.
+        Ohne Namen und E-Mail-Adresse bleiben bis zur Löschung der Daten des Ladens beim Laden gespeichert:</p>
+      <ul>
+        <li>das Protokoll der Stempel und Punkte mit Zeitpunkt (und bei Punktekarten Einkaufsbetrag), bei der Löschung
+          nur bei diesem Laden mit einer zufälligen Nummer statt deiner Kundennummer, bei der Löschung von allem mit
+          deiner bisherigen Kundennummer, zu der es dann keine Person mehr gibt,</li>
+        <li>deine Rückmeldungen an den Laden (Sterne, Text) mit der Kartennummer,</li>
+        <li>ältere Einträge über abgelehnte Scans mit Karten- und Kundennummer (siehe Punkt 3).</li>
+      </ul>
+      <p>Mit Name oder E-Mail-Adresse bleiben bis zur Löschung der Daten des Ladens: bei Läden, die den Webhook nutzen,
+        die dafür erzeugten Nachrichten (bei der Anmeldung mit Name und E-Mail-Adresse), und bei einem Newsletter, der
+        an einzelne Adressen nicht zugestellt werden konnte, bis zu fünf dieser Adressen als Beispiel. Was der Laden
+        selbst exportiert oder in sein System übertragen hat, löscht er nach seinen eigenen Regeln.</p>
       <h3>Speicherdauer</h3>
-      <p>Deine Daten bleiben gespeichert, solange du die Karte nutzt. Löschst du sie über den Lösch-Link, sind sie
-        sofort weg. Beendet der Laden seinen Vertrag mit uns, löschen wir sie nach der Frist unter Punkt 3. Hast du mit
-        derselben E-Mail-Adresse noch eine Karte bei einem anderen Laden, bleiben die Daten für diese Karte gespeichert.
-        Stempel-Protokolle ohne Personenbezug können für Statistiken des Ladens anonymisiert erhalten bleiben.</p>
-      <p>Liegt eine gelöschte Karte auf einem iPhone, behalten wir noch eine kurze Zeit die Seriennummer der Karte, einen
-        Prüfwert ihres Zugangsschlüssels, die Sprache, die Namen von Laden und Karte sowie die Gerätekennung und die Push-Kennung von Apple.
-        So kann das iPhone die Karte als ungültig anzeigen. Dein Name, deine E-Mail-Adresse und deine Stempel sind dann
+      <p>Deine Daten bleiben gespeichert, bis du sie löschst oder der Vertrag des Ladens mit uns endet. Eine Löschung
+        nach längerer Zeit ohne Besuch gibt es nicht. Löschen kannst du über den Lösch-Link (siehe oben), über den
+        Laden, der es an uns weitergibt, oder per E-Mail an uns. Endet der Vertrag des Ladens, löschen wir die Daten
+        nach der Frist unter Punkt 3.
+        Hast du mit derselben E-Mail-Adresse noch eine Karte bei einem anderen Laden, bleiben die Daten für diese Karte
+        gespeichert.</p>
+      <p>Liegt eine gelöschte Karte auf einem iPhone, behalten wir noch eine Zeit lang die Seriennummer der Karte, einen
+        Prüfwert ihres Zugangsschlüssels, die Sprache, die Namen von Laden und Karte sowie die Gerätekennung und die
+        Push-Kennung von Apple. So kann das iPhone die Karte als ungültig anzeigen. Dein Name, deine E-Mail-Adresse und deine Stempel sind dann
         schon gelöscht. Diesen Rest löschen wir automatisch: 30 Tage, nachdem du deine Daten gelöscht hast, oder
-        90 Tage, nachdem die Daten des Ladens gelöscht wurden.</p>
-      <p>Einen Eintrag bei Google Wallet kann man bei Google nicht löschen. Wird eine Karte gelöscht, leeren wir ihn
-        deshalb sofort: Name, Kartennummer, Stempelstand, QR-Code, Link und Mitteilungen werden entfernt, und Google
-        Wallet zeigt die Karte als abgelaufen an. Klappt das nicht gleich, versuchen wir es automatisch wieder.</p>
+        noch bis zu 90 Tage, nachdem die Daten des Ladens gelöscht wurden.</p>
+      <p>Einen Eintrag bei Google Wallet kann man bei Google nicht löschen. Wird deine Karte gelöscht (über den
+        Lösch-Link oder mit den Daten des Ladens), leeren wir ihn deshalb sofort: Name, Kartennummer, Stempelstand,
+        QR-Code, Link und Mitteilungen werden entfernt, und Google Wallet zeigt die Karte als abgelaufen an. Bei Google
+        bleibt eine leere, abgelaufene Hülle mit einer technischen Kennung. Klappt das Leeren nicht gleich, versuchen
+        wir es automatisch wieder. Löscht der Laden eine seiner Kartenarten, bleibt deine Karte bei uns
+        gespeichert, und den Eintrag bei Google markieren wir nur als abgelaufen; dein Name bleibt dann darin stehen.</p>
 
       <h2>5. Empfänger und Unterauftragsverarbeiter</h2>
-      <p>Server und Datenbank stehen bei Render{SERVER_REGION ? ` im Rechenzentrum ${SERVER_REGION}` : ' in einem Rechenzentrum in Oregon (USA)'}.
-        Die Website liefert Vercel aus. Folgende Dienste verarbeiten Daten in unserem Auftrag:</p>
-      <UavTabelle />
+      <p>Server und Datenbank stehen bei Render in einem Rechenzentrum in {SERVER_ORT}. Die Website liefert Vercel aus.
+        Folgende Dienste verarbeiten Daten in unserem Auftrag:</p>
+      <UavTabelle liste={UAV_DATENSCHUTZ} />
+      <h3>Server-Protokolle</h3>
+      <p>Bei jedem Aufruf unseres Servers protokollieren Render und Cloudflare (das Netz vor unserem Server)
+        technische Daten: IP-Adresse, Zeitpunkt und aufgerufene Adresse. Die Adresse einer Kartenseite enthält deine
+        Kundennummer. Unsere eigenen Protokolle enthalten Nummern (zum Beispiel von Laden, Karte und Kunde), aber keine
+        Namen und keine E-Mail-Adressen. Rechtsgrundlage: Art. 6 Abs. 1 lit. f DSGVO (sicherer Betrieb, Fehlersuche).</p>
       <p>Für Läden kommen Stripe (Zahlung) und Nominatim von OpenStreetMap (Suche nach der Adresse) dazu, siehe Punkt 3.
         Daten von Kunden mit einer Stempelkarte gehen nicht an diese beiden Dienste.</p>
       <p>Soweit Dienste Daten in den USA oder in Israel verarbeiten, geschieht das auf Grundlage von

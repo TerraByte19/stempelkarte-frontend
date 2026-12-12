@@ -21,6 +21,13 @@ export const BETREIBER = {
 /** Region des Render-Dienstes und der Datenbank (z. B. 'Frankfurt (EU)'). null = noch nicht geprueft, dann ohne Ortsangabe. */
 export const SERVER_REGION = null
 
+/**
+ * Ort fuer Datenschutz und Vertrauensseite. Am 12.12.2026 bei Render
+ * nachgesehen: Dienst und Datenbank in Oregon. Der AVV nennt (noch) keinen
+ * Ort und bleibt unveraendert; mit SERVER_REGION gilt der neue Ort ueberall.
+ */
+export const SERVER_ORT = SERVER_REGION ?? 'Oregon (USA)'
+
 export const STAND = '1. Dezember 2026'
 
 /** Datenschutzerklaerung und Vertrauensseite. Beim Veroeffentlichen auf den Tag setzen. */
@@ -37,6 +44,14 @@ export const UNTERAUFTRAGSVERARBEITER = [
   { name: 'Cloudinary Ltd.', sitz: 'Petach Tikwa, Israel / USA', zweck: 'Speichern und Zuschneiden von Bildern (Logos, Hintergründe)' },
 ]
 
+/**
+ * Tabelle fuer Datenschutz und Vertrauensseite: wie oben, Brevo mit den
+ * Mails an Laeden. Der AVV zeigt weiter UNTERAUFTRAGSVERARBEITER.
+ */
+export const UAV_DATENSCHUTZ = UNTERAUFTRAGSVERARBEITER.map(u => u.name.startsWith('Brevo')
+  ? { ...u, zweck: 'Versand von E-Mails (an Kunden: Bestätigung, Löschen, Newsletter; Hinweise an Läden)' }
+  : u)
+
 /** Was zu einem Kunden eines Ladens gespeichert wird. */
 export const KUNDENDATEN = [
   'Name und E-Mail-Adresse (zur Anmeldung, Bestätigung und Zustellung der Karte)',
@@ -52,4 +67,15 @@ export const NICHT_GESPEICHERT = [
   'Keine Zahlungsdaten, keine Bankkarten',
   'Kein Standort des Kunden, keine Bewegungsprofile',
   'Keine Werbe-Tracker, keine Analyse-Dienste auf der Website',
+]
+
+/**
+ * Kundendaten fuer Datenschutz und Vertrauensseite: wie KUNDENDATEN, dazu der
+ * Einkaufsbetrag bei Punktekarten und die Push-Kennung bei Apple. Der AVV
+ * zeigt weiter KUNDENDATEN.
+ */
+export const KUNDENDATEN_DATENSCHUTZ = [
+  ...KUNDENDATEN.filter(x => !x.startsWith('Technische Kennungen der Wallet-Karte')),
+  'Bei Punktekarten der Einkaufsbetrag, aus dem die Punkte berechnet werden',
+  'Technische Kennungen der Wallet-Karte (Seriennummer, bei Apple eine Gerätekennung und eine Push-Kennung für Aktualisierungen)',
 ]
