@@ -1,0 +1,529 @@
+{
+  "meta": {
+    "title": "Hol dir die Stammgäste vom Café gegenüber",
+    "slug": "cafe-gegenueber",
+    "language": "de",
+    "datum": "2026-11-30",
+    "format": "F08",
+    "kern_bild": "naehe",
+    "einstieg": "iso-street",
+    "motive": [],
+    "schluss": "Lust drauf?",
+    "beleg_kern": "ohne-app",
+    "studie": "",
+    "thema": "nachricht",
+    "branche": "cafe",
+    "hook_muster": "H13",
+    "hook_punkte": 11,
+    "meme": "",
+    "hook_kandidaten": [
+      {
+        "satz": "Hol dir die Stammgäste vom Café gegenüber. Völlig legal.",
+        "muster": "H13",
+        "punkte": 11,
+        "gruende": "S1 Ladenglocke und Gast geht los, S2 sein Café und die Konkurrenz, S3 Provokation, K1 Café gegenüber, K2 ja, K3 sieben Wörter, W1 nein, W2 ja, W3 Code und Karte bis 10 s",
+        "raus": ""
+      },
+      {
+        "satz": "Schnapp dir die Stammgäste vom Café gegenüber. Ohne schlechtes Gewissen.",
+        "muster": "H13",
+        "punkte": 11,
+        "gruende": "S1 ja, S2 ja, S3 ja, K1 ja, K2 ja, K3 ja, W1 nein, W2 ja, W3 ja; die Entwarnung ist weniger klar als \"legal\"",
+        "raus": ""
+      },
+      {
+        "satz": "Dein Café nimmt dem gegenüber die Stammgäste weg. Und darf das.",
+        "muster": "H13",
+        "punkte": 10,
+        "gruende": "S1 ja, S2 ja, S3 ja, K1 ja, K2 ja, K3 nein (holprig), W1 nein, W2 ja, W3 ja",
+        "raus": ""
+      },
+      {
+        "satz": "So klaust du dem Café gegenüber die Stammgäste. Ganz legal.",
+        "muster": "H13",
+        "punkte": 0,
+        "gruende": "",
+        "raus": "fast wortgleich mit dem Hook eines Videos der letzten 60 Tage"
+      },
+      {
+        "satz": "Die Stammgäste vom Café gegenüber gehören bald dir. Ganz legal.",
+        "muster": "H13",
+        "punkte": 0,
+        "gruende": "",
+        "raus": "Erfolgsversprechen (PRODUKT.md N5)"
+      },
+      {
+        "satz": "Das Café gegenüber hat deine Stammgäste? Hol sie dir zurück.",
+        "muster": "H13",
+        "punkte": 0,
+        "gruende": "",
+        "raus": "erste Textzeile über 8 Wörter mit Ergänzung, echte Ja-Frage"
+      }
+    ],
+    "beleg": [
+      "A3",
+      "A2",
+      "A1",
+      "C3"
+    ],
+    "idee_id": "20261129-cafe-gegenueber",
+    "idee": "Wunsch des Betreibers: ein Café. Vorlage: Reel eines Mitbewerbers. Übernommen sind Hook-Muster und die Reihenfolge der Takte (zwei Läden, es zählt, wer im Kopf bleibt, Code an der Kasse, Karte in der Wallet ohne App, Nachricht an einem ruhigen Tag, die Gäste kommen, der Laden gegenüber merkt nichts, Aufruf). Eigen sind Wortlaut, Laden, Bilder und Ton. Es fehlen die Takte, die PRODUKT.md nicht deckt oder für die es kein Bild gibt (automatische Nachricht, Auswertung), und das Bild der Nähe (V2)."
+  },
+  "voice": {
+    "_hinweis": "Die Stimme, die der Nutzer gewählt hat (Liam, lebhaft, Tempo 1,05). Nicht ändern: jede Änderung ergibt eine neue, kostenpflichtige Aufnahme. Der Block darf auch ganz fehlen, das sind die Vorgaben.",
+    "stability": 0.35,
+    "similarity_boost": 0.75,
+    "style": 0.6,
+    "speed": 1.05
+  },
+  "timing": {
+    "_hinweis": "maxGap: stille Lücken der Aufnahme über 0,45 s werden beim Bau gekürzt. Eine gewollte Pause stellt 'gapBefore' an der Textzeile danach ein (nach der Pointe 0,55, vor der Aufforderung am Schluss 0,65).",
+    "lead": 0.35,
+    "hold": 3.2,
+    "maxGap": 0.45
+  },
+  "captionStyle": {
+    "_hinweis": "Ein Wort auf einmal oben im Bild. *Wort = Schlüsselwort (groß, lila), höchstens drei in Folge. | = Grenze zwischen zwei Tafeln. Weder * noch | werden gesprochen.",
+    "mode": "wort"
+  },
+  "pace": {
+    "maxStill": 5,
+    "minChanges": 12
+  },
+  "mix": {
+    "_hinweis": "Lautheit wie im zweiten Video: -14 LUFS, wahre Spitze höchstens -1 dBTP. Gilt erst mit Stimme; der Entwurf ohne Stimme läuft mit der festen Mischung.",
+    "lufs": -14,
+    "truePeak": -1
+  },
+  "scenes": [
+    {
+      "parts": [
+        {
+          "component": "iso-street",
+          "params": {
+            "shop": "Café Nordwind",
+            "icon": "cup",
+            "accent": "#5A4FCF",
+            "rival": "Café Gegenüber",
+            "rivalIcon": "cup",
+            "rivalAccent": "#E58A45",
+            "smoke": false,
+            "back": true,
+            "heart": true,
+            "walker": true,
+            "from": 0.45,
+            "push": 0.1,
+            "orbit": 7,
+            "after": true,
+            "tones": false
+          },
+          "anchors": {
+            "walk": {
+              "at": "start",
+              "offset": 0
+            },
+            "enter": {
+              "cap": 0,
+              "word": -1,
+              "offset": 0.1
+            }
+          },
+          "sounds": [
+            {
+              "sound": "ladenglocke",
+              "at": "start",
+              "offset": 0,
+              "vol": 0.8
+            }
+          ],
+          "captions": [
+            {
+              "lines": [
+                "Hol dir die",
+                "*Stammgäste vom",
+                "Café gegenüber."
+              ],
+              "instant": true
+            }
+          ]
+        },
+        {
+          "component": "iso-shop",
+          "enter": "cut",
+          "params": {
+            "branch": "cafe",
+            "shop": "Café Nordwind",
+            "icon": "cup",
+            "accent": "#5A4FCF",
+            "stamps": 8,
+            "have": 5,
+            "phone": false,
+            "start": "counter",
+            "guests": 3,
+            "customer": 1
+          },
+          "anchors": {
+            "order": {
+              "cap": 1,
+              "word": 1
+            }
+          },
+          "captions": [
+            {
+              "lines": [
+                "Völlig *legal."
+              ]
+            },
+            {
+              "lines": [
+                "Guten *Cappuccino | macht ihr | *beide."
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "parts": [
+        {
+          "component": "iso-shop",
+          "params": {
+            "branch": "cafe",
+            "shop": "Café Nordwind",
+            "icon": "cup",
+            "accent": "#5A4FCF",
+            "stamps": 8,
+            "have": 5,
+            "phone": false,
+            "start": "door",
+            "customer": 2
+          },
+          "anchors": {
+            "enter": {
+              "at": "start",
+              "offset": 1.2
+            },
+            "order": {
+              "cap": 0,
+              "word": -2
+            }
+          },
+          "captions": [
+            {
+              "lines": [
+                "Am Ende *gewinnt, | wer bei | den Gästen | *im *Kopf bleibt."
+              ]
+            }
+          ]
+        },
+        {
+          "component": "phone-3d",
+          "enter": "cut",
+          "params": {
+            "shop": "Café Nordwind",
+            "icon": "cup",
+            "mode": "design",
+            "stamps": 8,
+            "before": 5,
+            "reward": "Gratis-Kaffee",
+            "rise": false
+          },
+          "anchors": {
+            "paint": {
+              "at": "start",
+              "offset": 0.15
+            },
+            "logo": {
+              "cap": 0,
+              "word": 1
+            },
+            "symbol": {
+              "cap": 0,
+              "word": -1
+            }
+          },
+          "captions": [
+            {
+              "lines": [
+                "Dabei | hilft dir | *Stampit."
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "parts": [
+        {
+          "component": "iso-shop",
+          "params": {
+            "branch": "cafe",
+            "shop": "Café Nordwind",
+            "icon": "cup",
+            "accent": "#5A4FCF",
+            "stamps": 8,
+            "have": 5,
+            "phone": false,
+            "start": "counter",
+            "bubble": false,
+            "phoneUi": "wallet",
+            "reward": "Gratis-Kaffee",
+            "customer": 2
+          },
+          "anchors": {
+            "ui": {
+              "cap": 0,
+              "word": 1
+            },
+            "uiAdd": {
+              "cap": 1,
+              "word": 2
+            },
+            "uiCard": {
+              "cap": 1,
+              "word": -1,
+              "offset": 0.25
+            },
+            "uiNoApp": {
+              "at": "end",
+              "offset": 5
+            }
+          },
+          "captions": [
+            {
+              "lines": [
+                "Ein *QR-Code | an deiner | Theke."
+              ]
+            },
+            {
+              "lines": [
+                "Dein Gast | *scannt ihn,"
+              ]
+            }
+          ]
+        },
+        {
+          "component": "phone-3d",
+          "enter": "cut",
+          "params": {
+            "shop": "Café Nordwind",
+            "icon": "cup",
+            "stamps": 8,
+            "before": 5,
+            "after": 5,
+            "scan": false,
+            "reward": "Gratis-Kaffee"
+          },
+          "anchors": {
+            "card": {
+              "cap": 1,
+              "word": 0
+            }
+          },
+          "captions": [
+            {
+              "lines": [
+                "ganz *ohne App."
+              ]
+            },
+            {
+              "lines": [
+                "Schon liegt | deine *Karte | in seiner | *Wallet."
+              ]
+            }
+          ]
+        },
+        {
+          "component": "phone-3d",
+          "enter": "cut",
+          "params": {
+            "shop": "Café Nordwind",
+            "icon": "cup",
+            "device": "android",
+            "stamps": 8,
+            "before": 5,
+            "after": 5,
+            "scan": false,
+            "drop": false,
+            "rise": false,
+            "angle": -12,
+            "reward": "Gratis-Kaffee"
+          },
+          "captions": [
+            {
+              "lines": [
+                "Mit jedem Besuch | sammelt er | *Stempel, | direkt im | *Handy."
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "parts": [
+        {
+          "component": "iso-street",
+          "params": {
+            "shop": "Café Nordwind",
+            "icon": "cup",
+            "accent": "#5A4FCF",
+            "rival": "Café Gegenüber",
+            "rivalIcon": "cup",
+            "rivalAccent": "#E58A45",
+            "smoke": false,
+            "heart": false,
+            "walker": false,
+            "after": false,
+            "phoneUi": "message",
+            "message": "Frischer Apfelkuchen ist da!",
+            "camera": "front",
+            "tones": true
+          },
+          "anchors": {
+            "ui": {
+              "cap": 0,
+              "word": 1
+            },
+            "uiType": {
+              "cap": 1,
+              "word": 0
+            },
+            "uiSend": {
+              "cap": 1,
+              "word": -1
+            },
+            "uiOut": {
+              "at": "end",
+              "offset": -0.1
+            }
+          },
+          "captions": [
+            {
+              "lines": [
+                "Wenig *los? | Schreib deinen | *Gästen:"
+              ]
+            },
+            {
+              "lines": [
+                "Frischer | *Apfelkuchen | ist da!"
+              ]
+            }
+          ]
+        },
+        {
+          "component": "iso-shop",
+          "enter": "cut",
+          "params": {
+            "branch": "cafe",
+            "shop": "Café Nordwind",
+            "icon": "cup",
+            "accent": "#5A4FCF",
+            "stamps": 8,
+            "have": 5,
+            "phone": false,
+            "start": "door",
+            "guests": 5,
+            "customer": 3
+          },
+          "anchors": {
+            "enter": {
+              "at": "start",
+              "offset": 1.2
+            },
+            "order": {
+              "cap": 0,
+              "word": -1
+            }
+          },
+          "captions": [
+            {
+              "lines": [
+                "Wer *Appetit hat, | schaut noch | heute Abend | bei dir | *vorbei."
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "parts": [
+        {
+          "component": "iso-street",
+          "params": {
+            "shop": "Café Nordwind",
+            "icon": "cup",
+            "accent": "#5A4FCF",
+            "rival": "Café Gegenüber",
+            "rivalIcon": "cup",
+            "rivalAccent": "#E58A45",
+            "smoke": false,
+            "heart": false,
+            "walker": false,
+            "crowd": 8,
+            "dark": 1,
+            "after": true,
+            "camera": "top"
+          },
+          "captions": [
+            {
+              "lines": [
+                "So denken | deine Stammgäste | *öfter | an dein | *Café."
+              ]
+            }
+          ]
+        },
+        {
+          "component": "iso-shop",
+          "enter": "cut",
+          "params": {
+            "branch": "cafe",
+            "shop": "Café Gegenüber",
+            "icon": "cup",
+            "accent": "#E58A45",
+            "start": "none",
+            "phone": false,
+            "bubble": false,
+            "dim": true,
+            "stamps": 8,
+            "have": 0
+          },
+          "captions": [
+            {
+              "lines": [
+                "Und im Café | *gegenüber? | Dort ahnt | davon noch | *niemand etwas."
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "component": "cta-comment",
+      "anchors": {
+        "logo": {
+          "cap": -1,
+          "word": -1
+        }
+      },
+      "captions": [
+        {
+          "lines": [
+            "Lust drauf?"
+          ],
+          "accent": 1,
+          "keep": true,
+          "mode": "zeile"
+        },
+        {
+          "role": "cta",
+          "lines": [
+            "Dann kommentiere jetzt CAFE,{Café,}",
+            "und wir melden uns bei dir."
+          ],
+          "gapBefore": 0.65
+        }
+      ]
+    }
+  ],
+  "poster": 0.6
+}

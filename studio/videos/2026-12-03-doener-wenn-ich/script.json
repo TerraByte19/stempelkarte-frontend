@@ -1,0 +1,580 @@
+{
+  "meta": {
+    "title": "Hätte ich einen Dönerladen",
+    "slug": "doener-wenn-ich",
+    "language": "de",
+    "datum": "2026-12-03",
+    "format": "F08",
+    "beleg_kern": "naehe",
+    "thema": "sperrbildschirm",
+    "branche": "doener",
+    "hook_muster": "H08",
+    "hook_punkte": 11,
+    "meme": "",
+    "studie": "",
+    "hook_kandidaten": [
+      {
+        "satz": "Hätte ich einen Dönerladen, würde ich nicht warten, bis jemand Hunger hat.",
+        "muster": "H08",
+        "punkte": 11,
+        "gruende": "S1 Dach hebt ab mit Ladenglocke, S2 sein Laden und seine Kunden, S3 Widerspruch zum üblichen Warten, K1 Dönerladen, K2 klar, K3 Tafel 4 Wörter, W1 0 (kein Satz von der Theke), W2 dass sich die Karte in der Nähe meldet, kennt er kaum, W3 C1 bis 10 s im Bild",
+        "raus": ""
+      },
+      {
+        "satz": "Mein eigener Dönerladen? Der würde nicht auf Laufkundschaft warten.",
+        "muster": "H08",
+        "punkte": 10,
+        "gruende": "S1 Bewegung und Ton, S2 sein Laden, S3 Einwand mit Antwort, K1 Dönerladen, K2 klar, K3 kurz, W1 seine Sorge, W2 0 (fast der Gedanke vom 28.11.), W3 C1",
+        "raus": ""
+      },
+      {
+        "satz": "Hätte ich den Döner Palast, wüssten meine Stammkunden immer, wie weit sie sind.",
+        "muster": "H08",
+        "punkte": 8,
+        "gruende": "S1 Bewegung und Ton, S2 seine Stammkunden, S3 keine Reibung (0), K1 kein Gegenstand (0), K2 klar, K3 Tafel kurz, W1 0, W2 unerwartet, W3 Stand auf dem Sperrbildschirm (C1)",
+        "raus": ""
+      },
+      {
+        "satz": "Wäre das mein Imbiss, gäbe es keine leeren Tische.",
+        "muster": "H08",
+        "punkte": 0,
+        "gruende": "",
+        "raus": "zu nah am ersten Satz der Vorlage (Regel 7), dazu ein Versprechen (N5)"
+      },
+      {
+        "satz": "Würde ich Döner verkaufen, käme ich ohne Rabatte aus.",
+        "muster": "H08",
+        "punkte": 0,
+        "gruende": "",
+        "raus": "Inhalt des zweiten Satzes der Vorlage, keine Aussage aus Klasse 1"
+      },
+      {
+        "satz": "Wenn mir ein Dönerladen gehörte, stünde ich auf jedem Sperrbildschirm.",
+        "muster": "H08",
+        "punkte": 0,
+        "gruende": "",
+        "raus": "'auf jedem' ist ein Versprechen (N5) und sagt nichts über die Nähe"
+      }
+    ],
+    "beleg": [
+      "C1",
+      "A2",
+      "A1"
+    ],
+    "kern_bild": "naehe",
+    "einstieg": "iso-shop",
+    "motive": [
+      "naehe"
+    ],
+    "schluss": "Klingt interessant?",
+    "idee": "Vorlage: Reel eines Mitbewerbers, im Lauf angesehen. Übernommen sind das Hook-Muster (Ich-Form: hätte ich so einen Laden), die Reihenfolge der Takte (Ansage, Abgrenzung, Ankündigung, Punkt: der Stammkunde geht vorbei und die Karte meldet sich ohne App aus der Wallet, Merksatz zum wiederkehrenden Kunden, Aufruf) und die Art der Bilder (Laden, Straße, große Handys). Eigen sind Wortlaut, Laden, Bilder und Ton. Zwei Takte der Vorlage fehlen, weil PRODUKT.md sie in Klasse 1 nicht deckt."
+  },
+  "voice": {
+    "_hinweis": "Die Stimme, die der Nutzer gewählt hat (Liam, lebhaft, Tempo 1,05). Nicht ändern: jede Änderung ergibt eine neue, kostenpflichtige Aufnahme. Der Block darf auch ganz fehlen, das sind die Vorgaben.",
+    "stability": 0.35,
+    "similarity_boost": 0.75,
+    "style": 0.6,
+    "speed": 1.05
+  },
+  "timing": {
+    "_hinweis": "maxGap: stille Lücken der Aufnahme über 0,45 s werden beim Bau gekürzt. Eine gewollte Pause stellt 'gapBefore' an der Textzeile danach ein (nach der Pointe 0,55, vor der Aufforderung am Schluss 0,65).",
+    "lead": 0.35,
+    "hold": 3.2,
+    "maxGap": 0.45
+  },
+  "captionStyle": {
+    "_hinweis": "Ein Wort auf einmal oben im Bild. *Wort = Schlüsselwort (groß, lila), höchstens drei in Folge. | = Grenze zwischen zwei Tafeln. Weder * noch | werden gesprochen.",
+    "mode": "wort"
+  },
+  "pace": {
+    "maxStill": 5,
+    "minChanges": 12
+  },
+  "mix": {
+    "_hinweis": "Lautheit wie im zweiten Video: -14 LUFS, wahre Spitze höchstens -1 dBTP. Gilt erst mit Stimme; der Entwurf ohne Stimme läuft mit der festen Mischung.",
+    "lufs": -14,
+    "truePeak": -1
+  },
+  "scenes": [
+    {
+      "parts": [
+        {
+          "component": "iso-shop",
+          "params": {
+            "branch": "doener",
+            "shop": "Döner Palast",
+            "icon": "kebab",
+            "stamps": 10,
+            "have": 8,
+            "start": "none",
+            "roof": true,
+            "phone": false,
+            "bubble": false,
+            "tones": false
+          },
+          "anchors": {
+            "roof": {
+              "at": "start",
+              "offset": 0.05
+            }
+          },
+          "sounds": [
+            {
+              "sound": "ladenglocke",
+              "at": "start",
+              "offset": 0,
+              "vol": 0.8
+            }
+          ],
+          "captions": [
+            {
+              "lines": [
+                "Hätte ich einen",
+                "*Dönerladen,"
+              ],
+              "instant": true
+            }
+          ]
+        },
+        {
+          "component": "iso-shop",
+          "enter": "cut",
+          "params": {
+            "branch": "doener",
+            "shop": "Döner Palast",
+            "icon": "kebab",
+            "stamps": 10,
+            "have": 8,
+            "start": "counter",
+            "phone": false,
+            "customer": 2
+          },
+          "anchors": {
+            "order": {
+              "cap": 0,
+              "word": -2
+            }
+          },
+          "captions": [
+            {
+              "lines": [
+                "würde ich | nicht *warten, | bis jemand | *Hunger hat."
+              ]
+            }
+          ]
+        },
+        {
+          "component": "iso-shop",
+          "enter": "cut",
+          "params": {
+            "branch": "doener",
+            "shop": "Döner Palast",
+            "icon": "kebab",
+            "stamps": 10,
+            "have": 8,
+            "start": "none",
+            "dim": true,
+            "phone": false,
+            "bubble": false
+          },
+          "captions": [
+            {
+              "lines": [
+                "*Rabatte | lasse ich weg."
+              ]
+            },
+            {
+              "lines": [
+                "Ich mache | nur *eine | Sache."
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "parts": [
+        {
+          "component": "iso-street",
+          "params": {
+            "shop": "Döner Palast",
+            "icon": "kebab",
+            "accent": "#5A4FCF",
+            "rival": "Imbiss Sonne",
+            "rivalAccent": "#E58A45",
+            "smoke": false,
+            "mode": "nah",
+            "frame": "stadt",
+            "then": "weiter",
+            "reward": "Gratis-Döner",
+            "left": 2,
+            "clock": "18:42"
+          },
+          "anchors": {
+            "walk": {
+              "at": "start",
+              "offset": 0
+            },
+            "near": {
+              "cap": 0,
+              "word": -1,
+              "offset": 0
+            }
+          },
+          "captions": [
+            {
+              "lines": [
+                "Ein *Stammkunde | läuft nach | *Feierabend | durch mein Viertel."
+              ]
+            }
+          ]
+        },
+        {
+          "component": "iso-street",
+          "enter": "cut",
+          "params": {
+            "shop": "Döner Palast",
+            "icon": "kebab",
+            "accent": "#5A4FCF",
+            "rival": "Imbiss Sonne",
+            "rivalAccent": "#E58A45",
+            "smoke": false,
+            "heart": false,
+            "walker": false,
+            "after": false,
+            "phoneUi": "lock",
+            "camera": "front",
+            "reward": "Gratis-Döner",
+            "left": 2,
+            "clock": "18:43",
+            "date": "Donnerstag, 3. Dezember"
+          },
+          "anchors": {
+            "ui": {
+              "cap": 0,
+              "word": 0,
+              "offset": 0
+            },
+            "uiNotify": {
+              "cap": 0,
+              "word": -1,
+              "offset": 0
+            }
+          },
+          "captions": [
+            {
+              "lines": [
+                "Er ist | nicht an | meiner Tür, | nur in der *Nähe."
+              ]
+            }
+          ]
+        },
+        {
+          "component": "phone-3d",
+          "enter": "cut",
+          "params": {
+            "shop": "Döner Palast",
+            "icon": "kebab",
+            "stamps": 10,
+            "before": 8,
+            "after": 8,
+            "reward": "Gratis-Döner",
+            "mode": "lock",
+            "left": 2,
+            "clock": "18:43",
+            "date": "Donnerstag, 3. Dezember",
+            "rise": false,
+            "wake": true,
+            "deko": false,
+            "angle": 12
+          },
+          "anchors": {
+            "notify": {
+              "cap": 0,
+              "word": 1
+            }
+          },
+          "captions": [
+            {
+              "lines": [
+                "Da zeigt | sein Handy | meine *Stempelkarte | auf dem *Sperrbildschirm."
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "parts": [
+        {
+          "component": "phone-3d",
+          "params": {
+            "shop": "Döner Palast",
+            "icon": "kebab",
+            "stamps": 10,
+            "before": 8,
+            "after": 8,
+            "reward": "Gratis-Döner",
+            "mode": "wallet",
+            "scan": false,
+            "rise": false,
+            "drop": true,
+            "deko": false,
+            "angle": -10
+          },
+          "anchors": {
+            "card": {
+              "cap": 0,
+              "word": 0
+            }
+          },
+          "captions": [
+            {
+              "lines": [
+                "*Noch zwei | Stempel bis | zum *Gratis-Döner."
+              ]
+            }
+          ]
+        },
+        {
+          "component": "iso-street",
+          "enter": "cut",
+          "params": {
+            "shop": "Döner Palast",
+            "icon": "kebab",
+            "accent": "#5A4FCF",
+            "rival": "Imbiss Sonne",
+            "rivalAccent": "#E58A45",
+            "smoke": false,
+            "mode": "nah",
+            "frame": "laden",
+            "then": "rein",
+            "reward": "Gratis-Döner",
+            "left": 2,
+            "clock": "18:43",
+            "tones": false
+          },
+          "anchors": {
+            "walk": {
+              "at": "start",
+              "offset": -2.9
+            },
+            "near": {
+              "at": "start",
+              "offset": -2.3
+            },
+            "turn": {
+              "at": "start",
+              "offset": -0.6
+            },
+            "enter": {
+              "at": "end",
+              "offset": -0.2
+            }
+          },
+          "sounds": [
+            {
+              "sound": "ladenglocke",
+              "anchor": "enter",
+              "vol": 0.8
+            }
+          ],
+          "captions": [
+            {
+              "lines": [
+                "Eine *App | hat er | dafür nie | *geladen."
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "parts": [
+        {
+          "component": "iso-shop",
+          "params": {
+            "branch": "doener",
+            "shop": "Döner Palast",
+            "icon": "kebab",
+            "stamps": 10,
+            "have": 8,
+            "start": "door",
+            "roof": true,
+            "phone": false,
+            "customer": 0
+          },
+          "anchors": {
+            "roof": {
+              "at": "start",
+              "offset": 0.1
+            },
+            "enter": {
+              "at": "start",
+              "offset": 1.2
+            },
+            "order": {
+              "cap": 0,
+              "word": -1
+            }
+          },
+          "captions": [
+            {
+              "lines": [
+                "Fast jede *Woche | holt er sich | hier seinen | *Döner."
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "parts": [
+        {
+          "component": "phone-3d",
+          "params": {
+            "shop": "Döner Palast",
+            "icon": "kebab",
+            "stamps": 10,
+            "before": 7,
+            "after": 7,
+            "reward": "Gratis-Döner",
+            "mode": "lock",
+            "device": "android",
+            "left": 3,
+            "clock": "18:51",
+            "date": "Donnerstag, 3. Dezember",
+            "rise": true,
+            "wake": true,
+            "deko": false,
+            "angle": -12
+          },
+          "anchors": {
+            "notify": {
+              "cap": 0,
+              "word": 2
+            }
+          },
+          "captions": [
+            {
+              "lines": [
+                "Und ich? | Ich stehe | auf dem *Sperrbildschirm | vieler *Stammkunden."
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "parts": [
+        {
+          "component": "iso-shop",
+          "params": {
+            "branch": "doener",
+            "shop": "Döner Palast",
+            "icon": "kebab",
+            "stamps": 10,
+            "have": 8,
+            "start": "none",
+            "phone": false,
+            "bubble": false
+          },
+          "captions": [
+            {
+              "lines": [
+                "Ein *Imbiss | verdient nicht | am *einzelnen | Döner."
+              ]
+            }
+          ]
+        },
+        {
+          "component": "iso-shop",
+          "enter": "cut",
+          "params": {
+            "branch": "doener",
+            "shop": "Döner Palast",
+            "icon": "kebab",
+            "stamps": 10,
+            "have": 8,
+            "start": "counter",
+            "phone": false,
+            "guests": 3,
+            "customer": 4
+          },
+          "anchors": {
+            "order": {
+              "cap": 0,
+              "word": 1
+            }
+          },
+          "captions": [
+            {
+              "lines": [
+                "Er verdient | an den Leuten, | die *wiederkommen."
+              ]
+            }
+          ]
+        },
+        {
+          "component": "iso-street",
+          "enter": "cut",
+          "params": {
+            "shop": "Döner Palast",
+            "icon": "kebab",
+            "accent": "#5A4FCF",
+            "rival": "Imbiss Sonne",
+            "rivalAccent": "#E58A45",
+            "smoke": false,
+            "heart": false,
+            "walker": false,
+            "crowd": 6,
+            "dark": 1,
+            "after": true,
+            "push": 0.15,
+            "orbit": 10
+          },
+          "captions": [
+            {
+              "lines": [
+                "Dafür gibt es"
+              ]
+            },
+            {
+              "role": "name",
+              "lines": [
+                "Stampit."
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "component": "cta-comment",
+      "anchors": {
+        "logo": {
+          "cap": -1,
+          "word": -1
+        }
+      },
+      "captions": [
+        {
+          "lines": [
+            "Klingt interessant?"
+          ],
+          "accent": 1,
+          "keep": true,
+          "mode": "zeile"
+        },
+        {
+          "role": "cta",
+          "lines": [
+            "Dann kommentiere jetzt IMBISS,{Imbiss,}",
+            "und wir melden uns bei dir."
+          ],
+          "gapBefore": 0.65
+        }
+      ]
+    }
+  ]
+}

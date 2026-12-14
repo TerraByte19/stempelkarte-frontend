@@ -1,0 +1,22 @@
+{
+ "key": "aa5cec2f633068e1",
+ "text": "Hätte ich einen Dönerladen, würde ich nicht warten, bis jemand Hunger hat. Rabatte lasse ich weg. Ich mache nur eine Sache. Ein Stammkunde läuft nach Feierabend durch mein Viertel. Er ist nicht an meiner Tür, nur in der Nähe. Da zeigt sein Handy meine Stempelkarte auf dem Sperrbildschirm. Noch zwei Stempel bis zum Gratis-Döner. Eine App hat er dafür nie geladen. Fast jede Woche holt er sich hier seinen Döner. Und ich? Ich stehe auf dem Sperrbildschirm vieler Stammkunden. Ein Imbiss verdient nicht am einzelnen Döner. Er verdient an den Leuten, die wiederkommen. Dafür gibt es Stämp-it. Klingt interessant? Dann kommentiere jetzt Imbiss, und wir melden uns bei dir.",
+ "settings": {
+  "voice_id": "TX3LPaxmHKxFdv7VOQHJ",
+  "model_id": "eleven_multilingual_v2",
+  "language_code": "de",
+  "output_format": "mp3_44100_128",
+  "seed": null,
+  "voice_settings": {
+   "stability": 0.35,
+   "similarity_boost": 0.75,
+   "style": 0.6,
+   "speed": 1.05
+  }
+ },
+ "source": "api",
+ "chars": 669,
+ "audio": "aa5cec2f633068e1.mp3",
+ "audio_sha256": "a735ea31fa6e74e1d7540085aaf2b78779b7635b1caa9e0842c191deff2f8aed",
+ "spent": 669
+}
