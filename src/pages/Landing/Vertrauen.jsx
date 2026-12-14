@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom'
 import RechtSeite, { UavTabelle } from './RechtSeite'
-import { BETREIBER, KUNDENDATEN_DATENSCHUTZ, NICHT_GESPEICHERT, SERVER_ORT, STAND_DATENSCHUTZ, UAV_DATENSCHUTZ } from './rechtliches'
+import { BETREIBER, KUNDENDATEN, NICHT_GESPEICHERT, SERVER_REGION, STAND_DATENSCHUTZ } from './rechtliches'
 
 /**
  * /vertrauen: die Seite fuer Laeden, die vor dem Kauf fragen "Was passiert
@@ -17,7 +17,7 @@ export default function Vertrauen() {
       <div className="lp-recht-karten">
         <div className="lp-recht-karte">
           <h3>Wo die Daten liegen</h3>
-          <p>Server und Datenbank laufen bei Render in einem Rechenzentrum in {SERVER_ORT}. Die Website
+          <p>Server und Datenbank laufen bei Render in einem Rechenzentrum in {SERVER_REGION}. Die Website
             und die Oberfläche der App liefert Vercel aus. Jede Verbindung ist verschlüsselt (HTTPS).</p>
         </div>
         <div className="lp-recht-karte">
@@ -37,7 +37,7 @@ export default function Vertrauen() {
       <h2>Was zu einem Kunden gespeichert wird</h2>
       <p>So wenig wie möglich, so viel wie für die Karte nötig:</p>
       <ul>
-        {KUNDENDATEN_DATENSCHUTZ.map(x => <li key={x}>{x}</li>)}
+        {KUNDENDATEN.map(x => <li key={x}>{x}</li>)}
       </ul>
       <p>Zu dir als Laden speichern wir das Konto (E-Mail, Name, Passwort nur als Hash), deine Einstellungen,
         den Standort des Ladens für die Mitteilung in der Nähe, die Zugänge deines Teams und das Protokoll der
@@ -66,10 +66,10 @@ export default function Vertrauen() {
       <h2>Wer sonst Daten sieht</h2>
       <p>Ohne diese Dienste gäbe es keine Wallet-Karte und keine Mail. Jeder bekommt nur, was er für seine
         Aufgabe braucht.</p>
-      <UavTabelle liste={UAV_DATENSCHUTZ} />
-      <p className="lp-recht-meta">Dienste mit Sitz außerhalb der EU arbeiten auf Grundlage der
-        EU-Standardvertragsklauseln bzw. des EU-US Data Privacy Framework. Details in der
-        <Link to="/datenschutz"> Datenschutzerklärung</Link>.</p>
+      <UavTabelle />
+      <p className="lp-recht-meta">Die Spalte „Ort und Garantie“ nennt, wo jeder Dienst die Daten verarbeitet und auf
+        welcher Grundlage sie die EU verlassen (EU-US Data Privacy Framework, Angemessenheitsbeschluss oder
+        EU-Standardvertragsklauseln). Details in der <Link to="/datenschutz">Datenschutzerklärung</Link>.</p>
 
       <h2>Sicherheit</h2>
       <ul>

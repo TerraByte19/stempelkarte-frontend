@@ -2,9 +2,9 @@
  * Feste Angaben fuer Impressum, Datenschutz, Vertrauensseite und AVV.
  * An EINER Stelle, damit sich nichts widerspricht.
  *
- * Eckige Klammern = noch vom Betreiber auszufuellen, bevor die Seiten live
- * gehen. Die Server-Region steht im Render-Dashboard beim Dienst (Frankfurt
- * oder Oregon) - sie entscheidet, ob die Kundendaten in der EU liegen.
+ * Seit 15.12.2026 nutzen Datenschutz, Vertrauensseite und AVV dieselben
+ * Listen (Kundendaten, Dienste mit Ort und Garantie). Vorher hatte der AVV
+ * eigene, aeltere Listen.
  */
 export const BETREIBER = {
   marke: 'Stampit',
@@ -18,39 +18,47 @@ export const BETREIBER = {
   ustId: null,                 // z. B. 'DE123456789' oder null (Kleinunternehmer)
 }
 
-/** Region des Render-Dienstes und der Datenbank (z. B. 'Frankfurt (EU)'). null = noch nicht geprueft, dann ohne Ortsangabe. */
-export const SERVER_REGION = null
-
 /**
- * Ort fuer Datenschutz und Vertrauensseite. Am 12.12.2026 bei Render
- * nachgesehen: Dienst und Datenbank in Oregon. Der AVV nennt (noch) keinen
- * Ort und bleibt unveraendert; mit SERVER_REGION gilt der neue Ort ueberall.
+ * Region des Render-Dienstes und der Datenbank. Am 12.12.2026 bei Render
+ * nachgesehen: Dienst und Datenbank in Oregon. Steht in Datenschutz,
+ * Vertrauensseite und AVV.
+ *
+ * Beim Umzug (z. B. 'Frankfurt (EU)') nicht nur hier aendern: auch die
+ * Garantie bei Render in UNTERAUFTRAGSVERARBEITER und den Absatz zu Render
+ * in Datenschutz.jsx Punkt 5 (USA, Data Privacy Framework) anpassen.
  */
-export const SERVER_ORT = SERVER_REGION ?? 'Oregon (USA)'
+export const SERVER_REGION = 'Oregon (USA)'
 
-export const STAND = '1. Dezember 2026'
+/** Stand des AVV. Beim Aendern des AVV auf den Tag setzen. */
+export const STAND_AVV = '15. Dezember 2026'
 
 /** Datenschutzerklaerung und Vertrauensseite. Beim Veroeffentlichen auf den Tag setzen. */
 export const STAND_DATENSCHUTZ = '15. Dezember 2026'
 
-/** Unterauftragsverarbeiter: wer ausser uns Daten sieht, wofuer, wo. */
-export const UNTERAUFTRAGSVERARBEITER = [
-  { name: 'Render Services, Inc.', sitz: 'San Francisco, USA', zweck: SERVER_REGION ? `Server und Datenbank (Rechenzentrum ${SERVER_REGION})` : 'Server und Datenbank' },
-  { name: 'Vercel Inc.', sitz: 'San Francisco, USA', zweck: 'Auslieferung der Website und der App-Oberfläche' },
-  { name: 'Cloudflare, Inc.', sitz: 'San Francisco, USA', zweck: 'Netz vor dem Server (über Render), Schutz vor Angriffen' },
-  { name: 'Apple Inc. / Apple Distribution International Ltd.', sitz: 'Cupertino, USA / Cork, Irland', zweck: 'Apple-Wallet-Karte, Push-Aktualisierung der Karte, „Mit Apple anmelden“' },
-  { name: 'Google Ireland Ltd. / Google LLC', sitz: 'Dublin, Irland / Mountain View, USA', zweck: 'Google-Wallet-Karte, „Mit Google anmelden“, Ladensuche im Gratis-Tool Bewertungslink' },
-  { name: 'Brevo (Sendinblue SAS)', sitz: 'Paris, Frankreich', zweck: 'Versand von E-Mails (Bestätigung, Karte, Newsletter, Erinnerungen)' },
-  { name: 'Cloudinary Ltd.', sitz: 'Petach Tikwa, Israel / USA', zweck: 'Speichern und Zuschneiden von Bildern (Logos, Hintergründe)' },
-]
-
 /**
- * Tabelle fuer Datenschutz und Vertrauensseite: wie oben, Brevo mit den
- * Mails an Laeden. Der AVV zeigt weiter UNTERAUFTRAGSVERARBEITER.
+ * Unterauftragsverarbeiter: wer ausser uns Daten sieht, wofuer, wo.
+ * ort = wo der Dienst die Daten verarbeitet und auf welcher Grundlage sie
+ * die EU verlassen (Art. 13 Abs. 1 lit. f, Art. 28 Abs. 3 lit. a DSGVO).
+ * DPF-Liste am 14.12.2026 geprueft: Render, Vercel, Cloudflare, Cloudinary
+ * Inc., Google LLC stehen darauf, Apple nicht.
  */
-export const UAV_DATENSCHUTZ = UNTERAUFTRAGSVERARBEITER.map(u => u.name.startsWith('Brevo')
-  ? { ...u, zweck: 'Versand von E-Mails (an Kunden: Bestätigung, Löschen, Newsletter; Hinweise an Läden)' }
-  : u)
+const DPF = 'EU-US Data Privacy Framework'
+export const UNTERAUFTRAGSVERARBEITER = [
+  { name: 'Render Services, Inc.', sitz: 'San Francisco, USA', zweck: 'Server und Datenbank',
+    ort: `${SERVER_REGION}. ${DPF}, ersatzweise EU-Standardvertragsklauseln` },
+  { name: 'Vercel Inc.', sitz: 'San Francisco, USA', zweck: 'Auslieferung der Website und der App-Oberfläche',
+    ort: `USA. ${DPF}` },
+  { name: 'Cloudflare, Inc.', sitz: 'San Francisco, USA', zweck: 'Netz vor dem Server (über Render), Schutz vor Angriffen',
+    ort: `USA. ${DPF}` },
+  { name: 'Apple Inc. / Apple Distribution International Ltd.', sitz: 'Cupertino, USA / Cork, Irland', zweck: 'Apple-Wallet-Karte, Push-Aktualisierung der Karte, „Mit Apple anmelden“',
+    ort: 'Irland und USA. Für die USA EU-Standardvertragsklauseln' },
+  { name: 'Google Ireland Ltd. / Google LLC', sitz: 'Dublin, Irland / Mountain View, USA', zweck: 'Google-Wallet-Karte, „Mit Google anmelden“, Ladensuche im Gratis-Tool Bewertungslink',
+    ort: `Irland und USA. Für die USA ${DPF} (Google LLC)` },
+  { name: 'Brevo (Sendinblue SAS)', sitz: 'Paris, Frankreich', zweck: 'Versand von E-Mails (an Kunden: Bestätigung, Löschen, Newsletter; Hinweise an Läden)',
+    ort: 'Frankreich (EU). Keine Übermittlung außerhalb der EU nötig' },
+  { name: 'Cloudinary Ltd.', sitz: 'Petach Tikwa, Israel / USA', zweck: 'Speichern und Zuschneiden von Bildern (Logos, Hintergründe)',
+    ort: `Israel und USA. Für Israel Angemessenheitsbeschluss der EU-Kommission, für die USA ${DPF} (Cloudinary Inc.)` },
+]
 
 /** Was zu einem Kunden eines Ladens gespeichert wird. */
 export const KUNDENDATEN = [
@@ -59,23 +67,13 @@ export const KUNDENDATEN = [
   'Gewählte Sprache (Deutsch, Englisch, Arabisch, Türkisch)',
   'Einwilligungen mit Zeitpunkt (E-Mail-Bestätigung, Newsletter)',
   'Geburtstag und Telefonnummer nur, wenn der Laden diese Felder abfragt und der Kunde sie ausfüllt',
-  'Technische Kennungen der Wallet-Karte (Seriennummer, bei Apple eine Gerätekennung für Aktualisierungen)',
-  'Freiwillige Rückmeldungen an den Laden (Sterne, kurzer Text)',
+  'Ältere freiwillige Rückmeldungen an den Laden (Sterne, kurzer Text), die Funktion gibt es nicht mehr',
+  'Bei Punktekarten der Einkaufsbetrag, aus dem die Punkte berechnet werden',
+  'Technische Kennungen der Wallet-Karte (Seriennummer, bei Apple eine Gerätekennung und eine Push-Kennung für Aktualisierungen)',
 ]
 
 export const NICHT_GESPEICHERT = [
   'Keine Zahlungsdaten, keine Bankkarten',
   'Kein Standort des Kunden, keine Bewegungsprofile',
   'Keine Werbe-Tracker, keine Analyse-Dienste auf der Website',
-]
-
-/**
- * Kundendaten fuer Datenschutz und Vertrauensseite: wie KUNDENDATEN, dazu der
- * Einkaufsbetrag bei Punktekarten und die Push-Kennung bei Apple. Der AVV
- * zeigt weiter KUNDENDATEN.
- */
-export const KUNDENDATEN_DATENSCHUTZ = [
-  ...KUNDENDATEN.filter(x => !x.startsWith('Technische Kennungen der Wallet-Karte')),
-  'Bei Punktekarten der Einkaufsbetrag, aus dem die Punkte berechnet werden',
-  'Technische Kennungen der Wallet-Karte (Seriennummer, bei Apple eine Gerätekennung und eine Push-Kennung für Aktualisierungen)',
 ]

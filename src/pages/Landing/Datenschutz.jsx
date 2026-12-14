@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom'
 import RechtSeite, { UavTabelle } from './RechtSeite'
-import { BETREIBER, KUNDENDATEN_DATENSCHUTZ, SERVER_ORT, STAND_DATENSCHUTZ, UAV_DATENSCHUTZ } from './rechtliches'
+import { BETREIBER, KUNDENDATEN, SERVER_REGION, STAND_DATENSCHUTZ } from './rechtliches'
 
 /**
  * /datenschutz: Datenschutzerklaerung fuer drei Gruppen - Besucher der
@@ -64,8 +64,10 @@ export default function Datenschutz() {
       <p>Bilder, die du hochlädst (Logo, Hintergrund, eigenes Stempel-Symbol, Bilder für Newsletter), speichern wir
         beim Bilderdienst Cloudinary. Rechtsgrundlage: Art. 6 Abs. 1 lit. b DSGVO (Vertrag).</p>
       <p>Gibst du uns die Adresse deines Ladens oder einer Filiale, damit wir den Ort auf der Karte finden, schickt
-        unser Server nur diese Adresse an den Suchdienst Nominatim von OpenStreetMap. Dein Name, deine IP-Adresse und
-        Daten deiner Kunden gehen nicht mit. Rechtsgrundlage: Art. 6 Abs. 1 lit. b DSGVO (Vertrag).</p>
+        unser Server nur diese Adresse an den Suchdienst Nominatim der OpenStreetMap Foundation, Cambridge, Vereinigtes
+        Königreich. Dein Name, deine IP-Adresse und Daten deiner Kunden gehen nicht mit. Für das Vereinigte Königreich
+        besteht ein Angemessenheitsbeschluss der EU-Kommission. Rechtsgrundlage: Art. 6 Abs. 1 lit. b DSGVO (Vertrag).
+        Kartendaten © OpenStreetMap-Mitwirkende.</p>
       <p>Für Läden gibt es die App „Stampit Business“ für iPhone und Android. Sie nutzt die Kamera nur zum Scannen
         der QR-Codes auf den Karten; Bilder werden dabei weder gespeichert noch übertragen. Den Standort des Geräts
         fragt sie beim Scannen ab (wie oben beschrieben) und wenn du den Ort deines Ladens festlegst. In deinen Fotos
@@ -94,12 +96,17 @@ export default function Datenschutz() {
         eigenes System übertragen. Über den Webhook schicken wir zum Beispiel bei einer neuen Anmeldung Name und
         E-Mail-Adresse des Kunden an die Adresse, die du einträgst. Was du so überträgst, liegt danach auch bei dir.</p>
       <h3>Zahlung über Stripe</h3>
-      <p>Richtest du die Zahlung ein, öffnet sich die Bezahlseite des Zahlungsdienstes Stripe (Sitz in Irland). Von uns
+      <p>Richtest du die Zahlung ein, öffnet sich die Bezahlseite des Zahlungsdienstes Stripe. Zahlungen per
+        SEPA-Lastschrift wickelt Stripe Payments Europe, Limited, Dublin, Irland, ab. Von uns
         bekommt Stripe die E-Mail-Adresse, den Namen und die interne Nummer deines Ladens sowie Preis und Laufzeit.
         Rechnungsanschrift, IBAN und, wenn du willst, deine Umsatzsteuer-ID gibst du direkt bei Stripe ein. Die IBAN
         speichern wir nicht. Wir speichern die Kennungen deines Kontos und deines Abos bei Stripe, den Stand der
         Zahlung und zu jeder Zahlung Betrag, Zeitpunkt und Zeitraum. Rechtsgrundlage: Art. 6 Abs. 1 lit. b DSGVO
         (Vertrag).</p>
+      <p>Stripe verarbeitet die Zahlungsdaten teils in unserem Auftrag, teils als eigener Verantwortlicher, zum Beispiel
+        zur Betrugsabwehr und für gesetzliche Prüfpflichten. Dabei gehen Daten auch an Stripe, LLC in den USA. Stripe,
+        LLC ist nach dem EU-US Data Privacy Framework zertifiziert (Angemessenheitsbeschluss vom 10. Juli 2023). Mehr
+        unter <a href="https://stripe.com/de/privacy" target="_blank" rel="noopener noreferrer">stripe.com/de/privacy</a>.</p>
       <h3>Gratismonat nur einmal</h3>
       <p>Den Gratismonat gibt es je E-Mail-Adresse nur einmal. Damit wir das prüfen können, berechnen wir beim Anlegen
         und beim Löschen eines Ladens aus seiner E-Mail-Adresse mit einem geheimen Schlüssel einen Prüfwert. Ohne
@@ -107,7 +114,8 @@ export default function Datenschutz() {
         interne Nummer des Ladens und der Zeitpunkt, nicht die E-Mail-Adresse. Wird mit derselben Adresse wieder ein Laden
         angelegt, startet er ohne Gratismonat. Der Eintrag bleibt auch nach dem Löschen des Ladens bestehen. 2 Jahre
         nach dem letzten Ereignis (Laden angelegt oder gelöscht) löschen wir ihn automatisch. Rechtsgrundlage:
-        Art. 6 Abs. 1 lit. f DSGVO (Schutz vor Missbrauch des Gratismonats).</p>
+        Art. 6 Abs. 1 lit. f DSGVO (Schutz vor Missbrauch des Gratismonats). Du kannst dieser Speicherung aus Gründen
+        widersprechen, die sich aus deiner besonderen Situation ergeben (Art. 21 DSGVO).</p>
       <h3>Löschung nach Vertragsende</h3>
       <p>Kündigst du, löschen wir die Daten deines Ladens 30 Tage nach Ende des Vertrags, soweit keine gesetzlichen
         Aufbewahrungspflichten entgegenstehen. Mindestens 7 Tage vorher kündigen wir dir das per E-Mail an. Löschst du
@@ -117,9 +125,9 @@ export default function Datenschutz() {
       <ul>
         <li>Zahlungsbelege bei uns und bei Stripe, solange das Gesetz ihre Aufbewahrung verlangt,</li>
         <li>der Eintrag zum Gratismonat, wie oben beschrieben,</li>
-        <li>das Protokoll unserer eigenen Zugriffe auf dein Konto, als Nachweis: Name und Nummer des Ladens, Zeitpunkt
-          und, wenn wir deine Login-Adresse geändert haben, die alte und die neue Adresse. Einträge löschen wir nach
-          12 Monaten automatisch,</li>
+        <li>das Protokoll unserer eigenen Zugriffe auf dein Konto: Name und Nummer des Ladens, Zeitpunkt und, wenn wir
+          deine Login-Adresse geändert haben, die alte und die neue Adresse. Es dient dem Nachweis und der Sicherheit
+          (Art. 6 Abs. 1 lit. f DSGVO). Einträge löschen wir nach 12 Monaten automatisch,</li>
         <li>interne Hinweise zu Zahlungen mit Name und Nummer des Ladens. Wir löschen sie nach 12 Monaten
           automatisch,</li>
         <li>ein Vermerk, dass die Daten des Ladens gelöscht wurden, mit der Nummer des Ladens und Zahlen, ohne Namen.</li>
@@ -130,7 +138,7 @@ export default function Datenschutz() {
         verarbeiten sie in seinem Auftrag auf Grundlage eines Auftragsverarbeitungsvertrags
         (<Link to="/avv">AVV</Link>, Art. 28 DSGVO). Gespeichert wird:</p>
       <ul>
-        {KUNDENDATEN_DATENSCHUTZ.map(x => <li key={x}>{x}</li>)}
+        {KUNDENDATEN.map(x => <li key={x}>{x}</li>)}
       </ul>
       <h3>Anmeldung</h3>
       <p>Meldest du dich mit E-Mail an, speichern wir deine Angaben und legen deine Karte sofort an, auch wenn du den
@@ -228,21 +236,26 @@ export default function Datenschutz() {
         gespeichert, und den Eintrag bei Google markieren wir nur als abgelaufen; dein Name bleibt dann darin stehen.</p>
 
       <h2>5. Empfänger und Unterauftragsverarbeiter</h2>
-      <p>Server und Datenbank stehen bei Render in einem Rechenzentrum in {SERVER_ORT}. Die Website liefert Vercel aus.
-        Folgende Dienste verarbeiten Daten in unserem Auftrag:</p>
-      <UavTabelle liste={UAV_DATENSCHUTZ} />
+      <p>Server und Datenbank betreibt Render Services, Inc., San Francisco, USA. Die Daten liegen derzeit in einem
+        Rechenzentrum in {SERVER_REGION}. Render ist nach dem EU-US Data Privacy Framework zertifiziert. Für solche
+        Unternehmen gilt der Angemessenheitsbeschluss der EU-Kommission vom 10. Juli 2023 (Art. 45 DSGVO). Fällt er
+        weg, gelten die mit Render vereinbarten EU-Standardvertragsklauseln (Art. 46 Abs. 2 lit. c DSGVO). Die Website
+        liefert Vercel aus.</p>
+      <p>Folgende Dienste verarbeiten Daten in unserem Auftrag. Die Spalte „Ort und Garantie“ nennt, wo der Dienst die
+        Daten verarbeitet und auf welcher Grundlage Daten in ein Land außerhalb der EU gehen:</p>
+      <UavTabelle />
       <h3>Server-Protokolle</h3>
       <p>Bei jedem Aufruf unseres Servers protokollieren Render und Cloudflare (das Netz vor unserem Server)
         technische Daten: IP-Adresse, Zeitpunkt und aufgerufene Adresse. Die Adresse einer Kartenseite enthält deine
         Kundennummer. Unsere eigenen Protokolle enthalten Nummern (zum Beispiel von Laden, Karte und Kunde) und keine Namen von Kunden.
         Beim Versand einer E-Mail steht dort die Empfänger-Adresse gekürzt (zum Beispiel a***@gmail.com) mit dem
         Betreff; im Betreff kann der Name des Ladens stehen. Rechtsgrundlage: Art. 6 Abs. 1 lit. f DSGVO (sicherer Betrieb, Fehlersuche).</p>
-      <p>Für Läden kommen Stripe (Zahlung) und Nominatim von OpenStreetMap (Suche nach der Adresse) dazu, siehe Punkt 3.
-        Daten von Kunden mit einer Stempelkarte gehen nicht an diese beiden Dienste.</p>
-      <p>Soweit Dienste Daten in den USA oder in Israel verarbeiten, geschieht das auf Grundlage von
-        EU-Standardvertragsklauseln (Art. 46 Abs. 2 lit. c DSGVO), bei zertifizierten Anbietern zusätzlich
-        auf Grundlage des EU-US Data Privacy Framework; für Israel liegt ein Angemessenheitsbeschluss der
-        EU-Kommission vor.</p>
+      <p>Für Läden kommen Stripe (Zahlung) und Nominatim der OpenStreetMap Foundation (Suche nach der Adresse) dazu,
+        siehe Punkt 3. Daten von Kunden mit einer Stempelkarte gehen nicht an diese beiden Dienste.</p>
+      <p>Für Unternehmen in den USA, die nach dem EU-US Data Privacy Framework zertifiziert sind, gilt der
+        Angemessenheitsbeschluss der EU-Kommission vom 10. Juli 2023 (Art. 45 DSGVO). Für Israel und das Vereinigte
+        Königreich gibt es ebenfalls einen Angemessenheitsbeschluss. Wo es keinen solchen Beschluss gibt, gelten
+        EU-Standardvertragsklauseln (Art. 46 Abs. 2 lit. c DSGVO).</p>
 
       <h2>6. Deine Rechte</h2>
       <p>Du hast das Recht auf Auskunft (Art. 15 DSGVO), Berichtigung (Art. 16), Löschung (Art. 17),
