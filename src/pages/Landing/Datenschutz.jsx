@@ -42,8 +42,8 @@ export default function Datenschutz() {
         Nachricht, bei Terminen Wunschtag, Uhrzeit, Art und Adresse), um dir zu antworten und den Termin zu
         vereinbaren. Rechtsgrundlage: Art. 6 Abs. 1 lit. b DSGVO (Anbahnung eines Vertrags). Zum Schutz vor
         Missbrauch begrenzen wir die Anzahl der Anfragen je IP-Adresse; die IP-Adresse wird dafür nur kurz im
-        Arbeitsspeicher gehalten. Wir löschen Anfragen, sobald sie erledigt sind, spätestens nach
-        zwölf Monaten.</p>
+        Arbeitsspeicher gehalten. Erledigte Anfragen löschen wir von Hand; spätestens zwölf Monate nach
+        dem Eingang löschen wir sie automatisch.</p>
       <h3>Demo-Karte</h3>
       <p>Auf der Demo-Seite kannst du eine Beispielkarte in dein Wallet legen. Dafür gelten die Regeln unter
         Punkt 4, der „Laden“ ist dabei unsere eigene Demo. Demo-Daten löschen wir auf Wunsch sofort.</p>
@@ -121,7 +121,8 @@ export default function Datenschutz() {
           und, wenn wir deine Login-Adresse geändert haben, die alte und die neue Adresse. Einträge löschen wir nach
           12 Monaten automatisch,</li>
         <li>interne Hinweise zu Zahlungen mit Name und Nummer des Ladens. Wir löschen sie nach 12 Monaten
-          automatisch.</li>
+          automatisch,</li>
+        <li>ein Vermerk, dass die Daten des Ladens gelöscht wurden, mit der Nummer des Ladens und Zahlen, ohne Namen.</li>
       </ul>
 
       <h2>4. Kunden der Läden (Stempelkarte im Wallet)</h2>
@@ -158,7 +159,8 @@ export default function Datenschutz() {
         wir diesen Eintrag erst an, wenn du auf „Zu Google Wallet“ tippst, und schicken danach jede Änderung an Google.
         Vorher entstand ein Eintrag bei Google schon beim Öffnen der Kartenseite, auch auf einem iPhone. Liegt so ein
         älterer Eintrag in keinem Google Wallet, schicken wir ihm keine neuen Daten mehr. Aus diesen Einträgen haben
-        wir deinen Namen entfernt.</p>
+        wir deinen Namen entfernt. Kartennummer, QR-Code, Link zur Kartenseite und der letzte Stempelstand bleiben darin,
+        bis die Karte gelöscht wird.</p>
       <p>Entfernst du die Karte aus dem Wallet, bekommst du keine Mitteilungen mehr. Deine Daten bleiben dabei
         gespeichert, bis du sie löschst. Rechtsgrundlage:
         Art. 6 Abs. 1 lit. b DSGVO (Teilnahme am Treueprogramm des Ladens).</p>

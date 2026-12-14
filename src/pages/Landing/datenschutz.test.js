@@ -76,7 +76,7 @@ test('Stand 12.12. nach Pruefung: was nach dem Loeschen bleibt, keine falschen V
 test('Stand 12.12. nach zweiter Pruefung: Anmeldung, Anfragen, Protokolle', () => {
   assert.match(datenschutz, /auch wenn du den\s+Link in der E-Mail nicht anklickst/)
   assert.doesNotMatch(datenschutz, /du kannst die Karte gleich nutzen/)
-  assert.match(datenschutz, /spätestens nach\s+zwölf Monaten/)
+  assert.match(datenschutz, /spätestens zwölf Monate nach\s+dem Eingang/)
   assert.match(datenschutz, /a\*\*\*@gmail\.com/)
   assert.match(datenschutz, /an welche Kartennummer der Laden welche Nachrichten geschickt hat/)
   const vertrauen = lies('./Vertrauen.jsx')
