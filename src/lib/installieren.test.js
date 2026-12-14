@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { installGeraet, installMerker, SCHRITTE } from './installieren.js'
+import { installGeraet, installMerker, SCHRITTE, platzFuerBanner, setzeBannerPlatz } from './installieren.js'
 import { translations } from '../i18n.js'
 
 test('Geraet aus der Browserkennung', () => {
@@ -61,4 +61,37 @@ test('alle Schritte gibt es in allen Sprachen', () => {
   for (const [lang, texte] of Object.entries(translations)) {
     for (const k of alle) assert.ok(texte[k], `${lang}: ${k}`)
   }
+})
+
+function wurzel() {
+  const klassen = new Set()
+  const stil = {}
+  return {
+    klassen, stil,
+    classList: { add: k => klassen.add(k), remove: k => klassen.delete(k) },
+    style: { setProperty: (n, w) => { stil[n] = w }, removeProperty: n => { delete stil[n] } },
+  }
+}
+
+test('Balken sichtbar: Seite bekommt unten Platz in Hoehe des Balkens samt Abstand', () => {
+  // 64 hoch, 80 + 34 (Home-Leiste) ueber dem Rand, 12 Luft
+  assert.equal(platzFuerBanner(64, 114), 190)
+  assert.equal(platzFuerBanner(63.2, 80), 156)
+  const w = wurzel()
+  setzeBannerPlatz(w, platzFuerBanner(64, 80))
+  assert.ok(w.klassen.has('install-banner-an'))
+  assert.equal(w.stil['--install-banner-platz'], '156px')
+})
+
+test('Nach x (oder per CSS ausgeblendet) ist der Platz wieder weg', () => {
+  const w = wurzel()
+  setzeBannerPlatz(w, 156)
+  setzeBannerPlatz(w, 0)
+  assert.equal(w.klassen.has('install-banner-an'), false)
+  assert.equal(w.stil['--install-banner-platz'], undefined)
+  // display:none am Rechner / am Kundentablet: Hoehe 0, kein Platz
+  assert.equal(platzFuerBanner(0, 80), 0)
+  setzeBannerPlatz(w, platzFuerBanner(0, 80))
+  assert.equal(w.klassen.has('install-banner-an'), false)
+  setzeBannerPlatz(null, 100) // ohne Wurzel kein Absturz
 })

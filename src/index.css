@@ -132,6 +132,22 @@ h1, h2, h3 {
 /* Tablet zum Selbst-Stempeln: das Banner gehoert dem Laden, nicht den Kunden. */
 body:has(.kiosk-seite) .install-banner { display: none !important; }
 
+/* Banner sichtbar (InstallBanner setzt Klasse und Mass, siehe
+   lib/installieren.js): unten so viel Platz wie Banner samt Abstand, damit
+   man alles darueber scrollen kann - auf jeder Seite, auch ohne untere
+   Leiste (Scanner, Impressum). Vorher lag es am Handy ueber dem Letzten der
+   Seite, im Profil ueber "Konto endgueltig loeschen". */
+html.install-banner-an body {
+  padding-bottom: var(--install-banner-platz, 0px);
+}
+/* Mit unterer Leiste: der Platz oben reicht schon ueber die Leiste hinaus
+   (Banner liegt darueber), ihr eigener Rand kaeme sonst doppelt dazu. */
+@media (max-width: 768px) {
+  html.install-banner-an .main-content {
+    padding-bottom: 16px !important;
+  }
+}
+
 /* Kartenuebersicht: die ganze Kachel ist der Bearbeiten-Knopf. */
 .sk-kartenkachel:focus-visible {
   outline: 2px solid var(--sk-brand);

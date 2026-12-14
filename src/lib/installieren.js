@@ -61,3 +61,30 @@ function alsAppOffen(fenster) {
   return fenster?.matchMedia?.('(display-mode: standalone)')?.matches === true
       || fenster?.navigator?.standalone === true
 }
+
+/*
+ * Platz unten fuer den Balken "App installieren". Der Balken liegt fest
+ * ueber dem Inhalt; ohne Platz verdeckte er am Handy das Letzte jeder Seite,
+ * auch ganz unten gescrollt (Profil: "Konto endgueltig loeschen", 14.12.).
+ * Solange er sichtbar ist, traegt <html> die Klasse install-banner-an und
+ * --install-banner-platz; index.css gibt der Seite damit unten Raum.
+ */
+const LUFT = 12
+
+/** Pixel vom unteren Rand bis ueber den Balken. 0 = Balken nicht zu sehen (z. B. am Rechner per CSS weg). */
+export function platzFuerBanner(hoehe, abstandUnten) {
+  if (!(hoehe > 0)) return 0
+  return Math.ceil(hoehe + (abstandUnten > 0 ? abstandUnten : 0) + LUFT)
+}
+
+/** Setzt oder entfernt Klasse und Mass an der Wurzel (document.documentElement, im Test ein Ersatz). */
+export function setzeBannerPlatz(wurzel, platz) {
+  if (!wurzel) return
+  if (platz > 0) {
+    wurzel.classList.add('install-banner-an')
+    wurzel.style.setProperty('--install-banner-platz', `${platz}px`)
+  } else {
+    wurzel.classList.remove('install-banner-an')
+    wurzel.style.removeProperty('--install-banner-platz')
+  }
+}
