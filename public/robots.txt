@@ -1,0 +1,23 @@
+# Oeffentlich: Startseite, Branchen, Demo, Rechtstexte.
+# Nicht in den Index: Login, Dashboard, Scanner/Tablet, Admin, Bestaetigungs-Links.
+User-agent: *
+Allow: /
+Disallow: /login
+Disallow: /admin
+Disallow: /scanner
+Disallow: /dashboard
+Disallow: /drucken
+Disallow: /karten
+Disallow: /kunden
+Disallow: /nachrichten
+Disallow: /team
+Disallow: /statistik
+Disallow: /profil
+Disallow: /einrichtung
+Disallow: /geraete
+Disallow: /korrektur
+Disallow: /anmeldung/
+Disallow: /konto-loeschen
+Disallow: /zahlung/
+
+Sitemap: https://www.stampit-app.de/sitemap.xml

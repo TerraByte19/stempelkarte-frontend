@@ -40,7 +40,9 @@ export default function RechtSeite({ titel, eyebrow, beschreibung, breit = false
     <div className="lp">
       {!ohneRahmen && <Header />}
       <main>
-        <article className={breit ? 'lp-recht lp-recht--breit' : 'lp-recht'} lang="de">
+        {/* Rechtstexte gibt es nur auf Deutsch: auch in der arabischen Oberflaeche
+            links nach rechts, sonst springen Satzzeichen und Klammern (Live-Fund 12.12.). */}
+        <article className={breit ? 'lp-recht lp-recht--breit' : 'lp-recht'} lang="de" dir="ltr">
           <div className="lp-wrap lp-recht-in">
             <header className="lp-recht-head">
               {eyebrow && <span className="lp-eyebrow">{eyebrow}</span>}

@@ -41,6 +41,7 @@ export function fehlerSchluessel(error) {
   if (code === 'MAIL_DECKEL') return deckelAb(error) ? 'anm_err_deckel_ab' : 'anm_err_deckel'
   const nachCode = {
     NAME: 'anm_err_name', EMAIL: 'anm_err_email', PASSWORT: 'anm_err_pw',
+    ZUSTIMMUNG: 'anm_err_zustimmung',
     ZU_OFT: 'anm_err_oft', MAIL: 'anm_err_mail', AUS: 'anm_err_aus',
     // Tagesgrenze je IP: geht erst morgen wieder, nicht "in ein paar Minuten".
     IP_TAG: 'anm_err_ip_tag',
@@ -75,6 +76,48 @@ export function deckelAb(error) {
 export function fehlerWerte(error) {
   const ab = deckelAb(error)
   return error?.response?.data?.fehler === 'MAIL_DECKEL' && ab ? { ab } : undefined
+}
+
+/**
+ * Seiten hinter den Links im Pflicht-Haken des Formulars. Das Backend
+ * verlangt den Haken (zustimmung: true, sonst 400 ZUSTIMMUNG) und merkt ihn
+ * als AGB-Zustimmung des neuen Ladens.
+ */
+export const ZUSTIMMUNG_LINKS = { agb: '/agb', avv: '/avv', datenschutz: '/datenschutz' }
+
+/**
+ * Satz des Hakens in Stuecke: Text und Links. "Ich stimme den {agb} und dem
+ * {avv} zu ..." -> [{ text }, { link: 'agb' }, ...]. Die Reihenfolge steht im
+ * Satz jeder Sprache, deshalb nicht im JSX. Unbekannte {x} bleiben Text.
+ */
+export function zustimmungTeile(satz) {
+  const teile = []
+  const muster = /\{(agb|avv|datenschutz)\}/g
+  let rest = 0
+  for (const m of String(satz ?? '').matchAll(muster)) {
+    if (m.index > rest) teile.push({ text: satz.slice(rest, m.index) })
+    teile.push({ link: m[1] })
+    rest = m.index + m[0].length
+  }
+  const ende = String(satz ?? '').slice(rest)
+  if (ende) teile.push({ text: ende })
+  return teile
+}
+
+/** Body fuer POST /api/public/anmeldung. zustimmung nur bei echtem true. */
+export function anmeldenBody({ name, email, lang, website, zustimmung }) {
+  return {
+    name: String(name ?? '').trim(), email: String(email ?? '').trim(), language: lang,
+    website, zustimmung: zustimmung === true,
+  }
+}
+
+/**
+ * Body fuer POST /api/public/anmeldung/bestaetigen. Diese Zustimmung
+ * speichert das Backend als AGB-Zustimmung des neuen Ladens.
+ */
+export function bestaetigenBody(token, passwort, zustimmung) {
+  return { token, password: passwort, zustimmung: zustimmung === true }
 }
 
 /** Bei diesen Link-Fehlern hilft nur der Login, nicht eine neue Anmeldung. */

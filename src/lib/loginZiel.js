@@ -59,3 +59,13 @@ export function anmeldungStatt(pfad, start, speicher = localStorage) {
   try { abgelaufen = speicher.getItem(ABGELAUFEN) } catch { /* egal */ }
   return start === 'scanner' && abgelaufen ? loginAdresse(pfad) : null
 }
+
+/**
+ * /scanner ohne jeden Zugang (kein Login, kein Geraete-Zugang), z. B. nach
+ * "Tablet-Modus beenden" und erneutem Aufruf von Hand: zur Anmeldung. Vorher
+ * fragte der Scanner den Server ohne Zugang, bekam 401 und zeigte "Keine
+ * Verbindung zum Server" (Kiosk-Test 12.12.).
+ */
+export function scannerOhneZugang({ token, staffToken } = {}) {
+  return !token && !staffToken
+}

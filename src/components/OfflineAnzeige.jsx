@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { useLang } from '../LangContext'
-import { OFFLINE_EREIGNIS, nachErneutVersuchen, netzfehlerZaehler } from '../lib/verbindung'
+import { OFFLINE_EREIGNIS, nachErneutVersuchen, netzfehlerZaehler, personalAnzeigeZeigen } from '../lib/verbindung'
+import { warKiosk } from '../lib/kiosk'
 
 /**
  * App: eigene Anzeige statt leerer Seiten oder Browser-Fehler, wenn das
@@ -40,7 +41,9 @@ export default function OfflineAnzeige() {
     window.location.reload()
   }
 
-  if (!offline) return null
+  // Kundentablet: dort steht KioskOffline, das Vollbild fuers Personal nicht.
+  const kiosk = warKiosk() || (typeof document !== 'undefined' && !!document.querySelector('.kiosk-seite'))
+  if (!personalAnzeigeZeigen(offline, kiosk)) return null
   return (
       <div style={s.huelle} role="alert">
         <div style={s.karte}>

@@ -16,6 +16,7 @@ import { istApp } from './lib/plattform'
 import { startZiel } from './lib/appModus'
 import { rueckkehrErgebnis } from './lib/zahlung'
 import { anmeldungStatt } from './lib/loginZiel'
+import ScannerZugang from './components/ScannerZugang'
 import { PREIS_PFADE, PREIS_ZIEL, kundenZiel } from './lib/adressen'
 
 // Nachgeladen statt mitgebundelt. Scanner zieht html5-qrcode (~3 MB) nach
@@ -160,7 +161,8 @@ function App() {
         {/* /scanner-login entfällt — Mitarbeiter melden sich auf /login an */}
         <Route path="/scanner-login" element={<Navigate to="/login" replace />} />
         <Route path="/scanner-setup" element={<ZumLogin />} />
-        <Route path="/scanner" element={<><TabWaechter /><Scanner /></>} />
+        {/* Zugang wird beim Zeichnen der Route gelesen, nicht beim Start (ScannerZugang). */}
+        <Route path="/scanner" element={<ScannerZugang><TabWaechter /><Scanner /></ScannerZugang>} />
         {/* Nur auf der Website (Liste in lib/appModus.js, NUR_WEB). */}
         {!app && (
           <>

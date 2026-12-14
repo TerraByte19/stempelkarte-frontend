@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import api from '../api'
 import { useLang } from '../LangContext'
-import { loeschenBereit, loeschenBody, loeschFehlerSchluessel, satzFuer } from '../lib/loeschen'
+import { PASSWORT_FELD, SATZ_FELD, loeschenBereit, loeschenBody, loeschFehlerSchluessel, satzFuer } from '../lib/loeschen'
 import { datum } from '../lib/zahlung'
 import { supportAusToken } from '../lib/supportZugang'
 import { vergessen } from '../lib/geraet/speicher'
@@ -63,13 +63,12 @@ export default function KontoLoeschenSection({ loeschungAm }) {
         {!istApp() && <p style={s.text}>{t('konto_loeschen_abo')}</p>}
         <label style={s.label}>
           {t('konto_loeschen_satz_label', { satz })}
-          <input style={s.input} value={eingabe} onChange={e => setEingabe(e.target.value)}
-                 autoComplete="off" autoCorrect="off" autoCapitalize="off" spellCheck="false" />
+          {/* Kein Ausfuellen durch Browser oder Passwort-Manager (lib/loeschen.js) */}
+          <input {...SATZ_FELD} style={s.input} value={eingabe} onChange={e => setEingabe(e.target.value)} />
         </label>
         <label style={s.label}>
           {t('konto_loeschen_passwort_label')}
-          <input style={s.input} type="password" value={passwort} onChange={e => setPasswort(e.target.value)}
-                 autoComplete="current-password" />
+          <input {...PASSWORT_FELD} style={s.input} value={passwort} onChange={e => setPasswort(e.target.value)} />
         </label>
         {fehler && <p style={s.fehler} role="alert">{fehler}</p>}
         <button type="button" style={{ ...s.knopf, ...(bereit ? null : s.knopfAus) }}
