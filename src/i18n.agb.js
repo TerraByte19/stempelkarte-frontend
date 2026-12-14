@@ -40,13 +40,13 @@ export const agb = {
   },
   tr: {
     agb_dialog_titel: 'Genel İş Koşullarımız',
-    agb_dialog_text: 'Devam etmeden önce: Lütfen Genel İş Koşullarımızı okuyup onaylayın. Bunlar işletmeniz için geçerlidir.',
-    agb_dialog_text_neu: 'Genel İş Koşullarımız değişti. Lütfen yeni metni okuyup onaylayın.',
+    agb_dialog_text: 'Devam etmeden önce: Lütfen Genel İş Koşullarımızı oku ve onayla. Bunlar işletmen için geçerlidir.',
+    agb_dialog_text_neu: 'Genel İş Koşullarımız değişti. Lütfen yeni metni oku ve onayla.',
     agb_dialog_link: 'Koşulları oku (yeni sekmede açılır)',
     agb_dialog_haken: 'Genel İş Koşullarını okudum ve kabul ediyorum',
     agb_dialog_weiter: 'Devam',
     agb_dialog_speichert: 'Kaydediliyor…',
-    agb_dialog_fehler: 'Bu işe yaramadı. Lütfen tekrar deneyin.',
+    agb_dialog_fehler: 'Bu işe yaramadı. Lütfen tekrar dene.',
     lp_foot_agb: 'Koşullar',
   },
 }
