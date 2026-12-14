@@ -31,7 +31,7 @@ export const SERVER_ORT = SERVER_REGION ?? 'Oregon (USA)'
 export const STAND = '1. Dezember 2026'
 
 /** Datenschutzerklaerung und Vertrauensseite. Beim Veroeffentlichen auf den Tag setzen. */
-export const STAND_DATENSCHUTZ = '12. Dezember 2026'
+export const STAND_DATENSCHUTZ = '15. Dezember 2026'
 
 /** Unterauftragsverarbeiter: wer ausser uns Daten sieht, wofuer, wo. */
 export const UNTERAUFTRAGSVERARBEITER = [

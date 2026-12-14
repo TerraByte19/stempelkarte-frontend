@@ -42,8 +42,8 @@ export default function Datenschutz() {
         Nachricht, bei Terminen Wunschtag, Uhrzeit, Art und Adresse), um dir zu antworten und den Termin zu
         vereinbaren. Rechtsgrundlage: Art. 6 Abs. 1 lit. b DSGVO (Anbahnung eines Vertrags). Zum Schutz vor
         Missbrauch begrenzen wir die Anzahl der Anfragen je IP-Adresse; die IP-Adresse wird dafür nur kurz im
-        Arbeitsspeicher gehalten. Erledigte Anfragen löschen wir von Hand, wenn wir sie nicht mehr
-        brauchen. Eine feste Frist gibt es derzeit nicht.</p>
+        Arbeitsspeicher gehalten. Wir löschen Anfragen, sobald sie erledigt sind, spätestens nach
+        zwölf Monaten.</p>
       <h3>Demo-Karte</h3>
       <p>Auf der Demo-Seite kannst du eine Beispielkarte in dein Wallet legen. Dafür gelten die Regeln unter
         Punkt 4, der „Laden“ ist dabei unsere eigene Demo. Demo-Daten löschen wir auf Wunsch sofort.</p>
@@ -59,9 +59,7 @@ export default function Datenschutz() {
         davon gescannt wurde. Lehnen wir einen Scan ab, weil das Gerät zu weit weg ist oder keinen Standort schickt,
         bekommt das Personal eine Meldung. Seit dem 11. Dezember 2026 legen wir dazu keinen Eintrag mehr an; im
         technischen Protokoll des Servers steht nur kurz, dass bei deinem Laden ein Scan abgelehnt wurde, ohne
-        Standort. Ältere Einträge über abgelehnte Scans sind noch gespeichert, bis dein Laden gelöscht wird. Sie
-        enthalten den Zeitpunkt, den Namen des Zugangs, die Karten- und die Kundennummer und, falls vorhanden, den
-        Standort des Geräts mit der Entfernung zum Laden.</p>
+        Standort. Ältere Einträge über abgelehnte Scans haben wir gelöscht.</p>
       <p>Hinweise zur Testphase, zur Zahlung und zum Konto schicken wir per E-Mail über Brevo.</p>
       <p>Bilder, die du hochlädst (Logo, Hintergrund, eigenes Stempel-Symbol, Bilder für Newsletter), speichern wir
         beim Bilderdienst Cloudinary. Rechtsgrundlage: Art. 6 Abs. 1 lit. b DSGVO (Vertrag).</p>
@@ -120,8 +118,10 @@ export default function Datenschutz() {
         <li>Zahlungsbelege bei uns und bei Stripe, solange das Gesetz ihre Aufbewahrung verlangt,</li>
         <li>der Eintrag zum Gratismonat, wie oben beschrieben,</li>
         <li>das Protokoll unserer eigenen Zugriffe auf dein Konto, als Nachweis: Name und Nummer des Ladens, Zeitpunkt
-          und, wenn wir deine Login-Adresse geändert haben, die alte und die neue Adresse,</li>
-        <li>interne Hinweise zu Zahlungen mit Name und Nummer des Ladens.</li>
+          und, wenn wir deine Login-Adresse geändert haben, die alte und die neue Adresse. Einträge löschen wir nach
+          12 Monaten automatisch,</li>
+        <li>interne Hinweise zu Zahlungen mit Name und Nummer des Ladens. Wir löschen sie nach 12 Monaten
+          automatisch.</li>
       </ul>
 
       <h2>4. Kunden der Läden (Stempelkarte im Wallet)</h2>
@@ -156,8 +156,9 @@ export default function Datenschutz() {
         der Karte schicken wir dabei nicht an Apple.</p>
       <p><strong>Google Wallet:</strong> Hier liegt die Karte als Eintrag bei Google. Seit dem 11. Dezember 2026 legen
         wir diesen Eintrag erst an, wenn du auf „Zu Google Wallet“ tippst, und schicken danach jede Änderung an Google.
-        Vorher entstand ein Eintrag bei Google schon beim Öffnen der Kartenseite, auch auf einem iPhone. Solche älteren
-        Einträge aktualisieren wir derzeit weiter, wenn bei der Karte etwas passiert.</p>
+        Vorher entstand ein Eintrag bei Google schon beim Öffnen der Kartenseite, auch auf einem iPhone. Liegt so ein
+        älterer Eintrag in keinem Google Wallet, schicken wir ihm keine neuen Daten mehr. Aus diesen Einträgen haben
+        wir deinen Namen entfernt.</p>
       <p>Entfernst du die Karte aus dem Wallet, bekommst du keine Mitteilungen mehr. Deine Daten bleiben dabei
         gespeichert, bis du sie löschst. Rechtsgrundlage:
         Art. 6 Abs. 1 lit. b DSGVO (Teilnahme am Treueprogramm des Ladens).</p>
@@ -196,11 +197,10 @@ export default function Datenschutz() {
         <li>das Protokoll der Stempel und Punkte mit Zeitpunkt (und bei Punktekarten Einkaufsbetrag); bei den Punkten
           steht außerdem die Kartennummer dabei,</li>
         <li>an welche Kartennummer der Laden welche Nachrichten geschickt hat,</li>
-        <li>deine Rückmeldungen an den Laden (Sterne, Text) mit der Kartennummer,</li>
-        <li>ältere Einträge über abgelehnte Scans mit Karten- und Kundennummer (siehe Punkt 3).</li>
+        <li>deine Rückmeldungen an den Laden (Sterne, Text) mit der Kartennummer.</li>
       </ul>
       <p>Löschst du nur bei diesem Laden, steht im Protokoll der Stempel und Punkte eine zufällige Nummer statt deiner
-        Kundennummer; in älteren Einträgen über abgelehnte Scans bleibt deine Kundennummer stehen. Löschst du alles,
+        Kundennummer. Löschst du alles,
         bleibt die alte Kundennummer stehen; zu ihr gibt es dann keine Person mehr.</p>
       <p>Mit Name oder E-Mail-Adresse bleiben bis zur Löschung der Daten des Ladens: bei Läden, die den Webhook nutzen,
         die dafür erzeugten Nachrichten (bei der Anmeldung mit Name und E-Mail-Adresse), und bei einem Newsletter, der

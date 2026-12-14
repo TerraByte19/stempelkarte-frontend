@@ -43,8 +43,8 @@ export default function Vertrauen() {
         den Standort des Ladens für die Mitteilung in der Nähe, die Zugänge deines Teams und das Protokoll der
         Stempel. Scannt das Personal oder ein Kunde am Tablet, prüfen wir anhand des Standorts des Geräts, ob im
         Laden gescannt wird. Der Standort wird nur verglichen, nicht gespeichert, seit dem 11. Dezember 2026 auch
-        nicht mehr bei abgelehnten Scans. Ältere Einträge über abgelehnte Scans mit Standort sind noch gespeichert,
-        bis dein Laden gelöscht wird.</p>
+        nicht mehr bei abgelehnten Scans. Ältere Einträge über abgelehnte Scans haben wir
+        gelöscht.</p>
 
       <h2>So kommen Kunden an ihre Karte, so werden sie sie wieder los</h2>
       <ul>
