@@ -24,6 +24,7 @@ import { BILD_ARTEN, bildAnfrage, designNachUpload, istVorschau, ladenLogoFehlt 
 import { formatierePunkte } from '../lib/pointsOf'
 import { paketText } from '../lib/paketText'
 import { vorschauAnfrage } from '../lib/walletVorschau'
+import { mitPassenderSchrift, schwerLesbar } from '../lib/kontrast'
 
 // Dieselbe Grenze prueft der Server beim Umbenennen.
 const MAX_NAME = 18
@@ -197,6 +198,17 @@ function DesignPanel({ design, onChange, cardId=null, wartend={}, onWartend=null
                 </div>
               </div>
           ))}
+          {/* Schwer lesbare Schrift (WCAG-Kontrast unter 3:1). Nur ein
+              Hinweis: geaendert wird erst mit dem Knopf. */}
+          {schwerLesbar(d).length > 0 && (
+              <div role="status" style={dp.kontrast}>
+                <div style={{fontWeight:700}}>{t('kontrast_schwer')}</div>
+                <button type="button" style={{...dp.uploadBtn,marginTop:8}} onClick={()=>onChange(mitPassenderSchrift(d))}>
+                  {t('kontrast_knopf')}
+                </button>
+                <div style={{marginTop:6,color:'#8a6d3b'}}>{t('profil_preview_google_hint')}</div>
+              </div>
+          )}
         </div>
 
         {/* ── Logo ── */}
@@ -443,6 +455,7 @@ const dp = {
   preset: {padding:'5px 11px',borderRadius:16,border:'2px solid #e0e0e0',fontSize:12,fontWeight:600,cursor:'pointer',background:'#fafafa'},
   presetActive: {border:'2px solid #3C3489',background:'#f0eeff',color:'#3C3489'},
   miniBtn: {width:22,height:22,padding:0,borderRadius:6,border:'1px solid #d0d0d0',background:'white',color:'#555',fontSize:13,lineHeight:1,cursor:'pointer'},
+  kontrast: {marginTop:4,padding:'10px 12px',borderRadius:8,background:'#FFF4E5',border:'1px solid #F3C98B',color:'#7A4A00',fontSize:12,lineHeight:1.45},
   uploadBtn: {padding:'7px 14px',borderRadius:7,border:'2px solid #3C3489',background:'white',color:'#3C3489',fontSize:12,fontWeight:600,cursor:'pointer'},
   removeBtn: {padding:'7px 14px',borderRadius:7,border:'2px solid #c00',background:'white',color:'#c00',fontSize:12,fontWeight:600,cursor:'pointer'},
 }

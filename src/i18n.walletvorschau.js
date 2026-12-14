@@ -1,8 +1,8 @@
 /**
  * Texte des Karten-Editors (Dezember 2026): Knopf "In meinem Wallet testen"
- * (Testkarte mit dem aktuellen Design ins eigene Wallet, lib/walletVorschau.js).
- * Eigene Datei wie
- * i18n.konto.js; in i18n.js je Sprache per Spread eingemischt.
+ * (Testkarte mit dem aktuellen Design ins eigene Wallet, lib/walletVorschau.js)
+ * und Hinweis auf schwer lesbare Schrift (lib/kontrast.js).
+ * Eigene Datei wie i18n.konto.js; in i18n.js je Sprache per Spread eingemischt.
  *
  * wv_knopf steht genauso auf der Rueckseite der Testkarte (Backend,
  * pass.preview_text). Wird er umbenannt, dort mitziehen.
@@ -23,6 +23,8 @@ export const walletvorschau = {
     wv_nicht_bereit: 'Diese Wallet ist auf dem Server gerade nicht eingerichtet. Bitte versuch es später noch einmal.',
     wv_karte_weg: 'Diese Karte gibt es nicht mehr.',
     wv_fehler: 'Die Testkarte hat nicht geklappt. Bitte versuch es noch einmal.',
+    kontrast_schwer: 'Schrift ist auf diesem Hintergrund schwer lesbar',
+    kontrast_knopf: 'Passende Farbe nehmen',
   },
   en: {
     wv_knopf: 'Test in my wallet',
@@ -39,6 +41,8 @@ export const walletvorschau = {
     wv_nicht_bereit: 'This wallet is not set up on the server right now. Please try again later.',
     wv_karte_weg: 'This card no longer exists.',
     wv_fehler: 'The test card did not work. Please try again.',
+    kontrast_schwer: 'Text is hard to read on this background',
+    kontrast_knopf: 'Use a matching color',
   },
   ar: {
     wv_knopf: 'جرّب في محفظتي',
@@ -55,6 +59,8 @@ export const walletvorschau = {
     wv_nicht_bereit: 'هذه المحفظة غير مُعدّة على الخادم حاليًا. يرجى المحاولة لاحقًا.',
     wv_karte_weg: 'هذه البطاقة لم تعد موجودة.',
     wv_fehler: 'لم تنجح البطاقة التجريبية. يرجى المحاولة مرة أخرى.',
+    kontrast_schwer: 'الخط صعب القراءة على هذه الخلفية',
+    kontrast_knopf: 'استخدم لونًا مناسبًا',
   },
   tr: {
     wv_knopf: 'Cüzdanımda dene',
@@ -71,5 +77,7 @@ export const walletvorschau = {
     wv_nicht_bereit: 'Bu cüzdan şu anda sunucuda kurulu değil. Lütfen daha sonra tekrar dene.',
     wv_karte_weg: 'Bu kart artık yok.',
     wv_fehler: 'Test kartı oluşturulamadı. Lütfen tekrar dene.',
+    kontrast_schwer: 'Yazı bu arka planda zor okunuyor',
+    kontrast_knopf: 'Uygun rengi kullan',
   },
 }
