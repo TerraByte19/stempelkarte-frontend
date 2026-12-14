@@ -1,6 +1,7 @@
 import { ausbau } from './i18n.ausbau.js'
 import { kette } from './i18n.kette.js'
 import { konto } from './i18n.konto.js'
+import { walletvorschau } from './i18n.walletvorschau.js'
 import { agb } from './i18n.agb.js'
 import { ausbau2 } from './i18n.ausbau2.js'
 import { anmeldung } from './i18n.anmeldung.js'
@@ -16,6 +17,7 @@ export const translations = {
     ...ausbau.de,
     ...kette.de,
     ...konto.de,
+    ...walletvorschau.de,
     ...agb.de,
     ...ausbau2.de,
     ...anmeldung.de,
@@ -675,6 +677,7 @@ export const translations = {
     ...ausbau.en,
     ...kette.en,
     ...konto.en,
+    ...walletvorschau.en,
     ...agb.en,
     ...ausbau2.en,
     ...anmeldung.en,
@@ -1333,6 +1336,7 @@ export const translations = {
     ...ausbau.ar,
     ...kette.ar,
     ...konto.ar,
+    ...walletvorschau.ar,
     ...agb.ar,
     ...ausbau2.ar,
     ...anmeldung.ar,
@@ -1990,6 +1994,7 @@ export const translations = {
     ...ausbau.tr,
     ...kette.tr,
     ...konto.tr,
+    ...walletvorschau.tr,
     ...agb.tr,
     ...ausbau2.tr,
     ...anmeldung.tr,

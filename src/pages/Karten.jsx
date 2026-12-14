@@ -14,6 +14,7 @@ import AufkleberSettings from '../components/AufkleberSettings'
 import NfcFilialen from '../components/NfcFilialen'
 import KartenFilialen from '../components/KartenFilialen'
 import PaketSettings from '../components/PaketSettings'
+import WalletTest from '../components/WalletTest'
 
 // Vier Kartentypen; MEMBER und PACKAGE brauchen weder Praemie noch Stempel-Design.
 const TYPEN = { STAMP: 'cards_type_stamp', POINTS: 'cards_type_points', MEMBER: 'cards_type_member', PACKAGE: 'cards_type_package' }
@@ -22,6 +23,7 @@ import { blobZuBase64 } from '../lib/bild'
 import { BILD_ARTEN, bildAnfrage, designNachUpload, istVorschau, ladenLogoFehlt } from '../lib/kartenBilder'
 import { formatierePunkte } from '../lib/pointsOf'
 import { paketText } from '../lib/paketText'
+import { vorschauAnfrage } from '../lib/walletVorschau'
 
 // Dieselbe Grenze prueft der Server beim Umbenennen.
 const MAX_NAME = 18
@@ -448,7 +450,7 @@ const dp = {
 // ─── Haupt-Komponente ────────────────────────────────────────────────────────
 
 export default function Karten() {
-  const { t, dir } = useLang()
+  const { t, dir, lang } = useLang()
   const [cards, setCards] = useState([])
   const [shop, setShop] = useState(null)
   const [mode, setMode] = useState('list')
@@ -1177,6 +1179,9 @@ export default function Karten() {
                   </span>
               ) : loading ? t('profil_saving') : t('profil_save')}
             </button>
+            <WalletTest cardId={editCard.id} t={t}
+                        anfrage={() => vorschauAnfrage({ design: editDesign, name: editName,
+                          walletName: editWalletName, reward: editReward, stamps: editStamps, sprache: lang })}/>
           </div>
           {/* Vorschau — volle Breite, nebeneinander */}
           {(istMitglied || istPaket) ? vorschauFehlt(editTyp) : (

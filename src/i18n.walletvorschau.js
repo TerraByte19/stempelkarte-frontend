@@ -1,0 +1,75 @@
+/**
+ * Texte des Karten-Editors (Dezember 2026): Knopf "In meinem Wallet testen"
+ * (Testkarte mit dem aktuellen Design ins eigene Wallet, lib/walletVorschau.js).
+ * Eigene Datei wie
+ * i18n.konto.js; in i18n.js je Sprache per Spread eingemischt.
+ *
+ * wv_knopf steht genauso auf der Rueckseite der Testkarte (Backend,
+ * pass.preview_text). Wird er umbenannt, dort mitziehen.
+ */
+export const walletvorschau = {
+  de: {
+    wv_knopf: 'In meinem Wallet testen',
+    wv_text: 'Legt eine Testkarte mit diesem Design in dein eigenes Wallet, auch ohne Speichern. Sie sammelt keine Stempel und zählt nirgends mit.',
+    wv_laeuft: 'Testkarte wird gebaut...',
+    wv_waehlen: 'Für welches Handy?',
+    wv_apple: 'Apple Wallet (iPhone)',
+    wv_google: 'Google Wallet (Android)',
+    wv_qr_titel: 'Mit dem Handy scannen',
+    wv_qr_text: 'Öffne die Kamera deines Handys und scanne den Code. Der Link gilt 10 Minuten.',
+    wv_hier_oeffnen: 'Auf diesem Gerät öffnen',
+    wv_schliessen: 'Schließen',
+    wv_zu_oft: 'Du hast gerade sehr oft getestet. Warte eine Minute und versuch es noch einmal.',
+    wv_nicht_bereit: 'Diese Wallet ist auf dem Server gerade nicht eingerichtet. Bitte versuch es später noch einmal.',
+    wv_karte_weg: 'Diese Karte gibt es nicht mehr.',
+    wv_fehler: 'Die Testkarte hat nicht geklappt. Bitte versuch es noch einmal.',
+  },
+  en: {
+    wv_knopf: 'Test in my wallet',
+    wv_text: 'Puts a test card with this design into your own wallet, even without saving. It collects no stamps and is not counted anywhere.',
+    wv_laeuft: 'Building test card...',
+    wv_waehlen: 'For which phone?',
+    wv_apple: 'Apple Wallet (iPhone)',
+    wv_google: 'Google Wallet (Android)',
+    wv_qr_titel: 'Scan with your phone',
+    wv_qr_text: 'Open your phone camera and scan the code. The link is valid for 10 minutes.',
+    wv_hier_oeffnen: 'Open on this device',
+    wv_schliessen: 'Close',
+    wv_zu_oft: 'You have tested very often just now. Wait a minute and try again.',
+    wv_nicht_bereit: 'This wallet is not set up on the server right now. Please try again later.',
+    wv_karte_weg: 'This card no longer exists.',
+    wv_fehler: 'The test card did not work. Please try again.',
+  },
+  ar: {
+    wv_knopf: 'جرّب في محفظتي',
+    wv_text: 'يضع بطاقة تجريبية بهذا التصميم في محفظتك، حتى بدون حفظ. لا تجمع أختامًا ولا تُحتسب في أي مكان.',
+    wv_laeuft: 'جارٍ إنشاء البطاقة التجريبية...',
+    wv_waehlen: 'لأي هاتف؟',
+    wv_apple: 'Apple Wallet (iPhone)',
+    wv_google: 'Google Wallet (Android)',
+    wv_qr_titel: 'امسح الرمز بهاتفك',
+    wv_qr_text: 'افتح كاميرا هاتفك وامسح الرمز. الرابط صالح لمدة 10 دقائق.',
+    wv_hier_oeffnen: 'افتح على هذا الجهاز',
+    wv_schliessen: 'إغلاق',
+    wv_zu_oft: 'جرّبت مرات كثيرة للتو. انتظر دقيقة ثم حاول مرة أخرى.',
+    wv_nicht_bereit: 'هذه المحفظة غير مُعدّة على الخادم حاليًا. يرجى المحاولة لاحقًا.',
+    wv_karte_weg: 'هذه البطاقة لم تعد موجودة.',
+    wv_fehler: 'لم تنجح البطاقة التجريبية. يرجى المحاولة مرة أخرى.',
+  },
+  tr: {
+    wv_knopf: 'Cüzdanımda dene',
+    wv_text: 'Bu tasarımla bir test kartını kaydetmeden bile kendi cüzdanına ekler. Damga toplamaz ve hiçbir yerde sayılmaz.',
+    wv_laeuft: 'Test kartı hazırlanıyor...',
+    wv_waehlen: 'Hangi telefon için?',
+    wv_apple: 'Apple Wallet (iPhone)',
+    wv_google: 'Google Wallet (Android)',
+    wv_qr_titel: 'Telefonunla tara',
+    wv_qr_text: 'Telefonunun kamerasını aç ve kodu tara. Bağlantı 10 dakika geçerlidir.',
+    wv_hier_oeffnen: 'Bu cihazda aç',
+    wv_schliessen: 'Kapat',
+    wv_zu_oft: 'Az önce çok sık test ettin. Bir dakika bekle ve tekrar dene.',
+    wv_nicht_bereit: 'Bu cüzdan şu anda sunucuda kurulu değil. Lütfen daha sonra tekrar dene.',
+    wv_karte_weg: 'Bu kart artık yok.',
+    wv_fehler: 'Test kartı oluşturulamadı. Lütfen tekrar dene.',
+  },
+}
