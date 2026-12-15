@@ -4,14 +4,18 @@
  * hier geht es darum, nichts anzubieten, was er ablehnt.
  */
 
-/** Storno und Kartenlink sind nichts fuer Aushilfe und Kundentablet. */
-export function darfStornieren(rolle) {
+/**
+ * Aushilfe und Kundentablet sehen hoechstens Stand und Abbuchen. Alles andere
+ * (Aufladen, Gutschein verkaufen, neuer Code, Storno, Kartenlink) ist Sache
+ * von Mitarbeitern und Inhaber.
+ */
+export function darfMehrAlsAbbuchen(rolle) {
   return rolle !== 'AUSHILFE' && rolle !== 'KIOSK'
 }
 
 /** Das Storno der letzten Buchung anbieten? letzte = GuthabenAntwort.letzteBuchung. */
 export function stornoMoeglich(letzte, rolle) {
-  return letzte?.stornierbar === true && !!letzte.id && darfStornieren(rolle)
+  return letzte?.stornierbar === true && !!letzte.id && darfMehrAlsAbbuchen(rolle)
 }
 
 /**

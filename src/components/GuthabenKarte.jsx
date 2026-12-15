@@ -7,7 +7,7 @@ import { g } from './guthabenStil'
 import useGuthabenVorgang, { leseText } from '../hooks/useGuthabenVorgang'
 import { deltaText, euroText, pruefeBetrag } from '../lib/guthabenBetrag'
 import { guthabenAnfrage } from '../lib/guthabenApi'
-import { buchungsModus, darfStornieren, stornoMoeglich } from '../lib/guthaben'
+import { buchungsModus, darfMehrAlsAbbuchen, stornoMoeglich } from '../lib/guthaben'
 import { holeStandort } from '../lib/standort'
 
 /** So viel passt noch auf die Karte, 0 = Aufladen geht gerade nicht. */
@@ -62,7 +62,8 @@ export default function GuthabenKarte({ qrPayload, scanState, rolle, ortPflicht,
 
   const stand = karte?.standCents ?? scanState.standCents
   const bekannt = Number.isSafeInteger(stand)
-  const aufladbar = grenzeAufladen(karte)
+  const personal = darfMehrAlsAbbuchen(rolle)
+  const aufladbar = personal ? grenzeAufladen(karte) : 0
   const darfAufladen = aufladbar >= min
   const aktion = buchungsModus(modus, aufladbar, min)
   const aufladen = aktion === 'aufladen'
@@ -211,7 +212,7 @@ export default function GuthabenKarte({ qrPayload, scanState, rolle, ortPflicht,
                     <p style={g.klein}>{t('guth_kasse')}</p>
                   </>
               )}
-              {karte && !darfAufladen && <p style={g.klein}>{t('guth_nicht_aufladbar')}</p>}
+              {karte && personal && !darfAufladen && <p style={g.klein}>{t('guth_nicht_aufladbar')}</p>}
 
               {letzte && (
                   <div style={g.abschnitt}>
@@ -223,7 +224,7 @@ export default function GuthabenKarte({ qrPayload, scanState, rolle, ortPflicht,
                     )}
                   </div>
               )}
-              {darfStornieren(rolle) && (
+              {personal && (
                   <button type="button" style={{ ...g.neben, ...blass(gesperrt || linkLaedt) }} disabled={gesperrt || linkLaedt} onClick={zeigeLink}>
                     {t('guth_kartenlink')}
                   </button>

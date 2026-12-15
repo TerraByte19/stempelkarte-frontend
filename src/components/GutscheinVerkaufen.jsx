@@ -6,7 +6,7 @@ import { g } from './guthabenStil'
 import useGuthabenVorgang, { absageText } from '../hooks/useGuthabenVorgang'
 import { euroText, pruefeBetrag } from '../lib/guthabenBetrag'
 import { guthabenAnfrage } from '../lib/guthabenApi'
-import { codeAbgelaufen, darfStornieren, gemerkterGutschein, gutscheinEnde, merkeGutschein, nochOffen, stornoAusgang, vergissGutschein } from '../lib/guthaben'
+import { codeAbgelaufen, darfMehrAlsAbbuchen, gemerkterGutschein, gutscheinEnde, merkeGutschein, nochOffen, stornoAusgang, vergissGutschein } from '../lib/guthaben'
 import { holeStandort } from '../lib/standort'
 import { vibriere } from '../lib/geraet/haptik'
 import BestaetigenDialog from './BestaetigenDialog'
@@ -19,7 +19,10 @@ const FRAGE_ALLE_MS = 2000
  * verschwindet er sofort vom Bildschirm.
  *
  * info: Antwort von /api/guthaben/info (aktiv, cardId, minCents, maxCents).
- * rolle: eine Aushilfe darf einen Verkauf nicht stornieren.
+ * rolle: Aushilfen kommen gar nicht hierher (Scanner.jsx).
+ *
+ * Neuer Code geht hier nur, solange der Gutschein OFFEN ist. Verschenkte und
+ * gesperrte stellt nur der Inhaber auf der Seite Guthaben neu aus.
  */
 export default function GutscheinVerkaufen({ info, rolle, ortPflicht, onZu }) {
   const { t, lang } = useLang()
@@ -142,7 +145,7 @@ export default function GutscheinVerkaufen({ info, rolle, ortPflicht, onZu }) {
   const blass = aus => (aus ? { opacity: 0.5, cursor: 'default' } : {})
   const zu = text => <button type="button" style={{ ...g.still, ...blass(vorgang.laeuft) }} disabled={vorgang.laeuft} onClick={onZu}>{text}</button>
 
-  const stornoTeil = von => darfStornieren(rolle) && (
+  const stornoTeil = von => darfMehrAlsAbbuchen(rolle) && (
       <>
         {stornoFehler && <div style={g.fehler} role="alert">{stornoFehler}</div>}
         <button type="button" style={{ ...g.neben, ...blass(holt || storniert) }} disabled={holt || storniert} onClick={() => setStornoFrage(true)}>
@@ -188,6 +191,7 @@ export default function GutscheinVerkaufen({ info, rolle, ortPflicht, onZu }) {
           <h2 style={g.titel}>{t(wort)}</h2>
           {ende !== 'storniert' && stornoFehler && <div style={g.warnung} role="alert">{stornoFehler}</div>}
           <p style={g.unter}>{t(`${wort}_text`, { betrag })}</p>
+          {verschenkt && <p style={g.klein}>{t('guth_gs_nur_inhaber')}</p>}
           {ende === 'abgeholt' && <KasseHinweis />}
           <button type="button" style={g.haupt} onClick={onZu}>{t('scan_next')}</button>
           <button type="button" style={g.neben} onClick={vonVorn}>{t('guth_gs_nochmal')}</button>

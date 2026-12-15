@@ -1,7 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import {
-  artenZurWahl, artText, buchungsModus, codeAbgelaufen, darfStornieren, gemerkterGutschein, gutscheinEnde, guthabenkarteGemerkt, guthabenSichtbar,
+  artenZurWahl, artText, buchungsModus, codeAbgelaufen, darfMehrAlsAbbuchen, gemerkterGutschein, gutscheinEnde, guthabenkarteGemerkt, guthabenSichtbar,
   hatGuthabenkarte, istZahlcode, kartenFuerAutomation, listenSeite, merkeGuthabenkarte, merkeGutschein, naechsteSeite, neuAusstellbar, nochmalLadbar, nochOffen,
   scanStateAus, statusText, stornoAusgang, stornoMoeglich, vergissGutschein,
 } from './guthaben.js'
@@ -23,10 +23,10 @@ test('Zahlcode erkennen, und er steht nicht im Zustand der Maske', () => {
     { type: 'BALANCE', customerCardId: 'CC-1', customerName: 'Mia', standCents: 2500 })
 })
 
-test('Storno und Kartenlink nicht fuer Aushilfe und Tablet', () => {
-  assert.equal(darfStornieren('MITARBEITER'), true)
-  assert.equal(darfStornieren('AUSHILFE'), false)
-  assert.equal(darfStornieren('KIOSK'), false)
+test('Aufladen, Verkauf, Storno und Kartenlink nicht fuer Aushilfe und Tablet', () => {
+  assert.equal(darfMehrAlsAbbuchen('MITARBEITER'), true)
+  assert.equal(darfMehrAlsAbbuchen('AUSHILFE'), false)
+  assert.equal(darfMehrAlsAbbuchen('KIOSK'), false)
   const letzte = { id: 'B1', stornierbar: true }
   assert.equal(stornoMoeglich(letzte, 'MITARBEITER'), true)
   assert.equal(stornoMoeglich(letzte, 'AUSHILFE'), false)

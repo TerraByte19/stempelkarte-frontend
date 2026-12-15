@@ -28,7 +28,7 @@ import KioskBeenden from '../components/KioskBeenden'
 import GuthabenKarte from '../components/GuthabenKarte'
 import GutscheinVerkaufen from '../components/GutscheinVerkaufen'
 import { BUCHUNG_MS, guthabenAnfrage } from '../lib/guthabenApi'
-import { guthabenkarteGemerkt, hatGuthabenkarte, istZahlcode, merkeGuthabenkarte, nochmalLadbar, scanStateAus } from '../lib/guthaben'
+import { darfMehrAlsAbbuchen, guthabenkarteGemerkt, hatGuthabenkarte, istZahlcode, merkeGuthabenkarte, nochmalLadbar, scanStateAus } from '../lib/guthaben'
 import { leseText } from '../hooks/useGuthabenVorgang'
 import AppAnleitung from '../components/AppAnleitung'
 import { useInstallPrompt } from '../hooks/useInstallPrompt'
@@ -868,7 +868,8 @@ export default function Scanner() {
   // Tablet-Zugang: eigene Oberflaeche, keine Masken fuers Personal.
   if (kiosk) return <Kiosk shopName={kiosk.shopName} ortPflicht={ortPflicht} />
 
-  const gutscheinKnopf = guthabenInfo && (
+  // Erst wenn die Rolle feststeht: sonst blitzt der Knopf bei der Aushilfe auf.
+  const gutscheinKnopf = guthabenInfo && rolle && darfMehrAlsAbbuchen(rolle) && (
       <button type="button" style={styles.btnGutschein} onClick={gutscheinVerkaufen}>
         <Icon name="gift" size={20} />
         {t('guth_gs_verkaufen')}
