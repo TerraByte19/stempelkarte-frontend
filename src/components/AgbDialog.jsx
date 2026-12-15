@@ -4,10 +4,10 @@ import { useLang } from '../LangContext'
 import { istApp } from '../lib/plattform'
 import { oeffneExtern } from '../lib/geraet/extern'
 import { websiteUrl } from '../lib/website'
-import { agbAngabenNoetig, agbDialogNoetig, agbFehlertext, agbNeueFassung, agbZustimmungBody } from '../lib/agb'
+import { agbAngabenNoetig, agbDialogNoetig, agbFehlertext, agbNeueFassung, agbSpaeterGilt, agbSpaeterMerken, agbZustimmungBody } from '../lib/agb'
 import { ADRESSE_MAX, INHABER_MAX, adressFehler, adressTeile, inhaberFehler } from '../lib/anmeldung'
 import { STILL_BEI_FEHLER } from '../lib/apiFehler'
-import { SatzMitLinks } from './ZustimmungHaken'
+import { SatzMitLinks, UnternehmerHaken } from './ZustimmungHaken'
 
 /**
  * Alles ausser dem Dialog wird inert: nicht fokussierbar, nicht klickbar,
@@ -32,14 +32,18 @@ function hintergrundSperren(el) {
  * Zustimmung zu AGB und AVV nach dem Login (nur Inhaber, nur im Layout des
  * Inhabers). Fuer Laeden, die schon da sind (Rechtspruefung Frage 4): ein
  * Haken "Ich stimme den AGB und dem AVV zu. Sie gelten ab heute für meinen
- * Laden." Fehlen Inhaber oder Anschrift, fragt der Dialog sie mit ab - ohne
+ * Laden." und ein eigener Haken "Ich führe meinen Laden als Unternehmer"
+ * (Frage 27, beide Pflicht, Backend speichert beide Saetze im Nachweis).
+ * Fehlen Inhaber oder Anschrift, fragt der Dialog sie mit ab - ohne
  * sie bestimmt der AVV den Laden nicht.
  *
  * Erscheint, wenn das Backend in GET /api/shop/me "agb.zustimmungNoetig"
- * meldet - also nur bei eingeschaltetem AGB_PFLICHT - und die Fassungen zu
- * den Texten dieser Website passen (lib/agb.js). Nicht wegklickbar: kein
- * Schliessen-Knopf, Escape und Klick daneben tun nichts. Sperrt aber nichts
- * im Backend; Scanner und API laufen weiter.
+ * meldet - also nur bei eingeschaltetem AGB_PFLICHT - und die Fassungen
+ * passen (Website: zu den Texten dieser Website; App: nur Backend, lib/agb.js).
+ * Escape und Klick daneben tun nichts, aber "Später" schliesst ihn: der Laden
+ * laeuft weiter, beim naechsten Login oder Start der App kommt der Dialog
+ * wieder (agbSpaeterMerken, nur im Speicher). Gespeichert wird keine
+ * Ablehnung, und das Backend sperrt nichts; Scanner und API laufen weiter.
  *
  * Im Support-Zugang erscheint er nie: der Betreiber stimmt nicht fuer den Laden zu.
  */
@@ -47,9 +51,12 @@ export default function AgbDialog({ support = false }) {
   const { t, lang } = useLang()
   const [me, setMe] = useState(null)
   const [haken, setHaken] = useState(false)
+  const [unternehmer, setUnternehmer] = useState(false)
   const [sendet, setSendet] = useState(false)
   const [fehler, setFehler] = useState('')
   const [fertig, setFertig] = useState(false)
+  // "Später" gilt bis zum naechsten Login (neues Token) oder Neustart.
+  const [spaeter, setSpaeter] = useState(() => agbSpaeterGilt(localStorage.getItem('token')))
   // Inhaber und Anschrift, nur wenn sie fehlen (agbAngabenNoetig).
   const [angaben, setAngaben] = useState({ inhaber: '', strasse: '', plz: '', ort: '' })
   const hakenRef = useRef(null)
@@ -74,7 +81,7 @@ export default function AgbDialog({ support = false }) {
     return () => { aktiv = false }
   }, [support])
 
-  const offen = !fertig && agbDialogNoetig(me, { support })
+  const offen = !fertig && !spaeter && agbDialogNoetig(me, { support })
   const mitAngaben = agbAngabenNoetig(me)
 
   useEffect(() => {
@@ -92,6 +99,7 @@ export default function AgbDialog({ support = false }) {
   }, [offen])
 
   if (!offen) return null
+  const bereit = haken && unternehmer
 
   function setze(feld, wert) {
     setAngaben(a => ({ ...a, [feld]: wert }))
@@ -102,8 +110,13 @@ export default function AgbDialog({ support = false }) {
     ? (pfad, e) => { e.preventDefault(); oeffneExtern(`${websiteUrl()}${pfad}?app=1`) }
     : undefined
 
+  function spaeterFragen() {
+    agbSpaeterMerken(localStorage.getItem('token'))
+    setSpaeter(true)
+  }
+
   async function weiter() {
-    if (!haken || sendet) return
+    if (!bereit || sendet) return
     if (mitAngaben) {
       const f = inhaberFehler(angaben.inhaber) || adressFehler(angaben)
       if (f) { setFehler(t(f)); return }
@@ -111,13 +124,13 @@ export default function AgbDialog({ support = false }) {
     setSendet(true)
     setFehler('')
     try {
-      await api.post('/api/shop/agb', agbZustimmungBody(me, lang, mitAngaben ? angaben : null), STILL_BEI_FEHLER)
+      await api.post('/api/shop/agb', agbZustimmungBody(me, lang, mitAngaben ? angaben : null, unternehmer), STILL_BEI_FEHLER)
       setFertig(true)
     } catch (err) {
       setFehler(agbFehlertext(err, t('agb_dialog_fehler')))
       // Fassung inzwischen geaendert (409): neu laden, dann zeigt der Dialog die neue.
       if (err?.response?.status === 409) {
-        api.get('/api/shop/me', STILL_BEI_FEHLER).then(r => { setMe(r.data); setHaken(false) }).catch(() => {})
+        api.get('/api/shop/me', STILL_BEI_FEHLER).then(r => { setMe(r.data); setHaken(false); setUnternehmer(false) }).catch(() => {})
       }
     } finally {
       setSendet(false)
@@ -158,10 +171,14 @@ export default function AgbDialog({ support = false }) {
                  onChange={e => setHaken(e.target.checked)} style={s.box} />
           <span><SatzMitLinks satz={t('agb_dialog_haken')} oeffnen={oeffnen} /></span>
         </label>
+        <UnternehmerHaken id="agb-unternehmer" textKey="agb_dialog_unternehmer" checked={unternehmer} onChange={setUnternehmer} />
         {fehler && <p role="alert" style={s.fehler}>{fehler}</p>}
-        <button type="button" onClick={weiter} disabled={!haken || sendet}
-                style={{ ...s.weiter, opacity: !haken || sendet ? 0.5 : 1, cursor: !haken || sendet ? 'not-allowed' : 'pointer' }}>
+        <button type="button" onClick={weiter} disabled={!bereit || sendet}
+                style={{ ...s.weiter, opacity: !bereit || sendet ? 0.5 : 1, cursor: !bereit || sendet ? 'not-allowed' : 'pointer' }}>
           {sendet ? t('agb_dialog_speichert') : t('agb_dialog_weiter')}
+        </button>
+        <button type="button" onClick={spaeterFragen} disabled={sendet} style={s.spaeter}>
+          {t('agb_dialog_spaeter')}
         </button>
       </div>
     </div>
@@ -193,5 +210,9 @@ const s = {
   weiter: {
     width: '100%', background: '#3C3489', color: 'white', border: 'none', borderRadius: 10,
     padding: '12px 16px', fontSize: 15, fontWeight: 600, fontFamily: 'inherit',
+  },
+  spaeter: {
+    width: '100%', background: 'none', color: '#3C3489', border: 'none', borderRadius: 10,
+    padding: '10px 16px', margin: '6px 0 0', fontSize: 15, fontWeight: 500, fontFamily: 'inherit', cursor: 'pointer',
   },
 }

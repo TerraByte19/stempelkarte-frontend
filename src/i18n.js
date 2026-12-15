@@ -42,7 +42,7 @@ export const translations = {
     kunden_rewards: '{n} Prämie(n) geholt',
     kunden_stand: '{n} von {total} Stempeln', kunden_points: '{n} Punkte',
     kunden_badge_locked: 'Geschenk offen', kunden_badge_full: 'Karte voll',
-    kunden_badge_apple: 'iPhone', kunden_badge_consent: 'Werbung ok',
+    kunden_badge_apple: 'iPhone', kunden_badge_consent: 'Newsletter ok',
     kunden_badge_unconfirmed: 'E-Mail unbestätigt',
     kunden_birthday: 'Geburtstag', kunden_phone: 'Handy',
     // Profil: Anmeldefelder
@@ -703,7 +703,7 @@ export const translations = {
     kunden_rewards: '{n} reward(s) collected',
     kunden_stand: '{n} of {total} stamps', kunden_points: '{n} points',
     kunden_badge_locked: 'Gift open', kunden_badge_full: 'Card full',
-    kunden_badge_apple: 'iPhone', kunden_badge_consent: 'Marketing ok',
+    kunden_badge_apple: 'iPhone', kunden_badge_consent: 'Newsletter ok',
     kunden_badge_unconfirmed: 'Email unconfirmed',
     kunden_birthday: 'Birthday', kunden_phone: 'Phone',
     // Profile: sign-up fields
@@ -1363,7 +1363,7 @@ export const translations = {
     kunden_rewards: 'حصل على {n} مكافأة',
     kunden_stand: 'الأختام: {n} من {total}', kunden_points: '{n} نقطة',
     kunden_badge_locked: 'هدية لم تُستلم', kunden_badge_full: 'البطاقة ممتلئة',
-    kunden_badge_apple: 'iPhone', kunden_badge_consent: 'موافق على التسويق',
+    kunden_badge_apple: 'iPhone', kunden_badge_consent: 'موافق على النشرة الإخبارية',
     kunden_badge_unconfirmed: 'البريد غير مؤكد',
     kunden_birthday: 'تاريخ الميلاد', kunden_phone: 'الجوال',
     // الملف: حقول التسجيل
@@ -2028,7 +2028,7 @@ export const translations = {
     kunden_badge_locked: 'Hediye bekliyor',
     kunden_badge_full: 'Kart dolu',
     kunden_badge_apple: 'iPhone',
-    kunden_badge_consent: 'Reklam izni var',
+    kunden_badge_consent: 'Bülten izni var',
     kunden_badge_unconfirmed: 'E-posta onaysız',
     kunden_birthday: 'Doğum günü',
     kunden_phone: 'Cep telefonu',

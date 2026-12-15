@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom'
 import RechtSeite, { UavTabelle } from './RechtSeite'
 import { BETREIBER, KUNDENDATEN, NICHT_GESPEICHERT, SERVER_REGION, STAND_DATENSCHUTZ } from './rechtliches'
+import { zustimmungScharf } from '../../lib/agb'
 
 /**
  * /vertrauen: die Seite fuer Laeden, die vor dem Kauf fragen "Was passiert
@@ -84,9 +85,15 @@ export default function Vertrauen() {
 
       <h2>Der Auftragsverarbeitungsvertrag (AVV)</h2>
       <div className="lp-recht-box">
-        <p>Die DSGVO verlangt zwischen dir und uns einen schriftlichen Vertrag über die Verarbeitung der
-          Kundendaten (Art. 28 DSGVO). Unser Muster kannst du jetzt lesen und drucken. Mit dem Vertrag bekommst
-          du die unterschriebene Fassung.</p>
+        {/* Haken erst, wenn die Zustimmung scharf ist (zustimmungScharf), sonst Uebergangstext. */}
+        <p>Die DSGVO verlangt zwischen dir und uns einen Vertrag über die Verarbeitung der Kundendaten
+          (Art. 28 DSGVO).{' '}
+          {zustimmungScharf()
+            ? <>Der AVV gilt ab deiner Zustimmung per Häkchen, bei der Anmeldung oder, wenn du schon Kunde bist, beim
+              nächsten Login. Die jeweils gültige Fassung steht immer auf der AVV-Seite, dort kannst du sie auch drucken
+              oder als PDF speichern. Deine Zustimmung speichern wir mit Fassung und Zeitpunkt als Nachweis.</>
+            : <>Den AVV schließt du künftig per Häkchen in der App. Das schalten wir zusammen mit den neuen AGB frei und
+            fragen dich dann beim Login. Eine Kopie bekommst du auf der AVV-Seite mit „Drucken oder als PDF speichern“.</>}</p>
         <div className="lp-recht-aktionen">
           <Link className="lp-btn lp-btn--primary" to="/avv">AVV lesen</Link>
           <Link className="lp-btn lp-btn--ghost" to="/datenschutz">Datenschutzerklärung</Link>

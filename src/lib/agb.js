@@ -15,9 +15,16 @@
  * wenn beide gesetzt sind und genau zu AGB_VERSION / AVV_VERSION im Backend
  * passen - sonst wuerde ein Laden einem Text zustimmen, der nicht der ist,
  * den das Backend als Fassung speichert (oder einem Entwurf).
+ *
+ * App (Capacitor): dort ist der Build eingefroren (App 1.1 hat AGB_FASSUNG
+ * und AVV_FASSUNG = null), die Texte kommen aber immer von der Website
+ * (der Dialog oeffnet /agb und /avv im System-Browser). Darum zaehlt in der
+ * App nur das Backend: Schalter an und beide Fassungen gesetzt. Die
+ * Konstanten im Build spielen dort keine Rolle (backendScharf).
  */
 
 import { AGB_FASSUNG, AVV_FASSUNG } from '../legal/fassungen.js'
+import { istApp } from './plattform.js'
 
 /** Die Fassungen, deren Text diese Website zeigt. */
 export const FASSUNGEN = { agb: AGB_FASSUNG, avv: AVV_FASSUNG }
@@ -29,6 +36,25 @@ export const FASSUNGEN = { agb: AGB_FASSUNG, avv: AVV_FASSUNG }
 export function zustimmungScharf(fassungen = FASSUNGEN) {
   const gut = wert => typeof wert === 'string' && wert.trim() !== ''
   return gut(fassungen?.agb) && gut(fassungen?.avv)
+}
+
+const gesetzt = wert => typeof wert === 'string' && wert.trim() !== ''
+
+/**
+ * Scharf laut Backend allein (fuer die App): Schalter an (pflicht) und
+ * beide Fassungen gesetzt. stand = me.agb aus GET /api/shop/me.
+ */
+export function backendScharf(stand) {
+  return stand?.pflicht === true && gesetzt(stand?.version) && gesetzt(stand?.avvVersion)
+}
+
+/**
+ * Ist die Zustimmung fuer diesen Laden scharf (Vertragsangaben im Profil)?
+ * App: nur das Backend (backendScharf). Website: die Fassungen im Text
+ * (zustimmungScharf), wie bisher.
+ */
+export function vertragScharf(me, { app = istApp(), fassungen = FASSUNGEN } = {}) {
+  return app ? backendScharf(me?.agb) : zustimmungScharf(fassungen)
 }
 
 /**
@@ -47,14 +73,33 @@ export function fassungenPassen(stand, fassungen = FASSUNGEN) {
 /**
  * Dialog zeigen? Nur fuer den Inhaber selbst, wenn das Backend
  * zustimmungNoetig meldet. Im Support-Zugang nie: der Betreiber darf nicht
- * fuer den Laden zustimmen (das Backend lehnt es auch ab). Und nur, wenn die
- * Fassungen zu den Texten dieser Website passen (fassungenPassen): sonst
- * kommt erst der Deploy mit den neuen Texten, dann der Dialog.
+ * fuer den Laden zustimmen (das Backend lehnt es auch ab).
+ * Website: nur, wenn die Fassungen zu den Texten dieser Website passen
+ * (fassungenPassen): sonst kommt erst der Deploy mit den neuen Texten,
+ * dann der Dialog.
+ * App: nur das Backend (backendScharf). Die Texte oeffnet der Dialog auf der
+ * Website, die Konstanten im App-Build sind eingefroren und zaehlen nicht.
+ * Zugestimmt wird in beiden Faellen den Fassungen vom Backend (agbZustimmungBody).
  */
-export function agbDialogNoetig(me, { support = false, fassungen = FASSUNGEN } = {}) {
+export function agbDialogNoetig(me, { support = false, fassungen = FASSUNGEN, app = istApp() } = {}) {
   if (support) return false
-  return me?.agb?.zustimmungNoetig === true && typeof me.agb.version === 'string' && me.agb.version !== ''
-    && fassungenPassen(me.agb, fassungen)
+  if (me?.agb?.zustimmungNoetig !== true || !gesetzt(me.agb.version)) return false
+  return app ? backendScharf(me.agb) : fassungenPassen(me.agb, fassungen)
+}
+
+/**
+ * "Später" im Dialog: nur im Speicher, je Anmeldung (Token). Ein neuer Login
+ * (neues Token) oder ein Neustart der App/Seite fragt wieder. Gespeichert
+ * wird keine Ablehnung, das Backend sperrt nichts.
+ */
+let spaeterFuer = null
+
+export function agbSpaeterMerken(token) {
+  spaeterFuer = token || null
+}
+
+export function agbSpaeterGilt(token) {
+  return !!token && spaeterFuer === token
 }
 
 /** Fragt der Dialog Inhaber und Anschrift mit ab? */
@@ -67,8 +112,11 @@ export function agbAngabenNoetig(me) {
  * sie abgefragt hat - sonst wuerde er nichts ueberschreiben, aber auch nichts
  * zu tun haben.
  */
-export function agbZustimmungBody(me, lang, angaben) {
-  const body = { version: me?.agb?.version, avvVersion: me?.agb?.avvVersion, language: lang }
+export function agbZustimmungBody(me, lang, angaben, unternehmer = false) {
+  // unternehmer: eigener Haken "als Unternehmer" (Frage 27). Das Backend
+  // nimmt die Zustimmung ohne ihn nicht an (400).
+  const body = { version: me?.agb?.version, avvVersion: me?.agb?.avvVersion, language: lang,
+    unternehmer: unternehmer === true }
   if (angaben) {
     body.inhaber = String(angaben.inhaber ?? '').trim()
     body.strasse = String(angaben.strasse ?? '').trim()

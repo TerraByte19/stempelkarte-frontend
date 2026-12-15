@@ -54,7 +54,7 @@ test('Verweise "§ x Abs. y" zeigen auf vorhandene Absaetze', () => {
 test('Kernpunkte aus dem Entwurf sind drin', () => {
   for (const muss of [
     'Unternehmern im Sinne von § 14 BGB',
-    'Beim ersten Anmelden in der App stimmt der Kunde diesen AGB per Häkchen zu',
+    'stimmt der Kunde diesen AGB und dem AVV (§ 14) per Häkchen zu',
     '49 € im Monat',
     'SEPA-Basislastschrift',
     'https://www.stampit-app.de/avv',
@@ -137,4 +137,31 @@ test('Stand 15.12. Daten-Export: § 12a Anbieterwechsel, § 15 Abs. 4, § 12 Abs
   // Frage 6: Datensicherung ueber den Export, Verjaehrung rueckt auf Abs. 6.
   assert.match(absatz(15, 4), /sichert die Daten seines Ladens regelmäßig über „Alle Daten herunterladen“/)
   assert.match(absatz(15, 6), /verjähren in einem Jahr/)
+})
+
+test('Zustimmung per Häkchen: nur Unternehmer, Selbst-Anmeldung und Einrichtung durch Stampit, neue Fassungen', () => {
+  // Kein Haken "beim Vertragsschluss" (der ist auf der Bezahlseite von Stripe, dort gibt es keinen).
+  assert.doesNotMatch(text, /Häkchen beim Vertragsschluss/)
+  assert.doesNotMatch(text, /Eine Selbst-Anmeldung auf der Website gibt es derzeit nicht/)
+  assert.match(absatz(1, 3), /Mit Verbrauchern \(§ 13 BGB\) schließt Stampit keine Verträge/)
+  // Eigener Haken (Frage 27): bei der Anmeldung und im Dialog nach dem Login.
+  assert.match(absatz(1, 3), /Der Kunde bestätigt mit einem eigenen Häkchen, dass er in Ausübung/)
+  assert.match(absatz(5, 2), /soweit Stampit das dort anbietet, oder über das Kontaktformular/)
+  assert.match(absatz(5, 2), /Bei der Selbst-Anmeldung stimmt der Kunde diesen AGB und dem AVV \(§ 14\) per Häkchen zu und bestätigt mit einem eigenen Häkchen, dass er als Unternehmer handelt/)
+  assert.match(absatz(5, 2), /gibt er beide Erklärungen auf dieselbe Weise nach dem ersten Anmelden in der App/)
+  assert.match(absatz(17, 6), /Jede neue Fassung zeigt die App nach dem Anmelden mit einem Häkchen zur Zustimmung an, bis der Kunde zugestimmt hat/)
+  // Passt zum Haken im Dialog: "Sie gelten ab heute für meinen Laden."
+  assert.match(absatz(17, 6), /gilt die neue Fassung ab diesem Tag/)
+})
+
+test('§ 5 Abs. 4 (Frage 11): Preis der Bezahlseite, kein Umstellen danach', () => {
+  assert.match(absatz(5, 4), /Es gilt der Preis, den die Bezahlseite zeigt\. Ändert Stampit den Preis des Kunden, während die Seite offen ist, wird sie ungültig, und der Kunde beginnt neu\./)
+  assert.doesNotMatch(text, /stellt Stampit das neue Abo automatisch auf den aktuellen Preis um/)
+})
+
+test('§ 11 Abs. 4 (Frage 18): keine Loeschung waehrend der Sperre, erst nach Vertragsende', () => {
+  assert.match(absatz(11, 4), /Während der Sperre löscht Stampit keine Daten\. Gelöscht wird erst nach dem Ende des Vertrags \(§ 12 Abs\. 7\)\./)
+  // § 6 Abs. 5 und § 12 Abs. 7 bleiben, solange die Nichtzahler-Loeschung aus ist
+  // (kein Vertragsende nach 2 Monaten Sperre, keine Mail dazu im Code).
+  assert.doesNotMatch(text, /2 Monate nach der Sperre/)
 })

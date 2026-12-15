@@ -186,3 +186,50 @@ test('Stand 15.12. Daten-Export (ZIP): Datenschutz, AVV und Vertrauen', () => {
   assert.match(avv, /Passwörter und Schlüssel stehen nicht in der Datei/)
   assert.match(lies('./Vertrauen.jsx'), /Deine Daten gehören dir/)
 })
+
+test('Nachweis der Zustimmung zu AGB und AVV: Inhalt, Zweck, Grundlage, Frist nach §§ 195, 199 BGB', () => {
+  const absatz = datenschutz.split('<h3>Zustimmung zu AGB und AVV</h3>')[1]?.split('</p>')[0] ?? ''
+  // Abschnitt und Listenpunkt nur, wenn die Zustimmung scharf ist (vorher gibt es keinen Nachweis).
+  assert.match(datenschutz, /\{zustimmungScharf\(\) && <> <h3>Zustimmung zu AGB und AVV<\/h3>/)
+  for (const teil of [/die Nummer deines Ladens/, /E-Mail-Adresse, mit der du zugestimmt hast/,
+    /Inhaber und Anschrift des Ladens/, /Sprache/, /die Fassung von AGB und AVV/, /den genauen Text des Häkchens/,
+    /als Unternehmer handelst/, /Zeitpunkt/, /Zweck ist der Nachweis des Vertragsschlusses/,
+    /Art\. 6 Abs\. 1 lit\. b DSGVO/, /Art\. 6 Abs\. 1 lit\. f DSGVO/,
+    /Wird dein Laden gelöscht, löschen wir den Nachweis automatisch mit Ablauf des dritten Kalenderjahres nach der Löschung deines Ladens \(§§ 195, 199 BGB\)/]) {
+    assert.match(absatz, teil)
+  }
+  // Steht auch unter dem, was nach dem Loeschen des Ladens bleibt.
+  assert.match(datenschutz, /\{zustimmungScharf\(\) && <li>der Nachweis deiner Zustimmung zu AGB und AVV, wie oben beschrieben, bis zum Ablauf des dritten Kalenderjahres nach der Löschung deines Ladens \(§§ 195, 199 BGB\),<\/li>\}/)
+  assert.doesNotMatch(datenschutz, /drei Jahre danach|drei Jahre lang/)
+})
+
+test('AVV: keine unterschriebene Fassung, Zustimmung per Häkchen, Kopie per Druck', () => {
+  const avv = lies('./Avv.jsx')
+  const vertrauen = lies('./Vertrauen.jsx')
+  for (const seite of [avv, vertrauen]) {
+    assert.doesNotMatch(seite, /unterschriebene Fassung erhältst|bekommst du die unterschriebene|du die unterschriebene Fassung/)
+    assert.match(seite, /Der AVV gilt ab deiner Zustimmung per Häkchen, bei der Anmeldung oder, wenn du schon Kunde bist, beim nächsten Login/)
+    assert.match(seite, /Deine Zustimmung speichern wir mit Fassung und Zeitpunkt als Nachweis/)
+  }
+  assert.match(avv, /Die jeweils gültige Fassung steht immer auf dieser Seite/)
+  assert.match(avv, /Eine Kopie für deine Unterlagen bekommst du mit „Drucken oder als PDF speichern“/)
+  // Den Knopf gibt es wirklich.
+  assert.match(avv, /onClick=\{\(\) => window\.print\(\)\}>Drucken oder als PDF speichern</)
+  // Angaben des Ladens im Ausdruck nur, wenn die Zustimmung scharf ist (useLadenAngaben).
+  assert.match(avv, /Bist du eingeloggt, stehen darin schon Name, Inhaber und Anschrift deines Ladens\.<\/> : <>/)
+})
+
+test('AVV und Vertrauen: Häkchen-Text nur scharf, sonst Übergangstext ohne E-Mail-Angebot', () => {
+  const UEBERGANG = 'Den AVV schließt du künftig per Häkchen in der App. Das schalten wir zusammen mit den neuen AGB '
+    + 'frei und fragen dich dann beim Login. Eine Kopie bekommst du mit „Drucken oder als PDF speichern“.'
+  for (const seite of [lies('./Avv.jsx'), lies('./Vertrauen.jsx')]) {
+    // scharf ? Haeckchen-Text : Uebergangstext
+    const [, scharf, sonst] = seite.match(/\{zustimmungScharf\(\) \? <>(.*?)<\/> : <>(.*?)<\/>\}/) ?? []
+    assert.ok(scharf && sonst, 'Weiche fehlt')
+    assert.match(scharf, /Der AVV gilt ab deiner Zustimmung per Häkchen/)
+    assert.ok(sonst === UEBERGANG || sonst === UEBERGANG.replace('bekommst du mit', 'bekommst du auf der AVV-Seite mit'), sonst)
+    assert.doesNotMatch(sonst, /E-Mail|Mail|unterschrieb/)
+    // Ausserhalb der Weiche kein Satz ueber den Haken.
+    assert.doesNotMatch(seite.replace(scharf, ''), /Zustimmung per Häkchen/)
+  }
+})
