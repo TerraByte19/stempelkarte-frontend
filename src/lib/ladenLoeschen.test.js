@@ -1,8 +1,16 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { aboLaeuftNoch, loeschenFreigegeben } from './ladenLoeschen.js'
+import { aboLaeuftNoch, guthabenBestaetigt, loeschenFreigegeben } from './ladenLoeschen.js'
 
 const laden = { id: 'a1b2c3', name: 'Café  Müller' }
+
+test('offenes Guthaben: nur der genaue Betrag gibt frei', () => {
+  assert.equal(guthabenBestaetigt('123,45', 12345), true)
+  assert.equal(guthabenBestaetigt('123.45 €', 12345), true)
+  assert.equal(guthabenBestaetigt('123,44', 12345), false)
+  assert.equal(guthabenBestaetigt('', 12345), false)
+  for (const c of [0, undefined, null]) assert.equal(guthabenBestaetigt('', c), true)
+})
 
 test('leere Eingabe gibt nichts frei', () => {
   assert.equal(loeschenFreigegeben('', laden), false)

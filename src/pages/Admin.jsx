@@ -9,6 +9,7 @@ import { supportStarten } from '../lib/supportZugang'
 import AdminKette from '../components/AdminKette'
 import AdminMitteilungen from '../components/AdminMitteilungen'
 import AdminLadenLoeschen from '../components/AdminLadenLoeschen'
+import { euroText } from '../lib/guthabenBetrag'
 import AdminArchivieren from '../components/AdminArchivieren'
 import { archivAktionFehler, archivAusAntwort, archivDatum, ohneArchivierte } from '../lib/adminArchiv'
 import { euro } from '../lib/preis'
@@ -546,6 +547,31 @@ Der Newsletter ist dann im Dashboard weg. Anmeldung und Bestätigungsmail der Ku
       return
     }
     setOrdner(shop, wert || null)
+  }
+
+  // Guthabenkarte je Laden: aufladen, Gutscheine verkaufen. Ausschalten sperrt
+  // kein Geld: vorhandenes Guthaben laesst sich weiter abbuchen.
+  async function setGuthaben(shop, aktiv) {
+    const frage = aktiv
+        ? `Guthabenkarte für "${shop.name}" einschalten?
+
+Der Laden kann dann Geld auf Karten laden und Gutscheine verkaufen.`
+        : `Guthabenkarte für "${shop.name}" ausschalten?
+
+Aufladen und neue Gutscheine gehen dann nicht mehr. Vorhandenes Guthaben können die Kunden weiter ausgeben.`
+    if (!confirm(frage)) return
+    const t = sessionStorage.getItem('adminToken')
+    try {
+      const res = await fetch(`${BASE_URL}/api/admin/shops/${shop.id}/guthaben`, {
+        method: 'POST',
+        headers: { 'Authorization': `Bearer ${t}`, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ aktiv })
+      })
+      if (!res.ok) throw new Error()
+      loadShops()
+    } catch {
+      alert('Fehler beim Umstellen der Guthabenkarte')
+    }
   }
 
   async function setDemo(shopId, demo) {
@@ -1175,6 +1201,8 @@ Der Newsletter ist dann im Dashboard weg. Anmeldung und Bestätigungsmail der Ku
     if (agb) liste.push(agb)
     if (shop.mailsAus) liste.push(['Newsletter aus', 'rot'])
     if (shop.apiFreigeschaltet) liste.push(['API', 'gruen'])
+    if (shop.guthabenAktiv) liste.push(['Guthabenkarte', 'gruen'])
+    if (shop.guthabenOffenCents > 0) liste.push([`Offenes Guthaben ${euroText(shop.guthabenOffenCents)}`, 'orange'])
     if (shop.demo) liste.push(['Demo', 'orange'])
     if (shop.geoBefreit) liste.push(['Ohne Standort-Pflicht', 'orange'])
     else if (!shop.standortGesetzt) liste.push(['Standort fehlt', 'rot'])
@@ -1314,6 +1342,13 @@ Der Newsletter ist dann im Dashboard weg. Anmeldung und Bestätigungsmail der Ku
               <Schalter an={!!shop.apiFreigeschaltet} titel="Schnittstelle (API)"
                         text="API-Schlüssel und Webhooks für diesen Laden."
                         onClick={() => setApi(shop.id, !shop.apiFreigeschaltet)} />
+              {/* Aelteres Backend liefert das Feld nicht: dann kein Schalter. */}
+              {typeof shop.guthabenAktiv === 'boolean' && (
+                  <Schalter an={shop.guthabenAktiv} titel="Guthabenkarte"
+                            text={`${shop.guthabenAktiv ? 'An: der Laden kann Guthaben aufladen und Gutscheine verkaufen.'
+                                : 'Aus: kein Aufladen, keine neuen Gutscheine.'} Vorhandenes Guthaben lässt sich immer abbuchen. Offen: ${euroText(shop.guthabenOffenCents ?? 0)}.`}
+                            onClick={() => setGuthaben(shop, !shop.guthabenAktiv)} />
+              )}
               <Schalter an={!!shop.demo} titel="Demo-Laden"
                         text="Für die Website: Besucher holen sich eine Karte und stempeln sich selbst."
                         onClick={() => setDemo(shop.id, !shop.demo)} />

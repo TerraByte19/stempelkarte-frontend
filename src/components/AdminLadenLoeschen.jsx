@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import useDialogFokus from '../hooks/useDialogFokus'
-import { aboLaeuftNoch, loeschenFreigegeben } from '../lib/ladenLoeschen'
+import { aboLaeuftNoch, guthabenBestaetigt, loeschenFreigegeben } from '../lib/ladenLoeschen'
+import { euroText } from '../lib/guthabenBetrag'
 
 /**
  * Bestaetigung fuer "Laden löschen" im Admin-Panel.
@@ -17,6 +18,10 @@ import { aboLaeuftNoch, loeschenFreigegeben } from '../lib/ladenLoeschen'
  */
 export default function AdminLadenLoeschen({ shop, baseUrl, onGeloescht, onSchliessen }) {
   const [eingabe, setEingabe] = useState('')
+  const [betrag, setBetrag] = useState('')
+  // Offenes Guthaben der Kunden. Hat sich der Betrag seit dem Laden der Liste
+  // geaendert, schickt der Server den neuen mit.
+  const [offenCents, setOffenCents] = useState(shop.guthabenOffenCents ?? 0)
   const [laeuft, setLaeuft] = useState(false)
   const [fehler, setFehler] = useState('')
   const eingabeRef = useRef(null)
@@ -27,7 +32,7 @@ export default function AdminLadenLoeschen({ shop, baseUrl, onGeloescht, onSchli
   useEffect(() => { schliessenRef.current = () => { if (!laeuft) onSchliessen() } })
   const dialogRef = useDialogFokus({ startRef: eingabeRef, onEscape: () => schliessenRef.current() })
 
-  const frei = loeschenFreigegeben(eingabe, shop) && !laeuft
+  const frei = loeschenFreigegeben(eingabe, shop) && guthabenBestaetigt(betrag, offenCents) && !laeuft
   const abo = aboLaeuftNoch(shop)
 
   async function loeschen(e) {
@@ -36,7 +41,8 @@ export default function AdminLadenLoeschen({ shop, baseUrl, onGeloescht, onSchli
     setLaeuft(true)
     setFehler('')
     try {
-      const res = await fetch(`${baseUrl}/api/admin/shops/${encodeURIComponent(shop.id)}`, {
+      const bestaetigt = offenCents > 0 ? `?offenesGuthabenCents=${offenCents}` : ''
+      const res = await fetch(`${baseUrl}/api/admin/shops/${encodeURIComponent(shop.id)}${bestaetigt}`, {
         method: 'DELETE',
         headers: { 'Authorization': `Bearer ${sessionStorage.getItem('adminToken')}` },
       })
@@ -45,6 +51,10 @@ export default function AdminLadenLoeschen({ shop, baseUrl, onGeloescht, onSchli
         return
       }
       const data = await res.json().catch(() => ({}))
+      if (Number.isSafeInteger(data.guthabenOffenCents) && data.guthabenOffenCents !== offenCents) {
+        setOffenCents(data.guthabenOffenCents)
+        setBetrag('')
+      }
       setFehler('Löschen hat nicht geklappt: ' + (data.error || data.message || `Fehler ${res.status}`))
     } catch {
       setFehler('Löschen hat nicht geklappt. Keine Verbindung zum Server.')
@@ -85,6 +95,18 @@ export default function AdminLadenLoeschen({ shop, baseUrl, onGeloescht, onSchli
                       target="_blank" rel="noopener noreferrer" style={s.link}>In Stripe öffnen</a></>
             )}
           </div>
+
+          {offenCents > 0 && (
+              <div style={s.warnung}>
+                <b>Kunden haben hier noch {euroText(offenCents)} Guthaben.</b> Das Geld schuldet ihnen der
+                Laden. Nach dem Löschen kann es niemand mehr einlösen oder nachsehen.
+                <label style={{ ...s.label, margin: '10px 0 6px', color: '#7a1f17' }} htmlFor="loeschen-guthaben">
+                  Zum Bestätigen den offenen Betrag eintippen:
+                </label>
+                <input id="loeschen-guthaben" style={s.input} value={betrag} inputMode="decimal"
+                       onChange={e => setBetrag(e.target.value)} disabled={laeuft} autoComplete="off" />
+              </div>
+          )}
 
           <label style={s.label} htmlFor="loeschen-eingabe">
             Zum Bestätigen den Namen des Ladens eintippen: <b>{shop.name || shop.id}</b>
