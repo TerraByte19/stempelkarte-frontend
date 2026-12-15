@@ -14,7 +14,10 @@ export default function GuthabenSection({ link = true }) {
   const euro = cents => euroText(cents ?? 0, lang)
   const zahlen = [
     ['guth_karten', u.karten ?? 0],
-    ['guth_monat_auf', euro(u.aufgeladenMonatCents)],
+    // Aufladungen plus verkaufte Gutscheine. Aelteres Backend kennt nur die Aufladungen.
+    Number.isInteger(u.verkauftMonatCents)
+        ? ['guth_monat_verkauft', euro(u.verkauftMonatCents)]
+        : ['guth_monat_auf', euro(u.aufgeladenMonatCents)],
     ['guth_monat_ab', euro(u.abgebuchtMonatCents)],
   ]
   return (

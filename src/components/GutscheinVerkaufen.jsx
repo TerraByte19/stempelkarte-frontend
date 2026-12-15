@@ -171,15 +171,17 @@ export default function GutscheinVerkaufen({ info, rolle, ortPflicht, onZu }) {
     const ende = gutscheinEnde(schein.status)
     const warnung = ende === 'gesperrt' || ende === 'unbekannt'
     const betrag = euroText(schein.betragCents, lang)
-    const text = schein.status === 'VERSCHENKT' ? 'guth_gs_verschenkt_text' : `guth_gs_${ende}_text`
+    // Verschenkt heisst: der Kaeufer hat den Code, auf einer Karte ist das Geld noch nicht.
+    const verschenkt = schein.status === 'VERSCHENKT'
+    const wort = `guth_gs_${verschenkt ? 'verschenkt' : ende}`
     return (
         <div style={{ ...g.box, border: `2px solid ${warnung ? '#B35309' : '#2C5F2E'}` }} role="status">
           <div style={{ ...g.erfolgIcon, ...(warnung ? { color: '#B35309' } : {}) }}>
-            <Icon name={warnung ? 'warning' : schein.status === 'VERSCHENKT' ? 'gift' : 'check-circle'} size={52} strokeWidth={1.8} />
+            <Icon name={warnung ? 'warning' : verschenkt ? 'gift' : 'check-circle'} size={52} strokeWidth={1.8} />
           </div>
-          <h2 style={g.titel}>{t(`guth_gs_${ende}`)}</h2>
+          <h2 style={g.titel}>{t(wort)}</h2>
           {ende !== 'storniert' && stornoFehler && <div style={g.warnung} role="alert">{stornoFehler}</div>}
-          <p style={g.unter}>{t(text, { betrag })}</p>
+          <p style={g.unter}>{t(`${wort}_text`, { betrag })}</p>
           {ende === 'abgeholt' && <KasseHinweis />}
           <button type="button" style={g.haupt} onClick={onZu}>{t('scan_next')}</button>
           <button type="button" style={g.neben} onClick={vonVorn}>{t('guth_gs_nochmal')}</button>
