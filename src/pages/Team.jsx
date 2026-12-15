@@ -16,6 +16,8 @@ export default function Team() {
   const { t } = useLang()
   // Aendert die Kette ihre Filialen, laedt die Standort-Liste darunter neu.
   const [stand, setStand] = useState(0)
+  // Nach "Alle Geraete abmelden" sind die QR-Codes zum Einrichten andere.
+  const [geraete, setGeraete] = useState(0)
   return (
       <div style={s.page}>
         <h1 style={s.title}>{t('team_title')}</h1>
@@ -24,8 +26,8 @@ export default function Team() {
         <FilialenSection />
         {/* Nur Tarif Kette: Filialen schalten, Liste einfuegen, Filial-Logins. */}
         <KettenSection onGeaendert={() => setStand(n => n + 1)} />
-        <TeamSection />
-        <ScannerSetupSection />
+        <TeamSection onAbgemeldet={() => setGeraete(n => n + 1)} />
+        <ScannerSetupSection key={`geraete-${geraete}`} />
         <StandorteSection key={stand} />
       </div>
   )

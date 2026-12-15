@@ -3,6 +3,7 @@ import { Navigate } from 'react-router-dom'
 import api from '../api'
 import { localeTag, useLang } from '../LangContext'
 import BestaetigenDialog from '../components/BestaetigenDialog'
+import GuthabenAuffaellig from '../components/GuthabenAuffaellig'
 import GuthabenSection from '../components/GuthabenSection'
 import KarteErsetzen from '../components/KarteErsetzen'
 import Tagesgrenze from '../components/Tagesgrenze'
@@ -12,7 +13,7 @@ import { guthabenNeuLaden, useGuthaben } from '../guthabenUebersicht'
 import { deltaText, euroText } from '../lib/guthabenBetrag'
 import { serverText } from '../lib/guthabenApi'
 import { supportAusToken } from '../lib/supportZugang'
-import { artText, codeAbgelaufen, ereignisText, gutscheinEnde, listenSeite, naechsteSeite, neuAusstellbar, nochOffen, statusText, stornoAusgang, warVergeben } from '../lib/guthaben'
+import { artText, codeAbgelaufen, ereignisText, gutscheinEnde, istAuffaellig, listenSeite, naechsteSeite, neuAusstellbar, nochOffen, statusText, stornoAusgang, warVergeben } from '../lib/guthaben'
 import { absageText } from '../hooks/useGuthabenVorgang'
 
 const REITER = ['buchungen', 'gutscheine', 'verlauf']
@@ -33,6 +34,7 @@ export default function Guthaben() {
         <h1 style={s.title}>{t('guth_title')}</h1>
         <p style={s.subtitle}>{t('guth_subtitle')}</p>
         <GuthabenSection link={false} />
+        {stand && <GuthabenAuffaellig stand={stand} />}
         {stand && (
             <div style={s.card}>
               <div style={s.reiter}>
@@ -105,6 +107,7 @@ function Liste({ art }) {
 function Buchung({ b, zeit, ersetzbar, onErsetzt }) {
   const { t, lang } = useLang()
   const weg = !!b.storniertAm
+  const zurueck = istAuffaellig(b, 'RUECKNAHME')
   return (
       <div style={{ ...s.zeile, flexWrap: 'wrap' }}>
         <div style={{ minWidth: 0, flex: 1 }}>
@@ -112,7 +115,10 @@ function Buchung({ b, zeit, ersetzbar, onErsetzt }) {
             {t(artText(b.art))}
             {weg && <span style={s.weg}>{t('guth_storniert')}</span>}
           </div>
-          <div style={s.klein}>{[b.customerName, b.staffLabel].filter(Boolean).join(', ')}</div>
+          {/* Ruecknahme: das Geraet steht hervorgehoben, nicht neben dem Namen des Kunden. */}
+          <div style={s.klein}>{[b.customerName, !zurueck && b.staffLabel].filter(Boolean).join(', ')}</div>
+          {zurueck && b.staffLabel && <div style={s.auffaellig}>{b.staffLabel}</div>}
+          {istAuffaellig(b, 'NEUER_CODE') && <div style={s.auffaellig}>{[t('guth_verlauf_NEUER_CODE'), b.neuerCodeVon].filter(Boolean).join(': ')}</div>}
           <div style={s.klein}>{zeit(b.createdAt)}</div>
         </div>
         <div style={{ textAlign: 'end', flexShrink: 0 }}>
@@ -240,12 +246,12 @@ function Gutschein({ gs, seite, zeit, onNeu }) {
           {gs.eingeloestAm && <div style={s.klein}>{t('guth_gs_status_EINGELOEST')}: {zeit(gs.eingeloestAm)}</div>}
           {/* Jeder neue Code macht den alten Link tot: zeigen, wer das war. */}
           {(gs.neuausstellungen || []).map((n, i) => (
-              <div key={`${n.am}-${i}`} style={s.klein}>
+              <div key={`${n.am}-${i}`} style={istAuffaellig(gs, 'NEUER_CODE') ? s.auffaellig : s.klein}>
                 {t('guth_verlauf_NEUER_CODE')}: {[zeit(n.am), n.von].filter(Boolean).join(', ')}
                 {warVergeben(n.statusVorher) && <span style={s.weg}>{t('guth_verlauf_vergeben')}</span>}
               </div>
           ))}
-          {gs.storniertAm && <div style={s.klein}>{t('guth_gs_status_STORNIERT')}: {[zeit(gs.storniertAm), gs.storniertVon].filter(Boolean).join(', ')}</div>}
+          {gs.storniertAm && <div style={istAuffaellig(gs, 'RUECKNAHME') ? s.auffaellig : s.klein}>{t('guth_gs_status_STORNIERT')}: {[zeit(gs.storniertAm), gs.storniertVon].filter(Boolean).join(', ')}</div>}
         </div>
         <div style={{ ...s.betrag, textDecoration: gs.status === 'STORNIERT' ? 'line-through' : 'none' }}>{euroText(gs.betragCents, lang)}</div>
         <div style={{ flexBasis: '100%' }}>
@@ -353,6 +359,7 @@ const s = {
   klein: { fontSize: 13, color: '#666', marginTop: 2, overflowWrap: 'anywhere' },
   betrag: { fontSize: 16, fontWeight: 700, color: '#1a1a1a', fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap' },
   weg: { fontSize: 12, fontWeight: 600, color: '#8a3b3b', background: '#f4e1e1', borderRadius: 6, padding: '2px 8px', marginInlineStart: 8 },
+  auffaellig: { width: 'fit-content', maxWidth: '100%', boxSizing: 'border-box', fontSize: 13, fontWeight: 600, color: '#8a4b00', background: '#FFF4E5', borderRadius: 6, padding: '3px 8px', marginTop: 4, overflowWrap: 'anywhere' },
   status: { display: 'inline-block', fontSize: 13, fontWeight: 600, borderRadius: 6, padding: '3px 9px' },
   neuBtn: { marginTop: 8, minHeight: 40, padding: '8px 14px', background: '#f0eeff', color: '#3C3489', border: 'none', borderRadius: 8, fontSize: 14, fontWeight: 600, fontFamily: 'inherit', cursor: 'pointer' },
   knoepfe: { display: 'flex', flexWrap: 'wrap', columnGap: 8 },

@@ -112,6 +112,28 @@ export function warVergeben(statusVorher) {
   return statusVorher === 'VERSCHENKT' || statusVorher === 'GESPERRT'
 }
 
+/**
+ * Auffaelliges der letzten sieben Tage aus der Uebersicht, je Geraet:
+ * { geraet, teile: [[Text-Teil, Anzahl, Cents]] }. Leer, wenn nichts war oder
+ * ein aelteres Backend es nicht kennt. Reihenfolge wie vom Server.
+ */
+export function auffaelligeGeraete(stand) {
+  if (!Array.isArray(stand?.auffaellig) || !/^\d{4}-\d{2}-\d{2}$/.test(stand.auffaelligAb)) return []
+  return stand.auffaellig.map(x => ({
+    geraet: x.geraet,
+    teile: [
+      ['ruecknahmen', x.ruecknahmen, x.ruecknahmenCents],
+      ['neueCodes', x.neueCodes, x.neueCodesCents],
+      ['kartenlinks', x.kartenlinks, 0],
+    ].filter(([, n]) => n > 0),
+  })).filter(x => x.teile.length > 0)
+}
+
+/** Kennzeichen an einer Buchung oder einem Gutschein: RUECKNAHME oder NEUER_CODE. */
+export function istAuffaellig(zeile, was) {
+  return Array.isArray(zeile?.auffaellig) && zeile.auffaellig.includes(was)
+}
+
 /** Begrenzt gerade eine Tagesgrenze und nicht die Karte, was sich aufladen laesst? */
 export function geraetBegrenzt(karte) {
   return Number.isSafeInteger(karte?.tagesRestCents) && karte.aufladbarCents >= karte.tagesRestCents

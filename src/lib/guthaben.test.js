@@ -1,10 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import {
-  artenZurWahl, artText, buchungsModus, codeAbgelaufen, ereignisText, ersetzenAusgang, geraetBegrenzt, darfMehrAlsAbbuchen, gemerkterGutschein, gutscheinEnde, guthabenSichtbar,
-  istZahlcode, kartenFuerAutomation, listenSeite, merkeGutschein, naechsteSeite, neuAusstellbar, nochOffen, nurInhaber,
-  scanStateAus, statusText, stornoAusgang, stornoMoeglich, tagesgrenzeRest, vergissGutschein, warVergeben,
-} from './guthaben.js'
+import { artText, artenZurWahl, auffaelligeGeraete, buchungsModus, codeAbgelaufen, darfMehrAlsAbbuchen, ereignisText, ersetzenAusgang, gemerkterGutschein, geraetBegrenzt, guthabenSichtbar, gutscheinEnde, istAuffaellig, istZahlcode, kartenFuerAutomation, listenSeite, merkeGutschein, naechsteSeite, neuAusstellbar, nochOffen, nurInhaber, scanStateAus, statusText, stornoAusgang, stornoMoeglich, tagesgrenzeRest, vergissGutschein, warVergeben } from './guthaben.js'
 import { guthaben } from '../i18n.guthaben.js'
 
 test('spaete Antwort: ein Aufladebetrag wird nie zur Abbuchung', () => {
@@ -146,6 +142,22 @@ test('neuer Code nur beim Inhaber: am code erkannt, nicht am Status', () => {
   assert.equal(warVergeben('VERSCHENKT'), true)
   assert.equal(warVergeben('GESPERRT'), true)
   for (const x of ['OFFEN', null, undefined]) assert.equal(warVergeben(x), false)
+})
+
+test('Auffaelliges: nur was vorkam, aelteres Backend ohne Felder leer', () => {
+  const stand = { auffaelligAb: '2026-12-09', auffaellig: [
+    { geraet: 'Theke', ruecknahmen: 2, ruecknahmenCents: 1500, neueCodes: 0, neueCodesCents: 0, kartenlinks: 1 },
+    { geraet: 'Dashboard', ruecknahmen: 0, ruecknahmenCents: 0, neueCodes: 1, neueCodesCents: 5000, kartenlinks: 0 },
+    { geraet: 'Leer', ruecknahmen: 0, ruecknahmenCents: 0, neueCodes: 0, neueCodesCents: 0, kartenlinks: 0 },
+  ] }
+  assert.deepEqual(auffaelligeGeraete(stand), [
+    { geraet: 'Theke', teile: [['ruecknahmen', 2, 1500], ['kartenlinks', 1, 0]] },
+    { geraet: 'Dashboard', teile: [['neueCodes', 1, 5000]] },
+  ])
+  for (const x of [null, undefined, {}, { auffaellig: [] }, { ...stand, auffaelligAb: undefined }]) assert.deepEqual(auffaelligeGeraete(x), [])
+  assert.equal(istAuffaellig({ auffaellig: ['RUECKNAHME'] }, 'RUECKNAHME'), true)
+  assert.equal(istAuffaellig({ auffaellig: ['RUECKNAHME'] }, 'NEUER_CODE'), false)
+  for (const x of [{}, null, { auffaellig: null }]) assert.equal(istAuffaellig(x, 'RUECKNAHME'), false)
 })
 
 test('Verlauf: jede Art des Servers hat in allen Sprachen einen Text', () => {

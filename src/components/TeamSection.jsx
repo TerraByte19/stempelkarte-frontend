@@ -1,9 +1,11 @@
 import { useEffect, useState } from 'react'
 import api from '../api'
 import { useLang } from '../LangContext'
+import GeraeteAbmelden from './GeraeteAbmelden'
 import KioskAnleitung from './KioskAnleitung'
 import { einrichtungsLink } from '../lib/website'
 import { kopiere } from '../lib/geraet/kopieren'
+import { listeHolen, scannerNeuVerbinden } from '../lib/geraete'
 import { geraeteNurLesen } from '../lib/supportZugang'
 
 /**
@@ -11,8 +13,9 @@ import { geraeteNurLesen } from '../lib/supportZugang'
  * benutzt und Scans der letzten 7 Tage. Vorher im Profil; die Filiale ist
  * neu (Backend TeamService: ortId, HAUPT = Hauptstandort). Ein aelteres
  * Backend kennt /api/shop/team nicht (404) - dann bleibt der Block weg.
+ * onAbgemeldet: alle Geraete haben neue Links, andere Bloecke laden neu.
  */
-export default function TeamSection() {
+export default function TeamSection({ onAbgemeldet }) {
   const { t } = useLang()
   // null = laedt, false = nicht verfuegbar
   const [zugaenge, setZugaenge] = useState(null)
@@ -23,6 +26,8 @@ export default function TeamSection() {
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
   const [copied, setCopied] = useState('')
+  // Nach dem Abmelden nicht neu geladen: die Links in der alten Liste sind womoeglich tot.
+  const [veraltet, setVeraltet] = useState(false)
   // Selbst-Stempeln am Tablet: Sperre nach einem Stempel, in Stunden.
   const [kioskSperre, setKioskSperre] = useState(null)
 
@@ -47,6 +52,19 @@ export default function TeamSection() {
 
   function fehler(err) {
     setError(err.response?.data?.error || err.response?.data?.message || t('profil_staff_error'))
+  }
+
+  function abgemeldet(neu) {
+    if (neu) setZugaenge(neu)
+    setVeraltet(!neu)
+    onAbgemeldet?.()
+  }
+
+  async function nachladen() {
+    const neu = await listeHolen()
+    if (!neu) return
+    scannerNeuVerbinden(zugaenge, neu)
+    abgemeldet(neu)
   }
 
   async function anlegen(e) {
@@ -140,8 +158,14 @@ export default function TeamSection() {
 
         {error && <div style={s.errorBox}>{error}</div>}
 
+        {veraltet && (
+            <div style={s.errorBox} role="alert">
+              {t('team_liste_fehler')}
+              <button type="button" style={{ ...s.btnSecondary, display: 'block', marginTop: 10 }} onClick={nachladen}>{t('guth_nochmal_laden')}</button>
+            </div>
+        )}
         <div style={{ display: 'flex', flexDirection: 'column', gap: 10, marginBottom: 16 }}>
-          {zugaenge.map((z, i) => (
+          {!veraltet && zugaenge.map((z, i) => (
               <div key={z.token || i} style={{ border: '1.5px solid #e8e8e8', borderRadius: 10, padding: 12 }}>
                 {nurLesen ? (
                     <div style={{ fontSize: 14, overflowWrap: 'anywhere' }}>
@@ -179,7 +203,7 @@ export default function TeamSection() {
           ))}
         </div>
 
-        {!nurLesen && <form onSubmit={anlegen} style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+        {!nurLesen && !veraltet && <form onSubmit={anlegen} style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
           <input style={{ ...s.input, marginBottom: 0, flex: 1, minWidth: 140 }} value={label} maxLength={40}
                  onChange={e => setLabel(e.target.value)} placeholder={t('profil_staff_placeholder')} required />
           <select style={{ ...s.input, marginBottom: 0, width: 'auto' }} value={rolle}
@@ -195,6 +219,7 @@ export default function TeamSection() {
           <button style={s.btnPrimary} type="submit" disabled={busy}>{t('profil_team_create')}</button>
         </form>}
         <p style={{ ...s.hint, margin: '12px 0 0' }}>{t('profil_team_roles_hint')}</p>
+        {!nurLesen && <GeraeteAbmelden zugaenge={zugaenge} onListe={abgemeldet} />}
         {kioskSperre != null && (
             <div style={{ marginTop: 18, paddingTop: 14, borderTop: '1px solid #eee' }}>
               <div style={{ fontWeight: 600, fontSize: 14, marginBottom: 4 }}>{t('team_kiosk_title')}</div>
