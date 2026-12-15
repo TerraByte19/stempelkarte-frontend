@@ -13,6 +13,7 @@
  */
 
 const SPEICHER = 'guthabenOffen'
+const TAG_MS = 24 * 60 * 60 * 1000
 // Mehr offene Vorgaenge gibt es nur bei einer langen Stoerung.
 const HOECHSTENS = 30
 
@@ -60,6 +61,16 @@ export function antwortArt(antwort, vorgang) {
   if (status < 400 || status >= 500 || status === 408) return 'unklar'
   if (vorgang?.unklar && ![400, 409, 422].includes(status)) return 'unklar'
   return 'abgelehnt'
+}
+
+/**
+ * Liegt der Vorgang mehr als 24 Stunden zurueck? Dann nicht einfach nachsenden:
+ * der Kunde kann laengst anders bezahlt haben, und der Betrag ginge heute ab.
+ * Ohne lesbare Zeit oder mit einer aus der Zukunft (Uhr verstellt) gilt er als alt.
+ */
+export function istAlt(v, jetzt = Date.now()) {
+  const alter = jetzt - v?.seit
+  return !(alter >= -60_000 && alter < TAG_MS)
 }
 
 function lesen(speicher) {

@@ -3,7 +3,7 @@ import { holeStandort } from '../lib/standort'
 import { appSperrText } from '../lib/zahlung'
 import { vibriere } from '../lib/geraet/haptik'
 import { BUCHUNG_MS, guthabenAnfrage, serverText } from '../lib/guthabenApi'
-import { antwortArt, buchungsAnfrage, merkeVorgang, offenerVorgang, vergissVorgang, vorgangFuer } from '../lib/guthabenVorgang'
+import { antwortArt, buchungsAnfrage, istAlt, merkeVorgang, offenerVorgang, vergissVorgang, vorgangFuer } from '../lib/guthabenVorgang'
 
 /** Meldung zu einer klaren Absage. Ohne Text vom Server: 404 = Deploy laeuft, sonst allgemein. */
 export function absageText(antwort, t) {
@@ -30,10 +30,13 @@ export function leseText(antwort, t, sonst) {
  * ziel: woran ein offener Vorgang haengt (Kundenkarte bzw. Verkauf).
  * unklar: der Vorgang, dessen Ausgang nicht feststeht, sonst null. Solange er
  * da ist, zeigt die Ansicht nur "nochmal senden" oder verwerfen.
+ * alt: der unklare Vorgang ist ueber 24 Stunden her. nochmal() sendet ihn dann
+ * nur mit { bestaetigt: true }, also nach Blick in den Verlauf und Rueckfrage.
  * senden(wunsch): liefert die Antwort des Servers oder null.
  */
 export default function useGuthabenVorgang({ ziel, qrPayload, ortPflicht, t }) {
   const [unklar, setUnklar] = useState(() => offenerVorgang(ziel))
+  const [alt, setAlt] = useState(() => !!unklar && istAlt(unklar))
   const [laeuft, setLaeuft] = useState(false)
   const [fehler, setFehler] = useState(null)
   // Behaelt den Key auch, wenn gar nicht gesendet wurde (kein Standort).
@@ -64,6 +67,7 @@ export default function useGuthabenVorgang({ ziel, qrPayload, ortPflicht, t }) {
       if (art === 'unklar') {
         vorgangRef.current = { ...v, unklar: true }
         setUnklar(vorgangRef.current)
+        setAlt(istAlt(v))
         // Absage beim Wiederholen (z. B. ausserhalb des Ladens): sagen, warum.
         if (antwort.status >= 400 && antwort.status < 500 && antwort.data?.error) setFehler(absageText(antwort, t))
         vibriere('fehler')
@@ -89,5 +93,11 @@ export default function useGuthabenVorgang({ ziel, qrPayload, ortPflicht, t }) {
     setFehler(null)
   }
 
-  return { unklar, laeuft, fehler, senden, nochmal: () => senden(unklar), verwerfen, fehlerWeg: () => setFehler(null) }
+  async function nochmal({ bestaetigt = false } = {}) {
+    // Erst hier pruefen: die Maske kann ueber Nacht offen gestanden haben.
+    if (!bestaetigt && istAlt(unklar)) { setAlt(true); return null }
+    return senden(unklar)
+  }
+
+  return { unklar, alt, laeuft, fehler, senden, nochmal, verwerfen, fehlerWeg: () => setFehler(null) }
 }

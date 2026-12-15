@@ -28,7 +28,8 @@ import KioskBeenden from '../components/KioskBeenden'
 import GuthabenKarte from '../components/GuthabenKarte'
 import GutscheinVerkaufen from '../components/GutscheinVerkaufen'
 import { BUCHUNG_MS, guthabenAnfrage } from '../lib/guthabenApi'
-import { guthabenkarteGemerkt, hatGuthabenkarte, merkeGuthabenkarte, nochmalLadbar } from '../lib/guthaben'
+import { guthabenkarteGemerkt, hatGuthabenkarte, istZahlcode, merkeGuthabenkarte, nochmalLadbar, scanStateAus } from '../lib/guthaben'
+import { leseText } from '../hooks/useGuthabenVorgang'
 import AppAnleitung from '../components/AppAnleitung'
 import { useInstallPrompt } from '../hooks/useInstallPrompt'
 
@@ -115,6 +116,8 @@ export default function Scanner() {
   // Rolle dieses Zugangs: was der Server einer Aushilfe verbietet, zeigt die
   // Guthaben-Maske gar nicht erst an.
   const [rolle, setRolle] = useState(null)
+  // Zahlcode einer Guthabenkarte gescannt, aber der Stand kam nicht: Meldung.
+  const [zahlcodeFehler, setZahlcodeFehler] = useState(null)
   // Antwort von /api/guthaben/info, nur wenn der Laden Guthaben verkauft.
   const [guthabenInfo, setGuthabenInfo] = useState(null)
   // Hat der Laden eine Guthabenkarte, auch wenn Verkaufen gerade aus ist?
@@ -295,8 +298,9 @@ export default function Scanner() {
     // koennen.
     setTypPruefung(true)
 
-    // Welcher Kartentyp? Steht nicht im QR, sondern hinter der cardId.
     const runde = ++typRunde.current
+    if (istZahlcode(payload)) { ladeGuthabenkarte(payload, runde); return }
+    // Welcher Kartentyp? Steht nicht im QR, sondern hinter der cardId.
     try {
       const token = geraeteToken()
       const res = await fetch(`${API_URL}/api/scan/state`, {
@@ -319,6 +323,24 @@ export default function Scanner() {
     } finally {
       if (runde === typRunde.current) setTypPruefung(false)
     }
+  }
+
+  /**
+   * Zahlcode: das ist sicher eine Guthabenkarte. Klappt es nicht, nie auf die
+   * Stempelmaske zurueckfallen, sondern sagen, warum.
+   */
+  async function ladeGuthabenkarte(payload, runde) {
+    const antwort = await guthabenAnfrage('/api/guthaben/stand', { rumpf: { qrPayload: payload }, timeoutMs: BUCHUNG_MS })
+    if (runde !== typRunde.current) return
+    if (antwort.status === 200 && antwort.data) setScanState(scanStateAus(antwort.data))
+    else setZahlcodeFehler(leseText(antwort, t, 'guth_lade_fehler'))
+    setTypPruefung(false)
+  }
+
+  function zahlcodeNochmal() {
+    setZahlcodeFehler(null)
+    setTypPruefung(true)
+    ladeGuthabenkarte(pendingScan, ++typRunde.current)
   }
 
   /** Kartentyp und Stand noch einmal holen, mit demselben QR-Inhalt. */
@@ -411,6 +433,7 @@ export default function Scanner() {
   function punkteZustandZuruecksetzen() {
     setScanState(null)
     setTypUnklar(false)
+    setZahlcodeFehler(null)
     setBetrag('')
     setPointsError(null)
     setKorrekturOffen(false)
@@ -1019,6 +1042,18 @@ export default function Scanner() {
               </div>
               <h2 style={styles.popupTitle}>{t('scan_detected')}</h2>
               <p style={styles.popupSubtitle}>{t('scan_checking_card')}</p>
+              <button style={styles.cancelBtn} onClick={cancelScan}>{t('scan_cancel')}</button>
+            </div>
+          )
+
+          if (zahlcodeFehler) return (
+            <div style={styles.popup}>
+              <div style={{ ...styles.popupIcon, display: 'flex', justifyContent: 'center', color: '#B35309' }}>
+                <Icon name="warning" size={44} strokeWidth={1.8} />
+              </div>
+              <h2 style={styles.popupTitle}>{t('cards_type_balance')}</h2>
+              <p style={styles.popupSubtitle} role="alert">{zahlcodeFehler}</p>
+              <button style={styles.confirmBtn} onClick={zahlcodeNochmal}>{t('guth_nochmal_laden')}</button>
               <button style={styles.cancelBtn} onClick={cancelScan}>{t('scan_cancel')}</button>
             </div>
           )

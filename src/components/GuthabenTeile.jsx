@@ -3,7 +3,8 @@ import { QRCodeSVG } from 'qrcode.react'
 import { localeTag, useLang } from '../LangContext'
 import Icon from './Icon'
 import BestaetigenDialog from './BestaetigenDialog'
-import { euroText, feldText, pruefeBetrag, schnellBetraege } from '../lib/guthabenBetrag'
+import { deltaText, euroText, feldText, pruefeBetrag, schnellBetraege } from '../lib/guthabenBetrag'
+import { artText } from '../lib/guthaben'
 import { g } from './guthabenStil'
 
 /**
@@ -73,6 +74,58 @@ export function UnklarBox({ vorgang, laeuft, fehler, onNochmal, onVerwerfen }) {
                                text={t(gutschein ? 'guth_unklar_weg_text_gutschein' : 'guth_unklar_weg_text')}
                                ja={t('guth_unklar_weg')} nein={t('guth_zurueck')}
                                onJa={() => { setFrage(false); onVerwerfen() }} onNein={() => setFrage(false)} />
+        )}
+      </div>
+  )
+}
+
+/**
+ * Offener Vorgang, der ueber 24 Stunden her ist. Anders als bei UnklarBox ist
+ * "nicht senden" der Hauptknopf: erst nachsehen, dann entscheiden.
+ *
+ * verlauf: letzte Buchungen der Karte, null = nicht geladen (dann laesst sich
+ * nichts senden). Beim Gutschein gibt es keine Karte, dort steht nur der Text.
+ */
+export function AlterVorgang({ vorgang, verlauf, laedt, laeuft, fehler, onLaden, onSenden, onVerwerfen }) {
+  const { t, lang } = useLang()
+  const [frage, setFrage] = useState(false)
+  const gutschein = vorgang.aktion === 'gutschein'
+  const zeit = wert => (Number.isNaN(new Date(wert ?? NaN).getTime()) ? ''
+      : new Date(wert).toLocaleString(localeTag(lang), { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' }))
+  const sendbar = !laeuft && (gutschein || !!verlauf)
+  return (
+      <div style={g.unklar} role="alert">
+        <div style={g.unklarTitel}><Icon name="warning" size={20} /> {t('guth_alt_title')}</div>
+        <p style={g.unklarText}>
+          {t(`guth_unklar_${vorgang.aktion}`, { betrag: euroText(vorgang.betragCents, lang) })} {t(gutschein ? 'guth_alt_gutschein' : 'guth_alt_text')}
+        </p>
+        <p style={g.klein}>{t('guth_unklar_seit', { zeit: zeit(vorgang.seit) })}</p>
+        {!gutschein && (verlauf ? (
+            <div style={g.verlauf}>
+              <div style={g.verlaufTitel}>{t('guth_alt_verlauf')}</div>
+              {verlauf.length === 0 && <div style={g.klein}>{t('guth_alt_leer')}</div>}
+              {verlauf.map(b => (
+                  <div key={b.id} style={g.verlaufZeile}>
+                    <span>{t(artText(b.art))}{b.storniertAm ? ` (${t('guth_storniert')})` : ''}<br />{[zeit(b.createdAt), b.staffLabel].filter(Boolean).join(', ')}</span>
+                    <strong style={{ whiteSpace: 'nowrap' }}>{deltaText(b.deltaCents, lang)}</strong>
+                  </div>
+              ))}
+            </div>
+        ) : (
+            <div style={g.fehler}>
+              {t(laedt ? 'guth_laden' : 'guth_alt_fehlt')}
+              {!laedt && <button type="button" style={{ ...g.neben, margin: '10px 0 0' }} onClick={onLaden}>{t('guth_nochmal_laden')}</button>}
+            </div>
+        ))}
+        {fehler && <div style={g.fehler}>{fehler}</div>}
+        <button type="button" style={knopf(g.haupt, laeuft)} disabled={laeuft} onClick={onVerwerfen}>{t('guth_alt_weg')}</button>
+        <button type="button" style={knopf(g.neben, !sendbar)} disabled={!sendbar} onClick={() => setFrage(true)}>
+          {laeuft ? t('scan_processing') : t('guth_alt_senden')}
+        </button>
+        {frage && (
+            <BestaetigenDialog id="guth-alt" titel={t('guth_alt_frage')} text={t('guth_alt_frage_text', { zeit: zeit(vorgang.seit) })}
+                               ja={t('guth_alt_senden')} nein={t('guth_zurueck')}
+                               onJa={() => { setFrage(false); onSenden() }} onNein={() => setFrage(false)} />
         )}
       </div>
   )

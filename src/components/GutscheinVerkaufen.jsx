@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { localeTag, useLang } from '../LangContext'
 import Icon from './Icon'
-import { BetragFeld, GrosserQr, KasseHinweis, UnklarBox } from './GuthabenTeile'
+import { AlterVorgang, BetragFeld, GrosserQr, KasseHinweis, UnklarBox } from './GuthabenTeile'
 import { g } from './guthabenStil'
 import useGuthabenVorgang, { absageText } from '../hooks/useGuthabenVorgang'
 import { euroText, pruefeBetrag } from '../lib/guthabenBetrag'
@@ -160,9 +160,15 @@ export default function GutscheinVerkaufen({ info, rolle, ortPflicht, onZu }) {
   if (vorgang.unklar) return (
       <div style={g.box}>
         <h2 style={g.titel}>{t('guth_gs_verkaufen')}</h2>
-        <UnklarBox vorgang={vorgang.unklar} laeuft={vorgang.laeuft} fehler={vorgang.fehler}
-                   onNochmal={() => ausstellen(vorgang.unklar.betragCents, vorgang.nochmal)}
-                   onVerwerfen={vorgang.verwerfen} />
+        {vorgang.alt ? (
+            <AlterVorgang vorgang={vorgang.unklar} laeuft={vorgang.laeuft} fehler={vorgang.fehler}
+                          onSenden={() => ausstellen(vorgang.unklar.betragCents, () => vorgang.nochmal({ bestaetigt: true }))}
+                          onVerwerfen={vorgang.verwerfen} />
+        ) : (
+            <UnklarBox vorgang={vorgang.unklar} laeuft={vorgang.laeuft} fehler={vorgang.fehler}
+                       onNochmal={() => ausstellen(vorgang.unklar.betragCents, () => vorgang.nochmal())}
+                       onVerwerfen={vorgang.verwerfen} />
+        )}
         {zu(t('guth_gs_schliessen'))}
       </div>
   )

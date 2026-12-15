@@ -1,11 +1,27 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import {
-  artenZurWahl, artText, codeAbgelaufen, darfStornieren, gemerkterGutschein, gutscheinEnde, guthabenkarteGemerkt, guthabenSichtbar,
-  hatGuthabenkarte, kartenFuerAutomation, listenSeite, merkeGuthabenkarte, merkeGutschein, naechsteSeite, neuAusstellbar, nochmalLadbar, nochOffen,
-  statusText, stornoAusgang, stornoMoeglich, vergissGutschein,
+  artenZurWahl, artText, buchungsModus, codeAbgelaufen, darfStornieren, gemerkterGutschein, gutscheinEnde, guthabenkarteGemerkt, guthabenSichtbar,
+  hatGuthabenkarte, istZahlcode, kartenFuerAutomation, listenSeite, merkeGuthabenkarte, merkeGutschein, naechsteSeite, neuAusstellbar, nochmalLadbar, nochOffen,
+  scanStateAus, statusText, stornoAusgang, stornoMoeglich, vergissGutschein,
 } from './guthaben.js'
 import { guthaben } from '../i18n.guthaben.js'
+
+test('spaete Antwort: ein Aufladebetrag wird nie zur Abbuchung', () => {
+  assert.equal(buchungsModus('abbuchen', 0, 100), 'abbuchen')
+  assert.equal(buchungsModus('abbuchen', 5000, 100), 'abbuchen')
+  assert.equal(buchungsModus('aufladen', 5000, 100), 'aufladen')
+  assert.equal(buchungsModus('aufladen', 100, 100), 'aufladen')
+  // Waehrend des Tippens kommt: Aufladen aus, oder kaum noch Platz auf der Karte.
+  for (const platz of [0, 99, undefined, null, NaN]) assert.equal(buchungsModus('aufladen', platz, 100), null, String(platz))
+})
+
+test('Zahlcode erkennen, und er steht nicht im Zustand der Maske', () => {
+  assert.equal(istZahlcode('SG:abc'), true)
+  for (const x of ['SK:CC-1', 'sg:abc', ' SG:abc', 'https://x/SG:abc', '', null, undefined]) assert.equal(istZahlcode(x), false, String(x))
+  assert.deepEqual(scanStateAus({ customerCardId: 'CC-1', customerName: 'Mia', standCents: 2500, zahlcode: 'SG:geheim' }),
+    { type: 'BALANCE', customerCardId: 'CC-1', customerName: 'Mia', standCents: 2500 })
+})
 
 test('Storno und Kartenlink nicht fuer Aushilfe und Tablet', () => {
   assert.equal(darfStornieren('MITARBEITER'), true)

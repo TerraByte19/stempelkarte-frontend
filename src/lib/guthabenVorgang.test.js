@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { antwortArt, buchungsAnfrage, merkeVorgang, neuerKey, offenerVorgang, vergissVorgang, vorgangFuer } from './guthabenVorgang.js'
+import { antwortArt, buchungsAnfrage, istAlt, merkeVorgang, neuerKey, offenerVorgang, vergissVorgang, vorgangFuer } from './guthabenVorgang.js'
 
 function speicher(start = {}) {
   const m = new Map(Object.entries(start))
@@ -58,6 +58,20 @@ test('offener Vorgang uebersteht das Neuladen, mit demselben Key und als unklar'
   vergissVorgang(v.key, sp)
   assert.equal(offenerVorgang('CC-1', sp), null)
   assert.equal(sp.m.has('guthabenOffen'), false)
+})
+
+test('nach 24 Stunden gilt ein offener Vorgang als alt, sein Key bleibt', () => {
+  const h = 3_600_000, sp = speicher()
+  const v = vorgangFuer(null, wunsch, key, 100 * h)
+  merkeVorgang(v, sp)
+  const offen = offenerVorgang('CC-1', sp)
+  assert.equal(istAlt(offen, 100 * h), false)
+  assert.equal(istAlt(offen, 124 * h - 1), false)
+  assert.equal(istAlt(offen, 124 * h), true)
+  assert.equal(offen.key, v.key)
+  // Uhr verstellt oder Zeit fehlt: lieber fragen.
+  assert.equal(istAlt(offen, 99 * h), true)
+  for (const seit of [undefined, null, NaN, 'x']) assert.equal(istAlt({ ...offen, seit }, 100 * h), true, String(seit))
 })
 
 test('kaputter oder gesperrter Speicher wirft nicht', () => {

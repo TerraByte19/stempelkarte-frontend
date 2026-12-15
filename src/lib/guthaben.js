@@ -15,6 +15,33 @@ export function stornoMoeglich(letzte, rolle) {
 }
 
 /**
+ * Zahlcode einer Guthabenkarte ("SG:..." im QR-Code). Wer ihn hat, kann das
+ * Guthaben ausgeben: er bleibt im Speicher der offenen Maske und geht nur im
+ * Rumpf an /api/guthaben, nie in localStorage, Konsole oder Adresse.
+ */
+export function istZahlcode(payload) {
+  return typeof payload === 'string' && payload.startsWith('SG:')
+}
+
+/** Antwort von /api/guthaben/stand in der Form von /api/scan/state, wie die Maske sie erwartet. */
+export function scanStateAus(karte) {
+  return { type: 'BALANCE', customerCardId: karte.customerCardId, customerName: karte.customerName, standCents: karte.standCents }
+}
+
+/**
+ * Was die Guthaben-Maske gerade bucht: 'abbuchen' | 'aufladen' | null.
+ *
+ * Geht Aufladen nicht (mehr), ist es null und nie 'abbuchen': die Antwort mit
+ * dem neuen Stand kann eintreffen, waehrend schon ein Aufladebetrag im Feld
+ * steht, und der naechste Tipp zoege ihn dem Kunden sonst ab. Zurueck zum
+ * Abbuchen geht es nur ueber den Knopf, und der leert das Feld.
+ */
+export function buchungsModus(modus, aufladbarCents, minCents) {
+  if (modus !== 'aufladen') return 'abbuchen'
+  return aufladbarCents >= minCents ? 'aufladen' : null
+}
+
+/**
  * Uebersicht (GET /api/shop/guthaben/uebersicht) zeigen? Aelteres Backend
  * (404) liefert nichts. Ist der Schalter aus, bleibt sie trotzdem sichtbar,
  * solange der Laden Kunden noch Geld schuldet.
