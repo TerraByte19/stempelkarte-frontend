@@ -134,6 +134,36 @@ export function nochmalLadbar(status) {
   return status === 0 || status >= 500
 }
 
+const LADEN_KARTE = 'guthabenKarte'
+// Das Ende des Geraete-Zugangs genuegt, um nach einem neuen Login nicht den
+// vorigen Laden zu meinen.
+const kennung = zugang => (zugang ? String(zugang).slice(-8) : '')
+
+/**
+ * Hat dieser Laden eine Guthabenkarte? Laut /api/guthaben/info: cardId bleibt
+ * gefuellt, wenn Verkaufen aus ist (aktiv: false), und eine Karte mit offenem
+ * Guthaben laesst sich nicht loeschen. null = der Server sagt es gerade nicht
+ * (kein Netz, Fehler, aelteres Backend).
+ */
+export function hatGuthabenkarte(antwort) {
+  if (antwort?.status !== 200 || !antwort.data) return null
+  return !!antwort.data.cardId
+}
+
+/** Letzte klare Antwort merken: faellt das Netz aus, kommt auch /info nicht an. */
+export function merkeGuthabenkarte(speicher, zugang, hat) {
+  try {
+    if (hat && kennung(zugang)) speicher.setItem(LADEN_KARTE, kennung(zugang))
+    else speicher.removeItem(LADEN_KARTE)
+  } catch { /* privat oder voll */ }
+}
+
+export function guthabenkarteGemerkt(speicher, zugang) {
+  try {
+    return !!kennung(zugang) && speicher.getItem(LADEN_KARTE) === kennung(zugang)
+  } catch { return false }
+}
+
 /** Kartenarten zur Auswahl beim Anlegen: Guthaben nur freigeschaltet und hoechstens einmal je Laden. */
 export function artenZurWahl(angeboten, shop, cards) {
   const frei = shop?.guthabenAktiv === true && !(cards || []).some(c => c?.type === 'BALANCE')

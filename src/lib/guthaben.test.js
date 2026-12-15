@@ -1,8 +1,8 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import {
-  artenZurWahl, artText, codeAbgelaufen, darfStornieren, gemerkterGutschein, gutscheinEnde, guthabenSichtbar, kartenFuerAutomation,
-  listenSeite, merkeGutschein, naechsteSeite, neuAusstellbar, nochmalLadbar, nochOffen,
+  artenZurWahl, artText, codeAbgelaufen, darfStornieren, gemerkterGutschein, gutscheinEnde, guthabenkarteGemerkt, guthabenSichtbar,
+  hatGuthabenkarte, kartenFuerAutomation, listenSeite, merkeGuthabenkarte, merkeGutschein, naechsteSeite, neuAusstellbar, nochmalLadbar, nochOffen,
   statusText, stornoAusgang, stornoMoeglich, vergissGutschein,
 } from './guthaben.js'
 import { guthaben } from '../i18n.guthaben.js'
@@ -108,4 +108,31 @@ test('Guthabenkarte nur freigeschaltet und nur einmal waehlbar', () => {
   assert.deepEqual(artenZurWahl(['STAMP'], null, []), ['STAMP'])
   assert.deepEqual(artenZurWahl(['STAMP'], { guthabenAktiv: true }, [{ type: 'STAMP' }]), ['STAMP', 'BALANCE'])
   assert.deepEqual(artenZurWahl(['STAMP'], { guthabenAktiv: true }, [{ type: 'BALANCE' }]), ['STAMP'])
+})
+
+test('Hinweis auf Guthabenkarte: cardId zaehlt, nicht der Schalter', () => {
+  assert.equal(hatGuthabenkarte({ status: 200, data: { aktiv: true, cardId: 'C1' } }), true)
+  assert.equal(hatGuthabenkarte({ status: 200, data: { aktiv: false, cardId: 'C1' } }), true)
+  assert.equal(hatGuthabenkarte({ status: 200, data: { aktiv: false, cardId: null } }), false)
+  // Keine klare Antwort: das Gemerkte bleibt stehen.
+  for (const status of [0, 403, 404, 500, 503]) assert.equal(hatGuthabenkarte({ status, data: null }), null)
+  assert.equal(hatGuthabenkarte(undefined), null)
+})
+
+test('Guthabenkarte merken: nur fuer denselben Geraete-Zugang', () => {
+  const m = new Map()
+  const speicher = { getItem: k => m.get(k) ?? null, setItem: (k, v) => m.set(k, v), removeItem: k => m.delete(k) }
+  assert.equal(guthabenkarteGemerkt(speicher, 'zugang-laden-a-11111111'), false)
+  merkeGuthabenkarte(speicher, 'zugang-laden-a-11111111', true)
+  assert.equal(guthabenkarteGemerkt(speicher, 'zugang-laden-a-11111111'), true)
+  assert.equal(guthabenkarteGemerkt(speicher, 'zugang-laden-b-22222222'), false)
+  assert.equal(guthabenkarteGemerkt(speicher, null), false)
+  assert.ok(![...m.values()].some(v => v.includes('zugang')))
+  merkeGuthabenkarte(speicher, 'zugang-laden-a-11111111', false)
+  assert.equal(guthabenkarteGemerkt(speicher, 'zugang-laden-a-11111111'), false)
+  merkeGuthabenkarte(speicher, null, true)
+  assert.equal(guthabenkarteGemerkt(speicher, null), false)
+  const kaputt = { getItem() { throw new Error('x') }, setItem() { throw new Error('x') }, removeItem() { throw new Error('x') } }
+  merkeGuthabenkarte(kaputt, 'z', true)
+  assert.equal(guthabenkarteGemerkt(kaputt, 'z'), false)
 })

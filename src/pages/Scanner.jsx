@@ -28,7 +28,7 @@ import KioskBeenden from '../components/KioskBeenden'
 import GuthabenKarte from '../components/GuthabenKarte'
 import GutscheinVerkaufen from '../components/GutscheinVerkaufen'
 import { BUCHUNG_MS, guthabenAnfrage } from '../lib/guthabenApi'
-import { nochmalLadbar } from '../lib/guthaben'
+import { guthabenkarteGemerkt, hatGuthabenkarte, merkeGuthabenkarte, nochmalLadbar } from '../lib/guthaben'
 import AppAnleitung from '../components/AppAnleitung'
 import { useInstallPrompt } from '../hooks/useInstallPrompt'
 
@@ -117,6 +117,8 @@ export default function Scanner() {
   const [rolle, setRolle] = useState(null)
   // Antwort von /api/guthaben/info, nur wenn der Laden Guthaben verkauft.
   const [guthabenInfo, setGuthabenInfo] = useState(null)
+  // Hat der Laden eine Guthabenkarte, auch wenn Verkaufen gerade aus ist?
+  const [mitGuthabenkarte, setMitGuthabenkarte] = useState(() => guthabenkarteGemerkt(localStorage, localStorage.getItem('staffToken')))
   const [gutscheinOffen, setGutscheinOffen] = useState(false)
 
   // Besitzer (mit token) → Zurück-Pfeil zum Dashboard.
@@ -207,8 +209,14 @@ export default function Scanner() {
   useEffect(() => {
     if (kiosk !== false) return
     let aktiv = true
+    const zugang = localStorage.getItem('staffToken')
     guthabenAnfrage('/api/guthaben/info').then(a => {
-      if (aktiv) setGuthabenInfo(a.status === 200 && a.data?.aktiv === true && a.data.cardId ? a.data : null)
+      if (!aktiv) return
+      setGuthabenInfo(a.status === 200 && a.data?.aktiv === true && a.data.cardId ? a.data : null)
+      const hat = hatGuthabenkarte(a)
+      if (hat === null) return
+      setMitGuthabenkarte(hat)
+      merkeGuthabenkarte(localStorage, zugang, hat)
     })
     return () => { aktiv = false }
   }, [kiosk])
@@ -1122,7 +1130,8 @@ export default function Scanner() {
               <button style={styles.resetBtn} onClick={() => setResetFrage(true)} disabled={loading}>
                 {t('scan_reset')}
               </button>
-              {typUnklar && (
+              {/* Nur Laeden mit Guthabenkarte: fuer alle anderen stellt sich die Frage nicht. */}
+              {typUnklar && mitGuthabenkarte && (
                   <div style={styles.typUnklar} role="status">
                     <div>{t('guth_typ_unklar')}</div>
                     <button type="button" style={styles.typNochmal} onClick={typNochmal} disabled={loading}>{t('guth_typ_nochmal')}</button>
