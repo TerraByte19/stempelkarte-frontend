@@ -52,11 +52,16 @@ export default function Avv() {
       </div>
 
       <div className="lp-recht-box lp-recht-box--hinweis">
-        <p><strong>Muster, Stand {STAND_AVV}.</strong> Der AVV gilt ab deiner Zustimmung per Häkchen, bei der
-          Anmeldung oder, wenn du schon Kunde bist, beim nächsten Login. Die jeweils gültige Fassung steht immer auf
-          dieser Seite. Deine Zustimmung speichern wir mit Fassung und Zeitpunkt als Nachweis. Eine Kopie für deine
-          Unterlagen bekommst du mit „Drucken oder als PDF speichern“.
-          {zustimmungScharf() && ' Bist du eingeloggt, stehen darin schon Name, Inhaber und Anschrift deines Ladens.'}
+        {/* Den Haken gibt es erst, wenn die Zustimmung scharf ist (zustimmungScharf).
+            Bis dahin der Uebergangstext: nichts versprechen, was es noch nicht gibt. */}
+        <p><strong>Muster, Stand {STAND_AVV}.</strong>{' '}
+          {zustimmungScharf()
+            ? <>Der AVV gilt ab deiner Zustimmung per Häkchen, bei der Anmeldung oder, wenn du schon Kunde bist, beim
+              nächsten Login. Die jeweils gültige Fassung steht immer auf dieser Seite. Deine Zustimmung speichern wir
+              mit Fassung und Zeitpunkt als Nachweis. Eine Kopie für deine Unterlagen bekommst du mit „Drucken oder als
+              PDF speichern“. Bist du eingeloggt, stehen darin schon Name, Inhaber und Anschrift deines Ladens.</>
+            : <>Den AVV schließt du künftig per Häkchen in der App. Das schalten wir zusammen mit den neuen AGB frei und
+            fragen dich dann beim Login. Eine Kopie bekommst du mit „Drucken oder als PDF speichern“.</>}
           {' '}Änderungswünsche deines Datenschutzbeauftragten nehmen wir gern auf.</p>
       </div>
 

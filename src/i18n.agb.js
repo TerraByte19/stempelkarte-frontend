@@ -4,7 +4,7 @@
  * i18n.kette.js; in i18n.js je Sprache per Spread eingemischt. Der i18n-Test
  * prueft auch diese Schluessel. AGB und AVV selbst gibt es nur auf Deutsch.
  *
- * agb_dialog_haken und zust_unternehmer werden mit dem Haken-Text im Backend
+ * agb_dialog_haken, agb_dialog_unternehmer und zust_unternehmer werden mit dem Haken-Text im Backend
  * als Nachweis gespeichert (ZustimmungTexte.java). Wortlaut nur an beiden
  * Stellen zusammen aendern, zustimmung.test.js prueft das fuer Deutsch.
  * {agb} und {avv} werden zu Links mit anm_zustimmung_agb/avv.
@@ -28,6 +28,8 @@ export const agb = {
     zust_angaben_standort: 'Der Standort für den Scanner ändert sich dadurch nicht.',
     zust_angaben_fehlen: 'Bitte ergänze Inhaber und Anschrift.',
     agb_dialog_weiter: 'Weiter',
+    agb_dialog_unternehmer: 'Ich führe meinen Laden als Unternehmer, nicht als Privatperson.',
+    agb_dialog_spaeter: 'Später',
     agb_dialog_speichert: 'Wird gespeichert…',
     agb_dialog_fehler: 'Das hat nicht geklappt. Bitte versuch es noch einmal.',
     lp_foot_agb: 'AGB',
@@ -50,6 +52,8 @@ export const agb = {
     zust_angaben_standort: 'This does not change the location used by the scanner.',
     zust_angaben_fehlen: 'Please add the owner and address.',
     agb_dialog_weiter: 'Continue',
+    agb_dialog_unternehmer: 'I run my shop as a business, not as a private individual.',
+    agb_dialog_spaeter: 'Later',
     agb_dialog_speichert: 'Saving…',
     agb_dialog_fehler: 'That did not work. Please try again.',
     lp_foot_agb: 'Terms',
@@ -72,6 +76,8 @@ export const agb = {
     zust_angaben_standort: 'لا يتغيّر بذلك الموقع الذي يستخدمه الماسح.',
     zust_angaben_fehlen: 'يرجى إضافة المالك والعنوان.',
     agb_dialog_weiter: 'متابعة',
+    agb_dialog_unternehmer: 'أدير متجري بصفتي تاجرًا، وليس بصفتي شخصًا عاديًا.',
+    agb_dialog_spaeter: 'لاحقًا',
     agb_dialog_speichert: 'جارٍ الحفظ…',
     agb_dialog_fehler: 'لم ينجح ذلك. يرجى المحاولة مرة أخرى.',
     lp_foot_agb: 'الشروط والأحكام',
@@ -94,6 +100,8 @@ export const agb = {
     zust_angaben_standort: 'Bu, tarayıcının kullandığı konumu değiştirmez.',
     zust_angaben_fehlen: 'Lütfen sahibi ve adresi ekle.',
     agb_dialog_weiter: 'Devam',
+    agb_dialog_unternehmer: 'İşletmemi özel kişi olarak değil, girişimci olarak işletiyorum.',
+    agb_dialog_spaeter: 'Sonra',
     agb_dialog_speichert: 'Kaydediliyor…',
     agb_dialog_fehler: 'Bu işe yaramadı. Lütfen tekrar dene.',
     lp_foot_agb: 'Koşullar',

@@ -42,14 +42,16 @@ export default function ZustimmungHaken({ id, checked, onChange }) {
  * Eigener Haken "als Unternehmer, nicht als Privatperson" (Frage 27: die
  * Bestaetigung muss hervorgehoben sein und darf nicht im AGB-Haken
  * untergehen). Pflicht beim Bestaetigen, Backend: 400 UNTERNEHMER.
+ * textKey: Anmeldung "melde ... an" (zust_unternehmer), Dialog nach dem
+ * Login "fuehre" (agb_dialog_unternehmer) - der Laden ist dort schon da.
  */
-export function UnternehmerHaken({ id, checked, onChange }) {
+export function UnternehmerHaken({ id, checked, onChange, textKey = 'zust_unternehmer' }) {
   const { t } = useLang()
   return (
       <label htmlFor={id} style={st.haken}>
         <input id={id} type="checkbox" required checked={checked}
                onChange={e => onChange(e.target.checked)} style={st.box} />
-        <span>{t('zust_unternehmer')}</span>
+        <span>{t(textKey)}</span>
       </label>
   )
 }

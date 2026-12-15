@@ -155,7 +155,7 @@ test('Zustimmung per Häkchen: nur Unternehmer, Selbst-Anmeldung und Einrichtung
 })
 
 test('§ 5 Abs. 4 (Frage 11): Preis der Bezahlseite, kein Umstellen danach', () => {
-  assert.match(absatz(5, 4), /Es gilt der Preis, den die Bezahlseite zeigt\. Ändert sich der Preis, während die Seite offen ist, wird sie ungültig, und der Kunde beginnt neu\./)
+  assert.match(absatz(5, 4), /Es gilt der Preis, den die Bezahlseite zeigt\. Ändert Stampit den Preis des Kunden, während die Seite offen ist, wird sie ungültig, und der Kunde beginnt neu\./)
   assert.doesNotMatch(text, /stellt Stampit das neue Abo automatisch auf den aktuellen Preis um/)
 })
 

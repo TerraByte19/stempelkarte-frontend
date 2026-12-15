@@ -15,7 +15,7 @@ import { istApp } from '../lib/plattform'
 import { websiteUrl } from '../lib/website'
 import { rueckkehrErgebnis } from '../lib/zahlung'
 import { ADRESSE_MAX, INHABER_MAX, adressFehler, adressTeile, inhaberFehler } from '../lib/anmeldung'
-import { zustimmungScharf } from '../lib/agb'
+import { vertragScharf } from '../lib/agb'
 import { tarifNeuLaden } from '../tarif'
 
 /**
@@ -107,9 +107,10 @@ export default function Profil() {
         </div>
 
         {/* Inhaber und Anschrift fuer den AVV. Erst sichtbar, wenn die Zustimmung
-            scharf ist (AGB_FASSUNG und AVV_FASSUNG gesetzt): bis dahin keine
-            Aenderung fuer Bestandslaeden. Aelteres Backend ohne das Feld: ausblenden. */}
-        {zustimmungScharf() && 'inhaber' in shop && <Vertragsangaben t={t} shop={shop} />}
+            scharf ist (Website: AGB_FASSUNG und AVV_FASSUNG gesetzt; App: laut
+            Backend, lib/agb.js vertragScharf): bis dahin keine Aenderung fuer
+            Bestandslaeden. Aelteres Backend ohne das Feld: ausblenden. */}
+        {vertragScharf(shop) && 'inhaber' in shop && <Vertragsangaben t={t} shop={shop} />}
 
         <Sperrbildschirm t={t} shop={shop} />
         <Rueckhol t={t} shop={shop} />

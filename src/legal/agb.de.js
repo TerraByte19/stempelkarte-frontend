@@ -103,7 +103,7 @@ export const AGB_ABSCHNITTE = [
           'Mit dem Abschluss der Bezahlseite ist der Vertrag geschlossen. Stampit bestätigt das per E-Mail („Deine Zahlung ist eingerichtet“).',
         ],
       },
-      'Es gilt der Preis, den die Bezahlseite zeigt. Ändert sich der Preis, während die Seite offen ist, wird sie ungültig, und der Kunde beginnt neu. Eine Bezahlseite ist höchstens 35 Minuten gültig, danach muss der Kunde ebenfalls neu beginnen.',
+      'Es gilt der Preis, den die Bezahlseite zeigt. Ändert Stampit den Preis des Kunden, während die Seite offen ist, wird sie ungültig, und der Kunde beginnt neu. Eine Bezahlseite ist höchstens 35 Minuten gültig, danach muss der Kunde ebenfalls neu beginnen.',
       'Vertragssprache ist Deutsch. Die AGB sind jederzeit auf der Website unter https://www.stampit-app.de/agb abrufbar.',
     ],
   },
