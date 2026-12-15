@@ -7,6 +7,7 @@ import { istApp } from '../lib/plattform'
 import { teileDatei } from '../lib/geraet/teilen'
 import { euroText } from '../lib/guthabenBetrag'
 import { guthabenkarteVerborgen } from '../lib/supportZugang'
+import KarteErsetzen from '../components/KarteErsetzen'
 import { exportDateiname, exportFehler, exportSprache, herunterladen } from '../lib/kundenExport'
 
 /**
@@ -150,7 +151,8 @@ export default function Kunden() {
               <div style={{ opacity: loading ? 0.6 : 1 }}>
                 {/* Im Support-Zugang fehlt die Kennung einer Guthabenkarte. */}
                 {seite.items.map((k, i) => (
-                    <KundenZeile key={k.customerCardId || `ohne-${seite.page}-${i}`} kunde={k} t={t} lang={lang} datum={datum} onChange={aktualisiere} />
+                    <KundenZeile key={k.customerCardId || `ohne-${seite.page}-${i}`} kunde={k} t={t} lang={lang} datum={datum} onChange={aktualisiere}
+                                 onErsetzt={() => laden(q, seite.page)} />
                 ))}
               </div>
           )}
@@ -192,7 +194,7 @@ export default function Kunden() {
 
 const PAKET_REST_MAX = 500
 
-function KundenZeile({ kunde, t, lang, datum, onChange }) {
+function KundenZeile({ kunde, t, lang, datum, onChange, onErsetzt }) {
   const [offen, setOffen] = useState(false)
   const [wert, setWert] = useState(kunde.stamps)
   const [saving, setSaving] = useState(false)
@@ -318,6 +320,7 @@ function KundenZeile({ kunde, t, lang, datum, onChange }) {
         {punkte && <p style={s.hint}>{t('kunden_fix_points_hint')}</p>}
         {mitglied && <p style={s.hint}>{t('kunden_member_hint')}</p>}
         {guthaben && <p style={s.hint}>{t(guthabenkarteVerborgen(kunde) ? 'support_kunde_verborgen' : 'kunden_guthaben_hint')}</p>}
+        {guthaben && kunde.customerCardId && <KarteErsetzen customerCardId={kunde.customerCardId} onFertig={onErsetzt} stil={s.fixBtn} />}
         {!offen && meldung && (
             <div style={{ ...s.meldung, background: meldung.ok ? '#f0fff4' : '#fff0f0', color: meldung.ok ? '#2C5F2E' : '#c00' }}>
               {meldung.text}

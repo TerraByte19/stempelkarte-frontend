@@ -12,7 +12,7 @@ import { g } from './guthabenStil'
  * oben; gelesen wird er ueberall mit pruefeBetrag. Enter bucht bewusst nicht:
  * ein USB-Scanner schickt nach jedem Code ein Enter.
  */
-export function BetragFeld({ id, label, text, onText, min = 1, max, schnell, disabled, zuGross }) {
+export function BetragFeld({ id, label, text, onText, min = 1, max, schnell, disabled, zuGross, fokus = !schnell }) {
   const { t, lang } = useLang()
   const { grund } = pruefeBetrag(text, { min, max })
   const meldung = {
@@ -41,7 +41,7 @@ export function BetragFeld({ id, label, text, onText, min = 1, max, schnell, dis
         <input id={id} style={g.feld} type="text" inputMode="decimal" dir="ltr" autoComplete="off" maxLength={20}
                placeholder={t('guth_betrag_ph')} value={text} disabled={disabled}
                aria-invalid={!!meldung} aria-describedby={`${id}-fehler`}
-               onChange={e => onText(e.target.value)} autoFocus={!schnell} />
+               onChange={e => onText(e.target.value)} autoFocus={fokus} />
         <div id={`${id}-fehler`} role="alert">
           {meldung && <div style={g.warnung}>{meldung}</div>}
         </div>

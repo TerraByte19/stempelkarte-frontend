@@ -4,6 +4,8 @@ import api from '../api'
 import { localeTag, useLang } from '../LangContext'
 import BestaetigenDialog from '../components/BestaetigenDialog'
 import GuthabenSection from '../components/GuthabenSection'
+import KarteErsetzen from '../components/KarteErsetzen'
+import Tagesgrenze from '../components/Tagesgrenze'
 import { GrosserQr } from '../components/GuthabenTeile'
 import { g } from '../components/guthabenStil'
 import { guthabenNeuLaden, useGuthaben } from '../guthabenUebersicht'
@@ -43,6 +45,7 @@ export default function Guthaben() {
               <Liste key={reiter} art={reiter} />
             </div>
         )}
+        {Number.isSafeInteger(stand?.tagesgrenzeCents) && <Tagesgrenze cents={stand.tagesgrenzeCents} />}
       </div>
   )
 }
@@ -80,8 +83,9 @@ function Liste({ art }) {
   return (
       <>
         {fehlerBox}
-        {daten.items.map(x => (art === 'buchungen'
-            ? <Buchung key={x.id} b={x} zeit={zeit} />
+        {daten.items.map((x, i) => (art === 'buchungen'
+            ? <Buchung key={x.id} b={x} zeit={zeit} onErsetzt={() => { neuLaden(); guthabenNeuLaden() }}
+                       ersetzbar={!!x.customerCardId && daten.items.findIndex(y => y.customerCardId === x.customerCardId) === i} />
             : <Gutschein key={x.id} gs={x} seite={seite} zeit={zeit} onNeu={() => { neuLaden(); guthabenNeuLaden() }} />))}
         {daten.totalPages > 1 && (
             <div style={s.seiten}>
@@ -94,11 +98,12 @@ function Liste({ art }) {
   )
 }
 
-function Buchung({ b, zeit }) {
+/** ersetzbar: nur an der neuesten Buchung jeder Karte, sonst stuende der Knopf an jeder Zeile. */
+function Buchung({ b, zeit, ersetzbar, onErsetzt }) {
   const { t, lang } = useLang()
   const weg = !!b.storniertAm
   return (
-      <div style={s.zeile}>
+      <div style={{ ...s.zeile, flexWrap: 'wrap' }}>
         <div style={{ minWidth: 0, flex: 1 }}>
           <div style={s.name}>
             {t(artText(b.art))}
@@ -113,6 +118,7 @@ function Buchung({ b, zeit }) {
           </div>
           {Number.isSafeInteger(b.standDanachCents) && <div style={s.klein}>{t('guth_stand_danach', { betrag: euroText(b.standDanachCents, lang) })}</div>}
         </div>
+        {ersetzbar && <div style={{ flexBasis: '100%' }}><KarteErsetzen customerCardId={b.customerCardId} onFertig={onErsetzt} stil={s.neuBtn} /></div>}
       </div>
   )
 }

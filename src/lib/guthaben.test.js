@@ -1,9 +1,9 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import {
-  artenZurWahl, artText, buchungsModus, codeAbgelaufen, darfMehrAlsAbbuchen, gemerkterGutschein, gutscheinEnde, guthabenkarteGemerkt, guthabenSichtbar,
-  hatGuthabenkarte, istZahlcode, kartenFuerAutomation, listenSeite, merkeGuthabenkarte, merkeGutschein, naechsteSeite, neuAusstellbar, nochmalLadbar, nochOffen,
-  scanStateAus, statusText, stornoAusgang, stornoMoeglich, vergissGutschein,
+  artenZurWahl, artText, buchungsModus, codeAbgelaufen, ersetzenAusgang, geraetBegrenzt, darfMehrAlsAbbuchen, gemerkterGutschein, gutscheinEnde, guthabenSichtbar,
+  istZahlcode, kartenFuerAutomation, listenSeite, merkeGutschein, naechsteSeite, neuAusstellbar, nochOffen,
+  scanStateAus, statusText, stornoAusgang, stornoMoeglich, tagesgrenzeRest, vergissGutschein,
 } from './guthaben.js'
 import { guthaben } from '../i18n.guthaben.js'
 
@@ -18,7 +18,8 @@ test('spaete Antwort: ein Aufladebetrag wird nie zur Abbuchung', () => {
 
 test('Zahlcode erkennen, und er steht nicht im Zustand der Maske', () => {
   assert.equal(istZahlcode('SG:abc'), true)
-  for (const x of ['SK:CC-1', 'sg:abc', ' SG:abc', 'https://x/SG:abc', '', null, undefined]) assert.equal(istZahlcode(x), false, String(x))
+  assert.equal(istZahlcode('sg:abc'), true)
+  for (const x of ['SK:CC-1', ' SG:abc', 'https://x/SG:abc', '', null, undefined]) assert.equal(istZahlcode(x), false, String(x))
   assert.deepEqual(scanStateAus({ customerCardId: 'CC-1', customerName: 'Mia', standCents: 2500, zahlcode: 'SG:geheim' }),
     { type: 'BALANCE', customerCardId: 'CC-1', customerName: 'Mia', standCents: 2500 })
 })
@@ -114,11 +115,6 @@ test('Automation: Guthabenkarte nur, wenn sie schon gespeichert ist', () => {
   assert.deepEqual(kartenFuerAutomation(null, 'B'), [])
 })
 
-test('Karte nochmal laden nur bei Netz- und Serverfehler', () => {
-  for (const s of [0, 500, 502, 503]) assert.equal(nochmalLadbar(s), true)
-  for (const s of [200, 400, 401, 403, 404]) assert.equal(nochmalLadbar(s), false)
-})
-
 test('Guthabenkarte nur freigeschaltet und nur einmal waehlbar', () => {
   assert.deepEqual(artenZurWahl(['STAMP'], {}, []), ['STAMP'])
   assert.deepEqual(artenZurWahl(['STAMP'], null, []), ['STAMP'])
@@ -126,29 +122,19 @@ test('Guthabenkarte nur freigeschaltet und nur einmal waehlbar', () => {
   assert.deepEqual(artenZurWahl(['STAMP'], { guthabenAktiv: true }, [{ type: 'BALANCE' }]), ['STAMP'])
 })
 
-test('Hinweis auf Guthabenkarte: cardId zaehlt, nicht der Schalter', () => {
-  assert.equal(hatGuthabenkarte({ status: 200, data: { aktiv: true, cardId: 'C1' } }), true)
-  assert.equal(hatGuthabenkarte({ status: 200, data: { aktiv: false, cardId: 'C1' } }), true)
-  assert.equal(hatGuthabenkarte({ status: 200, data: { aktiv: false, cardId: null } }), false)
-  // Keine klare Antwort: das Gemerkte bleibt stehen.
-  for (const status of [0, 403, 404, 500, 503]) assert.equal(hatGuthabenkarte({ status, data: null }), null)
-  assert.equal(hatGuthabenkarte(undefined), null)
+test('Tagesgrenze: nur 409 mit code, Rest nie negativ', () => {
+  assert.equal(tagesgrenzeRest({ status: 409, data: { code: 'TAGESGRENZE', restCents: 1500 } }), 1500)
+  assert.equal(tagesgrenzeRest({ status: 409, data: { code: 'TAGESGRENZE', restCents: -5 } }), 0)
+  assert.equal(tagesgrenzeRest({ status: 409, data: { code: 'TAGESGRENZE' } }), 0)
+  for (const a of [{ status: 409, data: { code: 'OFFEN' } }, { status: 400, data: { code: 'TAGESGRENZE' } }, { status: 0, data: null }, undefined]) assert.equal(tagesgrenzeRest(a), null)
+  assert.equal(geraetBegrenzt({ aufladbarCents: 1000, tagesRestCents: 1000 }), true)
+  assert.equal(geraetBegrenzt({ aufladbarCents: 1000, tagesRestCents: 5000 }), false)
+  assert.equal(geraetBegrenzt({ aufladbarCents: 1000 }), false)
+  assert.equal(geraetBegrenzt(null), false)
 })
 
-test('Guthabenkarte merken: nur fuer denselben Geraete-Zugang', () => {
-  const m = new Map()
-  const speicher = { getItem: k => m.get(k) ?? null, setItem: (k, v) => m.set(k, v), removeItem: k => m.delete(k) }
-  assert.equal(guthabenkarteGemerkt(speicher, 'zugang-laden-a-11111111'), false)
-  merkeGuthabenkarte(speicher, 'zugang-laden-a-11111111', true)
-  assert.equal(guthabenkarteGemerkt(speicher, 'zugang-laden-a-11111111'), true)
-  assert.equal(guthabenkarteGemerkt(speicher, 'zugang-laden-b-22222222'), false)
-  assert.equal(guthabenkarteGemerkt(speicher, null), false)
-  assert.ok(![...m.values()].some(v => v.includes('zugang')))
-  merkeGuthabenkarte(speicher, 'zugang-laden-a-11111111', false)
-  assert.equal(guthabenkarteGemerkt(speicher, 'zugang-laden-a-11111111'), false)
-  merkeGuthabenkarte(speicher, null, true)
-  assert.equal(guthabenkarteGemerkt(speicher, null), false)
-  const kaputt = { getItem() { throw new Error('x') }, setItem() { throw new Error('x') }, removeItem() { throw new Error('x') } }
-  merkeGuthabenkarte(kaputt, 'z', true)
-  assert.equal(guthabenkarteGemerkt(kaputt, 'z'), false)
+test('Karte ersetzen: ohne Adresse oder Antwort ist der Ausgang unklar', () => {
+  assert.equal(ersetzenAusgang({ status: 200, data: { url: 'https://x/g/karte/a' } }), 'ersetzt')
+  for (const a of [{ status: 200, data: {} }, { status: 0 }, { status: 408 }, { status: 502 }]) assert.equal(ersetzenAusgang(a), 'unklar', a.status)
+  for (const status of [400, 404, 409, 429]) assert.equal(ersetzenAusgang({ status, data: {} }), 'abgelehnt', status)
 })

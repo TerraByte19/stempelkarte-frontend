@@ -37,7 +37,7 @@ export default function GutscheinVerkaufen({ info, rolle, ortPflicht, onZu }) {
   const [stornoFrage, setStornoFrage] = useState(false)
   const [storniert, setStorniert] = useState(false)
   const [stornoFehler, setStornoFehler] = useState(null)
-  const vorgang = useGuthabenVorgang({ ziel: `gutschein:${info.cardId}`, ortPflicht, t })
+  const vorgang = useGuthabenVorgang({ ziel: `gutschein:${info.cardId}`, ortPflicht, t, lang })
   const min = info.minCents ?? 100
   const max = info.maxCents ?? Infinity
   const { cents } = pruefeBetrag(text, { min, max })

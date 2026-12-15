@@ -3,11 +3,15 @@ import { holeStandort } from '../lib/standort'
 import { appSperrText } from '../lib/zahlung'
 import { vibriere } from '../lib/geraet/haptik'
 import { BUCHUNG_MS, guthabenAnfrage, serverText } from '../lib/guthabenApi'
+import { euroText } from '../lib/guthabenBetrag'
+import { tagesgrenzeRest } from '../lib/guthaben'
 import { antwortArt, buchungsAnfrage, istAlt, merkeVorgang, offenerVorgang, vergissVorgang, vorgangFuer } from '../lib/guthabenVorgang'
 
 /** Meldung zu einer klaren Absage. Ohne Text vom Server: 404 = Deploy laeuft, sonst allgemein. */
-export function absageText(antwort, t) {
+export function absageText(antwort, t, lang) {
   if (antwort.status === -1) return t('guth_nicht_gesendet')
+  const rest = tagesgrenzeRest(antwort)
+  if (rest !== null) return t('guth_tagesgrenze', { betrag: euroText(rest, lang) })
   return appSperrText(antwort.data, t) || serverText(antwort.data)
       || t(antwort.status === 404 ? 'guth_server_alt' : 'guth_abgelehnt')
 }
@@ -34,7 +38,7 @@ export function leseText(antwort, t, sonst) {
  * nur mit { bestaetigt: true }, also nach Blick in den Verlauf und Rueckfrage.
  * senden(wunsch): liefert die Antwort des Servers oder null.
  */
-export default function useGuthabenVorgang({ ziel, qrPayload, ortPflicht, t }) {
+export default function useGuthabenVorgang({ ziel, qrPayload, ortPflicht, t, lang }) {
   const [unklar, setUnklar] = useState(() => offenerVorgang(ziel))
   const [alt, setAlt] = useState(() => !!unklar && istAlt(unklar))
   const [laeuft, setLaeuft] = useState(false)
@@ -60,7 +64,7 @@ export default function useGuthabenVorgang({ ziel, qrPayload, ortPflicht, t }) {
       const antwort = await guthabenAnfrage(pfad, { rumpf: { ...rumpf, ...(ort || {}) }, timeoutMs: BUCHUNG_MS })
       if (antwort.status === -1) {
         if (!v.unklar) vergissVorgang(v.key)
-        setFehler(absageText(antwort, t))
+        setFehler(absageText(antwort, t, lang))
         return null
       }
       const art = antwortArt(antwort, v)
@@ -69,7 +73,7 @@ export default function useGuthabenVorgang({ ziel, qrPayload, ortPflicht, t }) {
         setUnklar(vorgangRef.current)
         setAlt(istAlt(v))
         // Absage beim Wiederholen (z. B. ausserhalb des Ladens): sagen, warum.
-        if (antwort.status >= 400 && antwort.status < 500 && antwort.data?.error) setFehler(absageText(antwort, t))
+        if (antwort.status >= 400 && antwort.status < 500 && antwort.data?.error) setFehler(absageText(antwort, t, lang))
         vibriere('fehler')
         return null
       }
@@ -78,7 +82,7 @@ export default function useGuthabenVorgang({ ziel, qrPayload, ortPflicht, t }) {
       setUnklar(null)
       vibriere(art === 'erfolg' ? 'erfolg' : 'fehler')
       if (art === 'erfolg') return antwort.data
-      setFehler(absageText(antwort, t))
+      setFehler(absageText(antwort, t, lang))
       return null
     } finally {
       sperreRef.current = false

@@ -28,7 +28,7 @@ import KioskBeenden from '../components/KioskBeenden'
 import GuthabenKarte from '../components/GuthabenKarte'
 import GutscheinVerkaufen from '../components/GutscheinVerkaufen'
 import { BUCHUNG_MS, guthabenAnfrage } from '../lib/guthabenApi'
-import { darfMehrAlsAbbuchen, guthabenkarteGemerkt, hatGuthabenkarte, istZahlcode, merkeGuthabenkarte, nochmalLadbar, scanStateAus } from '../lib/guthaben'
+import { darfMehrAlsAbbuchen, istZahlcode, scanStateAus } from '../lib/guthaben'
 import { leseText } from '../hooks/useGuthabenVorgang'
 import AppAnleitung from '../components/AppAnleitung'
 import { useInstallPrompt } from '../hooks/useInstallPrompt'
@@ -73,9 +73,6 @@ export default function Scanner() {
   const [korrekturBetrag, setKorrekturBetrag] = useState('')
   // Laeuft die Typ-Abfrage noch? Solange keine der beiden Masken zeigen.
   const [typPruefung, setTypPruefung] = useState(false)
-  // Kartentyp wegen Netz- oder Serverfehler unbekannt: unter der Stempelmaske
-  // "Nochmal versuchen" anbieten, es kann eine Guthabenkarte sein.
-  const [typUnklar, setTypUnklar] = useState(false)
   // Zaehlt jede Abfrage des Kartentyps. Eine verspaetete Antwort zur vorigen
   // Karte darf nicht Name und Stand der naechsten ueberschreiben.
   const typRunde = useRef(0)
@@ -116,12 +113,10 @@ export default function Scanner() {
   // Rolle dieses Zugangs: was der Server einer Aushilfe verbietet, zeigt die
   // Guthaben-Maske gar nicht erst an.
   const [rolle, setRolle] = useState(null)
-  // Zahlcode einer Guthabenkarte gescannt, aber der Stand kam nicht: Meldung.
+  // Zahlcode gescannt, aber der Stand kam nicht, oder der Server lehnt den Code ab (400): Meldung.
   const [zahlcodeFehler, setZahlcodeFehler] = useState(null)
   // Antwort von /api/guthaben/info, nur wenn der Laden Guthaben verkauft.
   const [guthabenInfo, setGuthabenInfo] = useState(null)
-  // Hat der Laden eine Guthabenkarte, auch wenn Verkaufen gerade aus ist?
-  const [mitGuthabenkarte, setMitGuthabenkarte] = useState(() => guthabenkarteGemerkt(localStorage, localStorage.getItem('staffToken')))
   const [gutscheinOffen, setGutscheinOffen] = useState(false)
 
   // Besitzer (mit token) → Zurück-Pfeil zum Dashboard.
@@ -212,14 +207,9 @@ export default function Scanner() {
   useEffect(() => {
     if (kiosk !== false) return
     let aktiv = true
-    const zugang = localStorage.getItem('staffToken')
     guthabenAnfrage('/api/guthaben/info').then(a => {
       if (!aktiv) return
       setGuthabenInfo(a.status === 200 && a.data?.aktiv === true && a.data.cardId ? a.data : null)
-      const hat = hatGuthabenkarte(a)
-      if (hat === null) return
-      setMitGuthabenkarte(hat)
-      merkeGuthabenkarte(localStorage, zugang, hat)
     })
     return () => { aktiv = false }
   }, [kiosk])
@@ -308,18 +298,19 @@ export default function Scanner() {
         headers: { 'Content-Type': 'application/json', 'X-Staff-Token': token },
         body: JSON.stringify({ qrPayload: payload }),
       })
-      const data = res.ok ? await res.json() : null
+      const data = res.ok || res.status === 400 ? await res.json() : null
       if (runde !== typRunde.current) return
-      if (data) setScanState(data)
-      else setTypUnklar(nochmalLadbar(res.status))
-      // Kein ok: entweder kennt der Server die Route noch nicht (Deploy
+      if (res.ok) setScanState(data)
+      // 400: der Code gilt nicht, zum Beispiel der alte einer Guthabenkarte.
+      // Stempeln ginge damit auch nicht, also gleich den Grund zeigen.
+      else if (data?.error) setZahlcodeFehler(leseText({ status: 400, data }, t, 'guth_lade_fehler'))
+      // Sonst kein ok: entweder kennt der Server die Route noch nicht (Deploy
       // laeuft) oder die Karte ist unbekannt. Beides faellt auf die
       // Stempelmaske zurueck; der eigentliche Fehler kommt dann beim Buchen
       // mit einer brauchbaren Meldung.
     } catch {
       // Netzfehler: ebenfalls Stempelmaske. Kein Abbruch, das Personal
       // steht am Kunden.
-      if (runde === typRunde.current) setTypUnklar(true)
     } finally {
       if (runde === typRunde.current) setTypPruefung(false)
     }
@@ -341,19 +332,6 @@ export default function Scanner() {
     setZahlcodeFehler(null)
     setTypPruefung(true)
     ladeGuthabenkarte(pendingScan, ++typRunde.current)
-  }
-
-  /** Kartentyp und Stand noch einmal holen, mit demselben QR-Inhalt. */
-  async function typNochmal() {
-    const runde = ++typRunde.current
-    setTypPruefung(true)
-    const antwort = await guthabenAnfrage('/api/scan/state', { rumpf: { qrPayload: pendingScan }, timeoutMs: BUCHUNG_MS })
-    if (runde !== typRunde.current) return
-    if (antwort.status === 200 && antwort.data) {
-      setScanState(antwort.data)
-      setTypUnklar(false)
-    }
-    setTypPruefung(false)
   }
 
   // ── Scanner-Messung ──────────────────────────────────────────────────
@@ -432,7 +410,6 @@ export default function Scanner() {
 
   function punkteZustandZuruecksetzen() {
     setScanState(null)
-    setTypUnklar(false)
     setZahlcodeFehler(null)
     setBetrag('')
     setPointsError(null)
@@ -1052,9 +1029,10 @@ export default function Scanner() {
               <div style={{ ...styles.popupIcon, display: 'flex', justifyContent: 'center', color: '#B35309' }}>
                 <Icon name="warning" size={44} strokeWidth={1.8} />
               </div>
-              <h2 style={styles.popupTitle}>{t('cards_type_balance')}</h2>
+              {istZahlcode(pendingScan) && <h2 style={styles.popupTitle}>{t('cards_type_balance')}</h2>}
               <p style={styles.popupSubtitle} role="alert">{zahlcodeFehler}</p>
-              <button style={styles.confirmBtn} onClick={zahlcodeNochmal}>{t('guth_nochmal_laden')}</button>
+              {/* Andere Codes: der Server hat klar abgelehnt, nochmal hilft nicht. */}
+              {istZahlcode(pendingScan) && <button style={styles.confirmBtn} onClick={zahlcodeNochmal}>{t('guth_nochmal_laden')}</button>}
               <button style={styles.cancelBtn} onClick={cancelScan}>{t('scan_cancel')}</button>
             </div>
           )
@@ -1166,13 +1144,6 @@ export default function Scanner() {
               <button style={styles.resetBtn} onClick={() => setResetFrage(true)} disabled={loading}>
                 {t('scan_reset')}
               </button>
-              {/* Nur Laeden mit Guthabenkarte: fuer alle anderen stellt sich die Frage nicht. */}
-              {typUnklar && mitGuthabenkarte && (
-                  <div style={styles.typUnklar} role="status">
-                    <div>{t('guth_typ_unklar')}</div>
-                    <button type="button" style={styles.typNochmal} onClick={typNochmal} disabled={loading}>{t('guth_typ_nochmal')}</button>
-                  </div>
-              )}
               <button style={styles.cancelBtn} onClick={cancelScan}>{t('scan_cancel')}</button>
               {resetFrage && (
                   <BestaetigenDialog id="reset-frage" laeuft={loading}
@@ -1391,8 +1362,6 @@ const styles = {
   countBtn: { width: '52px', height: '52px', borderRadius: '12px', border: 'none', fontSize: '18px', fontWeight: '700', cursor: 'pointer', transition: 'all 0.15s' },
   confirmBtn: { width: '100%', padding: '14px', background: '#3C3489', color: 'white', border: 'none', borderRadius: '12px', fontSize: '16px', fontWeight: '700', cursor: 'pointer', marginBottom: '10px' },
   resetBtn: { width: '100%', padding: '12px', background: '#fff0f0', color: '#c0392b', border: '1.5px solid #f5c6cb', borderRadius: '12px', fontSize: '14px', fontWeight: '600', cursor: 'pointer', marginBottom: '10px' },
-  typUnklar: { background: '#FFF8EC', border: '1.5px solid #B35309', borderRadius: 12, padding: 14, margin: '4px 0 10px', fontSize: 14, lineHeight: 1.5, color: '#1a1a1a' },
-  typNochmal: { width: '100%', minHeight: 46, marginTop: 10, padding: 12, background: 'white', color: '#3C3489', border: '1.5px solid #3C3489', borderRadius: 12, fontSize: 15, fontWeight: 700, fontFamily: 'inherit', cursor: 'pointer' },
   cancelBtn: { width: '100%', padding: '12px', background: 'transparent', color: '#999', border: 'none', borderRadius: '12px', fontSize: '14px', cursor: 'pointer' },
   badge: { background: '#3C3489', color: 'white', borderRadius: '20px', padding: '2px 10px', fontSize: '12px', marginLeft: '8px' },
   resultBox: { borderRadius: '16px', padding: '24px', marginBottom: '20px', textAlign: 'center', border: '3px solid' },

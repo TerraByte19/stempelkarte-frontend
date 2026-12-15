@@ -24,7 +24,7 @@ export function stornoMoeglich(letzte, rolle) {
  * Rumpf an /api/guthaben, nie in localStorage, Konsole oder Adresse.
  */
 export function istZahlcode(payload) {
-  return typeof payload === 'string' && payload.startsWith('SG:')
+  return typeof payload === 'string' && /^SG:/i.test(payload)
 }
 
 /** Antwort von /api/guthaben/stand in der Form von /api/scan/state, wie die Maske sie erwartet. */
@@ -77,6 +77,30 @@ export function statusText(status) {
 /** Text-Schluessel zur Art einer Buchung, unbekannte wie bei statusText. */
 export function artText(art) {
   return `guth_art_${ARTEN.includes(art) ? art : 'unbekannt'}`
+}
+
+// Tagesgrenze je Geraet, wie im Backend erlaubt.
+export const TAGESGRENZE_MIN = 5_000
+export const TAGESGRENZE_MAX = 500_000
+
+/** 409 TAGESGRENZE: was an diesem Geraet heute noch geht, in Cent. Sonst null. */
+export function tagesgrenzeRest({ status, data } = {}) {
+  if (status !== 409 || data?.code !== 'TAGESGRENZE') return null
+  return Number.isSafeInteger(data.restCents) ? Math.max(0, data.restCents) : 0
+}
+
+/** Begrenzt gerade das Geraet und nicht die Karte, was sich aufladen laesst? */
+export function geraetBegrenzt(karte) {
+  return Number.isSafeInteger(karte?.tagesRestCents) && karte.aufladbarCents >= karte.tagesRestCents
+}
+
+/**
+ * Antwort auf "Karte ersetzen": 'ersetzt' | 'unklar' | 'abgelehnt'. Nach
+ * 'unklar' mit demselben idempotencyKey noch einmal.
+ */
+export function ersetzenAusgang({ status, data }) {
+  if (status === 200 && typeof data?.url === 'string' && data.url) return 'ersetzt'
+  return status === 0 || status === 408 || status >= 500 || (status >= 200 && status < 300) ? 'unklar' : 'abgelehnt'
 }
 
 /**
@@ -154,45 +178,6 @@ export function naechsteSeite(seite, totalPages) {
  */
 export function kartenFuerAutomation(karten, gespeichert) {
   return (karten || []).filter(k => k.type !== 'BALANCE' || k.id === gespeichert)
-}
-
-/**
- * /api/scan/state ohne brauchbare Antwort: lohnt ein neuer Versuch? Ja bei
- * Netzfehler (0) und Serverfehler. Ein 4xx ist eine Antwort (Karte unbekannt,
- * aelteres Backend) und kaeme genauso wieder.
- */
-export function nochmalLadbar(status) {
-  return status === 0 || status >= 500
-}
-
-const LADEN_KARTE = 'guthabenKarte'
-// Das Ende des Geraete-Zugangs genuegt, um nach einem neuen Login nicht den
-// vorigen Laden zu meinen.
-const kennung = zugang => (zugang ? String(zugang).slice(-8) : '')
-
-/**
- * Hat dieser Laden eine Guthabenkarte? Laut /api/guthaben/info: cardId bleibt
- * gefuellt, wenn Verkaufen aus ist (aktiv: false), und eine Karte mit offenem
- * Guthaben laesst sich nicht loeschen. null = der Server sagt es gerade nicht
- * (kein Netz, Fehler, aelteres Backend).
- */
-export function hatGuthabenkarte(antwort) {
-  if (antwort?.status !== 200 || !antwort.data) return null
-  return !!antwort.data.cardId
-}
-
-/** Letzte klare Antwort merken: faellt das Netz aus, kommt auch /info nicht an. */
-export function merkeGuthabenkarte(speicher, zugang, hat) {
-  try {
-    if (hat && kennung(zugang)) speicher.setItem(LADEN_KARTE, kennung(zugang))
-    else speicher.removeItem(LADEN_KARTE)
-  } catch { /* privat oder voll */ }
-}
-
-export function guthabenkarteGemerkt(speicher, zugang) {
-  try {
-    return !!kennung(zugang) && speicher.getItem(LADEN_KARTE) === kennung(zugang)
-  } catch { return false }
 }
 
 /** Kartenarten zur Auswahl beim Anlegen: Guthaben nur freigeschaltet und hoechstens einmal je Laden. */
