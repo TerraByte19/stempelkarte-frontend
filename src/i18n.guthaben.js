@@ -155,6 +155,9 @@ export const guthaben = {
     support_kunde_verborgen: 'Support-Zugang: Die Kennung dieser Karte ist ausgeblendet. Guthaben ändert nur der Laden im Scanner.',
     support_geraete_lesen: 'Support-Zugang: Geräte kannst du hier nur ansehen. Links und Änderungen gibt es nur für den Laden selbst.',
     support_qr_verborgen: 'Support-Zugang: QR-Codes und Links zum Einrichten sieht nur der Laden selbst.',
+    support_logins_lesen: 'Support-Zugang: Neue Filial-Logins und Passwörter gibt es nur für den Laden selbst.',
+    support_schluessel_lesen: 'Support-Zugang: API-Schlüssel legt nur der Laden selbst an.',
+    support_webhook_lesen: 'Support-Zugang: Den Webhook kannst du hier nur ansehen. Die Adresse ist gekürzt, weil darin oft ein Schlüssel steckt.',
     kiosk_guthaben: 'Das ist eine Guthabenkarte. Bitte zeig sie dem Personal.',
   },
   en: {
@@ -301,6 +304,9 @@ export const guthaben = {
     support_kunde_verborgen: 'Support access: the ID of this card is hidden. Only the shop changes the balance, in the scanner.',
     support_geraete_lesen: 'Support access: you can only view devices here. Links and changes are only available to the shop itself.',
     support_qr_verborgen: 'Support access: only the shop itself can see setup QR codes and links.',
+    support_logins_lesen: 'Support access: only the shop itself can create branch logins and set passwords.',
+    support_schluessel_lesen: 'Support access: only the shop itself can create API keys.',
+    support_webhook_lesen: 'Support access: you can only view the webhook here. The address is shortened because it often contains a key.',
     kiosk_guthaben: 'This is a balance card. Please show it to the staff.',
   },
   ar: {
@@ -447,6 +453,9 @@ export const guthaben = {
     support_kunde_verborgen: 'وصول الدعم: معرّف هذه البطاقة مخفي. المتجر وحده يغيّر الرصيد في الماسح.',
     support_geraete_lesen: 'وصول الدعم: يمكنك هنا عرض الأجهزة فقط. الروابط والتعديلات متاحة للمتجر نفسه فقط.',
     support_qr_verborgen: 'وصول الدعم: رموز QR وروابط الإعداد تظهر للمتجر نفسه فقط.',
+    support_logins_lesen: 'وصول الدعم: المتجر وحده ينشئ حسابات الفروع ويحدد كلمات المرور.',
+    support_schluessel_lesen: 'وصول الدعم: المتجر وحده ينشئ مفاتيح API.',
+    support_webhook_lesen: 'وصول الدعم: يمكنك هنا عرض الـ Webhook فقط. العنوان مختصر لأنه يحتوي غالبًا على مفتاح.',
     kiosk_guthaben: 'هذه بطاقة رصيد. يرجى إظهارها للموظفين.',
   },
   tr: {
@@ -593,6 +602,9 @@ export const guthaben = {
     support_kunde_verborgen: 'Destek erişimi: Bu kartın kimliği gizli. Bakiyeyi yalnızca işletme tarayıcıda değiştirir.',
     support_geraete_lesen: 'Destek erişimi: Cihazları burada yalnızca görüntüleyebilirsin. Bağlantılar ve değişiklikler yalnızca işletmeye açıktır.',
     support_qr_verborgen: 'Destek erişimi: Kurulum için QR kodlarını ve bağlantıları yalnızca işletme görür.',
+    support_logins_lesen: 'Destek erişimi: Şube girişlerini ve şifreleri yalnızca işletme oluşturur.',
+    support_schluessel_lesen: 'Destek erişimi: API anahtarlarını yalnızca işletme oluşturur.',
+    support_webhook_lesen: 'Destek erişimi: Webhook\'u burada yalnızca görüntüleyebilirsin. Adres kısaltıldı, çünkü içinde çoğu zaman bir anahtar bulunur.',
     kiosk_guthaben: 'Bu bir bakiye kartı. Lütfen personele göster.',
   },
 }

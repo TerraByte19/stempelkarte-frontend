@@ -60,7 +60,7 @@ export default function KontoLoeschenSection({ loeschungAm }) {
     }
   }
 
-  // Im Support-Zugang nie: der Betreiber soll keinen Laden aus Versehen loeschen (Backend: 403).
+  // Im Support-Zugang nie: der Betreiber soll keinen Laden aus Versehen loeschen (Backend: 409).
   if (supportAusToken(localStorage.getItem('token'))) return null
 
   if (loeschungAm) {

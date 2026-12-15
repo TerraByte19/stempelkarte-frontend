@@ -141,7 +141,7 @@ function Gutschein({ gs, seite, zeit, onNeu }) {
   // Status, mit dem der gezeigte Code verbraucht wurde.
   const [weg, setWeg] = useState(null)
   const [karte, setKarte] = useState(null)
-  // Im Support-Zugang nur lesen: Codes und Karten sind Geld der Kunden (Backend: 403).
+  // Im Support-Zugang nur lesen: Codes und Karten sind Geld der Kunden (Backend: 409).
   const nurLesen = !!supportAusToken(localStorage.getItem('token'))
 
   async function karteZeigen() {

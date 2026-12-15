@@ -3,6 +3,7 @@ import api from '../api'
 import { useLang, localeTag } from '../LangContext'
 import { kopiere } from '../lib/geraet/kopieren'
 import { istApp } from '../lib/plattform'
+import { supportAusToken } from '../lib/supportZugang'
 
 /**
  * Schnittstelle fuer Kassen, CRM, Zapier: API-Schluessel (einmal sichtbar)
@@ -21,6 +22,9 @@ export default function SchnittstellenSection() {
   const [secret, setSecret] = useState(null)    // frisch erzeugtes Geheimnis, nur einmal
   const [busy, setBusy] = useState(false)
   const [meldung, setMeldung] = useState(null)
+  // Im Support-Zugang kein neuer Schluessel und der Webhook nur zum Ansehen
+  // (Backend: 409). Die Adresse kommt dort ohne Pfad, also nie zurueckspeichern.
+  const support = !!supportAusToken(localStorage.getItem('token'))
 
   function laden() {
     api.get('/api/shop/api-keys')
@@ -113,14 +117,15 @@ export default function SchnittstellenSection() {
                     {k.aktiv && <button type="button" style={s.btnRot} onClick={() => widerrufen(k)}>{t('api_key_revoke')}</button>}
                   </div>
               ))}
-              <form onSubmit={anlegen} style={s.form}>
+              {support ? <p style={s.hint}>{t('support_schluessel_lesen')}</p> : <form onSubmit={anlegen} style={s.form}>
                 <input style={s.input} value={label} maxLength={40} placeholder={t('api_key_label_ph')}
                        onChange={e => setLabel(e.target.value)} required />
                 <button type="submit" style={s.btn} disabled={busy}>{t('api_key_create')}</button>
-              </form>
+              </form>}
 
               <div style={{ ...s.abschnitt, marginTop: 20 }}>{t('api_webhook')}</div>
-              <p style={s.hint}>{t('api_webhook_hint')}</p>
+              <p style={s.hint}>{t(support ? 'support_webhook_lesen' : 'api_webhook_hint')}</p>
+              {support && webhook?.url && <code style={s.code} dir="ltr">{webhook.url}</code>}
               {secret && (
                   <div style={s.neuBox}>
                     <div style={s.neuText}>{t('api_webhook_secret')}</div>
@@ -130,22 +135,24 @@ export default function SchnittstellenSection() {
                     </button>
                   </div>
               )}
-              <div style={s.form}>
+              {!support && <div style={s.form}>
                 <input style={s.input} value={url} placeholder={t('api_webhook_url_ph')} inputMode="url"
                        onChange={e => setUrl(e.target.value)} />
                 <button type="button" style={s.btn} onClick={() => webhookSpeichern(!webhook?.aktiv)} disabled={busy || !url.trim()}>
                   {t('api_webhook_save')}
                 </button>
-              </div>
+              </div>}
               {webhook?.aktiv && (
                   <div style={s.webhookZeile}>
                     <span style={s.zeileMeta}>
                       {t('api_webhook_state', { offen: webhook.offen ?? 0, fehler: webhook.fehler ?? 0 })}
                       {webhook.letzte?.[0]?.am && <> · {t('api_webhook_last', { datum: datum(webhook.letzte[0].am) })}</>}
                     </span>
+                    {!support && <>
                     <button type="button" style={s.btnKlein} onClick={webhookTesten} disabled={busy}>{t('api_webhook_test')}</button>
                     <button type="button" style={s.btnKlein} onClick={() => webhookSpeichern(true)} disabled={busy}>{t('api_webhook_new_secret')}</button>
                     <button type="button" style={s.btnRot} onClick={webhookEntfernen} disabled={busy}>{t('api_webhook_remove')}</button>
+                    </>}
                   </div>
               )}
             </>

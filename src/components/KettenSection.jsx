@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import api from '../api'
 import { useLang, localeTag } from '../LangContext'
 import { useTarif } from '../tarif'
+import { supportAusToken } from '../lib/supportZugang'
 
 /**
  * Hauptkonto einer Kette (Tarif Kette): Filialen ein-/ausschalten und
@@ -23,6 +24,9 @@ function Kette({ onGeaendert }) {
   const [fehler, setFehler] = useState('')
   const [meldung, setMeldung] = useState('')
   const [listeOffen, setListeOffen] = useState(false)
+  // Wer ein Filial-Login hat, kommt an Geraete und damit an Kundengeld: im
+  // Support-Zugang keine anlegen und keine Passwoerter setzen (Backend: 409).
+  const support = !!supportAusToken(localStorage.getItem('token'))
 
   function ladeLogins() {
     api.get('/api/shop/filial-zugaenge').then(r => setLogins(Array.isArray(r.data) ? r.data : [])).catch(() => {})
@@ -75,11 +79,11 @@ function Kette({ onGeaendert }) {
         {fehler && <div style={s.fehler}>{fehler}</div>}
         {meldung && <div style={s.ok}>{meldung}</div>}
 
-        <NeueFiliale t={t} tun={tun} onAngelegt={() => {
+        {!support && <NeueFiliale t={t} tun={tun} onAngelegt={() => {
           api.get('/api/shop/me/orte').then(r => setStand(r.data)).catch(() => {})
           ladeLogins()
           onGeaendert?.()
-        }} />
+        }} />}
 
         <div style={s.card}>
           <h2 style={s.title}>{t('kette_fil_title')}</h2>
@@ -118,7 +122,7 @@ function Kette({ onGeaendert }) {
                               onGespeichert={r => { setStand(r.data); setMeldung(t('kette_liste_gespeichert')); onGeaendert?.() }} />
             : <button type="button" style={s.linkKnopf} onClick={() => setListeOffen(true)}>{t('kette_liste_zeigen')}</button>}
 
-        <Logins t={t} liste={liste} logins={logins} datum={datum}
+        <Logins t={t} liste={liste} logins={logins} datum={datum} support={support}
                 tun={tun} neuLaden={ladeLogins} />
 
         <div style={s.card}>
@@ -248,7 +252,7 @@ function ListeEinfuegen({ t, text, onGespeichert }) {
   )
 }
 
-function Logins({ t, liste, logins, datum, tun, neuLaden }) {
+function Logins({ t, liste, logins, datum, support, tun, neuLaden }) {
   const [name, setName] = useState('')
   const [pw, setPw] = useState('')
   const [ortId, setOrtId] = useState('')
@@ -280,7 +284,7 @@ function Logins({ t, liste, logins, datum, tun, neuLaden }) {
   return (
       <div style={s.card}>
         <h2 style={s.title}>{t('kette_login_title')}</h2>
-        <p style={s.hint}>{t('kette_login_hint')}</p>
+        <p style={s.hint}>{t(support ? 'support_logins_lesen' : 'kette_login_hint')}</p>
         {logins.length === 0 && <p style={s.hint}>{t('kette_login_leer')}</p>}
         {logins.map(l => (
             <div key={l.id} style={{ ...s.zeile, flexWrap: 'wrap' }}>
@@ -293,14 +297,14 @@ function Logins({ t, liste, logins, datum, tun, neuLaden }) {
                   {l.ortId === 'HAUPT' ? `${t('team_filiale_haupt')} (${t('kette_login_alt')})` : l.ortLabel} · {l.zuletztEingeloggt ? t('kette_login_zuletzt', { datum: datum(l.zuletztEingeloggt) }) : t('kette_login_nie')}
                 </span>
               </span>
-              <button type="button" style={s.btn} onClick={() => passwort(l)}>{t('kette_login_pw_neu')}</button>
+              {!support && <button type="button" style={s.btn} onClick={() => passwort(l)}>{t('kette_login_pw_neu')}</button>}
               <button type="button" style={s.btn} onClick={() => sperre(l)}>{l.gesperrt ? t('kette_login_freigeben') : t('kette_login_sperren')}</button>
               <button type="button" style={{ ...s.btn, color: '#c0392b' }} onClick={() => loeschen(l)}>{t('kette_login_delete')}</button>
             </div>
         ))}
 
-        {ziele.length === 0 && <p style={s.hint}>{t('kette_login_erst_filiale')}</p>}
-        {ziele.length > 0 && (
+        {!support && ziele.length === 0 && <p style={s.hint}>{t('kette_login_erst_filiale')}</p>}
+        {!support && ziele.length > 0 && (
             <form onSubmit={anlegen} style={s.form}>
               <input style={s.input} value={name} placeholder={t('kette_login_name')} maxLength={40}
                      autoCapitalize="none" autoCorrect="off" autoComplete="off" onChange={e => setName(e.target.value)} />

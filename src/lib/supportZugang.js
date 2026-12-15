@@ -33,7 +33,7 @@ export function supportAusToken(token, jetzt = Date.now()) {
 /**
  * Geraete-Zugaenge nur ansehen? Im Support-Zugang gibt das Backend kein
  * Geraete-Token heraus (token leer, tokenVerborgen true) und legt keine
- * Geraete an (403, und das meldet ab). Ohne Token gibt es auch nichts zu
+ * Geraete an (409). Ohne Token gibt es auch nichts zu
  * aendern oder zu loeschen: es steht in der Adresse.
  */
 export function geraeteNurLesen(zugaenge, token, jetzt = Date.now()) {
