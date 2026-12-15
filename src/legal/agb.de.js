@@ -8,7 +8,7 @@
  * Rechtspruefung.md, Aenderungsliste) ueberarbeitet, soweit der Code heute
  * dazu passt; der Vault-Entwurf hat diese Aenderungen nicht. Noch NICHT vom
  * Anwalt geprueft. Kommt die gepruefte Fassung, hier
- * den Text ersetzen, AGB_FASSUNG auf eine Kennung setzen (z. B.
+ * den Text ersetzen, AGB_FASSUNG in src/legal/fassungen.js auf eine Kennung setzen (z. B.
  * '2027-01-15') und im Backend AGB_VERSION auf GENAU denselben Wert (dann
  * muessen alle Laeden neu zustimmen). Weichen beide ab, warnt /agb in der
  * Browser-Konsole.
@@ -21,8 +21,10 @@
 /**
  * Kennung der Fassung, die in dieser Datei steht. Muss AGB_VERSION im
  * Backend entsprechen. null = noch keine gepruefte Fassung (Entwurf).
+ * Steht in src/legal/fassungen.js (klein, fuers Dashboard), hier nur
+ * weitergereicht.
  */
-export const AGB_FASSUNG = null
+export { AGB_FASSUNG } from './fassungen.js'
 
 /** Anzeige, solange die AGB nicht in Kraft sind (Schalter aus). */
 export const AGB_ENTWURF_STAND = 'Entwurf, Stand 15. Dezember 2026'

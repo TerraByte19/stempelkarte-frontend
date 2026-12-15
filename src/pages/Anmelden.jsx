@@ -3,9 +3,11 @@ import { Link } from 'react-router-dom'
 import { useLang } from '../LangContext'
 import api from '../api'
 import { LogoZeichen, MARKE } from '../components/Logo'
-import { anmeldenBody, fehlerSchluessel, fehlerWerte } from '../lib/anmeldung'
-import ZustimmungHaken from '../components/ZustimmungHaken'
+import { anmeldenBody, anmeldungAktiv, fehlerSchluessel, fehlerWerte, standHolen } from '../lib/anmeldung'
+import ZustimmungHaken, { DatenschutzHinweis, NurUnternehmen } from '../components/ZustimmungHaken'
 import { s } from './anmeldungStil'
+
+const BASIS = import.meta.env.VITE_API_URL || 'http://localhost:8080'
 
 /**
  * Selbst-Anmeldung eines Ladens: nur Name und E-Mail. Das Passwort legt
@@ -16,9 +18,10 @@ import { s } from './anmeldungStil'
  * gibt (dann bekommt der Inhaber einen Hinweis statt eines Links). Ist der
  * Schalter im Backend aus, kommt 404 - dann ein Hinweis aufs Kontaktformular.
  *
- * Pflicht-Haken AGB/AVV/Datenschutz (ZustimmungHaken). Er kommt hinter dem
- * Link noch einmal, und nur der zaehlt: hier kann jeder eine fremde Adresse
- * eintippen.
+ * Pflicht-Haken AGB und AVV (ZustimmungHaken). Er kommt hinter dem Link
+ * noch einmal, dort mit dem Unternehmer-Haken, und nur der zaehlt: hier kann
+ * jeder eine fremde Adresse eintippen. "Nur für Unternehmen" steht sichtbar
+ * oben (Rechtspruefung Frage 27).
  */
 export default function Anmelden() {
   const { t, lang } = useLang()
@@ -40,6 +43,9 @@ export default function Anmelden() {
     setFehler('')
     setLaeuft(true)
     try {
+      // Keine geltende Fassung von AGB/AVV auf dieser Website (Entwurf) oder
+      // Anmeldung im Backend aus: keine Mail verschicken, die ins Leere fuehrt.
+      if (!(await anmeldungAktiv(standHolen(BASIS)))) { setFehler('anm_err_aus'); setFehlerVars(undefined); return }
       await api.post('/api/public/anmeldung', anmeldenBody({ name, email, lang, website, zustimmung }))
       setGesendetAn(email.trim())
     } catch (err) {
@@ -85,6 +91,7 @@ export default function Anmelden() {
           ) : (
               <>
                 <h1 style={s.title}>{t('anm_titel')}</h1>
+                <NurUnternehmen />
                 <p style={s.subtitle}>{t('anm_sub')}</p>
                 {fehler && (
                     <div style={s.error} role="alert">
@@ -107,6 +114,7 @@ export default function Anmelden() {
                          tabIndex={-1} autoComplete="off" aria-hidden="true" style={s.honig} />
                   <p style={s.hinweis}>{t('anm_hinweis_pw')}</p>
                   <ZustimmungHaken id="anm-zustimmung" checked={zustimmung} onChange={setZustimmung} />
+                  <DatenschutzHinweis />
                   <button style={s.button} type="submit" disabled={laeuft}>
                     {laeuft ? t('anm_laeuft') : t('anm_btn')}
                   </button>

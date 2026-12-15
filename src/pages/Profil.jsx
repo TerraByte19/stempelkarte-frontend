@@ -14,6 +14,7 @@ import { oeffneExtern } from '../lib/geraet/extern'
 import { istApp } from '../lib/plattform'
 import { websiteUrl } from '../lib/website'
 import { rueckkehrErgebnis } from '../lib/zahlung'
+import { ADRESSE_MAX, INHABER_MAX, adressFehler, adressTeile, inhaberFehler } from '../lib/anmeldung'
 import { tarifNeuLaden } from '../tarif'
 
 /**
@@ -103,6 +104,9 @@ export default function Profil() {
           <p style={s.hint}>{t('profil_design_moved_hint')}</p>
           <NamensFarbe t={t} shop={shop} name={name} />
         </div>
+
+        {/* Inhaber und Anschrift fuer den AVV. Aelteres Backend ohne das Feld: ausblenden. */}
+        {'inhaber' in shop && <Vertragsangaben t={t} shop={shop} />}
 
         <Sperrbildschirm t={t} shop={shop} />
         <Rueckhol t={t} shop={shop} />
@@ -561,6 +565,80 @@ function Geburtstagsgruss({ t, shop }) {
           </button>
         </form>
         <p style={s.hint}>{t('profil_bday_note')}</p>
+      </div>
+  )
+}
+
+/**
+ * Inhaber und Anschrift des Ladens (Rechtspruefung Frage 3): bestimmen den
+ * Laden im AVV. Neue Laeden geben sie im Assistenten an, Bestandslaeden im
+ * Zustimmungs-Dialog - hier lassen sie sich aendern. Der Standort fuer den
+ * Scanner bleibt dabei, wie er ist (der steht unter Sperrbildschirm).
+ */
+function Vertragsangaben({ t, shop }) {
+  const teile = adressTeile(shop.adresse) || { strasse: '', plz: '', ort: '' }
+  const [inhaber, setInhaber] = useState(shop.inhaber || '')
+  const [strasse, setStrasse] = useState(teile.strasse)
+  const [plz, setPlz] = useState(teile.plz)
+  const [ort, setOrt] = useState(teile.ort)
+  const [saving, setSaving] = useState(false)
+  const [saved, setSaved] = useState(false)
+  const [error, setError] = useState('')
+  const [vollstaendig, setVollstaendig] = useState(!!shop.inhaber && !!shop.adresse)
+
+  async function speichern(e) {
+    e.preventDefault()
+    const f = inhaberFehler(inhaber) || adressFehler({ strasse, plz, ort })
+    if (f) { setError(t(f)); return }
+    setError('')
+    setSaving(true)
+    try {
+      await api.put('/api/shop/me/vertragsangaben', { inhaber: inhaber.trim(), strasse, plz, ort })
+      setVollstaendig(true)
+      setSaved(true)
+      setTimeout(() => setSaved(false), 3000)
+    } catch (err) {
+      setError(err.response?.data?.error || t('profil_save_error'))
+    } finally {
+      setSaving(false)
+    }
+  }
+
+  return (
+      <div style={s.card}>
+        <h2 style={s.cardTitle}>{t('zust_angaben_titel')}</h2>
+        <p style={{ ...s.hint, margin: '0 0 16px' }}>{t('zust_angaben_text')}</p>
+        {saved && (
+            <div style={{ ...s.success, display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+              <Icon name="check" size={15} strokeWidth={2.4} />{t('profil_saved')}
+            </div>
+        )}
+        {error && <div style={s.errorBox}>{error}</div>}
+        {!vollstaendig && !error && <div style={s.errorBox}>{t('zust_angaben_fehlen')}</div>}
+        <form onSubmit={speichern}>
+          <label style={s.label} htmlFor="p-inhaber">{t('zust_inhaber')}</label>
+          <input id="p-inhaber" style={s.input} value={inhaber} maxLength={INHABER_MAX} autoComplete="name" required
+                 onChange={e => setInhaber(e.target.value)} />
+          <label style={s.label} htmlFor="p-strasse">{t('einr_strasse')}</label>
+          <input id="p-strasse" style={s.input} value={strasse} maxLength={ADRESSE_MAX.strasse} autoComplete="address-line1" required
+                 onChange={e => setStrasse(e.target.value)} />
+          <div style={{ display: 'flex', gap: 10 }}>
+            <div style={{ flex: '0 0 110px' }}>
+              <label style={s.label} htmlFor="p-plz">{t('einr_plz')}</label>
+              <input id="p-plz" style={s.input} value={plz} maxLength={ADRESSE_MAX.plz} inputMode="numeric" autoComplete="postal-code" required
+                     onChange={e => setPlz(e.target.value)} />
+            </div>
+            <div style={{ flex: 1, minWidth: 0 }}>
+              <label style={s.label} htmlFor="p-ort">{t('einr_ort')}</label>
+              <input id="p-ort" style={s.input} value={ort} maxLength={ADRESSE_MAX.ort} autoComplete="address-level2" required
+                     onChange={e => setOrt(e.target.value)} />
+            </div>
+          </div>
+          <button style={s.btnPrimary} type="submit" disabled={saving}>
+            {saving ? t('profil_saving') : t('profil_save')}
+          </button>
+        </form>
+        <p style={s.hint}>{t('zust_angaben_standort')}</p>
       </div>
   )
 }

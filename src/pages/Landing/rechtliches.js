@@ -31,6 +31,7 @@ export const SERVER_REGION = 'Oregon (USA)'
 
 /** Stand des AVV. Beim Aendern des AVV auf den Tag setzen. */
 export const STAND_AVV = '15. Dezember 2026'
+// Kennung der geltenden AVV-Fassung: AVV_FASSUNG in src/legal/fassungen.js.
 
 /** Datenschutzerklaerung und Vertrauensseite. Beim Veroeffentlichen auf den Tag setzen. */
 export const STAND_DATENSCHUTZ = '15. Dezember 2026'

@@ -4,8 +4,10 @@ import { useLang } from '../LangContext'
 import { istApp } from '../lib/plattform'
 import { oeffneExtern } from '../lib/geraet/extern'
 import { websiteUrl } from '../lib/website'
-import { agbDialogNoetig, agbFehlertext, agbNeueFassung } from '../lib/agb'
+import { agbAngabenNoetig, agbDialogNoetig, agbFehlertext, agbNeueFassung, agbZustimmungBody } from '../lib/agb'
+import { ADRESSE_MAX, INHABER_MAX, adressFehler, adressTeile, inhaberFehler } from '../lib/anmeldung'
 import { STILL_BEI_FEHLER } from '../lib/apiFehler'
+import { SatzMitLinks } from './ZustimmungHaken'
 
 /**
  * Alles ausser dem Dialog wird inert: nicht fokussierbar, nicht klickbar,
@@ -27,23 +29,31 @@ function hintergrundSperren(el) {
 }
 
 /**
- * AGB-Zustimmung nach dem Login (nur Inhaber, nur im Layout des Inhabers).
+ * Zustimmung zu AGB und AVV nach dem Login (nur Inhaber, nur im Layout des
+ * Inhabers). Fuer Laeden, die schon da sind (Rechtspruefung Frage 4): ein
+ * Haken "Ich stimme den AGB und dem AVV zu. Sie gelten ab heute für meinen
+ * Laden." Fehlen Inhaber oder Anschrift, fragt der Dialog sie mit ab - ohne
+ * sie bestimmt der AVV den Laden nicht.
  *
  * Erscheint, wenn das Backend in GET /api/shop/me "agb.zustimmungNoetig"
- * meldet - also nur bei eingeschaltetem AGB_PFLICHT. Nicht wegklickbar:
- * kein Schliessen-Knopf, Escape und Klick daneben tun nichts. Sperrt aber
- * nichts im Backend; Scanner und API laufen weiter.
+ * meldet - also nur bei eingeschaltetem AGB_PFLICHT - und die Fassungen zu
+ * den Texten dieser Website passen (lib/agb.js). Nicht wegklickbar: kein
+ * Schliessen-Knopf, Escape und Klick daneben tun nichts. Sperrt aber nichts
+ * im Backend; Scanner und API laufen weiter.
  *
  * Im Support-Zugang erscheint er nie: der Betreiber stimmt nicht fuer den Laden zu.
  */
 export default function AgbDialog({ support = false }) {
-  const { t } = useLang()
+  const { t, lang } = useLang()
   const [me, setMe] = useState(null)
   const [haken, setHaken] = useState(false)
   const [sendet, setSendet] = useState(false)
   const [fehler, setFehler] = useState('')
   const [fertig, setFertig] = useState(false)
+  // Inhaber und Anschrift, nur wenn sie fehlen (agbAngabenNoetig).
+  const [angaben, setAngaben] = useState({ inhaber: '', strasse: '', plz: '', ort: '' })
   const hakenRef = useRef(null)
+  const ersterRef = useRef(null)
 
   const flaecheRef = useRef(null)
 
@@ -53,16 +63,23 @@ export default function AgbDialog({ support = false }) {
     // STILL_BEI_FEHLER: der Dialog ist eine Nebensache. Ein Fehler hier
     // (Netz, aelteres Backend) darf den Inhaber nicht ausloggen.
     api.get('/api/shop/me', STILL_BEI_FEHLER)
-      .then(r => { if (aktiv) setMe(r.data) })
+      .then(r => {
+        if (!aktiv) return
+        setMe(r.data)
+        // Was schon da ist, steht vorausgefuellt in den Feldern.
+        const teile = adressTeile(r.data?.adresse)
+        setAngaben({ inhaber: r.data?.inhaber || '', ...(teile || { strasse: '', plz: '', ort: '' }) })
+      })
       .catch(() => {})   // ohne Antwort kein Dialog - nichts blockieren
     return () => { aktiv = false }
   }, [support])
 
   const offen = !fertig && agbDialogNoetig(me, { support })
+  const mitAngaben = agbAngabenNoetig(me)
 
   useEffect(() => {
     if (!offen) return
-    hakenRef.current?.focus()
+    ;(ersterRef.current || hakenRef.current)?.focus()
     // Hintergrund nicht scrollen und nicht per Tastatur erreichbar (inert),
     // solange der Dialog steht: der Fokus bleibt im Dialog.
     const alt = document.body.style.overflow
@@ -76,12 +93,25 @@ export default function AgbDialog({ support = false }) {
 
   if (!offen) return null
 
+  function setze(feld, wert) {
+    setAngaben(a => ({ ...a, [feld]: wert }))
+  }
+
+  // App: /agb und /avv gibt es dort nicht, sie oeffnen im System-Browser ohne Website-Rahmen.
+  const oeffnen = istApp()
+    ? (pfad, e) => { e.preventDefault(); oeffneExtern(`${websiteUrl()}${pfad}?app=1`) }
+    : undefined
+
   async function weiter() {
     if (!haken || sendet) return
+    if (mitAngaben) {
+      const f = inhaberFehler(angaben.inhaber) || adressFehler(angaben)
+      if (f) { setFehler(t(f)); return }
+    }
     setSendet(true)
     setFehler('')
     try {
-      await api.post('/api/shop/agb', { version: me.agb.version }, STILL_BEI_FEHLER)
+      await api.post('/api/shop/agb', agbZustimmungBody(me, lang, mitAngaben ? angaben : null), STILL_BEI_FEHLER)
       setFertig(true)
     } catch (err) {
       setFehler(agbFehlertext(err, t('agb_dialog_fehler')))
@@ -100,17 +130,33 @@ export default function AgbDialog({ support = false }) {
       <div style={s.karte}>
         <h2 id="agb-titel" style={s.titel}>{t('agb_dialog_titel')}</h2>
         <p id="agb-text" style={s.text}>{t(agbNeueFassung(me) ? 'agb_dialog_text_neu' : 'agb_dialog_text')}</p>
-        <p style={s.text}>
-          {/* App: /agb gibt es dort nicht, die AGB oeffnen im System-Browser ohne Website-Rahmen. */}
-          <a href="/agb" target="_blank" rel="noopener" style={s.link}
-             onClick={istApp() ? e => { e.preventDefault(); oeffneExtern(`${websiteUrl()}/agb?app=1`) } : undefined}>
-            {t('agb_dialog_link')}
-          </a>
-        </p>
+        {mitAngaben && (
+          <div style={s.angaben}>
+            <p style={s.text}>{t('agb_dialog_angaben')}</p>
+            <label style={s.label} htmlFor="agb-inhaber">{t('zust_inhaber')}</label>
+            <input id="agb-inhaber" ref={ersterRef} style={s.input} value={angaben.inhaber} maxLength={INHABER_MAX}
+                   autoComplete="name" onChange={e => setze('inhaber', e.target.value)} />
+            <label style={s.label} htmlFor="agb-strasse">{t('einr_strasse')}</label>
+            <input id="agb-strasse" style={s.input} value={angaben.strasse} maxLength={ADRESSE_MAX.strasse}
+                   autoComplete="address-line1" onChange={e => setze('strasse', e.target.value)} />
+            <div style={s.zeile}>
+              <div style={{ flex: '0 0 96px' }}>
+                <label style={s.label} htmlFor="agb-plz">{t('einr_plz')}</label>
+                <input id="agb-plz" style={s.input} value={angaben.plz} maxLength={ADRESSE_MAX.plz} inputMode="numeric"
+                       autoComplete="postal-code" onChange={e => setze('plz', e.target.value)} />
+              </div>
+              <div style={{ flex: 1, minWidth: 0 }}>
+                <label style={s.label} htmlFor="agb-ort">{t('einr_ort')}</label>
+                <input id="agb-ort" style={s.input} value={angaben.ort} maxLength={ADRESSE_MAX.ort}
+                       autoComplete="address-level2" onChange={e => setze('ort', e.target.value)} />
+              </div>
+            </div>
+          </div>
+        )}
         <label style={s.haken}>
           <input ref={hakenRef} type="checkbox" checked={haken}
                  onChange={e => setHaken(e.target.checked)} style={s.box} />
-          <span>{t('agb_dialog_haken')}</span>
+          <span><SatzMitLinks satz={t('agb_dialog_haken')} oeffnen={oeffnen} /></span>
         </label>
         {fehler && <p role="alert" style={s.fehler}>{fehler}</p>}
         <button type="button" onClick={weiter} disabled={!haken || sendet}
@@ -137,7 +183,10 @@ const s = {
   },
   titel: { fontSize: 20, fontWeight: 700, margin: '0 0 10px' },
   text: { fontSize: 15, lineHeight: 1.5, margin: '0 0 12px' },
-  link: { color: '#3C3489', fontWeight: 600 },
+  angaben: { margin: '0 0 6px' },
+  label: { display: 'block', fontSize: 13, fontWeight: 500, color: '#444', margin: '0 0 4px' },
+  input: { width: '100%', boxSizing: 'border-box', padding: '10px 12px', borderRadius: 8, border: '1.5px solid #e0e0e0', fontSize: 16, margin: '0 0 10px', fontFamily: 'inherit' },
+  zeile: { display: 'flex', gap: 10 },
   haken: { display: 'flex', alignItems: 'flex-start', gap: 10, fontSize: 15, lineHeight: 1.4, margin: '6px 0 14px', cursor: 'pointer' },
   box: { width: 20, height: 20, marginTop: 1, flexShrink: 0, accentColor: '#3C3489', cursor: 'pointer' },
   fehler: { color: '#c0392b', fontSize: 14, margin: '0 0 12px' },

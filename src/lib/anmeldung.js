@@ -3,6 +3,7 @@
 // docs/specs/2026-12-07-selbst-anmeldung-design.md
 
 import { SPRACHEN } from './sprache.js'
+import { FASSUNGEN, fassungenPassen } from './agb.js'
 
 /** Reihenfolge wie im Backend (KartenVorlage). */
 export const BRANCHEN = ['CAFE', 'FRISEUR', 'DOENER', 'EISCAFE', 'SONSTIGES']
@@ -41,7 +42,7 @@ export function fehlerSchluessel(error) {
   if (code === 'MAIL_DECKEL') return deckelAb(error) ? 'anm_err_deckel_ab' : 'anm_err_deckel'
   const nachCode = {
     NAME: 'anm_err_name', EMAIL: 'anm_err_email', PASSWORT: 'anm_err_pw',
-    ZUSTIMMUNG: 'anm_err_zustimmung',
+    ZUSTIMMUNG: 'anm_err_zustimmung', UNTERNEHMER: 'anm_err_unternehmer',
     ZU_OFT: 'anm_err_oft', MAIL: 'anm_err_mail', AUS: 'anm_err_aus',
     // Tagesgrenze je IP: geht erst morgen wieder, nicht "in ein paar Minuten".
     IP_TAG: 'anm_err_ip_tag',
@@ -79,9 +80,10 @@ export function fehlerWerte(error) {
 }
 
 /**
- * Seiten hinter den Links im Pflicht-Haken des Formulars. Das Backend
- * verlangt den Haken (zustimmung: true, sonst 400 ZUSTIMMUNG) und merkt ihn
- * als AGB-Zustimmung des neuen Ladens.
+ * Seiten hinter den Links im Pflicht-Haken (AGB, AVV) und im Satz zur
+ * Datenschutzerklaerung darunter. Das Backend verlangt den Haken
+ * (zustimmung: true, sonst 400 ZUSTIMMUNG) und speichert ihn beim
+ * Bestaetigen als Zustimmung zu AGB und AVV des neuen Ladens.
  */
 export const ZUSTIMMUNG_LINKS = { agb: '/agb', avv: '/avv', datenschutz: '/datenschutz' }
 
@@ -113,11 +115,25 @@ export function anmeldenBody({ name, email, lang, website, zustimmung }) {
 }
 
 /**
- * Body fuer POST /api/public/anmeldung/bestaetigen. Diese Zustimmung
- * speichert das Backend als AGB-Zustimmung des neuen Ladens.
+ * Body fuer POST /api/public/anmeldung/bestaetigen. Beide Haken nur bei
+ * echtem true (Backend: 400 ZUSTIMMUNG bzw. UNTERNEHMER). Das Backend
+ * speichert sie als Zustimmung zu AGB und AVV des neuen Ladens, mit dem
+ * Haken-Text in der Sprache lang (Nachweis).
  */
-export function bestaetigenBody(token, passwort, zustimmung) {
-  return { token, password: passwort, zustimmung: zustimmung === true }
+export function bestaetigenBody(token, passwort, zustimmung, unternehmer, lang) {
+  return {
+    token, password: passwort, zustimmung: zustimmung === true,
+    unternehmer: unternehmer === true, language: lang,
+  }
+}
+
+/**
+ * Haken-Satz mit eingesetzten Link-Woertern, so wie er auf dem Bildschirm
+ * steht. Genau so speichert ihn das Backend als Nachweis (ZustimmungTexte);
+ * der Test vergleicht beide Wort fuer Wort.
+ */
+export function hakenText(satz, linkWort) {
+  return zustimmungTeile(satz).map(teil => (teil.link ? linkWort(teil.link) : teil.text)).join('')
 }
 
 /** Bei diesen Link-Fehlern hilft nur der Login, nicht eine neue Anmeldung. */
@@ -149,14 +165,29 @@ export function linkSprache(search, gespeichert) {
  * Ist die Selbst-Anmeldung an? holen() liefert die Antwort von
  * GET /api/public/anmeldung. Jeder Fehler (aelteres Backend, Netz) heisst
  * "aus": lieber kein Knopf als einer, hinter dem nichts kommt.
+ *
+ * Zusaetzlich muessen die Fassungen von AGB und AVV zu den Texten dieser
+ * Website passen (fassungenPassen): solange AGB_FASSUNG oder AVV_FASSUNG
+ * null ist (Entwurf), ist die Anmeldung hier aus - auch wenn das Backend sie
+ * schon erlaubt. So stimmt kein Laden einem Entwurf zu.
  */
-export async function anmeldungAktiv(holen) {
+export async function anmeldungAktiv(holen, fassungen = FASSUNGEN) {
   try {
     const daten = await holen()
-    return daten?.aktiv === true
+    return daten?.aktiv === true && fassungenPassen(daten, fassungen)
   } catch {
     return false
   }
+}
+
+/** Grenzen des Inhaber-Namens wie im Backend (LadenAngaben.inhaber). */
+export const INHABER_MAX = 100
+
+/** null = gut, sonst der i18n-Schluessel. Mindestens ein Buchstabe, wie im Backend. */
+export function inhaberFehler(name) {
+  const n = String(name ?? '').replace(/\s+/g, ' ').trim()
+  if (n.length < 2 || n.length > INHABER_MAX || !/\p{L}/u.test(n)) return 'zust_err_inhaber'
+  return null
 }
 
 /** fetch-Variante fuer anmeldungAktiv, ohne den Login-Interceptor von api.js. */

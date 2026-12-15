@@ -2,19 +2,22 @@ import { Fragment, useEffect } from 'react'
 import RechtSeite from './RechtSeite'
 import { BETREIBER } from './rechtliches'
 import { AGB_ABSCHNITTE, AGB_ENTWURF_STAND, AGB_FASSUNG } from '../../legal/agb.de'
-import { agbFassungsAnzeige, agbInKraft, agbSprachHinweis } from '../../lib/agb'
+import { agbFassungsAnzeige, agbSeiteInKraft, agbSprachHinweis } from '../../lib/agb'
 import useAgbOeffentlich from '../../hooks/useAgbOeffentlich'
 import { useLang } from '../../LangContext'
 
 /**
  * /agb: Allgemeine Geschaeftsbedingungen, nur Deutsch. Der Text steht in
- * src/legal/agb.de.js. Solange AGB_PFLICHT im Backend aus ist (oder das
- * Backend nicht antwortet), steht oben "Entwurf, noch nicht in Kraft".
+ * src/legal/agb.de.js. Solange AGB_VERSION/AVV_VERSION im Backend fehlen,
+ * AGB_FASSUNG hier null ist oder das Backend nicht antwortet, steht oben
+ * "Entwurf, noch nicht in Kraft".
  */
 export default function Agb() {
   const { lang } = useLang()
   const oeffentlich = useAgbOeffentlich()
-  const inKraft = agbInKraft(oeffentlich)
+  // AGB_FASSUNG null = der Text hier ist ein Entwurf: dann nie "in Kraft",
+  // auch wenn das Backend schon eine Fassung meldet.
+  const inKraft = agbSeiteInKraft(oeffentlich, AGB_FASSUNG)
   const sprachHinweis = agbSprachHinweis(lang)
   const fassung = agbFassungsAnzeige(oeffentlich, AGB_FASSUNG, AGB_ENTWURF_STAND)
 

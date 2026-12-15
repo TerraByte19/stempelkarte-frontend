@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import {
   passwortFehler, fehlerSchluessel, fehlerWerte, deckelAb, assistentZeigen, linkFuehrtZumLogin, linkToken, anmeldungAktiv,
   startSchritt, vorlageFuer, checkliste, adresseText, adressFehler, adressTeile, linkSprache, originalMitschicken, aushangText, farbeOk, kartenFelder, praemieFehler, SCHRITTE, BRANCHEN,
-  ZUSTIMMUNG_LINKS, zustimmungTeile, anmeldenBody, bestaetigenBody,
+  ZUSTIMMUNG_LINKS, zustimmungTeile, anmeldenBody, bestaetigenBody, inhaberFehler, hakenText,
 } from './anmeldung.js'
 import { readFileSync } from 'node:fs'
 import { translations } from '../i18n.js'
@@ -102,10 +102,26 @@ test('Token aus dem Link lesen', () => {
 })
 
 test('Knopf nur bei aktiv=true, jeder Fehler heisst aus', async () => {
-  assert.equal(await anmeldungAktiv(async () => ({ aktiv: true })), true)
-  assert.equal(await anmeldungAktiv(async () => ({ aktiv: false })), false)
-  assert.equal(await anmeldungAktiv(async () => ({})), false)
-  assert.equal(await anmeldungAktiv(async () => { throw new Error('404') }), false)
+  const f = { agb: '2027-01', avv: '2027-01-avv' }
+  const an = { aktiv: true, agbVersion: '2027-01', avvVersion: '2027-01-avv' }
+  assert.equal(await anmeldungAktiv(async () => an, f), true)
+  assert.equal(await anmeldungAktiv(async () => ({ ...an, aktiv: false }), f), false)
+  assert.equal(await anmeldungAktiv(async () => ({}), f), false)
+  assert.equal(await anmeldungAktiv(async () => { throw new Error('404') }, f), false)
+})
+
+/**
+ * Rechtspruefung Frage 3 / Punkt 4: ohne geltende Fassung kein Haken. Das
+ * Backend erlaubt die Anmeldung, aber der Text hier ist ein anderer (oder
+ * noch Entwurf, Fassung null): dann ist sie hier aus. Ebenso ein aelteres
+ * Backend, das keine Fassungen meldet.
+ */
+test('Anmeldung nur, wenn die Fassungen zu den Texten dieser Website passen', async () => {
+  const an = { aktiv: true, agbVersion: '2027-01', avvVersion: '2027-01-avv' }
+  assert.equal(await anmeldungAktiv(async () => an, { agb: null, avv: null }), false)
+  assert.equal(await anmeldungAktiv(async () => an, { agb: '2027-01', avv: null }), false)
+  assert.equal(await anmeldungAktiv(async () => an, { agb: '2027-07', avv: '2027-01-avv' }), false)
+  assert.equal(await anmeldungAktiv(async () => ({ aktiv: true }), { agb: '2027-01', avv: '2027-01-avv' }), false)
 })
 
 test('Assistent startet ohne Adresse bei der Adresse', () => {
@@ -229,13 +245,15 @@ test('Aushang-Punkt: Website druckt, App teilt den QR-Code', () => {
 
 // ── Pflicht-Haken AGB / AVV / Datenschutz ──────────────────────────────
 
-test('Haken: Satz jeder Sprache hat genau die drei Links, jeder fuehrt auf eine Seite', () => {
+test('Haken: Satz jeder Sprache hat AGB und AVV als Links, Datenschutz steht im Hinweis darunter', () => {
+  const links = satz => zustimmungTeile(satz).filter(t => t.link).map(t => t.link).sort()
   for (const lang of ['de', 'en', 'ar', 'tr']) {
-    const teile = zustimmungTeile(translations[lang].anm_zustimmung)
-    const links = teile.filter(t => t.link).map(t => t.link).sort()
-    assert.deepEqual(links, ['agb', 'avv', 'datenschutz'], lang)
-    for (const l of links) assert.ok(translations[lang][`anm_zustimmung_${l}`], `${lang} anm_zustimmung_${l}`)
+    assert.deepEqual(links(translations[lang].anm_zustimmung), ['agb', 'avv'], lang)
+    assert.deepEqual(links(translations[lang].agb_dialog_haken), ['agb', 'avv'], `${lang} Dialog`)
+    assert.deepEqual(links(translations[lang].zust_datenschutz_hinweis), ['datenschutz'], `${lang} Hinweis`)
+    for (const l of ['agb', 'avv', 'datenschutz']) assert.ok(translations[lang][`anm_zustimmung_${l}`], `${lang} anm_zustimmung_${l}`)
     assert.ok(translations[lang].anm_err_zustimmung, lang)
+    assert.ok(translations[lang].anm_err_unternehmer, lang)
   }
   assert.deepEqual(ZUSTIMMUNG_LINKS, { agb: '/agb', avv: '/avv', datenschutz: '/datenschutz' })
   const app = readFileSync(new URL('../App.jsx', import.meta.url), 'utf8')
@@ -256,12 +274,27 @@ test('Haken: beide Anfragen schicken zustimmung, nur echtes true zaehlt', () => 
   assert.deepEqual(anmeldenBody({ name: ' Laden ', email: ' a@b.de ', lang: 'tr', website: '', zustimmung: true }),
     { name: 'Laden', email: 'a@b.de', language: 'tr', website: '', zustimmung: true })
   assert.equal(anmeldenBody({ name: 'L', email: 'e', zustimmung: 'ja' }).zustimmung, false)
-  assert.deepEqual(bestaetigenBody('tok', 'geheim123', true), { token: 'tok', password: 'geheim123', zustimmung: true })
-  assert.equal(bestaetigenBody('tok', 'geheim123', undefined).zustimmung, false)
+  assert.deepEqual(bestaetigenBody('tok', 'geheim123', true, true, 'ar'),
+    { token: 'tok', password: 'geheim123', zustimmung: true, unternehmer: true, language: 'ar' })
+  assert.equal(bestaetigenBody('tok', 'geheim123', undefined, true).zustimmung, false)
+  assert.equal(bestaetigenBody('tok', 'geheim123', true, 'ja').unternehmer, false)
 })
 
-test('Haken: Backend-Kennung ZUSTIMMUNG wird zum eigenen Text', () => {
+test('Haken: Backend-Kennungen ZUSTIMMUNG und UNTERNEHMER werden zum eigenen Text', () => {
   assert.equal(fehlerSchluessel({ response: { status: 400, data: { fehler: 'ZUSTIMMUNG' } } }), 'anm_err_zustimmung')
+  assert.equal(fehlerSchluessel({ response: { status: 400, data: { fehler: 'UNTERNEHMER' } } }), 'anm_err_unternehmer')
+})
+
+test('Inhaber: Vor- und Nachname, mindestens ein Buchstabe, wie im Backend', () => {
+  assert.equal(inhaberFehler('Ali Yilmaz'), null)
+  assert.equal(inhaberFehler('  علي  '), null)
+  for (const schlecht of ['', ' ', 'A', '--', '12', 'x'.repeat(101), null]) {
+    assert.equal(inhaberFehler(schlecht), 'zust_err_inhaber', String(schlecht))
+  }
+})
+
+test('Haken-Text: Links werden zu ihren Woertern', () => {
+  assert.equal(hakenText('A {agb} B {avv}.', l => l.toUpperCase()), 'A AGB B AVV.')
 })
 
 test('Haken: steht im Formular und hinter dem Link, beide Anfragen nutzen die Bodies', () => {
@@ -270,5 +303,11 @@ test('Haken: steht im Formular und hinter dem Link, beide Anfragen nutzen die Bo
   assert.match(anmelden, /<ZustimmungHaken /)
   assert.match(anmelden, /anmeldenBody\(/)
   assert.match(best, /<ZustimmungHaken /)
-  assert.match(best, /bestaetigenBody\(token, passwort, zustimmung\)/)
+  assert.match(best, /<UnternehmerHaken /)
+  assert.match(best, /<NurUnternehmen /)
+  assert.match(anmelden, /<NurUnternehmen /)
+  assert.match(best, /bestaetigenBody\(token, passwort, zustimmung, unternehmer, lang\)/)
+  // Beide Haken direkt vor dem Knopf "Konto oeffnen".
+  const ab = best.indexOf('<ZustimmungHaken ')
+  assert.ok(ab < best.indexOf('<UnternehmerHaken ') && best.indexOf('<UnternehmerHaken ') < best.indexOf('anm_best_btn'))
 })

@@ -9,13 +9,14 @@ import { PRESET_KEYS, stempelAenderung, stempelBilder } from '../lib/cardDesign'
 import { STILL_BEI_FEHLER } from '../lib/apiFehler'
 import { supportAusToken } from '../lib/supportZugang'
 import {
-  ADRESSE_MAX, BRANCHEN, PRAEMIE_MAX, SCHRITTE, adresseText, adressFehler, adressTeile, assistentZeigen, farbeOk, kartenFelder,
-  originalMitschicken, praemieFehler, startSchritt, vorlageFuer,
+  ADRESSE_MAX, BRANCHEN, INHABER_MAX, PRAEMIE_MAX, SCHRITTE, adresseText, adressFehler, adressTeile, assistentZeigen, farbeOk,
+  inhaberFehler, kartenFelder, originalMitschicken, praemieFehler, startSchritt, vorlageFuer,
 } from '../lib/anmeldung'
 
 /**
  * Einrichtungs-Assistent nach der Selbst-Anmeldung (Baustein 2).
- * 1 Adresse (Pflicht, wird zum Ladenstandort), 2 Branche (fertige Karte aus
+ * 1 Inhaber und Adresse (Pflicht; die Adresse wird zum Ladenstandort, beide
+ * bestimmen den Laden im AVV, Rechtspruefung Frage 3), 2 Branche (fertige Karte aus
  * der Vorlage), 3 Logo, 4 Stempel, 5 Praemie, 6 Farben. 2 bis 6 lassen sich
  * ueberspringen; wer die Branche ueberspringt, bekommt die neutrale Vorlage.
  * Ab Schritt 3 gibt es deshalb immer eine Karte. Jeder Schritt speichert
@@ -35,6 +36,7 @@ export default function Einrichtung() {
   const [geschlossen, setGeschlossen] = useState(false)
 
   // Schritt 1
+  const [inhaber, setInhaber] = useState('')
   const [strasse, setStrasse] = useState('')
   const [plz, setPlz] = useState('')
   const [ort, setOrt] = useState('')
@@ -71,6 +73,7 @@ export default function Einrichtung() {
           // Nach dem Neuladen steht die gespeicherte Adresse wieder in den Feldern.
           const teile = adressTeile(res.data?.adresse)
           if (teile) { setStrasse(teile.strasse); setPlz(teile.plz); setOrt(teile.ort) }
+          if (res.data?.inhaber) setInhaber(res.data.inhaber)
           setSchritt(startSchritt(res.data))
         })
         .catch(err => {
@@ -139,13 +142,18 @@ export default function Einrichtung() {
     e.preventDefault()
     // Schon gespeichert und nur der Hinweis "nicht gefunden" steht da: weiter.
     if (adressHinweis && !adressHinweis.gefunden) { weiter(); return }
+    const inf = inhaberFehler(inhaber)
+    if (inf) { setFehler(t(inf)); return }
     // Nichts geaendert und der Standort sitzt: nicht noch einmal suchen.
-    if (stand.standortGesetzt && stand.adresse === adresseText(strasse, plz, ort)) { weiter(); return }
+    if (stand.standortGesetzt && stand.adresse === adresseText(strasse, plz, ort)
+        && (stand.inhaber || '') === inhaber.replace(/\s+/g, ' ').trim()) { weiter(); return }
     const af = adressFehler({ strasse, plz, ort })
     if (af) { setFehler(t(af)); return }
-    const res = await speichern(() => api.put('/api/shop/me/einrichtung/adresse', { strasse, plz, ort }))
+    const res = await speichern(() => api.put('/api/shop/me/einrichtung/adresse', { strasse, plz, ort, inhaber: inhaber.trim() }))
     if (!res) return
-    setStand(s => ({ ...s, adresse: res.data.adresse, standortGesetzt: res.data.standortGefunden }))
+    // Ein aelteres Backend kennt den Inhaber nicht: dann gilt der eingetippte.
+    setStand(s => ({ ...s, adresse: res.data.adresse, standortGesetzt: res.data.standortGefunden,
+      inhaber: res.data.inhaber ?? inhaber.trim() }))
     if (res.data.standortGefunden) {
       setAdressHinweis({ gefunden: true, anzeige: res.data.anzeige })
       weiter()
@@ -273,6 +281,9 @@ export default function Einrichtung() {
               <form onSubmit={adresseSpeichern}>
                 <h1 style={st.titel}>{t('einr_adresse_titel')}</h1>
                 <p style={st.text}>{t('einr_adresse_text')}</p>
+                <label style={st.label} htmlFor="e-inhaber">{t('zust_inhaber')}</label>
+                <input id="e-inhaber" style={st.input} value={inhaber} required maxLength={INHABER_MAX} autoComplete="name"
+                       onChange={e => { setInhaber(e.target.value); setAdressHinweis(null) }} />
                 <label style={st.label} htmlFor="e-strasse">{t('einr_strasse')}</label>
                 <input id="e-strasse" style={st.input} value={strasse} required maxLength={ADRESSE_MAX.strasse} autoComplete="address-line1"
                        onChange={e => { setStrasse(e.target.value); setAdressHinweis(null) }} />
@@ -294,6 +305,7 @@ export default function Einrichtung() {
                   <div style={st.infoTitel}>{t('einr_adresse_warum')}</div>
                   {t('einr_adresse_darum')}
                 </div>
+                <p style={st.leise}>{t('zust_einr_hinweis')}</p>
                 {adressHinweis && !adressHinweis.gefunden && <div style={st.warn} role="status">{t('einr_adresse_nicht')}</div>}
                 {!stand.adresse && <p style={st.leise}>{t('einr_pflicht')}</p>}
                 <div style={st.knoepfe}>

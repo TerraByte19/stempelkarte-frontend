@@ -1,6 +1,31 @@
+import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import RechtSeite, { UavTabelle } from './RechtSeite'
 import { BETREIBER, KUNDENDATEN, SERVER_REGION, STAND_AVV } from './rechtliches'
+import { avvLadenZeilen } from '../../lib/agb'
+
+const BASIS = import.meta.env.VITE_API_URL || 'http://localhost:8080'
+
+/**
+ * Angaben des eingeloggten Ladens fuer den Kasten "Verantwortlicher". Ohne
+ * Login (oder Filiale, Fehler, aelteres Backend) null - dann stehen dort die
+ * Platzhalter. fetch statt api.js: die Seite ist oeffentlich, ein 401/403
+ * darf hier niemanden abmelden, und axios muss nicht ins Bundle der Website.
+ */
+function useLadenAngaben() {
+  const [laden, setLaden] = useState(null)
+  useEffect(() => {
+    const token = localStorage.getItem('token')
+    if (!token || token === 'undefined' || token === 'null') return undefined
+    let aktiv = true
+    fetch(`${BASIS}/api/shop/me`, { headers: { Authorization: `Bearer ${token}`, Accept: 'application/json' } })
+      .then(r => (r.ok ? r.json() : null))
+      .then(d => { if (aktiv && d) setLaden(d) })
+      .catch(() => {})
+    return () => { aktiv = false }
+  }, [])
+  return laden
+}
 
 /**
  * /avv: Muster des Auftragsverarbeitungsvertrags nach Art. 28 DSGVO zwischen
@@ -9,6 +34,7 @@ import { BETREIBER, KUNDENDATEN, SERVER_REGION, STAND_AVV } from './rechtliches'
  * Laden die unterschriebene Fassung.
  */
 export default function Avv() {
+  const verantwortlicher = avvLadenZeilen(useLadenAngaben())
   return (
     <RechtSeite breit
                 eyebrow="Muster"
@@ -28,7 +54,7 @@ export default function Avv() {
       <div className="lp-avv-parteien">
         <div className="lp-recht-karte">
           <h3>Verantwortlicher (Auftraggeber)</h3>
-          <p>[Name des Ladens]<br />[Inhaber]<br />[Anschrift]<br />nachfolgend „Laden“</p>
+          <p>{verantwortlicher.name}<br />{verantwortlicher.inhaber}<br />{verantwortlicher.adresse}<br />nachfolgend „Laden“</p>
         </div>
         <div className="lp-recht-karte">
           <h3>Auftragsverarbeiter (Auftragnehmer)</h3>

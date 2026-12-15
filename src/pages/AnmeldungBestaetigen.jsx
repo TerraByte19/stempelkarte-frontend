@@ -4,9 +4,13 @@ import { useLang } from '../LangContext'
 import api from '../api'
 import { tarifVergessen } from '../tarif'
 import { LogoZeichen, MARKE } from '../components/Logo'
-import { bestaetigenBody, fehlerSchluessel, linkFuehrtZumLogin, linkSprache, linkToken, passwortFehler } from '../lib/anmeldung'
-import ZustimmungHaken from '../components/ZustimmungHaken'
+import {
+  anmeldungAktiv, bestaetigenBody, fehlerSchluessel, linkFuehrtZumLogin, linkSprache, linkToken, passwortFehler, standHolen,
+} from '../lib/anmeldung'
+import ZustimmungHaken, { DatenschutzHinweis, NurUnternehmen, UnternehmerHaken } from '../components/ZustimmungHaken'
 import { s } from './anmeldungStil'
+
+const BASIS = import.meta.env.VITE_API_URL || 'http://localhost:8080'
 
 /**
  * Seite hinter dem Link aus der Bestaetigungs-Mail. Erst den Link pruefen
@@ -14,12 +18,18 @@ import { s } from './anmeldungStil'
  * Postfach hat. Danach ist der Laden wie nach dem Login angemeldet und
  * geht direkt in den Assistenten.
  *
- * Der Haken AGB/AVV/Datenschutz steht hier noch einmal und ist Pflicht: erst
- * hier ist bewiesen, dass der Inhaber des Postfachs zustimmt. Das Backend
- * speichert genau diese Zustimmung (Fassung, Zeitpunkt) am neuen Laden.
+ * Zwei Pflicht-Haken direkt vor dem Knopf (Rechtspruefung Frage 3 und 27):
+ * AGB und AVV gemeinsam, und eigens "als Unternehmer". Erst hier ist
+ * bewiesen, dass der Inhaber des Postfachs zustimmt. Das Backend speichert
+ * genau diese Zustimmung (beide Fassungen, Zeitpunkt, E-Mail, Sprache,
+ * Haken-Text) am neuen Laden und lehnt ohne Haken ab.
+ *
+ * Passen die Fassungen im Backend nicht zu den Texten dieser Website (z. B.
+ * AGB_FASSUNG noch null = Entwurf), zeigt die Seite "Anmeldung gerade nicht
+ * moeglich" statt der Haken: zugestimmt wird nur einer geltenden Fassung.
  */
 export default function AnmeldungBestaetigen() {
-  const { t, setLang } = useLang()
+  const { t, lang, setLang } = useLang()
   const { search } = useLocation()
   const [token] = useState(() => linkToken(search))
   // null = pruefen laeuft, { email, name } = Link gut, sonst Fehlerschluessel
@@ -28,6 +38,7 @@ export default function AnmeldungBestaetigen() {
   const [passwort, setPasswort] = useState('')
   const [zeigen, setZeigen] = useState(false)
   const [zustimmung, setZustimmung] = useState(false)
+  const [unternehmer, setUnternehmer] = useState(false)
   const [laeuft, setLaeuft] = useState(false)
   const [fehler, setFehler] = useState('')
 
@@ -40,8 +51,14 @@ export default function AnmeldungBestaetigen() {
   useEffect(() => {
     if (!token) return
     let lebt = true
-    api.post('/api/public/anmeldung/link', { token })
-        .then(res => { if (lebt) setLink(res.data) })
+    // Erst sicher sein, dass es eine geltende Fassung gibt, sonst keine Haken.
+    anmeldungAktiv(standHolen(BASIS))
+        .then(aktiv => {
+          if (!lebt) return
+          if (!aktiv) { setLinkFehler('anm_err_aus'); return }
+          return api.post('/api/public/anmeldung/link', { token })
+              .then(res => { if (lebt) setLink(res.data) })
+        })
         .catch(err => { if (lebt) setLinkFehler(fehlerSchluessel(err)) })
     return () => { lebt = false }
   }, [token])
@@ -51,10 +68,12 @@ export default function AnmeldungBestaetigen() {
     const pf = passwortFehler(passwort)
     if (pf) { setFehler(pf); return }
     if (!zustimmung) { setFehler('anm_err_zustimmung'); return }
+    if (!unternehmer) { setFehler('anm_err_unternehmer'); return }
     setFehler('')
     setLaeuft(true)
     try {
-      const res = await api.post('/api/public/anmeldung/bestaetigen', bestaetigenBody(token, passwort, zustimmung))
+      const res = await api.post('/api/public/anmeldung/bestaetigen',
+          bestaetigenBody(token, passwort, zustimmung, unternehmer, lang))
       if (!res.data?.token) { setFehler('anm_err_allg'); return }
       // Wie Login.jsx: Login merken, Tarif neu laden, Scanner-Zugang holen.
       localStorage.removeItem('staffToken')
@@ -95,6 +114,7 @@ export default function AnmeldungBestaetigen() {
           ) : (
               <>
                 <h1 style={s.title}>{t('anm_best_titel')}</h1>
+                <NurUnternehmen />
                 <p style={s.subtitle}>{t('anm_best_text', { email: link.email })}</p>
                 {fehler && <div style={s.error} role="alert">{t(fehler)}</div>}
                 <form onSubmit={oeffnen}>
@@ -110,7 +130,10 @@ export default function AnmeldungBestaetigen() {
                     <input type="checkbox" checked={zeigen} onChange={e => setZeigen(e.target.checked)} />
                     {t('anm_pw_zeigen')}
                   </label>
+                  {/* Beide Haken direkt vor dem Knopf, beide Pflicht. */}
                   <ZustimmungHaken id="anm-best-zustimmung" checked={zustimmung} onChange={setZustimmung} />
+                  <UnternehmerHaken id="anm-best-unternehmer" checked={unternehmer} onChange={setUnternehmer} />
+                  <DatenschutzHinweis />
                   <button style={s.button} type="submit" disabled={laeuft}>
                     {laeuft ? t('anm_best_laeuft') : t('anm_best_btn')}
                   </button>

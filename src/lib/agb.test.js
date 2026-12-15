@@ -14,14 +14,17 @@ test('Fassungs-Zeile: Entwurf ohne Kennung, in Kraft mit Backend-Kennung', () =>
     { text: 'Fassung 2027-01', abweichung: false })
   // Text-Datei und Backend laufen auseinander -> Warnung.
   assert.equal(agbFassungsAnzeige({ inKraft: true, version: '2027-07' }, '2027-01', ENTWURF).abweichung, true)
-  assert.equal(agbFassungsAnzeige({ inKraft: true, version: '2027-01' }, null, ENTWURF).abweichung, true)
+  // Text noch Entwurf (AGB_FASSUNG null): nie eine Kennung zeigen, auch wenn das Backend eine meldet.
+  assert.deepEqual(agbFassungsAnzeige({ inKraft: true, version: '2027-01' }, null, ENTWURF), { text: ENTWURF, abweichung: true })
 })
 
-const me = agb => ({ id: 'SHOP-1', agb })
+const me = agb => ({ id: 'SHOP-1', agb: agb && { avvVersion: '2027-01-avv', ...agb } })
+// Fassungen, deren Text diese Website zeigt (in Wirklichkeit src/legal/fassungen.js).
+const F = { fassungen: { agb: '2027-01', avv: '2027-01-avv' } }
 
 test('Dialog nur, wenn das Backend zustimmungNoetig meldet', () => {
-  assert.equal(agbDialogNoetig(me({ pflicht: true, version: '2027-01', zustimmungNoetig: true })), true)
-  assert.equal(agbDialogNoetig(me({ pflicht: true, version: '2027-01', zustimmungNoetig: false })), false)
+  assert.equal(agbDialogNoetig(me({ pflicht: true, version: '2027-01', zustimmungNoetig: true }), F), true)
+  assert.equal(agbDialogNoetig(me({ pflicht: true, version: '2027-01', zustimmungNoetig: false }), F), false)
   // Schalter aus (Standard): nie.
   assert.equal(agbDialogNoetig(me({ pflicht: false, version: '', zustimmungNoetig: false })), false)
 })
@@ -38,7 +41,8 @@ test('Ohne Fassung kein Dialog (es gaebe nichts zuzustimmen)', () => {
 })
 
 test('Support-Zugang sieht den Dialog nie', () => {
-  assert.equal(agbDialogNoetig(me({ pflicht: true, version: '2027-01', zustimmungNoetig: true }), { support: true }), false)
+  assert.equal(agbDialogNoetig(me({ pflicht: true, version: '2027-01', zustimmungNoetig: true }),
+    { ...F, support: true }), false)
 })
 
 test('Neue Fassung erkennt eine alte Zustimmung', () => {
