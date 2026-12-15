@@ -93,7 +93,7 @@ export default function Vertrauen() {
               nächsten Login. Die jeweils gültige Fassung steht immer auf der AVV-Seite, dort kannst du sie auch drucken
               oder als PDF speichern. Deine Zustimmung speichern wir mit Fassung und Zeitpunkt als Nachweis.</>
             : <>Den AVV schließt du künftig per Häkchen in der App. Das schalten wir zusammen mit den neuen AGB frei und
-            fragen dich dann beim Login. Eine Kopie bekommst du mit „Drucken oder als PDF speichern“.</>}</p>
+            fragen dich dann beim Login. Eine Kopie bekommst du auf der AVV-Seite mit „Drucken oder als PDF speichern“.</>}</p>
         <div className="lp-recht-aktionen">
           <Link className="lp-btn lp-btn--primary" to="/avv">AVV lesen</Link>
           <Link className="lp-btn lp-btn--ghost" to="/datenschutz">Datenschutzerklärung</Link>

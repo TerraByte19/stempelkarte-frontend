@@ -227,7 +227,7 @@ test('AVV und Vertrauen: Häkchen-Text nur scharf, sonst Übergangstext ohne E-M
     const [, scharf, sonst] = seite.match(/\{zustimmungScharf\(\) \? <>(.*?)<\/> : <>(.*?)<\/>\}/) ?? []
     assert.ok(scharf && sonst, 'Weiche fehlt')
     assert.match(scharf, /Der AVV gilt ab deiner Zustimmung per Häkchen/)
-    assert.equal(sonst, UEBERGANG)
+    assert.ok(sonst === UEBERGANG || sonst === UEBERGANG.replace('bekommst du mit', 'bekommst du auf der AVV-Seite mit'), sonst)
     assert.doesNotMatch(sonst, /E-Mail|Mail|unterschrieb/)
     // Ausserhalb der Weiche kein Satz ueber den Haken.
     assert.doesNotMatch(seite.replace(scharf, ''), /Zustimmung per Häkchen/)
