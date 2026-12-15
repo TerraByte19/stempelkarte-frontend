@@ -7,6 +7,10 @@
 export const kette = {
   de: {
     login_kennung: 'E-Mail oder Benutzername',
+    login_warten: 'Zu viele Versuche. Bitte warte {dauer} und versuch es dann nochmal.',
+    login_warten_ohne_zeit: 'Zu viele Versuche. Bitte warte ein paar Minuten und versuch es dann nochmal.',
+    login_keine_verbindung: 'Keine Verbindung zum Server. Prüf dein Internet oder versuch es gleich nochmal.',
+    login_server: 'Die Anmeldung geht gerade nicht. Bitte versuch es in ein paar Minuten nochmal.',
     kette_nav_stats: 'Statistik',
     kette_nav_geraete: 'Geräte',
     kette_nav_korrektur: 'Korrektur',
@@ -157,6 +161,10 @@ export const kette = {
   },
   en: {
     login_kennung: 'Email or username',
+    login_warten: 'Too many attempts. Please wait {dauer}, then try again.',
+    login_warten_ohne_zeit: 'Too many attempts. Please wait a few minutes, then try again.',
+    login_keine_verbindung: 'No connection to the server. Check your internet or try again in a moment.',
+    login_server: 'Signing in is not possible right now. Please try again in a few minutes.',
     kette_nav_stats: 'Statistics',
     kette_nav_geraete: 'Devices',
     kette_nav_korrektur: 'Correction',
@@ -307,6 +315,10 @@ export const kette = {
   },
   ar: {
     login_kennung: 'البريد الإلكتروني أو اسم المستخدم',
+    login_warten: 'محاولات كثيرة جدًا. مدة الانتظار: {dauer}. ثم حاول مرة أخرى.',
+    login_warten_ohne_zeit: 'محاولات كثيرة جدًا. انتظر بضع دقائق ثم حاول مرة أخرى.',
+    login_keine_verbindung: 'لا يوجد اتصال بالخادم. تحقق من الإنترنت أو حاول مرة أخرى بعد قليل.',
+    login_server: 'تسجيل الدخول غير ممكن حاليًا. حاول مرة أخرى بعد بضع دقائق.',
     kette_nav_stats: 'الإحصاءات',
     kette_nav_geraete: 'الأجهزة',
     kette_nav_korrektur: 'تصحيح',
@@ -457,6 +469,10 @@ export const kette = {
   },
   tr: {
     login_kennung: 'E-posta veya kullanıcı adı',
+    login_warten: 'Çok fazla deneme yapıldı. Bekleme süresi: {dauer}. Sonra tekrar dene.',
+    login_warten_ohne_zeit: 'Çok fazla deneme yapıldı. Lütfen birkaç dakika bekle, sonra tekrar dene.',
+    login_keine_verbindung: 'Sunucuya bağlantı yok. İnternetini kontrol et veya birazdan tekrar dene.',
+    login_server: 'Şu anda giriş yapılamıyor. Lütfen birkaç dakika sonra tekrar dene.',
     kette_nav_stats: 'İstatistik',
     kette_nav_geraete: 'Cihazlar',
     kette_nav_korrektur: 'Düzeltme',

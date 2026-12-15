@@ -1,8 +1,9 @@
 import { tarifVergessen } from '../tarif'
 import { useState, useRef, useEffect } from 'react'
 import { useNavigate, useLocation } from 'react-router-dom'
-import { useLang } from '../LangContext'
+import { useLang, localeTag } from '../LangContext'
 import api from '../api'
+import { loginFehlerText } from '../lib/loginFehler'
 import { LogoZeichen, MARKE } from '../components/Logo'
 import { istFiliale } from '../lib/rolle'
 import { tokenAusLink } from '../lib/einrichtung'
@@ -14,7 +15,7 @@ import { vergissKiosk, warKiosk } from '../lib/kiosk'
 import NativScanner from '../components/NativScanner'
 
 export default function Login() {
-  const { t } = useLang()
+  const { t, lang } = useLang()
   const navigate = useNavigate()
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
@@ -55,7 +56,7 @@ export default function Login() {
       const res = await api.post('/api/auth/login', { email, password })
 
       if (!res.data?.token) {
-        setError(t('login_error'))
+        setError(loginFehlerText(null, t))
         return
       }
 
@@ -96,7 +97,7 @@ export default function Login() {
 
       window.location.href = zielNachLogin(location.search, false)
     } catch (err) {
-      setError(t('login_error'))
+      setError(loginFehlerText(err, t, localeTag(lang)))
     } finally {
       setLoading(false)
     }

@@ -1,11 +1,12 @@
 import { tarifVergessen } from '../tarif'
 import { useState } from 'react'
-import { useLang } from '../LangContext'
+import { useLang, localeTag } from '../LangContext'
 import api from '../api'
+import { loginFehlerText } from '../lib/loginFehler'
 import { LogoZeichen, MARKE } from '../components/Logo'
 
 export default function Login() {
-  const { t } = useLang()
+  const { t, lang } = useLang()
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [error, setError] = useState('')
@@ -19,7 +20,7 @@ export default function Login() {
       const res = await api.post('/api/auth/login', { email, password })
 
       if (!res.data?.token) {
-        setError(t('login_error'))
+        setError(loginFehlerText(null, t))
         return
       }
 
@@ -40,7 +41,7 @@ export default function Login() {
 
       window.location.href = '/'
     } catch (err) {
-      setError(t('login_error'))
+      setError(loginFehlerText(err, t, localeTag(lang)))
     } finally {
       setLoading(false)
     }
