@@ -118,7 +118,7 @@ export default function GutscheinVerkaufen({ info, ortPflicht, onZu }) {
     const gesperrt = schein.status === 'GESPERRT'
     const betrag = euroText(schein.betragCents, lang)
     return (
-        <div style={{ ...g.box, borderColor: gesperrt ? '#B35309' : '#2C5F2E' }} role="status">
+        <div style={{ ...g.box, border: `2px solid ${gesperrt ? '#B35309' : '#2C5F2E'}` }} role="status">
           <div style={{ ...g.erfolgIcon, ...(gesperrt ? { color: '#B35309' } : {}) }}>
             <Icon name={gesperrt ? 'warning' : schein.status === 'VERSCHENKT' ? 'gift' : 'check-circle'} size={52} strokeWidth={1.8} />
           </div>

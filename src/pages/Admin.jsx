@@ -568,7 +568,9 @@ Aufladen und neue Gutscheine gehen dann nicht mehr. Vorhandenes Guthaben können
         body: JSON.stringify({ aktiv })
       })
       if (!res.ok) throw new Error()
+      const data = await res.json().catch(() => ({}))
       loadShops()
+      if (aktiv && data.wirksam === false) alert('Gespeichert, wirkt aber noch nicht: Guthaben ist auf dem Server insgesamt ausgeschaltet (GUTHABEN_AKTIV).')
     } catch {
       alert('Fehler beim Umstellen der Guthabenkarte')
     }

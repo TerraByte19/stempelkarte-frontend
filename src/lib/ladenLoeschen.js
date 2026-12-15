@@ -1,4 +1,4 @@
-import { leseBetrag } from './guthabenBetrag.js'
+import { euroText, leseBetrag } from './guthabenBetrag.js'
 
 // "Laden löschen" im Admin-Panel: der Knopf wird erst scharf, wenn der
 // Betreiber den Namen (oder die ID) des Ladens abgetippt hat. Zwei
@@ -26,11 +26,13 @@ export function loeschenFreigegeben(eingabe, shop) {
 /**
  * Offenes Guthaben ist Geld der Kunden. Hat der Laden welches, muss der
  * Betreiber den genauen Betrag zusaetzlich abtippen. Ohne offenes Guthaben
- * (oder aelteres Backend ohne Feld) ist nichts zu bestaetigen.
+ * (oder aelteres Backend ohne Feld) ist nichts zu bestaetigen. Auch genau so
+ * getippt, wie der Dialog ihn zeigt (1.200,00 €).
  */
 export function guthabenBestaetigt(eingabe, offenCents) {
   if (!(offenCents > 0)) return true
-  return leseBetrag(eingabe).cents === offenCents
+  const ohneZeichen = text => String(text ?? '').replace(/[\s€]/g, '')
+  return leseBetrag(eingabe).cents === offenCents || ohneZeichen(eingabe) === ohneZeichen(euroText(offenCents))
 }
 
 /**

@@ -4,7 +4,7 @@ import Icon from './Icon'
 import BestaetigenDialog from './BestaetigenDialog'
 import { BetragFeld, GrosserQr, KasseHinweis, UnklarBox } from './GuthabenTeile'
 import { g } from './guthabenStil'
-import useGuthabenVorgang, { absageText } from '../hooks/useGuthabenVorgang'
+import useGuthabenVorgang, { leseText } from '../hooks/useGuthabenVorgang'
 import { deltaText, euroText, pruefeBetrag } from '../lib/guthabenBetrag'
 import { guthabenAnfrage } from '../lib/guthabenApi'
 import { darfStornieren, stornoMoeglich } from '../lib/guthaben'
@@ -43,7 +43,7 @@ export default function GuthabenKarte({ qrPayload, scanState, rolle, ortPflicht,
     setLadeFehler(null)
     const antwort = await nachsehen('/api/guthaben/stand')
     if (antwort.status === 200 && antwort.data) setKarte(antwort.data)
-    else setLadeFehler(antwort.status === 0 ? t('guth_lade_fehler') : absageText(antwort, t))
+    else setLadeFehler(leseText(antwort, t, 'guth_lade_fehler'))
     setLaedt(false)
   }
 
@@ -81,7 +81,7 @@ export default function GuthabenKarte({ qrPayload, scanState, rolle, ortPflicht,
     setLinkFehler(null)
     const antwort = await nachsehen('/api/guthaben/kartenlink')
     if (antwort.status === 200 && antwort.data?.url) setLink(antwort.data.url)
-    else setLinkFehler(antwort.status === 0 ? t('scan_server_error') : absageText(antwort, t))
+    else setLinkFehler(leseText(antwort, t, 'scan_server_error'))
     setLinkLaedt(false)
   }
 
@@ -92,7 +92,7 @@ export default function GuthabenKarte({ qrPayload, scanState, rolle, ortPflicht,
   }
 
   if (fertig) return (
-      <div style={{ ...g.box, borderColor: '#2C5F2E' }} role="status">
+      <div style={{ ...g.box, border: '2px solid #2C5F2E' }} role="status">
         <div style={g.erfolgIcon}><Icon name="check-circle" size={52} strokeWidth={1.8} /></div>
         <h2 style={g.titel}>{t(`guth_ok_${fertig.aktion}`, { betrag: euroText(fertig.betragCents, lang) })}</h2>
         {Number.isSafeInteger(fertig.standCents) && (

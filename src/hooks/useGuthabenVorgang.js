@@ -13,6 +13,16 @@ export function absageText(antwort, t) {
 }
 
 /**
+ * Meldung, wenn blosses Nachsehen nicht klappt. Nie "es wurde nichts
+ * gebucht": nach einer unklaren Buchung waere das eine falsche Auskunft.
+ */
+export function leseText(antwort, t, sonst) {
+  if (antwort.status === -1) return t('guth_nicht_gesendet')
+  if (antwort.status >= 400 && antwort.status < 500 && antwort.data?.error) return antwort.data.error
+  return t(antwort.status === 404 ? 'guth_server_alt' : sonst)
+}
+
+/**
  * Eine Buchung senden, ohne sie je doppelt zu buchen (Regeln in
  * lib/guthabenVorgang.js). Fuer Guthabenkarte und Gutschein-Verkauf.
  *

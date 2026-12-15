@@ -41,7 +41,7 @@ export default function AdminLadenLoeschen({ shop, baseUrl, onGeloescht, onSchli
     setLaeuft(true)
     setFehler('')
     try {
-      const bestaetigt = offenCents > 0 ? `?offenesGuthabenCents=${offenCents}` : ''
+      const bestaetigt = offenCents > 0 ? `?guthabenCents=${offenCents}` : ''
       const res = await fetch(`${baseUrl}/api/admin/shops/${encodeURIComponent(shop.id)}${bestaetigt}`, {
         method: 'DELETE',
         headers: { 'Authorization': `Bearer ${sessionStorage.getItem('adminToken')}` },
@@ -51,8 +51,8 @@ export default function AdminLadenLoeschen({ shop, baseUrl, onGeloescht, onSchli
         return
       }
       const data = await res.json().catch(() => ({}))
-      if (Number.isSafeInteger(data.guthabenOffenCents) && data.guthabenOffenCents !== offenCents) {
-        setOffenCents(data.guthabenOffenCents)
+      if (Number.isSafeInteger(data.offenCents) && data.offenCents !== offenCents) {
+        setOffenCents(data.offenCents)
         setBetrag('')
       }
       setFehler('Löschen hat nicht geklappt: ' + (data.error || data.message || `Fehler ${res.status}`))

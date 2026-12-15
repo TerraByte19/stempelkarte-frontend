@@ -78,9 +78,9 @@ function Liste({ art }) {
             : <Gutschein key={x.id} gs={x} zeit={zeit} onNeu={() => { neuLaden(); guthabenNeuLaden() }} />))}
         {daten.totalPages > 1 && (
             <div style={s.seiten}>
-              <button type="button" style={s.seitenBtn} disabled={seite === 0} onClick={() => setSeite(n => n - 1)}>{t('guth_zurueck')}</button>
+              <button type="button" style={{ ...s.seitenBtn, opacity: seite === 0 ? 0.4 : 1 }} disabled={seite === 0} onClick={() => setSeite(n => n - 1)}>{t('guth_zurueck')}</button>
               <span style={s.klein}>{t('guth_seite', { n: seite + 1, total: daten.totalPages })}</span>
-              <button type="button" style={s.seitenBtn} disabled={seite + 1 >= daten.totalPages} onClick={() => setSeite(n => n + 1)}>{t('guth_weiter')}</button>
+              <button type="button" style={{ ...s.seitenBtn, opacity: seite + 1 >= daten.totalPages ? 0.4 : 1 }} disabled={seite + 1 >= daten.totalPages} onClick={() => setSeite(n => n + 1)}>{t('guth_weiter')}</button>
             </div>
         )}
       </>
