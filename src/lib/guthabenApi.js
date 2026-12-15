@@ -1,0 +1,38 @@
+import { geraeteToken } from './tabLaden.js'
+
+// Nach so langer Stille gilt eine Buchung als unklar. Grosszuegig, weil der
+// Server nach einem Deploy kalt startet.
+export const BUCHUNG_MS = 25_000
+export const ABFRAGE_MS = 10_000
+
+/**
+ * Anfrage des Scanners an /api/guthaben (Zugang: X-Staff-Token). Wirft nie:
+ *   { status, data }     Antwort; data null = kein lesbares JSON
+ *   { status: 0 }        keine Antwort, der Server kann trotzdem gebucht haben
+ *   { status: -1 }       gar nicht abgeschickt (anderer Laden in anderem Tab)
+ * Den Unterschied braucht lib/guthabenVorgang.js: nur was abgeschickt wurde,
+ * kann unklar sein.
+ */
+export async function guthabenAnfrage(pfad, {
+  rumpf, timeoutMs = ABFRAGE_MS, holen = fetch, token = geraeteToken, basis = import.meta.env?.VITE_API_URL || 'http://localhost:8080',
+} = {}) {
+  let zugang
+  try { zugang = token() } catch { return { status: -1, data: null } }
+  const abbruch = new AbortController()
+  const wecker = setTimeout(() => abbruch.abort(), timeoutMs)
+  try {
+    const res = await holen(basis + pfad, {
+      method: rumpf ? 'POST' : 'GET',
+      headers: { 'X-Staff-Token': zugang, ...(rumpf ? { 'Content-Type': 'application/json' } : {}) },
+      ...(rumpf ? { body: JSON.stringify(rumpf) } : {}),
+      signal: abbruch.signal,
+    })
+    // Bricht die Verbindung mitten in der Antwort ab, ist sie nicht lesbar.
+    const data = await res.json().catch(() => null)
+    return { status: res.status, data: data && typeof data === 'object' ? data : null }
+  } catch {
+    return { status: 0, data: null }
+  } finally {
+    clearTimeout(wecker)
+  }
+}
