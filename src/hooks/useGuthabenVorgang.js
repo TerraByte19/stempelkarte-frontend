@@ -2,13 +2,13 @@ import { useRef, useState } from 'react'
 import { holeStandort } from '../lib/standort'
 import { appSperrText } from '../lib/zahlung'
 import { vibriere } from '../lib/geraet/haptik'
-import { BUCHUNG_MS, guthabenAnfrage } from '../lib/guthabenApi'
+import { BUCHUNG_MS, guthabenAnfrage, serverText } from '../lib/guthabenApi'
 import { antwortArt, buchungsAnfrage, merkeVorgang, offenerVorgang, vergissVorgang, vorgangFuer } from '../lib/guthabenVorgang'
 
 /** Meldung zu einer klaren Absage. Ohne Text vom Server: 404 = Deploy laeuft, sonst allgemein. */
 export function absageText(antwort, t) {
   if (antwort.status === -1) return t('guth_nicht_gesendet')
-  return appSperrText(antwort.data, t) || antwort.data?.error
+  return appSperrText(antwort.data, t) || serverText(antwort.data)
       || t(antwort.status === 404 ? 'guth_server_alt' : 'guth_abgelehnt')
 }
 
@@ -18,7 +18,8 @@ export function absageText(antwort, t) {
  */
 export function leseText(antwort, t, sonst) {
   if (antwort.status === -1) return t('guth_nicht_gesendet')
-  if (antwort.status >= 400 && antwort.status < 500 && antwort.data?.error) return antwort.data.error
+  const text = antwort.status >= 400 && antwort.status < 500 && serverText(antwort.data)
+  if (text) return text
   return t(antwort.status === 404 ? 'guth_server_alt' : sonst)
 }
 

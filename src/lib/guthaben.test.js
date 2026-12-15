@@ -1,8 +1,8 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import {
-  artenZurWahl, codeAbgelaufen, darfStornieren, gemerkterGutschein, guthabenSichtbar, listenSeite,
-  merkeGutschein, neuAusstellbar, nochOffen, stornoMoeglich, vergissGutschein,
+  artenZurWahl, codeAbgelaufen, darfStornieren, gemerkterGutschein, guthabenSichtbar, kartenFuerAutomation,
+  listenSeite, merkeGutschein, naechsteSeite, neuAusstellbar, nochmalLadbar, nochOffen, stornoMoeglich, vergissGutschein,
 } from './guthaben.js'
 
 test('Storno und Kartenlink nicht fuer Aushilfe und Tablet', () => {
@@ -54,6 +54,28 @@ test('gemerkter Gutschein: ohne Link, nur fuer dieselbe Karte', () => {
 test('Liste ohne Felder ergibt eine leere Seite', () => {
   assert.deepEqual(listenSeite(undefined), { items: [], page: 0, totalPages: 1 })
   assert.deepEqual(listenSeite({ items: [1], page: 2, totalPages: 5 }), { items: [1], page: 2, totalPages: 5 })
+})
+
+test('Gutschein suchen: weiter nach hinten, nach der letzten Seite von vorn', () => {
+  assert.equal(naechsteSeite(0, 3), 1)
+  assert.equal(naechsteSeite(2, 3), 0)
+  assert.equal(naechsteSeite(0, 1), 0)
+  assert.equal(naechsteSeite(4, 0), 0)
+})
+
+test('Automation: Guthabenkarte nur, wenn sie schon gespeichert ist', () => {
+  const karten = [{ id: 'S', type: 'STAMP' }, { id: 'B', type: 'BALANCE' }, { id: 'ALT' }]
+  const ids = gespeichert => kartenFuerAutomation(karten, gespeichert).map(k => k.id)
+  assert.deepEqual(ids(undefined), ['S', 'ALT'])
+  assert.deepEqual(ids(''), ['S', 'ALT'])
+  assert.deepEqual(ids('S'), ['S', 'ALT'])
+  assert.deepEqual(ids('B'), ['S', 'B', 'ALT'])
+  assert.deepEqual(kartenFuerAutomation(null, 'B'), [])
+})
+
+test('Karte nochmal laden nur bei Netz- und Serverfehler', () => {
+  for (const s of [0, 500, 502, 503]) assert.equal(nochmalLadbar(s), true)
+  for (const s of [200, 400, 401, 403, 404]) assert.equal(nochmalLadbar(s), false)
 })
 
 test('Guthabenkarte nur freigeschaltet und nur einmal waehlbar', () => {

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Navigate } from 'react-router-dom'
 import api from '../api'
 import { localeTag, useLang } from '../LangContext'
@@ -8,9 +8,11 @@ import { GrosserQr } from '../components/GuthabenTeile'
 import { g } from '../components/guthabenStil'
 import { guthabenNeuLaden, useGuthaben } from '../guthabenUebersicht'
 import { deltaText, euroText } from '../lib/guthabenBetrag'
-import { listenSeite, neuAusstellbar } from '../lib/guthaben'
+import { serverText } from '../lib/guthabenApi'
+import { codeAbgelaufen, listenSeite, naechsteSeite, neuAusstellbar, nochOffen } from '../lib/guthaben'
 
 const REITER = ['buchungen', 'gutscheine']
+const FRAGE_ALLE_MS = 3000
 
 /** Alles zum Guthaben des Ladens: offener Betrag, Buchungen, Gutscheine. */
 export default function Guthaben() {
@@ -62,20 +64,23 @@ function Liste({ art }) {
   const zeit = iso => (iso ? new Date(iso).toLocaleString(localeTag(lang), { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : '')
   const neuLaden = () => setRunde(n => n + 1)
 
-  if (fehler) return (
-      <div style={g.fehler}>
+  // Steht schon eine Liste da, bleibt sie beim Fehler stehen: sonst waere ein
+  // gerade gezeigter QR-Code weg.
+  const fehlerBox = fehler && (
+      <div style={g.fehler} role="alert">
         {t('guth_liste_fehler')}
         <button type="button" style={{ ...g.neben, margin: '10px 0 0' }} onClick={neuLaden}>{t('guth_nochmal_laden')}</button>
       </div>
   )
-  if (!daten) return <p style={s.leer}>{t('guth_laden')}</p>
+  if (!daten) return fehlerBox || <p style={s.leer}>{t('guth_laden')}</p>
   if (daten.items.length === 0 && seite === 0) return <p style={s.leer}>{t(art === 'buchungen' ? 'guth_keine_buchungen' : 'guth_keine_gutscheine')}</p>
 
   return (
       <>
+        {fehlerBox}
         {daten.items.map(x => (art === 'buchungen'
             ? <Buchung key={x.id} b={x} zeit={zeit} />
-            : <Gutschein key={x.id} gs={x} zeit={zeit} onNeu={() => { neuLaden(); guthabenNeuLaden() }} />))}
+            : <Gutschein key={x.id} gs={x} seite={seite} zeit={zeit} onNeu={() => { neuLaden(); guthabenNeuLaden() }} />))}
         {daten.totalPages > 1 && (
             <div style={s.seiten}>
               <button type="button" style={{ ...s.seitenBtn, opacity: seite === 0 ? 0.4 : 1 }} disabled={seite === 0} onClick={() => setSeite(n => n - 1)}>{t('guth_zurueck')}</button>
@@ -120,18 +125,45 @@ const STATUS_FARBE = {
 /**
  * Ein verkaufter Gutschein. Solange ihn niemand abgeholt hat, kann der Laden
  * ihn neu ausstellen: so geht bezahltes Geld nicht verloren, wenn der Kaeufer
- * den Link verliert.
+ * den Link verliert. Ist er eingeloest, zeigt der Laden dem Kunden die Karte
+ * noch einmal.
  */
-function Gutschein({ gs, zeit, onNeu }) {
+function Gutschein({ gs, seite, zeit, onNeu }) {
   const { t, lang } = useLang()
   const [frage, setFrage] = useState(false)
   const [laeuft, setLaeuft] = useState(false)
   const [fehler, setFehler] = useState(null)
   const [neu, setNeu] = useState(null)
+  // Status, mit dem der gezeigte Code verbraucht wurde.
+  const [weg, setWeg] = useState(null)
+  const [karte, setKarte] = useState(null)
+
+  async function karteZeigen() {
+    setLaeuft(true)
+    setFehler(null)
+    try {
+      const r = await api.post(`/api/shop/guthaben/gutscheine/${encodeURIComponent(gs.id)}/kartenlink`)
+      if (r.data?.url) setKarte(r.data.url)
+      else setFehler(t('guth_gs_karte_fehler'))
+    } catch (e) {
+      const status = e.response?.status
+      setFehler(status === 404 ? t('guth_gs_karte_weg')
+          : (status >= 400 && status < 500 && serverText(e.response.data)) || t('guth_gs_karte_fehler'))
+    } finally {
+      setLaeuft(false)
+    }
+  }
+
+  function codeWeg(status) {
+    setNeu(null)
+    setWeg(status)
+    onNeu()
+  }
 
   async function neuAusstellen() {
     setLaeuft(true)
     setFehler(null)
+    setWeg(null)
     try {
       const r = await api.post(`/api/shop/guthaben/gutscheine/${encodeURIComponent(gs.id)}/neuer-code`)
       setNeu(r.data)
@@ -140,7 +172,7 @@ function Gutschein({ gs, zeit, onNeu }) {
       // Ohne Antwort kann der neue Code trotzdem entstanden sein. Nochmal
       // ausstellen ist harmlos: es bleibt ein Gutschein mit einem Betrag.
       const status = e.response?.status
-      setFehler(!status || status >= 500 ? t('guth_gs_neuer_code_unklar') : (e.response.data?.error || t('guth_abgelehnt')))
+      setFehler(!status || status >= 500 ? t('guth_gs_neuer_code_unklar') : (serverText(e.response.data) || t('guth_abgelehnt')))
     } finally {
       setLaeuft(false)
       setFrage(false)
@@ -155,26 +187,76 @@ function Gutschein({ gs, zeit, onNeu }) {
           {gs.eingeloestAm && <div style={s.klein}>{t('guth_gs_status_EINGELOEST')}: {zeit(gs.eingeloestAm)}</div>}
         </div>
         <div style={s.betrag}>{euroText(gs.betragCents, lang)}</div>
-        {(neu || fehler || neuAusstellbar(gs.status)) && (
-            <div style={{ flexBasis: '100%' }}>
+        <div style={{ flexBasis: '100%' }}>
               {fehler && <div style={{ ...g.fehler, marginTop: 8 }} role="alert">{fehler}</div>}
+              {weg && <div style={{ ...(weg === 'GESPERRT' || weg === 'OFFEN' ? g.warnung : g.vorschau), marginTop: 8 }} role="status">{t(WEG_TEXT[weg] || 'guth_gs_abgeholt')}</div>}
               {neu?.url ? (
+                  <NeuerCode neu={neu} seite={seite} zeit={zeit} onWeg={codeWeg} onZu={() => { setNeu(null); onNeu() }} />
+              ) : karte ? (
                   <div style={{ textAlign: 'center', marginTop: 12 }}>
-                    <GrosserQr url={neu.url} />
-                    <p style={g.klein}>{t('guth_gs_scannen_text')}</p>
-                    {neu.codeBis && <p style={g.klein}>{t('guth_gs_bis', { zeit: zeit(neu.codeBis) })}</p>}
-                    <button type="button" style={g.neben} onClick={() => { setNeu(null); onNeu() }}>{t('guth_gs_schliessen')}</button>
+                    <GrosserQr url={karte} />
+                    <div style={g.warnung}>{t('guth_gs_karte_text')}</div>
+                    <button type="button" style={g.neben} onClick={() => setKarte(null)}>{t('guth_gs_schliessen')}</button>
                   </div>
-              ) : neuAusstellbar(gs.status) && (
+              ) : neuAusstellbar(gs.status) ? (
                   <button type="button" style={s.neuBtn} disabled={laeuft} onClick={() => setFrage(true)}>{t('guth_gs_neu_ausstellen')}</button>
+              ) : gs.status === 'EINGELOEST' && (
+                  <button type="button" style={{ ...s.neuBtn, opacity: laeuft ? 0.5 : 1 }} disabled={laeuft} onClick={karteZeigen}>{t('guth_gs_karte')}</button>
               )}
-            </div>
-        )}
+        </div>
         {frage && (
             <BestaetigenDialog id="guth-neu" laeuft={laeuft} titel={t('guth_gs_neu_frage')} text={t('guth_gs_neu_text')}
                                ja={laeuft ? t('scan_processing') : t('guth_gs_neu_ja')} nein={t('scan_cancel')}
                                onJa={neuAusstellen} onNein={() => setFrage(false)} />
         )}
+      </div>
+  )
+}
+
+// OFFEN heisst hier: nur der Code ist abgelaufen.
+const WEG_TEXT = { GESPERRT: 'guth_gs_gesperrt', OFFEN: 'guth_gs_code_weg' }
+
+/**
+ * Frisch ausgestellter Kassen-Code. Verschwindet wie im Scanner, sobald der
+ * Gutschein nicht mehr OFFEN ist. Den Status gibt es mit dem Laden-Login nur
+ * in der Liste; gefragt wird nur, solange der Code zu sehen ist.
+ */
+function NeuerCode({ neu, seite, zeit, onWeg, onZu }) {
+  const { t } = useLang()
+  const [offline, setOffline] = useState(false)
+  const wegRef = useRef(null)
+  useEffect(() => { wegRef.current = onWeg })
+
+  useEffect(() => {
+    let aktiv = true
+    let uhr = null
+    let wo = seite
+    async function nachsehen() {
+      let ohneNetz = false
+      try {
+        const r = await api.get('/api/shop/guthaben/gutscheine', { params: { seite: wo }, timeout: 10_000 })
+        const { items, totalPages } = listenSeite(r.data)
+        const fund = items.find(x => x.id === neu.id)
+        if (aktiv && fund && !nochOffen(fund.status)) { wegRef.current(fund.status); return }
+        if (!fund) wo = naechsteSeite(wo, totalPages)
+      } catch { ohneNetz = true }
+      if (!aktiv) return
+      if (codeAbgelaufen(neu.codeBis)) { wegRef.current('OFFEN'); return }
+      setOffline(ohneNetz)
+      // Erst nach der Antwort neu planen: bei zaehem Netz stauen sich sonst Anfragen.
+      uhr = setTimeout(nachsehen, FRAGE_ALLE_MS)
+    }
+    uhr = setTimeout(nachsehen, FRAGE_ALLE_MS)
+    return () => { aktiv = false; clearTimeout(uhr) }
+  }, [neu.id, neu.codeBis, seite])
+
+  return (
+      <div style={{ textAlign: 'center', marginTop: 12 }}>
+        <GrosserQr url={neu.url} />
+        <p style={g.klein}>{t('guth_gs_scannen_text')}</p>
+        <p style={g.klein} role="status">{t(offline ? 'guth_gs_offline' : 'guth_gs_wartet')}</p>
+        {neu.codeBis && <p style={g.klein}>{t('guth_gs_bis', { zeit: zeit(neu.codeBis) })}</p>}
+        <button type="button" style={g.neben} onClick={onZu}>{t('guth_gs_schliessen')}</button>
       </div>
   )
 }

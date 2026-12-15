@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { guthabenAnfrage } from './guthabenApi.js'
+import { guthabenAnfrage, serverText } from './guthabenApi.js'
 
 const antwort = (status, json) => ({ status, json: async () => { if (json instanceof Error) throw json; return json } })
 const basis = { basis: 'http://x', token: () => 'T1' }
@@ -27,6 +27,13 @@ test('Netzfehler und Zeitablauf: status 0, kein Wurf', async () => {
 test('nicht lesbare Antwort: Status bleibt, data null', async () => {
   assert.deepEqual(await guthabenAnfrage('/a', { ...basis, holen: async () => antwort(502, new Error('html')) }), { status: 502, data: null })
   assert.deepEqual(await guthabenAnfrage('/a', { ...basis, holen: async () => antwort(200, 'text') }), { status: 200, data: null })
+})
+
+test('Fehlertext: nur echte Saetze, keine Standardwoerter', () => {
+  assert.equal(serverText({ error: 'Nur noch 5,00 € Guthaben' }), 'Nur noch 5,00 € Guthaben')
+  for (const d of [null, {}, { error: '' }, { error: 7 }, { status: 404, error: 'Not Found', path: '/x' }, { error: 'Forbidden' }]) {
+    assert.equal(serverText(d), null)
+  }
 })
 
 test('anderer Laden im anderen Tab: nichts abgeschickt', async () => {

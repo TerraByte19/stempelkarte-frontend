@@ -5,6 +5,15 @@ import { geraeteToken } from './tabLaden.js'
 export const BUCHUNG_MS = 25_000
 export const ABFRAGE_MS = 10_000
 
+// Standardantwort von Spring ohne eigenen Text, z. B. wenn es die Route noch nicht gibt.
+const OHNE_TEXT = /^(Bad Request|Unauthorized|Forbidden|Not Found|Method Not Allowed|Conflict|Gone|Unprocessable Entity|Internal Server Error)$/
+
+/** Fehlertext des Servers fuer Menschen. Englische Standardwoerter wie "Not Found" zaehlen nicht: null. */
+export function serverText(data) {
+  const text = data?.error
+  return typeof text === 'string' && text && !OHNE_TEXT.test(text) ? text : null
+}
+
 /**
  * Anfrage des Scanners an /api/guthaben (Zugang: X-Staff-Token). Wirft nie:
  *   { status, data }     Antwort; data null = kein lesbares JSON

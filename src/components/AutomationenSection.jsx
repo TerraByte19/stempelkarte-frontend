@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import api from '../api'
 import { useLang, localeTag } from '../LangContext'
 import { GRUPPEN } from '../kundengruppen'
+import { kartenFuerAutomation } from '../lib/guthaben'
 
 const TEXT_MAX = 160
 const NAME_MAX = 40
@@ -95,6 +96,9 @@ export default function AutomationenSection() {
   }
 
   const gewaehlt = form ? trig(form.ausloeser) : null
+  // Aus der Liste, nicht aus dem Formular: so bleibt die gespeicherte Karte
+  // auch nach kurzem Umstellen noch waehlbar.
+  const kartenWahl = kartenFuerAutomation(karten, form?.id && liste.find(a => a.id === form.id)?.cardId)
 
   return (
       <div style={s.card}>
@@ -129,7 +133,7 @@ export default function AutomationenSection() {
                 <label style={s.label}>{t('autom_card')}
                   <select value={form.cardId} onChange={e => setForm({ ...form, cardId: e.target.value })} style={s.input}>
                     <option value="">{t('autom_card_all')}</option>
-                    {karten.map(k => <option key={k.id} value={k.id}>{k.name}</option>)}
+                    {kartenWahl.map(k => <option key={k.id} value={k.id}>{k.name}</option>)}
                   </select>
                 </label>
                 <label style={s.label}>{t('autom_group')}

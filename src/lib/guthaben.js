@@ -72,6 +72,33 @@ export function listenSeite(data) {
   return { items, page: data?.page ?? 0, totalPages: data?.totalPages ?? 1 }
 }
 
+/**
+ * Suche nach einem Gutschein in der Liste: auf welcher Seite als Naechstes
+ * nachsehen? Neuere Gutscheine schieben ihn nach hinten; nach der letzten
+ * Seite geht es vorne wieder los.
+ */
+export function naechsteSeite(seite, totalPages) {
+  return seite + 1 < totalPages ? seite + 1 : 0
+}
+
+/**
+ * Karten zur Auswahl in einer Automation. Guthabenkarten stehen nicht zur
+ * Wahl. Eine frueher gespeicherte bleibt waehlbar, sonst stuende die Auswahl
+ * auf "alle Karten", obwohl etwas anderes gespeichert ist.
+ */
+export function kartenFuerAutomation(karten, gespeichert) {
+  return (karten || []).filter(k => k.type !== 'BALANCE' || k.id === gespeichert)
+}
+
+/**
+ * /api/scan/state ohne brauchbare Antwort: lohnt ein neuer Versuch? Ja bei
+ * Netzfehler (0) und Serverfehler. Ein 4xx ist eine Antwort (Karte unbekannt,
+ * aelteres Backend) und kaeme genauso wieder.
+ */
+export function nochmalLadbar(status) {
+  return status === 0 || status >= 500
+}
+
 /** Kartenarten zur Auswahl beim Anlegen: Guthaben nur freigeschaltet und hoechstens einmal je Laden. */
 export function artenZurWahl(angeboten, shop, cards) {
   const frei = shop?.guthabenAktiv === true && !(cards || []).some(c => c?.type === 'BALANCE')

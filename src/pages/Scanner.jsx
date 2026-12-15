@@ -27,7 +27,8 @@ import NativScanner from '../components/NativScanner'
 import KioskBeenden from '../components/KioskBeenden'
 import GuthabenKarte from '../components/GuthabenKarte'
 import GutscheinVerkaufen from '../components/GutscheinVerkaufen'
-import { guthabenAnfrage } from '../lib/guthabenApi'
+import { BUCHUNG_MS, guthabenAnfrage } from '../lib/guthabenApi'
+import { nochmalLadbar } from '../lib/guthaben'
 import AppAnleitung from '../components/AppAnleitung'
 import { useInstallPrompt } from '../hooks/useInstallPrompt'
 
@@ -71,6 +72,12 @@ export default function Scanner() {
   const [korrekturBetrag, setKorrekturBetrag] = useState('')
   // Laeuft die Typ-Abfrage noch? Solange keine der beiden Masken zeigen.
   const [typPruefung, setTypPruefung] = useState(false)
+  // Kartentyp wegen Netz- oder Serverfehler unbekannt: unter der Stempelmaske
+  // "Nochmal versuchen" anbieten, es kann eine Guthabenkarte sein.
+  const [typUnklar, setTypUnklar] = useState(false)
+  // Zaehlt jede Abfrage des Kartentyps. Eine verspaetete Antwort zur vorigen
+  // Karte darf nicht Name und Stand der naechsten ueberschreiben.
+  const typRunde = useRef(0)
   const inputRef = useRef()
   const html5QrRef = useRef(null)
   const scanningRef = useRef(false)
@@ -281,6 +288,7 @@ export default function Scanner() {
     setTypPruefung(true)
 
     // Welcher Kartentyp? Steht nicht im QR, sondern hinter der cardId.
+    const runde = ++typRunde.current
     try {
       const token = geraeteToken()
       const res = await fetch(`${API_URL}/api/scan/state`, {
@@ -288,7 +296,10 @@ export default function Scanner() {
         headers: { 'Content-Type': 'application/json', 'X-Staff-Token': token },
         body: JSON.stringify({ qrPayload: payload }),
       })
-      if (res.ok) setScanState(await res.json())
+      const data = res.ok ? await res.json() : null
+      if (runde !== typRunde.current) return
+      if (data) setScanState(data)
+      else setTypUnklar(nochmalLadbar(res.status))
       // Kein ok: entweder kennt der Server die Route noch nicht (Deploy
       // laeuft) oder die Karte ist unbekannt. Beides faellt auf die
       // Stempelmaske zurueck; der eigentliche Fehler kommt dann beim Buchen
@@ -296,9 +307,23 @@ export default function Scanner() {
     } catch {
       // Netzfehler: ebenfalls Stempelmaske. Kein Abbruch, das Personal
       // steht am Kunden.
+      if (runde === typRunde.current) setTypUnklar(true)
     } finally {
-      setTypPruefung(false)
+      if (runde === typRunde.current) setTypPruefung(false)
     }
+  }
+
+  /** Kartentyp und Stand noch einmal holen, mit demselben QR-Inhalt. */
+  async function typNochmal() {
+    const runde = ++typRunde.current
+    setTypPruefung(true)
+    const antwort = await guthabenAnfrage('/api/scan/state', { rumpf: { qrPayload: pendingScan }, timeoutMs: BUCHUNG_MS })
+    if (runde !== typRunde.current) return
+    if (antwort.status === 200 && antwort.data) {
+      setScanState(antwort.data)
+      setTypUnklar(false)
+    }
+    setTypPruefung(false)
   }
 
   // ── Scanner-Messung ──────────────────────────────────────────────────
@@ -377,6 +402,7 @@ export default function Scanner() {
 
   function punkteZustandZuruecksetzen() {
     setScanState(null)
+    setTypUnklar(false)
     setBetrag('')
     setPointsError(null)
     setKorrekturOffen(false)
@@ -1096,6 +1122,12 @@ export default function Scanner() {
               <button style={styles.resetBtn} onClick={() => setResetFrage(true)} disabled={loading}>
                 {t('scan_reset')}
               </button>
+              {typUnklar && (
+                  <div style={styles.typUnklar} role="status">
+                    <div>{t('guth_typ_unklar')}</div>
+                    <button type="button" style={styles.typNochmal} onClick={typNochmal} disabled={loading}>{t('guth_typ_nochmal')}</button>
+                  </div>
+              )}
               <button style={styles.cancelBtn} onClick={cancelScan}>{t('scan_cancel')}</button>
               {resetFrage && (
                   <BestaetigenDialog id="reset-frage" laeuft={loading}
@@ -1314,6 +1346,8 @@ const styles = {
   countBtn: { width: '52px', height: '52px', borderRadius: '12px', border: 'none', fontSize: '18px', fontWeight: '700', cursor: 'pointer', transition: 'all 0.15s' },
   confirmBtn: { width: '100%', padding: '14px', background: '#3C3489', color: 'white', border: 'none', borderRadius: '12px', fontSize: '16px', fontWeight: '700', cursor: 'pointer', marginBottom: '10px' },
   resetBtn: { width: '100%', padding: '12px', background: '#fff0f0', color: '#c0392b', border: '1.5px solid #f5c6cb', borderRadius: '12px', fontSize: '14px', fontWeight: '600', cursor: 'pointer', marginBottom: '10px' },
+  typUnklar: { background: '#FFF8EC', border: '1.5px solid #B35309', borderRadius: 12, padding: 14, margin: '4px 0 10px', fontSize: 14, lineHeight: 1.5, color: '#1a1a1a' },
+  typNochmal: { width: '100%', minHeight: 46, marginTop: 10, padding: 12, background: 'white', color: '#3C3489', border: '1.5px solid #3C3489', borderRadius: 12, fontSize: 15, fontWeight: 700, fontFamily: 'inherit', cursor: 'pointer' },
   cancelBtn: { width: '100%', padding: '12px', background: 'transparent', color: '#999', border: 'none', borderRadius: '12px', fontSize: '14px', cursor: 'pointer' },
   badge: { background: '#3C3489', color: 'white', borderRadius: '20px', padding: '2px 10px', fontSize: '12px', marginLeft: '8px' },
   resultBox: { borderRadius: '16px', padding: '24px', marginBottom: '20px', textAlign: 'center', border: '3px solid' },
