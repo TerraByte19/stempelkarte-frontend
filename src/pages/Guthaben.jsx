@@ -118,7 +118,7 @@ function Buchung({ b, zeit, ersetzbar, onErsetzt }) {
           </div>
           {Number.isSafeInteger(b.standDanachCents) && <div style={s.klein}>{t('guth_stand_danach', { betrag: euroText(b.standDanachCents, lang) })}</div>}
         </div>
-        {ersetzbar && <div style={{ flexBasis: '100%' }}><KarteErsetzen customerCardId={b.customerCardId} onFertig={onErsetzt} stil={s.neuBtn} /></div>}
+        {ersetzbar && <div style={{ flexBasis: '100%' }}><KarteErsetzen key={b.customerCardId} customerCardId={b.customerCardId} onFertig={onErsetzt} stil={s.neuBtn} /></div>}
       </div>
   )
 }

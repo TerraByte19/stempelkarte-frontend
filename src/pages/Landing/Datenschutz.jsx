@@ -102,15 +102,19 @@ export default function Datenschutz() {
         nächsten Stempel, die du einstellst. Rechtsgrundlage: Art. 6 Abs. 1 lit. b DSGVO (Vertrag).</p>
       <h3>Guthabenkarten und Gutscheine</h3>
       <p>Wenn du Guthabenkarten anbietest, speichern wir zu jeder Aufladung, Abbuchung und Rücknahme und zu jedem
-        Gutschein auch den Namen des Geräts oder Zugangs und, bei mehreren Standorten, den Standort. Welche Daten deiner
+        Gutschein auch den Namen und eine Nummer des Geräts oder Zugangs und, bei mehreren Standorten, den Standort. Welche Daten deiner
         Kunden dazukommen, steht unter Punkt 4. Das Geld nimmst du selbst an der Kasse entgegen, wir führen nur den
         Stand. Rechtsgrundlage: Art. 6 Abs. 1 lit. b DSGVO (Vertrag).</p>
+      <p>Für jedes Gerät gilt eine Tagesgrenze. Dafür zählen wir, wie viel Guthaben es am Tag auflädt und als Gutschein
+        verkauft. Ist die Grenze erreicht, schicken wir dir eine E-Mail mit dem Namen des Geräts, dem verkauften Betrag
+        und der Grenze, höchstens eine je Gerät und Tag. Daten deiner Kunden stehen dort nicht. Ersetzt du eine
+        Guthabenkarte, speichern wir die alte und die neue Kartennummer und den Zeitpunkt.</p>
       <p>Der Scanner merkt sich dafür auf dem Gerät (Local Storage): eine Buchung mit Kartennummer, Betrag und einem
         Wiederhol-Schlüssel, bis unser Server sie klar beantwortet hat, damit nach einem Netzfehler nichts doppelt
-        gebucht wird; den zuletzt verkauften, noch nicht abgeholten Gutschein mit Nummer und Betrag; und ob dein Laden
-        eine Guthabenkarte hat. Namen von Kunden stehen dort nicht.</p>
+        gebucht wird; und den zuletzt verkauften, noch nicht abgeholten Gutschein mit Nummer und Betrag. Namen von
+        Kunden und der Code zum Bezahlen stehen dort nicht.</p>
       <p>Im Daten-Export stehen die Guthabenstände, Buchungen und Gutscheine. Nutzt du den Webhook, schicken wir auch
-        Buchungen und Gutscheine an die Adresse, die du einträgst. Name und Nachricht aus einem Geschenk sind in beiden
+        Buchungen, Gutscheine und das Ersetzen einer Karte an die Adresse, die du einträgst. Name und Nachricht aus einem Geschenk sind in beiden
         Fällen nicht dabei.</p>
       <h3>Daten exportieren</h3>
       <p>Im Profil kannst du alle Daten deines Ladens als ZIP-Datei herunterladen („Alle Daten herunterladen“), zum
@@ -206,11 +210,13 @@ export default function Datenschutz() {
         beim Laden: Wir nehmen kein Geld entgegen und bekommen keine Zahlungsdaten, nur den Betrag. Gespeichert wird:</p>
       <ul>
         <li>dein Guthabenstand und bis wann er gilt,</li>
-        <li>jede Buchung (Gutschein, Aufladung, Abbuchung, Rücknahme) mit Betrag, neuem Stand, Zeitpunkt, dem Namen des
-          Geräts oder Zugangs, an dem gebucht wurde, und, bei mehreren Standorten, dem Standort. Eine Abbuchung zählt
+        <li>ein zufälliger Code zum Bezahlen und ein zufälliger Code für die Adresse deiner Kartenseite,</li>
+        <li>jede Buchung (Gutschein, Aufladung, Abbuchung, Rücknahme) mit Betrag, neuem Stand, Zeitpunkt, Name und Nummer
+          des Geräts oder Zugangs, an dem gebucht wurde, und, bei mehreren Standorten, dem Standort. Eine Abbuchung zählt
           auch als Besuch,</li>
         <li>zu jedem Gutschein der Betrag, die Gültigkeit, das Gerät, an dem er verkauft wurde, und wann er verkauft,
           verschenkt, eingelöst, gesperrt oder storniert wurde,</li>
+        <li>wenn der Laden deine Karte ersetzt: die alte und die neue Kartennummer und der Zeitpunkt,</li>
         <li>beim Verschenken der Name und die Nachricht, wenn der Käufer sie einträgt. Beides ist freiwillig.</li>
       </ul>
       <p>Deinen Namen und deine E-Mail-Adresse fragen wir für eine Guthabenkarte nicht ab. Deshalb gibt es auch hier
@@ -222,6 +228,11 @@ export default function Datenschutz() {
         Einlösen wandern Name und Nachricht auf die Karte und werden beim Gutschein gelöscht. Nimmt der Käufer den
         Gutschein doch selbst, löschen wir sie. Wird der Gutschein nie eingelöst, bleiben sie gespeichert, bis der Laden
         einen neuen Code dafür ausstellt oder die Daten des Ladens gelöscht werden.</p>
+      <p><strong>Code zum Bezahlen:</strong> Der QR-Code auf deiner Guthabenkarte enthält statt der Kartennummer einen
+        zufälligen Code. Wer ihn oder den Link zu deiner Kartenseite hat, kann dein Guthaben ausgeben. Beide stehen
+        lesbar in unserer Datenbank, weil wir deine Wallet-Karte nach jeder Buchung neu erstellen. Ist deine Karte
+        verloren oder gestohlen, kann der Laden sie ersetzen: Dein Guthaben kommt auf eine neue Karte, und der alte Code
+        und der alte Link gelten nicht mehr.</p>
       <p><strong>Links:</strong> Den Geschenk-Link verschickt der Käufer selbst, zum Beispiel über WhatsApp. Wir
         verschicken ihn nicht. Wer den Link hat, kann den Gutschein einlösen. In unserer Datenbank stehen die Links zum
         Gutschein nur als Hash.</p>
@@ -236,14 +247,15 @@ export default function Datenschutz() {
         löschst. Das alles ist für den Dienst unbedingt erforderlich (§ 25 Abs. 2 Nr. 2 TDDDG).</p>
       <p><strong>Löschen:</strong> Wird deine Guthabenkarte gelöscht, sind Guthabenstand, Name und Nachricht sofort weg,
         und du kannst das restliche Guthaben nicht mehr einlösen. Ohne deinen Namen bleiben beim Laden die Buchungen mit
-        Kartennummer, Betrag, Zeitpunkt und Gerät und die Angaben zum Gutschein, bis die Daten des Ladens gelöscht
+        Kartennummer, Betrag, Zeitpunkt und Gerät und die Angaben zum Gutschein und zu einer ersetzten Karte, bis die Daten des Ladens gelöscht
         werden. Läuft dein Guthaben ab, löschen wir nichts von selbst. Ist bei einem Laden noch Guthaben offen, löschen
         wir seine Daten nach dem Ende des Vertrags nicht automatisch (siehe Punkt 3).</p>
       <h3>Wallet-Karte</h3>
       <p>Die Karte enthält den Namen des Ladens und der Karte, deinen Namen, wie du ihn angegeben hast, den
         Stempelstand, die Prämie, einen QR-Code mit deiner Kartennummer und einen Link zu deiner
         Kartenseite. Auf einer Guthabenkarte stehen statt Stempelstand und Prämie dein Guthabenstand und bis wann er
-        gilt, bei einem Geschenk auch Name und Nachricht des Käufers. Legst du sie in Google Wallet, liegen auch diese
+        gilt, bei einem Geschenk auch Name und Nachricht des Käufers. Ihr QR-Code enthält den Code zum Bezahlen und nicht
+        die Kartennummer. Legst du sie in Google Wallet, liegen auch diese
         Angaben bei Google.</p>
       <p><strong>Apple Wallet:</strong> Dein iPhone lädt die Karte direkt von unserem Server. Es meldet bei uns eine
         Gerätekennung und eine Push-Kennung von Apple an. Ändert sich deine Karte, schicken wir über den Push-Dienst
@@ -334,7 +346,7 @@ export default function Datenschutz() {
       <h3>Server-Protokolle</h3>
       <p>Bei jedem Aufruf unseres Servers protokollieren Render und Cloudflare (das Netz vor unserem Server)
         technische Daten: IP-Adresse, Zeitpunkt und aufgerufene Adresse. Die Adresse einer Kartenseite enthält deine
-        Kundennummer, die Adresse einer Gutschein-Seite den geheimen Link zum Gutschein. Unsere eigenen Protokolle
+        Kundennummer, bei einer Guthabenkarte den geheimen Code der Seite, die Adresse einer Gutschein-Seite den geheimen Link zum Gutschein. Unsere eigenen Protokolle
         enthalten Nummern (zum Beispiel von Laden, Karte und Kunde), bei Buchungen auf einer Guthabenkarte auch Betrag und
         Stand, und keine Namen von Kunden.
         Beim Versand einer E-Mail steht dort die Empfänger-Adresse gekürzt (zum Beispiel a***@gmail.com) mit dem
