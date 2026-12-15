@@ -270,7 +270,7 @@ test('Guthabenkarte steht in der gemeinsamen Liste (Datenschutz, AVV, Vertrauen)
   assert.match(lies('./Vertrauen.jsx'), /Wenn du Guthabenkarten anbietest, führen wir für dich nur den Stand/)
 })
 
-test('Zahlcode, Tagesgrenzen, Verlauf und Karte ersetzen: nur was der Code tut (Backend 7020854)', () => {
+test('Zahlcode, Tagesgrenzen, Verlauf und Karte ersetzen: nur was der Code tut (Backend e2490fa)', () => {
   for (const satz of [
     // QrPayload.fuerGuthaben, GuthabenKonto.zahlCode und seitenCode.
     /enthält statt der Kartennummer einen zufälligen Code/, /Beide speichern wir, weil wir deine Wallet-Karte nach jeder Buchung neu erstellen\./,
@@ -280,12 +280,12 @@ test('Zahlcode, Tagesgrenzen, Verlauf und Karte ersetzen: nur was der Code tut (
     /\(Name des Geräts, verkaufter Betrag und Grenze, höchstens eine je Gerät und Tag\)/,
     /\(verkaufter Betrag und Grenze, höchstens eine am Tag\)/, /wenn eine Grenze erhöht wird \(alter und neuer Betrag\)/,
     // GuthabenAuffaellig (7:10 Uhr, fuer gestern) und EmailService.sendGuthabenAuffaelligMail.
-    /höchstens eine E-Mail am Tag, wenn es am Vortag Rücknahmen, neue Gutschein-Codes oder am Gerät gezeigte Karten gab/,
+    /höchstens eine E-Mail am Tag, wenn es am Vortag Rücknahmen, neue Gutschein-Codes, am Gerät gezeigte oder ersetzte Karten gab/,
     /stehen in keiner dieser E-Mails/, /Meldest du alle Geräte auf einmal ab, stehen dort der Zeitpunkt und die Anzahl/,
     // GuthabenEreignis.
     /speichern wir einen Verlauf: jeden neuen Code/, /jede Änderung der Tagesgrenzen/, /Gutscheine und der Verlauf\./,
     // GuthabenErsetzung und Webhook balance.card_replaced.
-    /speichern wir die alte und die neue Kartennummer und den Zeitpunkt/, /Gutscheine und das Ersetzen einer Karte an die Adresse/,
+    /speichern wir die alte und die neue Kartennummer, das Guthaben zu dieser Zeit und den Zeitpunkt/, /Gutscheine und das Ersetzen einer Karte an die Adresse/,
   ]) assert.match(datenschutz, satz)
   // Dasselbe in der gemeinsamen Liste, sie steht auch im AVV.
   assert.ok(KUNDENDATEN.some(x => /Code zum Bezahlen und der Link zur Kartenseite, bei einer ersetzten Karte die alte und die neue Kartennummer/.test(x)))

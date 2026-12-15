@@ -147,12 +147,12 @@ test('neuer Code nur beim Inhaber: am code erkannt, nicht am Status', () => {
 test('Auffaelliges: nur was vorkam, aelteres Backend ohne Felder leer', () => {
   const stand = { auffaelligAb: '2026-12-09', auffaellig: [
     { geraet: 'Theke', ruecknahmen: 2, ruecknahmenCents: 1500, neueCodes: 0, neueCodesCents: 0, kartenlinks: 1 },
-    { geraet: 'Dashboard', ruecknahmen: 0, ruecknahmenCents: 0, neueCodes: 1, neueCodesCents: 5000, kartenlinks: 0 },
+    { geraet: 'Dashboard', ruecknahmen: 0, ruecknahmenCents: 0, neueCodes: 1, neueCodesCents: 5000, kartenlinks: 0, ersetzteKarten: 2, ersetzteKartenCents: 4200 },
     { geraet: 'Leer', ruecknahmen: 0, ruecknahmenCents: 0, neueCodes: 0, neueCodesCents: 0, kartenlinks: 0 },
   ] }
   assert.deepEqual(auffaelligeGeraete(stand), [
     { geraet: 'Theke', teile: [['ruecknahmen', 2, 1500], ['kartenlinks', 1, 0]] },
-    { geraet: 'Dashboard', teile: [['neueCodes', 1, 5000]] },
+    { geraet: 'Dashboard', teile: [['neueCodes', 1, 5000], ['ersetzteKarten', 2, 4200]] },
   ])
   for (const x of [null, undefined, {}, { auffaellig: [] }, { ...stand, auffaelligAb: undefined }]) assert.deepEqual(auffaelligeGeraete(x), [])
   assert.equal(istAuffaellig({ auffaellig: ['RUECKNAHME'] }, 'RUECKNAHME'), true)
@@ -161,8 +161,9 @@ test('Auffaelliges: nur was vorkam, aelteres Backend ohne Felder leer', () => {
 })
 
 test('Verlauf: jede Art des Servers hat in allen Sprachen einen Text', () => {
-  for (const art of ['NEUER_CODE', 'KARTENLINK', 'GRENZE_GERAET', 'GRENZE_LADEN', 'GERAETE_ABGEMELDET', 'SPAETER_NEU']) {
+  for (const art of ['NEUER_CODE', 'KARTENLINK', 'KARTE_ERSETZT', 'GRENZE_GERAET', 'GRENZE_LADEN', 'GERAETE_ABGEMELDET', 'SPAETER_NEU']) {
     for (const lang of ['de', 'en', 'ar', 'tr']) assert.ok(guthaben[lang][ereignisText(art)], `${lang} ${art}`)
   }
+  assert.equal(ereignisText('KARTE_ERSETZT'), 'guth_verlauf_KARTE_ERSETZT')
   assert.equal(ereignisText('SPAETER_NEU'), 'guth_verlauf_unbekannt')
 })

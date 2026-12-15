@@ -100,7 +100,7 @@ export function nurInhaber({ status, data } = {}) {
   return status === 409 && data?.code === 'NUR_INHABER'
 }
 
-const EREIGNISSE = ['NEUER_CODE', 'KARTENLINK', 'GRENZE_GERAET', 'GRENZE_LADEN', 'GERAETE_ABGEMELDET']
+const EREIGNISSE = ['NEUER_CODE', 'KARTENLINK', 'KARTE_ERSETZT', 'GRENZE_GERAET', 'GRENZE_LADEN', 'GERAETE_ABGEMELDET']
 
 /** Text-Schluessel zu einer Zeile im Verlauf, unbekannte wie bei statusText. */
 export function ereignisText(art) {
@@ -125,6 +125,7 @@ export function auffaelligeGeraete(stand) {
       ['ruecknahmen', x.ruecknahmen, x.ruecknahmenCents],
       ['neueCodes', x.neueCodes, x.neueCodesCents],
       ['kartenlinks', x.kartenlinks, 0],
+      ['ersetzteKarten', x.ersetzteKarten, x.ersetzteKartenCents],
     ].filter(([, n]) => n > 0),
   })).filter(x => x.teile.length > 0)
 }
