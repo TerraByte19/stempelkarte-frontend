@@ -10,6 +10,9 @@ import { guthabenAnfrage } from '../lib/guthabenApi'
 import { darfStornieren, stornoMoeglich } from '../lib/guthaben'
 import { holeStandort } from '../lib/standort'
 
+/** So viel passt noch auf die Karte, 0 = Aufladen geht gerade nicht. */
+const grenzeAufladen = karte => (karte?.darfAufladen === true ? karte.aufladbarCents : 0)
+
 /**
  * Scanner-Maske der Guthabenkarte: Stand, Abbuchen, Aufladen, Storno.
  *
@@ -31,6 +34,7 @@ export default function GuthabenKarte({ qrPayload, scanState, rolle, ortPflicht,
   const [linkLaedt, setLinkLaedt] = useState(false)
   const [linkFehler, setLinkFehler] = useState(null)
   const ziel = scanState.customerCardId
+  const min = minCents ?? 1
   const vorgang = useGuthabenVorgang({ ziel, qrPayload, ortPflicht, t })
 
   async function nachsehen(pfad) {
@@ -42,8 +46,15 @@ export default function GuthabenKarte({ qrPayload, scanState, rolle, ortPflicht,
     setLaedt(true)
     setLadeFehler(null)
     const antwort = await nachsehen('/api/guthaben/stand')
-    if (antwort.status === 200 && antwort.data) setKarte(antwort.data)
-    else setLadeFehler(leseText(antwort, t, 'guth_lade_fehler'))
+    if (antwort.status === 200 && antwort.data) {
+      setKarte(antwort.data)
+      // Aufladen ist inzwischen aus: den Betrag nicht zum Abbuchen stehen
+      // lassen, sonst zieht der naechste Tipp dem Kunden Geld ab.
+      if (modus === 'aufladen' && grenzeAufladen(antwort.data) < min) {
+        setModus('abbuchen')
+        setText('')
+      }
+    } else setLadeFehler(leseText(antwort, t, 'guth_lade_fehler'))
     setLaedt(false)
   }
 
@@ -53,8 +64,7 @@ export default function GuthabenKarte({ qrPayload, scanState, rolle, ortPflicht,
 
   const stand = karte?.standCents ?? scanState.standCents
   const bekannt = Number.isSafeInteger(stand)
-  const min = minCents ?? 1
-  const aufladbar = karte?.darfAufladen === true ? karte.aufladbarCents : 0
+  const aufladbar = grenzeAufladen(karte)
   const darfAufladen = aufladbar >= min
   const aufladen = modus === 'aufladen' && darfAufladen
   // Ohne bekannten Stand keine Obergrenze: der Server lehnt zu viel ab.

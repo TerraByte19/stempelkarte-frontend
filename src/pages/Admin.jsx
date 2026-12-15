@@ -1389,7 +1389,7 @@ Aufladen und neue Gutscheine gehen dann nicht mehr. Vorhandenes Guthaben können
                   </div>
               )}
               {shop.loeschungAm && (
-                  <button style={{ ...styles.btnToggle, flex: 'none', background: '#e6f4ea', color: '#2C5F2E', marginTop: 14 }}
+                  <button style={{ ...styles.btnToggle, flex: 'none', whiteSpace: 'normal', background: '#e6f4ea', color: '#2C5F2E', marginTop: 14 }}
                           onClick={() => loeschungZuruecknehmen(shop)}>
                     Löschung zurücknehmen (sonst gelöscht {loeschTermin(zahlungDatum(shop.loeschungAm), shop.guthabenOffenCents)})
                   </button>
