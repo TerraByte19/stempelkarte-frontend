@@ -9,6 +9,7 @@ import RewardCatalog from '../components/RewardCatalog'
 import WillkommenSettings from '../components/WillkommenSettings'
 import StufenSettings from '../components/StufenSettings'
 import { ANGEBOTENE_KARTENARTEN } from '../lib/kartenarten'
+import { artenZurWahl } from '../lib/guthaben'
 
 import AufkleberSettings from '../components/AufkleberSettings'
 import NfcFilialen from '../components/NfcFilialen'
@@ -16,8 +17,8 @@ import KartenFilialen from '../components/KartenFilialen'
 import PaketSettings from '../components/PaketSettings'
 import WalletTest from '../components/WalletTest'
 
-// Vier Kartentypen; MEMBER und PACKAGE brauchen weder Praemie noch Stempel-Design.
-const TYPEN = { STAMP: 'cards_type_stamp', POINTS: 'cards_type_points', MEMBER: 'cards_type_member', PACKAGE: 'cards_type_package' }
+// Kartentypen; MEMBER, PACKAGE und BALANCE brauchen weder Praemie noch Stempel-Design.
+const TYPEN = { STAMP: 'cards_type_stamp', POINTS: 'cards_type_points', MEMBER: 'cards_type_member', PACKAGE: 'cards_type_package', BALANCE: 'cards_type_balance' }
 import { DEFAULT_DESIGN, MAX_STEMPEL_BILDER, stempelBilder, PRESET_KEYS } from '../lib/cardDesign'
 import { blobZuBase64 } from '../lib/bild'
 import { BILD_ARTEN, bildAnfrage, designNachUpload, istVorschau, ladenLogoFehlt } from '../lib/kartenBilder'
@@ -604,14 +605,14 @@ export default function Karten() {
         return
       }
 
-      // Mitglieds- und 10er-Karte: nur Name, Beschreibung, Farben und Bilder.
-      if (cardType==='MEMBER' || cardType==='PACKAGE') {
+      // Mitglieds-, 10er- und Guthabenkarte: nur Name, Beschreibung, Farben und Bilder.
+      if (cardType==='MEMBER' || cardType==='PACKAGE' || cardType==='BALANCE') {
         const farben = {
           colorBackground: designToSave.colorBackground, colorForeground: designToSave.colorForeground,
           colorLabel: designToSave.colorLabel, logoUrl: designToSave.logoUrl, heroImageUrl: designToSave.heroImageUrl,
         }
-        if (cardType==='MEMBER') {
-          const neu = await api.post('/api/shop/cards/member', { name: form.name, description: form.description || form.name, ...farben })
+        if (cardType==='MEMBER' || cardType==='BALANCE') {
+          const neu = await api.post(cardType==='BALANCE' ? '/api/shop/cards/balance' : '/api/shop/cards/member', { name: form.name, description: form.description || form.name, ...farben })
           await setzeGeltung(neu.data?.id)
           await ladeBilderHoch(neu.data?.id, ['logo', 'hero'])
         } else {
@@ -661,6 +662,11 @@ export default function Karten() {
     if (typ === 'POINTS' && !form.name.trim() && shop?.name) {
       setForm(f => ({ ...f, name: shop.name.slice(0, 18) }))
     }
+    // Vorschlag fuer die Guthabenkarte; beim Wechsel zurueck wieder weg,
+    // sonst hiesse die Stempelkarte "Guthabenkarte".
+    const vorschlag = t('cards_type_balance').slice(0, MAX_NAME)
+    if (typ === 'BALANCE' && !form.name.trim()) setForm(f => ({ ...f, name: vorschlag }))
+    else if (typ !== 'BALANCE' && form.name === vorschlag) setForm(f => ({ ...f, name: '' }))
   }
 
   function zurueckZurListe() {
@@ -746,7 +752,10 @@ export default function Karten() {
       await api.delete(`/api/shop/cards/${cardId}`)
       if (editCard?.id===cardId) setMode('list')
       loadCards()
-    } catch { alert(t('common_error_generic')) }
+    } catch (e) {
+      // Der Server sagt, warum nicht (z. B. Guthabenkarte mit offenem Guthaben).
+      alert(e.response?.data?.error || t('common_error_generic'))
+    }
   }
 
   async function ladeRewards(cardId) {
@@ -859,18 +868,22 @@ export default function Karten() {
   const istMitglied = editTyp === 'MEMBER'
   const istPaket = editTyp === 'PACKAGE'
   const istStempel = editTyp === 'STAMP'
+  const istGuthaben = editTyp === 'BALANCE'
+  const arten = artenZurWahl(ANGEBOTENE_KARTENARTEN, shop, cards)
 
   function typBadge(card) {
     const typ = card.type ?? 'STAMP'
     if (typ === 'POINTS') return t('cards_type_points')
     if (typ === 'MEMBER') return t('cards_badge_member')
+    if (typ === 'BALANCE') return t('cards_badge_balance')
     if (typ === 'PACKAGE') return paketText(t, card.rewardThreshold, card.paketEinheit)
     return t('cards_stamp_count', { n: card.rewardThreshold })
   }
 
   const vorschauFehlt = (typ) => (
       <div style={{gridColumn:'1 / -1', background:'white', borderRadius:12, padding:20, boxShadow:'0 2px 8px rgba(0,0,0,0.06)', fontSize:13, color:'#666', lineHeight:1.5}}>
-        {t('cards_preview_na', { felder: t(typ === 'MEMBER' ? 'cards_preview_member_fields' : 'cards_preview_package_fields') })}
+        {t('cards_preview_na', { felder: t({ MEMBER: 'cards_preview_member_fields', BALANCE: 'cards_preview_balance_fields' }[typ] || 'cards_preview_package_fields') })}
+        {typ === 'BALANCE' && <p style={{margin:'10px 0 0'}}>{t('cards_balance_holen')}</p>}
       </div>
   )
 
@@ -963,10 +976,11 @@ export default function Karten() {
 
             {/* Typ zuerst: er entscheidet, welche Felder darunter stehen,
                 und ist nach dem Anlegen fest. Bei nur einer angebotenen Art
-                (lib/kartenarten.js) gibt es nichts zu waehlen. */}
-            {ANGEBOTENE_KARTENARTEN.length > 1 && (<>
+                (lib/kartenarten.js) gibt es nichts zu waehlen. Die
+                Guthabenkarte kommt nur freigeschaltet dazu. */}
+            {arten.length > 1 && (<>
             <div style={s.typeRow}>
-              {ANGEBOTENE_KARTENARTEN.map(typ=>(
+              {arten.map(typ=>(
                 <button key={typ}
                         style={{...s.typeBtn,
                           background: cardType===typ ? '#3C3489' : '#f0f0f0',
@@ -977,7 +991,7 @@ export default function Karten() {
               ))}
             </div>
             <div style={s.typeHint}>
-              {t(cardType==='MEMBER' ? 'cards_type_member_hint' : cardType==='PACKAGE' ? 'cards_type_package_hint' : 'cards_type_hint')}
+              {t({ MEMBER: 'cards_type_member_hint', PACKAGE: 'cards_type_package_hint', BALANCE: 'cards_type_balance_hint' }[cardType] || 'cards_type_hint')}
             </div>
             </>)}
 
@@ -988,7 +1002,7 @@ export default function Karten() {
             {[
               {label:t('cards_name'),key:'name',max:MAX_NAME,
                placeholder:t(cardType==='POINTS' ? 'cards_name_ph_points' : 'cards_name_ph')},
-              ...(cardType!=='POINTS'
+              ...(cardType!=='POINTS' && cardType!=='BALANCE'
                 ? [{label:t('cards_desc'),key:'description',placeholder:t('cards_desc_ph'),max:40}]
                 : []),
               ...(cardType==='STAMP'
@@ -1034,7 +1048,7 @@ export default function Karten() {
                          onChange={e=>setPaketForm({...paketForm,einheit:e.target.value})}/>
                 </div>
               </>
-            ) : cardType==='MEMBER' ? null : (
+            ) : (cardType==='MEMBER' || cardType==='BALANCE') ? null : (
               <>
                 <PointsSettings value={pointsForm} onChange={setPointsForm} t={t}/>
                 {/* Derselbe Regler wie bei Stempelkarten: ohne ihn sieht man
@@ -1078,7 +1092,7 @@ export default function Karten() {
 
           {/* Vorschau — volle Breite, nebeneinander. Mitglieds- und 10er-Karte
               haben noch keine Vorschau, dort steht ein Satz, was auf der Karte ist. */}
-          {(cardType==='MEMBER' || cardType==='PACKAGE') ? vorschauFehlt(cardType) : (
+          {(cardType==='MEMBER' || cardType==='PACKAGE' || cardType==='BALANCE') ? vorschauFehlt(cardType) : (
           <div style={{gridColumn:'1 / -1', display:'flex', gap:32, flexWrap:'wrap', justifyContent:'center', background:'white', borderRadius:12, padding:20, boxShadow:'0 2px 8px rgba(0,0,0,0.06)'}}>
             {/* titel: oben auf dem Apple-Pass steht der Ladenname, nicht der
                 Kartenname - sonst widerspraeche die Vorschau dem Hinweis am
@@ -1152,7 +1166,7 @@ export default function Karten() {
             {istPunktekarte ? (
               <RewardCatalog rewards={editRewards} onAdd={rewardHinzufuegen}
                              onRemove={rewardEntfernen} t={t}/>
-            ) : istMitglied ? null : istPaket ? (
+            ) : (istMitglied || istGuthaben) ? null : istPaket ? (
               <PaketSettings card={editCard} t={t}
                              onSaved={c=>{ setEditCard(x=>({...x, rewardThreshold:c.rewardThreshold, paketEinheit:c.paketEinheit})); loadCards() }}/>
             ) : (
@@ -1197,7 +1211,7 @@ export default function Karten() {
                           walletName: editWalletName, reward: editReward, stamps: editStamps, sprache: lang })}/>
           </div>
           {/* Vorschau — volle Breite, nebeneinander */}
-          {(istMitglied || istPaket) ? vorschauFehlt(editTyp) : (
+          {(istMitglied || istPaket || istGuthaben) ? vorschauFehlt(editTyp) : (
           <div style={{display:'flex', gap:32, flexWrap:'wrap', justifyContent:'center', background:'white', borderRadius:12, padding:20, boxShadow:'0 2px 8px rgba(0,0,0,0.06)'}}>
             <div>
               <div style={s.previewLabel}>Apple Wallet</div>
@@ -1218,8 +1232,10 @@ export default function Karten() {
 
               und bleibt bei einem aelteren Backend unsichtbar. */}
           <KartenFilialen key={editCard.id} cardId={editCard.id} t={t}/>
-          <StufenSettings cardId={editCard.id} t={t}/>
-          <AufkleberSettings cardId={editCard.id} t={t}/>
+          {/* Guthabenkarte: keine Stufen, und der Aufkleber fuehrt auf die
+              Anmeldeseite, die es fuer sie nicht gibt. */}
+          {!istGuthaben && <StufenSettings cardId={editCard.id} t={t}/>}
+          {!istGuthaben && <AufkleberSettings cardId={editCard.id} t={t}/>}
           {/* NFC stempelt nur Stempelkarten - Punkte brauchen den Betrag. */}
           {istStempel && <NfcFilialen key={editCard.id} cardId={editCard.id} t={t}/>}
           {/* Gesperrte Karte, solange das Willkommensgeschenk an ist. Folgt

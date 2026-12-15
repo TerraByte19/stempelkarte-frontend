@@ -5,6 +5,7 @@ import api from '../api'
 import AktivitaetSection from '../components/AktivitaetSection'
 import FilialenSection from '../components/FilialenSection'
 import KundengruppenSection from '../components/KundengruppenSection'
+import GuthabenSection from '../components/GuthabenSection'
 import MitteilungBalken from '../components/MitteilungBalken'
 import { useTarif } from '../tarif'
 import { preisZeile } from '../lib/preis'
@@ -89,6 +90,10 @@ export default function Dashboard() {
   const shop = JSON.parse(localStorage.getItem('shop') || '{}')
   const printStyle = `@media print { body * { visibility: hidden; } #print-qr, #print-qr * { visibility: visible; } #print-qr { position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); text-align: center; } }`
 
+  // Guthabenkarten holt man sich nicht ueber den QR-Code am Tresen, sondern
+  // ueber einen Gutschein aus dem Scanner.
+  const anmeldeKarten = cards.filter(c => c.type !== 'BALANCE')
+
   /** Kurzzeile je Karte in der Auswahl, je nach Typ. */
   function kartenMeta(card) {
     const typ = card.type ?? 'STAMP'
@@ -103,7 +108,7 @@ export default function Dashboard() {
         .then(res => {
           const data = Array.isArray(res.data) ? res.data : []
           setCards(data)
-          if (data.length > 0) setSelectedCard(data[0])
+          setSelectedCard(data.find(c => c.type !== 'BALANCE') || null)
           setKartenGeladen(true)
         })
         // Fehler: Schritt "Erste Karte" nicht zeigen - vielleicht gibt es sie.
@@ -171,7 +176,7 @@ export default function Dashboard() {
     })
   }
   const zusatz = checkliste({ selbstAngemeldet: einrichtung?.selbstAngemeldet, aushangErledigt, statistik: stats })
-  if (zusatz.includes('aushang') && cards.length > 0) {
+  if (zusatz.includes('aushang') && anmeldeKarten.length > 0) {
     schritte.push({
       key: 'aushang', titel: t('setup_aushang_title'), text: t(aushangText(istApp())),
       aktion: (
@@ -180,7 +185,7 @@ export default function Dashboard() {
                 In der App gibt es kein Druckfenster: dort den QR-Code teilen (wie im Karten-Bereich). */}
             {istApp()
               ? <button type="button" style={styles.btnSchritt} onClick={() => {
-                  const k = selectedCard || cards[0]
+                  const k = selectedCard || anmeldeKarten[0]
                   teileVonUrl(`${baseUrl}/api/customer/card/${k.id}/qr-shop`, `qr-${k.name}.png`)
                       .catch(() => alert(t('common_error_generic')))
                   aushangAbhaken()
@@ -348,16 +353,18 @@ export default function Dashboard() {
                 // zaehlen Besuche statt Stempel und haben keine Praemien.
                 const typ = cards.find(c => c.id === s.cardId)?.type ?? 'STAMP'
                 const besuche = typ === 'MEMBER' || typ === 'PACKAGE'
+                // Guthabenkarte: hier nur die Kunden, das Geld steht unten.
+                const guthaben = typ === 'BALANCE'
                 return (
                   <div key={s.cardId} style={styles.statCard}>
                     <div style={styles.statCardName}>{s.cardName}</div>
                     <div style={styles.statRow}>
                       <div style={styles.statItem}><div style={styles.statNumber}>{s.customerCount}</div><div style={styles.statLabel}>{t('dash_stat_customers')}</div></div>
-                      <div style={styles.statItem}><div style={styles.statNumber}>{s.totalStamps}</div><div style={styles.statLabel}>{t(besuche ? 'dash_stat_visits' : 'dash_stat_stamps')}</div></div>
-                      {!besuche && <div style={styles.statItem}><div style={styles.statNumber}>{s.totalRewards}</div><div style={styles.statLabel}>{t('dash_stat_rewards')}</div></div>}
+                      {!guthaben && <div style={styles.statItem}><div style={styles.statNumber}>{s.totalStamps}</div><div style={styles.statLabel}>{t(besuche ? 'dash_stat_visits' : 'dash_stat_stamps')}</div></div>}
+                      {!besuche && !guthaben && <div style={styles.statItem}><div style={styles.statNumber}>{s.totalRewards}</div><div style={styles.statLabel}>{t('dash_stat_rewards')}</div></div>}
                     </div>
                     {/* Wird der QR-Code benutzt? Aelteres Backend liefert die Zahlen nicht. */}
-                    {typeof s.scans7d === 'number' && (
+                    {typeof s.scans7d === 'number' && !guthaben && (
                         <div style={{ marginTop: 10, fontSize: 12, color: s.scans7d > 0 ? '#3C3489' : '#999', textAlign: 'center' }}>
                           {s.scans7d > 0
                               ? t('dash_stat_scans', { heute: s.scansToday, woche: s.scans7d })
@@ -370,6 +377,9 @@ export default function Dashboard() {
             </div>
         )}
 
+        {/* Guthabenkarte: was der Laden seinen Kunden noch schuldet */}
+        <GuthabenSection />
+
         {/* Kundengruppen: Neu, Stammgast, Gelegentlich, wird ruhig, verloren */}
         <KundengruppenSection />
 
@@ -379,12 +389,12 @@ export default function Dashboard() {
         {/* Zuletzt passiert: juengste Scans und neueste Kunden */}
         <AktivitaetSection />
 
-        {cards.length > 0 && (
+        {anmeldeKarten.length > 0 && (
             <div style={styles.grid}>
               <div style={styles.card}>
                 <h2 style={styles.cardTitle}>{t('dash_select_card')}</h2>
                 <div style={styles.cardList}>
-                  {cards.map(card => (
+                  {anmeldeKarten.map(card => (
                       <div key={card.id} style={{ ...styles.cardItem, ...(selectedCard?.id === card.id ? styles.cardItemActive : {}) }} onClick={() => setSelectedCard(card)}>
                         <div style={styles.cardItemName}>{card.name}</div>
                         <div style={styles.cardItemMeta}>{kartenMeta(card)}</div>

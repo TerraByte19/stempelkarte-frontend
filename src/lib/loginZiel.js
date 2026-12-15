@@ -9,7 +9,7 @@
  * Link auf eine fremde Seite schicken. Nichts wird gespeichert: nach dem
  * Abmelden (/login ohne ziel) ist kein altes Ziel mehr da.
  */
-const INHABER = ['karten', 'kunden', 'nachrichten', 'team', 'statistik', 'profil', 'einrichtung']
+const INHABER = ['karten', 'kunden', 'guthaben', 'nachrichten', 'team', 'statistik', 'profil', 'einrichtung']
 const FILIALE = ['geraete', 'korrektur']
 
 /** Name der Seite zu einem Pfad ("/profil" -> "profil"), null wenn nicht in der Liste. */

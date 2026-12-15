@@ -10,6 +10,7 @@ import AgbDialog from './AgbDialog'
 import AppAnleitung from './AppAnleitung'
 import { istApp } from '../lib/plattform'
 import { useInstallPrompt } from '../hooks/useInstallPrompt'
+import { useGuthaben } from '../guthabenUebersicht'
 
 // Strich-Symbole fuer Seitenleiste, untere Leiste und Mehr-Blatt - einmal
 // definiert, damit alle drei gleich aussehen.
@@ -18,6 +19,7 @@ const SYMBOLE = {
   dashboard: <><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></>,
   karten: <><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></>,
   kunden: <><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6"/><circle cx="17" cy="9" r="2.5"/><path d="M16 14.5c3 0 5.5 2 5.5 5"/></>,
+  guthaben: <><path d="M4 7h14a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h10"/><circle cx="16" cy="13.5" r="1"/></>,
   nachrichten: <path d="M4 5h16v11H8l-4 4z"/>,
   statistik: <><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></>,
   team: <><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6"/><circle cx="17" cy="9" r="2.5"/><path d="M16 14.5c3 0 5.5 2 5.5 5"/></>,
@@ -42,6 +44,8 @@ const SEITEN = [
   { to: '/', key: 'nav_dashboard', symbol: 'dashboard', end: true },
   { to: '/karten', key: 'nav_cards', symbol: 'karten' },
   { to: '/kunden', key: 'nav_customers', symbol: 'kunden' },
+  // Nur mit Guthabenkarte (useGuthaben), sonst nicht im Menue.
+  { to: '/guthaben', key: 'nav_guthaben', symbol: 'guthaben', nurGuthaben: true },
   { to: '/nachrichten', key: 'nav_messages', symbol: 'nachrichten' },
   { to: '/statistik', key: 'nav_stats', symbol: 'statistik' },
   { to: '/team', key: 'nav_team', symbol: 'team' },
@@ -56,7 +60,8 @@ export default function Layout() {
   // Handy: der untere Balken hat fuenf Felder; der Rest liegt hinter "Mehr".
   // Das Blatt schliesst beim Tippen auf einen Eintrag (zu, nicht per Effekt).
   const [mehrOffen, setMehrOffen] = useState(false)
-  const mehrSeiten = ['/nachrichten', '/statistik', '/team', '/profil']
+  const guthaben = useGuthaben()
+  const mehrSeiten = ['/guthaben', '/nachrichten', '/statistik', '/team', '/profil']
   const mehrAktiv = mehrSeiten.includes(location.pathname)
   const mehrEintrag = ({ isActive }) => 'mehr-eintrag' + (isActive ? ' aktiv' : '')
   const zu = () => setMehrOffen(false)
@@ -111,7 +116,7 @@ export default function Layout() {
         <div style={styles.marke}><Logo size={26} hell schrift={18} /></div>
         <div style={styles.shopName}>{shop.name || 'Mein Laden'}</div>
         <nav style={{ display: 'flex', flexDirection: 'column', gap: '4px', flex: 1 }}>
-          {SEITEN.map(p => (
+          {SEITEN.filter(p => !p.nurGuthaben || guthaben).map(p => (
             <NavLink key={p.to} to={p.to} end={p.end} style={navStyle}>
               <NavSymbol name={p.symbol} size={18} />
               {t(p.key)}
@@ -170,6 +175,12 @@ export default function Layout() {
           <div className="mehr-hintergrund" onClick={() => setMehrOffen(false)} />
           <div className="mehr-blatt" role="dialog" aria-label={t('nav_more')}>
             <div className="mehr-griff" />
+            {guthaben && (
+              <NavLink to="/guthaben" className={mehrEintrag} onClick={zu}>
+                <NavSymbol name="guthaben" size={22} />
+                {t('nav_guthaben')}
+              </NavLink>
+            )}
             <NavLink to="/nachrichten" className={mehrEintrag} onClick={zu}>
               <NavSymbol name="nachrichten" size={22} />
               {t('nav_messages')}

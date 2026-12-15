@@ -247,7 +247,8 @@ function NamensFarbe({ t, shop, name }) {
   useEffect(() => {
     if (!offen || karten) return
     api.get('/api/shop/cards')
-        .then(r => { setKarten(r.data); setKartenId(r.data[0]?.id || '') })
+        // Guthabenkarte: dafuer gibt es keine Vorschau.
+        .then(r => { const k = r.data.filter(c => c.type !== 'BALANCE'); setKarten(k); setKartenId(k[0]?.id || '') })
         .catch(() => setKarten([]))
   }, [offen, karten])
 

@@ -5,6 +5,7 @@ import { useLang, localeTag } from '../LangContext'
 import { GRUPPEN, GRUPPEN_FARBEN, istGruppe } from '../kundengruppen'
 import { istApp } from '../lib/plattform'
 import { teileDatei } from '../lib/geraet/teilen'
+import { euroText } from '../lib/guthabenBetrag'
 import { exportDateiname, exportFehler, exportSprache, herunterladen } from '../lib/kundenExport'
 
 /**
@@ -147,7 +148,7 @@ export default function Kunden() {
           {seite && seite.items.length > 0 && (
               <div style={{ opacity: loading ? 0.6 : 1 }}>
                 {seite.items.map(k => (
-                    <KundenZeile key={k.customerCardId} kunde={k} t={t} datum={datum} onChange={aktualisiere} />
+                    <KundenZeile key={k.customerCardId} kunde={k} t={t} lang={lang} datum={datum} onChange={aktualisiere} />
                 ))}
               </div>
           )}
@@ -189,19 +190,20 @@ export default function Kunden() {
 
 const PAKET_REST_MAX = 500
 
-function KundenZeile({ kunde, t, datum, onChange }) {
+function KundenZeile({ kunde, t, lang, datum, onChange }) {
   const [offen, setOffen] = useState(false)
   const [wert, setWert] = useState(kunde.stamps)
   const [saving, setSaving] = useState(false)
   const [meldung, setMeldung] = useState(null)   // {ok, text}
 
-  // Vier Kartentypen: Stempel (Stand von Hand setzbar), Punkte (korrigiert
+  // Kartentypen: Stempel (Stand von Hand setzbar), Punkte (korrigiert
   // der Scanner), Mitglied (zaehlt Besuche, nichts zu korrigieren), 10er
-  // (Guthaben setzen und Paket aufladen).
+  // (Guthaben setzen und Paket aufladen), Guthaben (Geld, nur im Scanner).
   const punkte = kunde.type === 'POINTS'
   const mitglied = kunde.type === 'MEMBER'
   const paket = kunde.type === 'PACKAGE'
-  const stempel = !punkte && !mitglied && !paket
+  const guthaben = kunde.type === 'BALANCE'
+  const stempel = !punkte && !mitglied && !paket && !guthaben
   const max = paket ? PAKET_REST_MAX : kunde.rewardThreshold
   const aktuell = paket ? (kunde.paketRest ?? 0) : kunde.stamps
   const darfKorrigieren = (stempel && !kunde.welcomePending) || paket
@@ -255,6 +257,7 @@ function KundenZeile({ kunde, t, datum, onChange }) {
     if (punkte) return t('kunden_points', { n: kunde.pointsText })
     if (mitglied) return t('kunden_besuche', { n: kunde.stamps })
     if (paket) return t('kunden_paket_rest', { n: kunde.paketRest ?? 0 })
+    if (guthaben) return t('kunden_guthaben', { betrag: euroText(kunde.standCents, lang) })
     return t('kunden_stand', { n: Math.min(kunde.stamps, max), total: max })
   }
 
@@ -277,7 +280,7 @@ function KundenZeile({ kunde, t, datum, onChange }) {
         <div style={s.meta}>
           <span>{t('kunden_last_visit')}: <b>{datum(kunde.lastVisitAt)}</b></span>
           <span>{t('kunden_since')}: {datum(kunde.createdAt)}</span>
-          {!mitglied && !paket && <span>{t('kunden_rewards', { n: kunde.totalRewards })}</span>}
+          {!mitglied && !paket && !guthaben && <span>{t('kunden_rewards', { n: kunde.totalRewards })}</span>}
           {paket && <span>{t('kunden_paket_gekauft', { n: kunde.paketeGekauft ?? 0 })} · {t('kunden_besuche', { n: kunde.stamps })}</span>}
           {/* Nur wenn der Laden die Felder abfragt und der Kunde sie ausgefuellt hat. */}
           {kunde.birthday && <span>{t('kunden_birthday')}: {datum(kunde.birthday + 'T12:00:00')}</span>}
@@ -312,6 +315,7 @@ function KundenZeile({ kunde, t, datum, onChange }) {
         </div>
         {punkte && <p style={s.hint}>{t('kunden_fix_points_hint')}</p>}
         {mitglied && <p style={s.hint}>{t('kunden_member_hint')}</p>}
+        {guthaben && <p style={s.hint}>{t('kunden_guthaben_hint')}</p>}
         {!offen && meldung && (
             <div style={{ ...s.meldung, background: meldung.ok ? '#f0fff4' : '#fff0f0', color: meldung.ok ? '#2C5F2E' : '#c00' }}>
               {meldung.text}

@@ -27,6 +27,7 @@ const Scanner = lazy(() => import('./pages/Scanner'))
 const Statistik = lazy(() => import('./pages/Statistik'))
 const Admin = lazy(() => import('./pages/Admin'))
 const Kunden = lazy(() => import('./pages/Kunden'))
+const Guthaben = lazy(() => import('./pages/Guthaben'))
 const Nachrichten = lazy(() => import('./pages/Nachrichten'))
 const Team = lazy(() => import('./pages/Team'))
 const Demo = lazy(() => import('./pages/Demo'))
@@ -224,6 +225,7 @@ function App() {
               <Route index element={<Dashboard />} />
               <Route path="karten" element={<Karten />} />
               <Route path="kunden" element={<Kunden />} />
+              <Route path="guthaben" element={<Guthaben />} />
               <Route path="nachrichten" element={<Nachrichten />} />
               <Route path="team" element={<Team />} />
               <Route path="statistik" element={<Statistik />} />
