@@ -37,7 +37,7 @@ export default function DatenExportSection() {
       if (istApp()) await teileDatei(r.data, datenExportDateiname())
       else herunterladen(r.data, datenExportDateiname())
     } catch (e) {
-      setFehler(datenExportFehler(e))
+      setFehler(await datenExportFehler(e))
     } finally {
       setLaeuft(false)
     }

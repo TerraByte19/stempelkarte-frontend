@@ -20,13 +20,32 @@ export function datenExportDateiname(jetzt = new Date()) {
 }
 
 /**
+ * "grund" aus der JSON-Fehlerantwort (DatenExportController). Bei
+ * responseType 'blob' kommt auch der Fehler als Blob an und muss erst
+ * gelesen werden; null, wenn es keinen gibt (alter Server, kein JSON).
+ */
+async function fehlerGrund(data) {
+  try {
+    if (data && typeof data.text === 'function') return JSON.parse(await data.text())?.grund ?? null
+    if (typeof data === 'string') return JSON.parse(data)?.grund ?? null
+    return data?.grund ?? null
+  } catch {
+    return null
+  }
+}
+
+/**
  * Text-Schluessel fuer die Fehlermeldung:
  * 404 = Backend kennt den Endpunkt noch nicht (Render deployt langsamer als
- * Vercel), 429 = schon zu oft in der letzten Stunde, sonst allgemein.
+ * Vercel), 429 = gerade laeuft schon ein Export (grund BESCHAEFTIGT) oder
+ * schon zu oft in der letzten Stunde, sonst allgemein.
  */
-export function datenExportFehler(err) {
+export async function datenExportFehler(err) {
   const status = err?.response?.status
   if (status === 404) return 'daten_export_alt'
-  if (status === 429) return 'daten_export_zu_oft'
+  if (status === 429) {
+    const grund = await fehlerGrund(err.response.data)
+    return grund === 'BESCHAEFTIGT' ? 'daten_export_beschaeftigt' : 'daten_export_zu_oft'
+  }
   return 'daten_export_fehler'
 }
