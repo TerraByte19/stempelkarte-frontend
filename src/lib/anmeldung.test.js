@@ -130,6 +130,17 @@ test('Assistent startet ohne Adresse bei der Adresse', () => {
   assert.equal(startSchritt(null), 0)
 })
 
+test('Inhaber: Pflicht nur, wenn das Backend inhaberPflicht meldet', () => {
+  const adresse = 'Weg 1, 10115 Berlin'
+  // Heute (Zustimmung Entwurf) oder aelteres Backend: wie bisher.
+  assert.equal(SCHRITTE[startSchritt({ adresse, inhaber: null })], 'branche')
+  assert.equal(SCHRITTE[startSchritt({ adresse, inhaber: null, inhaberPflicht: false })], 'branche')
+  // Scharf: ohne Inhaber zurueck zu Schritt 1.
+  assert.equal(SCHRITTE[startSchritt({ adresse, inhaber: null, inhaberPflicht: true })], 'adresse')
+  assert.equal(SCHRITTE[startSchritt({ adresse, inhaber: ' ', inhaberPflicht: true })], 'adresse')
+  assert.equal(SCHRITTE[startSchritt({ adresse, inhaber: 'Ali Yilmaz', inhaberPflicht: true })], 'branche')
+})
+
 test('Sechs Schritte, der Stempel zwischen Logo und Praemie, Titel nennt dieselbe Zahl', async () => {
   assert.deepEqual(SCHRITTE, ['adresse', 'branche', 'logo', 'stempel', 'praemie', 'farben'])
   const { anmeldung } = await import('../i18n.anmeldung.js')

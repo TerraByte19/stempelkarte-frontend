@@ -1,10 +1,11 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
 import { translations } from '../i18n.js'
 import { hakenText } from './anmeldung.js'
 import {
   FASSUNGEN, fassungenPassen, agbDialogNoetig, agbAngabenNoetig, agbZustimmungBody, agbSeiteInKraft,
-  agbNeueFassung, avvLadenZeilen,
+  agbNeueFassung, avvLadenZeilen, zustimmungScharf,
 } from './agb.js'
 
 /**
@@ -75,6 +76,16 @@ test('Solange eine Fassung Entwurf ist, kein Dialog und keine Zustimmung', () =>
   const me = { agb: { zustimmungNoetig: true, version: '2027-01', avvVersion: '2027-01-avv' } }
   assert.equal(agbDialogNoetig(me), false)
   assert.equal(fassungenPassen({ agbVersion: FASSUNGEN.agb, avvVersion: FASSUNGEN.avv }), false)
+})
+
+test('Profil-Abschnitt "Angaben für den Vertrag" erst, wenn beide Fassungen gesetzt sind', () => {
+  assert.equal(zustimmungScharf({ agb: null, avv: null }), false)
+  assert.equal(zustimmungScharf({ agb: '2027-01', avv: null }), false)
+  assert.equal(zustimmungScharf({ agb: '2027-01', avv: '2027-01-avv' }), true)
+  // Heute (beide null): Bestandslaeden sehen nichts Neues.
+  if (FASSUNGEN.agb == null || FASSUNGEN.avv == null) assert.equal(zustimmungScharf(), false)
+  const profil = readFileSync(new URL('../pages/Profil.jsx', import.meta.url), 'utf8')
+  assert.match(profil, /zustimmungScharf\(\) && 'inhaber' in shop && <Vertragsangaben /)
 })
 
 test('Dialog: falsche AVV-Fassung oder aelteres Backend ohne AVV = kein Dialog', () => {

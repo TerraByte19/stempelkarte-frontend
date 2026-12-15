@@ -2,19 +2,21 @@ import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import RechtSeite, { UavTabelle } from './RechtSeite'
 import { BETREIBER, KUNDENDATEN, SERVER_REGION, STAND_AVV } from './rechtliches'
-import { avvLadenZeilen } from '../../lib/agb'
+import { avvLadenZeilen, zustimmungScharf } from '../../lib/agb'
 
 const BASIS = import.meta.env.VITE_API_URL || 'http://localhost:8080'
 
 /**
  * Angaben des eingeloggten Ladens fuer den Kasten "Verantwortlicher". Ohne
  * Login (oder Filiale, Fehler, aelteres Backend) null - dann stehen dort die
- * Platzhalter. fetch statt api.js: die Seite ist oeffentlich, ein 401/403
+ * Platzhalter. Erst wenn die Zustimmung scharf ist (zustimmungScharf),
+ * vorher bleibt die Seite wie bisher. fetch statt api.js: die Seite ist oeffentlich, ein 401/403
  * darf hier niemanden abmelden, und axios muss nicht ins Bundle der Website.
  */
 function useLadenAngaben() {
   const [laden, setLaden] = useState(null)
   useEffect(() => {
+    if (!zustimmungScharf()) return undefined
     const token = localStorage.getItem('token')
     if (!token || token === 'undefined' || token === 'null') return undefined
     let aktiv = true

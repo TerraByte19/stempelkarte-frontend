@@ -23,6 +23,15 @@ import { AGB_FASSUNG, AVV_FASSUNG } from '../legal/fassungen.js'
 export const FASSUNGEN = { agb: AGB_FASSUNG, avv: AVV_FASSUNG }
 
 /**
+ * Ist die Zustimmung auf dieser Website scharf, also beide Fassungen
+ * gesetzt (nicht mehr Entwurf)? Davor zeigt das Dashboard nichts Neues.
+ */
+export function zustimmungScharf(fassungen = FASSUNGEN) {
+  const gut = wert => typeof wert === 'string' && wert.trim() !== ''
+  return gut(fassungen?.agb) && gut(fassungen?.avv)
+}
+
+/**
  * Passen die Fassungen vom Backend zu den Texten dieser Website?
  * stand: { agbVersion|version, avvVersion } aus GET /api/public/anmeldung oder me.agb.
  * Fehlt eine Seite (Entwurf, aelteres Backend), heisst es nein.

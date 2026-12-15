@@ -210,9 +210,24 @@ export function assistentZeigen(stand, support) {
   return !support && stand?.assistentOffen === true
 }
 
-/** Erster offener Schritt: ohne Adresse immer die Adresse. */
+/**
+ * Erster offener Schritt: ohne Adresse immer die Adresse. Ist der Inhaber
+ * Pflicht (Backend inhaberPflicht, erst mit scharfer Zustimmung) und fehlt
+ * er, ebenfalls Schritt 1 - sonst lehnt "Fertig" am Ende ab.
+ */
 export function startSchritt(stand) {
-  return stand?.adresse ? 1 : 0
+  if (!stand?.adresse) return 0
+  if (inhaberPflicht(stand) && !String(stand.inhaber ?? '').trim()) return 0
+  return 1
+}
+
+/**
+ * Fragt der Assistent den Inhaber ab? Nur wenn das Backend es verlangt
+ * (inhaberPflicht: AGB_VERSION und AVV_VERSION gesetzt). Aelteres Backend
+ * ohne Feld oder Zustimmung noch Entwurf: nein, alles wie bisher.
+ */
+export function inhaberPflicht(stand) {
+  return stand?.inhaberPflicht === true
 }
 
 /** Grenzen der Adressfelder wie im Backend (EinrichtungService.adresse). */

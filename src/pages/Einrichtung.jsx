@@ -10,7 +10,7 @@ import { STILL_BEI_FEHLER } from '../lib/apiFehler'
 import { supportAusToken } from '../lib/supportZugang'
 import {
   ADRESSE_MAX, BRANCHEN, INHABER_MAX, PRAEMIE_MAX, SCHRITTE, adresseText, adressFehler, adressTeile, assistentZeigen, farbeOk,
-  inhaberFehler, kartenFelder, originalMitschicken, praemieFehler, startSchritt, vorlageFuer,
+  inhaberFehler, inhaberPflicht, kartenFelder, originalMitschicken, praemieFehler, startSchritt, vorlageFuer,
 } from '../lib/anmeldung'
 
 /**
@@ -142,18 +142,21 @@ export default function Einrichtung() {
     e.preventDefault()
     // Schon gespeichert und nur der Hinweis "nicht gefunden" steht da: weiter.
     if (adressHinweis && !adressHinweis.gefunden) { weiter(); return }
-    const inf = inhaberFehler(inhaber)
+    // Inhaber nur, wenn das Backend ihn verlangt (Zustimmung scharf).
+    const mitInhaber = inhaberPflicht(stand)
+    const inf = mitInhaber ? inhaberFehler(inhaber) : null
     if (inf) { setFehler(t(inf)); return }
     // Nichts geaendert und der Standort sitzt: nicht noch einmal suchen.
     if (stand.standortGesetzt && stand.adresse === adresseText(strasse, plz, ort)
-        && (stand.inhaber || '') === inhaber.replace(/\s+/g, ' ').trim()) { weiter(); return }
+        && (!mitInhaber || (stand.inhaber || '') === inhaber.replace(/\s+/g, ' ').trim())) { weiter(); return }
     const af = adressFehler({ strasse, plz, ort })
     if (af) { setFehler(t(af)); return }
-    const res = await speichern(() => api.put('/api/shop/me/einrichtung/adresse', { strasse, plz, ort, inhaber: inhaber.trim() }))
+    const res = await speichern(() => api.put('/api/shop/me/einrichtung/adresse',
+        mitInhaber ? { strasse, plz, ort, inhaber: inhaber.trim() } : { strasse, plz, ort }))
     if (!res) return
     // Ein aelteres Backend kennt den Inhaber nicht: dann gilt der eingetippte.
     setStand(s => ({ ...s, adresse: res.data.adresse, standortGesetzt: res.data.standortGefunden,
-      inhaber: res.data.inhaber ?? inhaber.trim() }))
+      inhaber: res.data.inhaber ?? (mitInhaber ? inhaber.trim() : s.inhaber) }))
     if (res.data.standortGefunden) {
       setAdressHinweis({ gefunden: true, anzeige: res.data.anzeige })
       weiter()
@@ -281,9 +284,11 @@ export default function Einrichtung() {
               <form onSubmit={adresseSpeichern}>
                 <h1 style={st.titel}>{t('einr_adresse_titel')}</h1>
                 <p style={st.text}>{t('einr_adresse_text')}</p>
-                <label style={st.label} htmlFor="e-inhaber">{t('zust_inhaber')}</label>
-                <input id="e-inhaber" style={st.input} value={inhaber} required maxLength={INHABER_MAX} autoComplete="name"
-                       onChange={e => { setInhaber(e.target.value); setAdressHinweis(null) }} />
+                {inhaberPflicht(stand) && <>
+                  <label style={st.label} htmlFor="e-inhaber">{t('zust_inhaber')}</label>
+                  <input id="e-inhaber" style={st.input} value={inhaber} required maxLength={INHABER_MAX} autoComplete="name"
+                         onChange={e => { setInhaber(e.target.value); setAdressHinweis(null) }} />
+                </>}
                 <label style={st.label} htmlFor="e-strasse">{t('einr_strasse')}</label>
                 <input id="e-strasse" style={st.input} value={strasse} required maxLength={ADRESSE_MAX.strasse} autoComplete="address-line1"
                        onChange={e => { setStrasse(e.target.value); setAdressHinweis(null) }} />
@@ -305,7 +310,7 @@ export default function Einrichtung() {
                   <div style={st.infoTitel}>{t('einr_adresse_warum')}</div>
                   {t('einr_adresse_darum')}
                 </div>
-                <p style={st.leise}>{t('zust_einr_hinweis')}</p>
+                {inhaberPflicht(stand) && <p style={st.leise}>{t('zust_einr_hinweis')}</p>}
                 {adressHinweis && !adressHinweis.gefunden && <div style={st.warn} role="status">{t('einr_adresse_nicht')}</div>}
                 {!stand.adresse && <p style={st.leise}>{t('einr_pflicht')}</p>}
                 <div style={st.knoepfe}>
