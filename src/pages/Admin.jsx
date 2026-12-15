@@ -10,6 +10,7 @@ import AdminKette from '../components/AdminKette'
 import AdminMitteilungen from '../components/AdminMitteilungen'
 import AdminLadenLoeschen from '../components/AdminLadenLoeschen'
 import { euroText } from '../lib/guthabenBetrag'
+import { loeschTermin } from '../lib/loeschen'
 import AdminArchivieren from '../components/AdminArchivieren'
 import { archivAktionFehler, archivAusAntwort, archivDatum, ohneArchivierte } from '../lib/adminArchiv'
 import { euro } from '../lib/preis'
@@ -1208,7 +1209,7 @@ Aufladen und neue Gutscheine gehen dann nicht mehr. Vorhandenes Guthaben können
     if (shop.demo) liste.push(['Demo', 'orange'])
     if (shop.geoBefreit) liste.push(['Ohne Standort-Pflicht', 'orange'])
     else if (!shop.standortGesetzt) liste.push(['Standort fehlt', 'rot'])
-    if (shop.loeschungAm) liste.push([`Wird gelöscht am ${zahlungDatum(shop.loeschungAm)}`, 'rot'])
+    if (shop.loeschungAm) liste.push([`Wird gelöscht ${loeschTermin(zahlungDatum(shop.loeschungAm), shop.guthabenOffenCents)}`, 'rot'])
     if (!shop.active) liste.push(['Gesperrt', 'rot'])
     return liste
   }
@@ -1390,7 +1391,7 @@ Aufladen und neue Gutscheine gehen dann nicht mehr. Vorhandenes Guthaben können
               {shop.loeschungAm && (
                   <button style={{ ...styles.btnToggle, flex: 'none', background: '#e6f4ea', color: '#2C5F2E', marginTop: 14 }}
                           onClick={() => loeschungZuruecknehmen(shop)}>
-                    Löschung zurücknehmen (sonst gelöscht am {zahlungDatum(shop.loeschungAm)})
+                    Löschung zurücknehmen (sonst gelöscht {loeschTermin(zahlungDatum(shop.loeschungAm), shop.guthabenOffenCents)})
                   </button>
               )}
               <button title="Nur im Admin-Panel ausblenden, am Laden ändert sich nichts"
@@ -1453,7 +1454,7 @@ Aufladen und neue Gutscheine gehen dann nicht mehr. Vorhandenes Guthaben können
                 {shop.active === false && <span style={{ ...styles.schild, ...SCHILD_FARBEN.rot }}>Gesperrt</span>}
                 {agbText(shop) && <span style={{ color: '#6B6678' }}>AGB: {agbText(shop)}</span>}
                 {/* Konto loeschen beantragt: zuruecknehmen geht im Reiter Laeden (erst zurueckholen). */}
-                {shop.loeschungAm && <span style={{ ...styles.schild, ...SCHILD_FARBEN.rot }}>Wird gelöscht am {zahlungDatum(shop.loeschungAm)}</span>}
+                {shop.loeschungAm && <span style={{ ...styles.schild, ...SCHILD_FARBEN.rot }}>Wird gelöscht {loeschTermin(zahlungDatum(shop.loeschungAm), shop.guthabenOffenCents)}</span>}
                 <span style={{ color: '#9A94A8', marginLeft: 'auto' }}>
                   archiviert am {archivDatum(shop.archiviertAm) || '-'}
                 </span>

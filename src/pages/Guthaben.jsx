@@ -9,6 +9,7 @@ import { g } from '../components/guthabenStil'
 import { guthabenNeuLaden, useGuthaben } from '../guthabenUebersicht'
 import { deltaText, euroText } from '../lib/guthabenBetrag'
 import { serverText } from '../lib/guthabenApi'
+import { supportAusToken } from '../lib/supportZugang'
 import { artText, codeAbgelaufen, gutscheinEnde, listenSeite, naechsteSeite, neuAusstellbar, nochOffen, statusText, stornoAusgang } from '../lib/guthaben'
 import { absageText } from '../hooks/useGuthabenVorgang'
 
@@ -140,6 +141,8 @@ function Gutschein({ gs, seite, zeit, onNeu }) {
   // Status, mit dem der gezeigte Code verbraucht wurde.
   const [weg, setWeg] = useState(null)
   const [karte, setKarte] = useState(null)
+  // Im Support-Zugang nur lesen: Codes und Karten sind Geld der Kunden (Backend: 403).
+  const nurLesen = !!supportAusToken(localStorage.getItem('token'))
 
   async function karteZeigen() {
     setLaeuft(true)
@@ -220,7 +223,7 @@ function Gutschein({ gs, seite, zeit, onNeu }) {
                     <div style={g.warnung}>{t('guth_gs_karte_text')}</div>
                     <button type="button" style={g.neben} onClick={() => setKarte(null)}>{t('guth_gs_schliessen')}</button>
                   </div>
-              ) : neuAusstellbar(gs.status) ? (
+              ) : nurLesen ? null : neuAusstellbar(gs.status) ? (
                   <div style={s.knoepfe}>
                     <button type="button" style={s.neuBtn} disabled={laeuft} onClick={() => setFrage('neu')}>{t('guth_gs_neu_ausstellen')}</button>
                     {nochOffen(gs.status) && (

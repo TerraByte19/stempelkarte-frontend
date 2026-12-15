@@ -114,6 +114,11 @@ export function loeschText(art, offen) {
   return TEXTE[art][offen ? 1 : 0]
 }
 
+/** Admin-Panel: wann ein Laden mit Loeschantrag geloescht wird, passend hinter "geloescht". */
+export function loeschTermin(datum, guthabenCents) {
+  return guthabenCents > 0 ? `frühestens am ${datum}, erst wenn kein Guthaben mehr offen ist` : `am ${datum}`
+}
+
 /**
  * Text-Schluessel fuer eine Ablehnung des Backends: 400 mit code
  * KONTO_GESCHUETZT = Demo-, Intern- oder geschuetzter Laden (laesst sich

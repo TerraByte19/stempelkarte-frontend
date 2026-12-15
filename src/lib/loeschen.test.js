@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
-import { PASSWORT_FELD, SATZ, SATZ_FELD, loeschenBereit, loeschenBody, loeschFehlerSchluessel, loeschOffen, loeschText, OFFEN_UNBEKANNT, offenesGuthaben, satzFuer, satzRichtig } from './loeschen.js'
+import { PASSWORT_FELD, SATZ, SATZ_FELD, loeschenBereit, loeschenBody, loeschFehlerSchluessel, loeschOffen, loeschTermin, loeschText, OFFEN_UNBEKANNT, offenesGuthaben, satzFuer, satzRichtig } from './loeschen.js'
 
 test('der Satz der gewaehlten Sprache schaltet frei', () => {
   for (const lang of ['de', 'en', 'ar', 'tr']) assert.equal(satzRichtig(SATZ[lang], lang), true, lang)
@@ -69,6 +69,11 @@ test('Texte: ohne Guthaben die bisherigen, mit Guthaben ohne festes Datum', () =
     for (const offen of [0, null, undefined]) assert.equal(loeschText(art, offen), 'konto_loeschen_' + art)
     for (const offen of [1, OFFEN_UNBEKANNT]) assert.equal(loeschText(art, offen), 'guth_konto_' + art)
   }
+})
+
+test('Admin: festes Datum nur ohne offenes Guthaben', () => {
+  for (const c of [undefined, null, 0]) assert.equal(loeschTermin('14.01.2027', c), 'am 14.01.2027')
+  assert.equal(loeschTermin('14.01.2027', 1), 'frühestens am 14.01.2027, erst wenn kein Guthaben mehr offen ist')
 })
 
 test('Ablehnung: 400 Passwort falsch, 429 zu viele, sonst null', () => {
