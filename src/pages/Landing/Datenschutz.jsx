@@ -229,8 +229,8 @@ export default function Datenschutz() {
         Gutschein doch selbst, löschen wir sie. Wird der Gutschein nie eingelöst, bleiben sie gespeichert, bis der Laden
         einen neuen Code dafür ausstellt oder die Daten des Ladens gelöscht werden.</p>
       <p><strong>Code zum Bezahlen:</strong> Der QR-Code auf deiner Guthabenkarte enthält statt der Kartennummer einen
-        zufälligen Code. Wer ihn oder den Link zu deiner Kartenseite hat, kann dein Guthaben ausgeben. Beide stehen
-        lesbar in unserer Datenbank, weil wir deine Wallet-Karte nach jeder Buchung neu erstellen. Ist deine Karte
+        zufälligen Code. Wer ihn oder den Link zu deiner Kartenseite hat, kann dein Guthaben ausgeben. Beide
+        speichern wir, weil wir deine Wallet-Karte nach jeder Buchung neu erstellen. Ist deine Karte
         verloren oder gestohlen, kann der Laden sie ersetzen: Dein Guthaben kommt auf eine neue Karte, und der alte Code
         und der alte Link gelten nicht mehr.</p>
       <p><strong>Links:</strong> Den Geschenk-Link verschickt der Käufer selbst, zum Beispiel über WhatsApp. Wir
