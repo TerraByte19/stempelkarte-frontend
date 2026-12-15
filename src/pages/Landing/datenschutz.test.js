@@ -18,7 +18,15 @@ test('Loeschfrist 30 Tage nach Vertragsende steht ueberall gleich', () => {
   assert.match(lies('./Avv.jsx'), /hält Stampit die Daten 30 Tage zum Export bereit/)
   assert.match(lies('./KontoLoeschen.jsx'), /Nach 30 Tagen: Wir löschen/)
   assert.match(agbVolltext(), /Nach dem Ende des Vertrags kann der Kunde die Daten seiner Endkunden noch 30 Tage in der App exportieren\. Danach löscht Stampit innerhalb von 7 Tagen/)
-  assert.doesNotMatch(datenschutz, /sechs Monate|6 Monate/)
+  // Alte Frist fuer Ladendaten war 6 Monate; nur die Scanner-Messungen haben 6 Monate.
+  assert.doesNotMatch(datenschutz.replace(/Diese Messungen löschen wir nach sechs Monaten automatisch\./, ''), /sechs Monate|6 Monate/)
+})
+
+test('Scanner-Messung: genannt, ohne Kundendaten, 6 Monate', () => {
+  assert.match(datenschutz, /misst das Gerät beim Scannen mit, wie schnell zwei Scanner den Code erkennen/)
+  assert.match(datenschutz, /Kamerabilder und Daten deiner Kunden sind nicht dabei/)
+  assert.match(datenschutz, /Diese Messungen löschen wir nach sechs Monaten automatisch\./)
+  assert.doesNotMatch(datenschutz, /an unseren Server gehen nur der Inhalt des QR-Codes/)
 })
 
 test('Eintrag zum Gratismonat: Zweck, Inhalt, Frist und Rechtsgrundlage', () => {

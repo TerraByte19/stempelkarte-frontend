@@ -82,13 +82,20 @@ export default function Datenschutz() {
         und zur Verbesserung von ML Kit. Kamerabilder und der Inhalt der QR-Codes werden laut Google nicht übertragen.
         Rechtsgrundlage: Art. 6 Abs. 1 lit. f DSGVO (ein zuverlässiger Scanner).</p>
       <p>Scannst du im Browser statt in der App, liest die Website den QR-Code direkt auf deinem Gerät aus. Auch dabei
-        werden keine Kamerabilder gespeichert oder übertragen; an unseren Server gehen nur der Inhalt des QR-Codes und
-        der Standort des Geräts (siehe oben).</p>
+        werden keine Kamerabilder gespeichert oder übertragen; an unseren Server gehen der Inhalt des QR-Codes, der
+        Standort des Geräts (siehe oben) und die Messung des Scanners (siehe nächster Absatz).</p>
+      <p>Damit wir den zuverlässigsten Scanner wählen können, misst das Gerät beim Scannen mit, wie schnell zwei
+        Scanner den Code erkennen, in der App und im Browser. Dazu speichern wir: deinen Laden, den Namen des Zugangs,
+        Art und Browserkennung des Geräts, welcher Scanner gerade genutzt wird, wie das Gerät gehalten wurde, die Größe
+        des Kamerabilds, ob in der App oder im Browser gescannt wurde, die gemessenen Zeiten und den Zeitpunkt. Kamerabilder
+        und Daten deiner Kunden sind nicht dabei. Rechtsgrundlage: Art. 6 Abs. 1 lit. f DSGVO (ein zuverlässiger
+        Scanner). Diese Messungen löschen wir nach sechs Monaten automatisch.</p>
       <h3>Selbst-Stempeln am Tablet</h3>
       <p>Du kannst ein Tablet so einrichten, dass Kunden ihre Karte selbst vor die Kamera halten. Die Kamera läuft
         dann dauerhaft. Den QR-Code liest das Tablet selbst aus, im Browser wie oben beschrieben, in der App mit ML Kit.
-        Kamerabilder werden weder gespeichert noch übertragen; an unseren Server gehen nur der Inhalt des QR-Codes und,
-        wie beim Scannen durch das Personal, der Standort des Tablets zum Vergleich (siehe oben). Wir speichern den
+        Kamerabilder werden weder gespeichert noch übertragen; an unseren Server gehen der Inhalt des QR-Codes und,
+        wie beim Scannen durch das Personal, der Standort des Tablets zum Vergleich und die Messung des Scanners
+        (siehe oben). Wir speichern den
         Stempel wie jeden anderen, mit Zeitpunkt und Namen des Zugangs. Daraus ergibt sich die Wartezeit bis zum
         nächsten Stempel, die du einstellst. Rechtsgrundlage: Art. 6 Abs. 1 lit. b DSGVO (Vertrag).</p>
       <h3>Kundendaten exportieren</h3>
