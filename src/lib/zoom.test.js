@@ -50,3 +50,14 @@ test('viewport: ohne Zoom genau wie index.html, mit Zoom ohne Sperre', () => {
   assert.match(an, /width=device-width/)
   assert.match(an, /viewport-fit=cover/)
 })
+
+test('index.css: mit Zoom mindestens 16px in Feldern auf Touch-Geraeten (kein iOS-Zoom beim Antippen)', async () => {
+  const { ZOOM_KLASSE } = await import('./zoom.js')
+  const css = readFileSync(new URL('../index.css', import.meta.url), 'utf8')
+  const block = css.match(/@media \(hover: none\) and \(pointer: coarse\) \{([^}]*)\}/)
+  assert.ok(block, 'Media-Block fuer Touch fehlt')
+  for (const feld of ['input', 'select', 'textarea']) {
+    assert.match(block[1], new RegExp(`html\\.${ZOOM_KLASSE} ${feld}`), feld)
+  }
+  assert.match(block[1], /font-size: max\(16px, 1em\)/)
+})

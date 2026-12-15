@@ -18,7 +18,7 @@ import { rueckkehrErgebnis } from './lib/zahlung'
 import { anmeldungStatt } from './lib/loginZiel'
 import ScannerZugang from './components/ScannerZugang'
 import { PREIS_PFADE, PREIS_ZIEL, kundenZiel } from './lib/adressen'
-import { zoomErlaubt, viewportInhalt } from './lib/zoom'
+import { zoomErlaubt, viewportInhalt, ZOOM_KLASSE } from './lib/zoom'
 
 // Nachgeladen statt mitgebundelt. Scanner zieht html5-qrcode (~3 MB) nach
 // sich, Statistik und Admin sind gross und werden selten als erstes geoeffnet.
@@ -122,6 +122,8 @@ function Unbekannt({ angemeldet }) {
 /**
  * Zoomen mit zwei Fingern: auf oeffentlichen Seiten an, in der App aus
  * (lib/zoom.js). index.html startet mit Zoom aus, hier wird je Seite umgestellt.
+ * Die Klasse zoom-an hebt Eingabefelder auf 16px (index.css): sonst zoomt
+ * iOS-Safari beim Antippen eines Feldes hinein.
  */
 function ZoomRegel({ ziel, app }) {
   const { pathname } = useLocation()
@@ -130,6 +132,7 @@ function ZoomRegel({ ziel, app }) {
     const meta = document.querySelector('meta[name="viewport"]')
     const inhalt = viewportInhalt(zoom)
     if (meta && meta.getAttribute('content') !== inhalt) meta.setAttribute('content', inhalt)
+    document.documentElement.classList.toggle(ZOOM_KLASSE, zoom)
   }, [zoom])
   return null
 }

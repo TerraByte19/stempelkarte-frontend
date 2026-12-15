@@ -28,3 +28,10 @@ export function viewportInhalt(zoom) {
     ? `${BASIS}, viewport-fit=cover`
     : `${BASIS}, maximum-scale=1.0, user-scalable=no, viewport-fit=cover`
 }
+
+/**
+ * Klasse auf <html>, solange Zoomen erlaubt ist. index.css hebt damit auf
+ * Touch-Geraeten die Schrift in Eingabefeldern auf mindestens 16px: kleiner
+ * zoomt iOS-Safari beim Antippen in das Feld hinein.
+ */
+export const ZOOM_KLASSE = 'zoom-an'

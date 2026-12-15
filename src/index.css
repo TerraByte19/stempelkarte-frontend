@@ -164,3 +164,11 @@ html.nativ-scanner-an body { visibility: hidden; }
 html.nativ-scanner-an .nativ-scanner,
 html.nativ-scanner-an .kiosk-beenden,
 html.nativ-scanner-an .kiosk-offline { visibility: visible; }
+
+/* Seiten mit erlaubtem Zoom (lib/zoom.js): iOS-Safari zoomt beim Antippen
+   in Felder unter 16px hinein. Nur auf Touch-Geraeten, Desktop bleibt wie er ist. */
+@media (hover: none) and (pointer: coarse) {
+  html.zoom-an input,
+  html.zoom-an select,
+  html.zoom-an textarea { font-size: max(16px, 1em); }
+}
