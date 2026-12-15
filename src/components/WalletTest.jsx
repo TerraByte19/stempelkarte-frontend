@@ -1,10 +1,9 @@
 import { useState } from 'react'
 import { QRCodeSVG } from 'qrcode.react'
 import api from '../api'
-import { installGeraet } from '../lib/installieren'
 import { istApp, appPlattform } from '../lib/plattform'
 import { oeffneExtern } from '../lib/geraet/extern'
-import { istVorschauLink, oeffnenWie, vorschauFehler, walletFuerGeraet } from '../lib/walletVorschau'
+import { istVorschauLink, oeffnenWie, vorschauFehler, vorschauGeraet, walletFuerGeraet } from '../lib/walletVorschau'
 
 /**
  * Knopf "In meinem Wallet testen" im Karten-Editor (lib/walletVorschau.js).
@@ -16,13 +15,13 @@ import { istVorschauLink, oeffnenWie, vorschauFehler, walletFuerGeraet } from '.
  * anfrage(): liefert den Body aus dem aktuellen Stand des Editors, erst beim
  * Druecken gelesen, damit auch die letzte Eingabe mitgeht.
  */
-export default function WalletTest({ cardId, anfrage, t }) {
+export default function WalletTest({ cardId, anfrage, t, lang }) {
   const [laeuft, setLaeuft] = useState(false)
   const [waehlen, setWaehlen] = useState(false)
   const [qr, setQr] = useState(null)        // { url, wallet }
   const [fehler, setFehler] = useState('')
 
-  const geraet = () => installGeraet(navigator.userAgent, navigator.maxTouchPoints || 0)
+  const geraet = () => vorschauGeraet(navigator.userAgent, navigator.maxTouchPoints || 0)
 
   async function starte(wallet) {
     const g = geraet()
@@ -41,13 +40,13 @@ export default function WalletTest({ cardId, anfrage, t }) {
       if (!istVorschauLink(url)) throw new Error('unerwarteter Link')
       if (wie === 'app') await oeffneExtern(url)
       else if (wie === 'hier') window.location.href = url
-      else if (wie === 'neuerTab') {
-        if (tab) tab.location.href = url
-        else window.location.href = url
-      } else setQr({ url, wallet })
+      // Tab vom Browser blockiert: nicht im Editor-Tab weiterleiten (die
+      // ungespeicherten Aenderungen waeren weg), sondern den Link zeigen.
+      else if (wie === 'neuerTab' && tab) tab.location.href = url
+      else setQr({ url, wallet })
     } catch (e) {
       if (tab) tab.close()
-      setFehler(vorschauFehler(e, t))
+      setFehler(vorschauFehler(e, t, lang))
     } finally {
       setLaeuft(false)
     }

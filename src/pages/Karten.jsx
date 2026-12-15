@@ -1192,7 +1192,7 @@ export default function Karten() {
                   </span>
               ) : loading ? t('profil_saving') : t('profil_save')}
             </button>
-            <WalletTest cardId={editCard.id} t={t}
+            <WalletTest cardId={editCard.id} t={t} lang={lang}
                         anfrage={() => vorschauAnfrage({ design: editDesign, name: editName,
                           walletName: editWalletName, reward: editReward, stamps: editStamps, sprache: lang })}/>
           </div>

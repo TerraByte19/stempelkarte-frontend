@@ -10,6 +10,8 @@
  * zeigt der Editor den Link als QR-Code zum Abscannen.
  */
 
+import { installGeraet } from './installieren.js'
+
 const STIL_FELDER = ['walletStyle', 'stampIconType', 'stampPreset', 'emptyStampStyle']
 const FARB_FELDER = ['colorBackground', 'colorForeground', 'colorLabel', 'stampColor']
 const BILD_FELDER = ['logoUrl', 'heroImageUrl', 'stripImageUrl']
@@ -55,10 +57,24 @@ export function vorschauAnfrage({ design = {}, name, walletName, reward, stamps,
 }
 
 /**
+ * Geraet fuer den Knopf: wie installGeraet, aber ein iPad ist 'tablet'. Es
+ * hat kein Apple Wallet, ein .pkpass liesse sich dort nicht hinzufuegen -
+ * also wie am Rechner waehlen und per QR-Code aufs Handy. Erkennt auch
+ * iPadOS mit Desktop-Kennung (Macintosh mit Touchscreen).
+ */
+export function vorschauGeraet(ua = '', touchPunkte = 0) {
+  if (/iPad/.test(ua)) return 'tablet'
+  if (/Macintosh/.test(ua) && touchPunkte > 1) return 'tablet'
+  return installGeraet(ua, touchPunkte)
+}
+
+/**
  * Welche Wallet gehoert zu diesem Geraet? 'apple' | 'google' | null (Rechner:
  * der Laden waehlt). geraet aus installGeraet, plattform aus appPlattform.
  */
 export function walletFuerGeraet(geraet, plattform = 'web') {
+  // iPad, auch in der Laden-App: waehlen und QR-Code.
+  if (geraet === 'tablet') return null
   if (plattform === 'ios') return 'apple'
   if (plattform === 'android') return 'google'
   if (geraet === 'ios') return 'apple'
@@ -78,6 +94,7 @@ export function walletFuerGeraet(geraet, plattform = 'web') {
  * 'qr' = am Rechner: QR-Code fuers Handy.
  */
 export function oeffnenWie(geraet, app) {
+  if (geraet === 'tablet') return 'qr'
   if (app) return 'app'
   if (geraet === 'ios') return 'hier'
   if (geraet === 'android' || geraet === 'samsung') return 'neuerTab'
@@ -89,12 +106,17 @@ export function istVorschauLink(url) {
   return typeof url === 'string' && /^https?:\/\/[^/\s]+\/api\/public\/wallet-vorschau\/[A-Za-z0-9_-]{32}$/.test(url)
 }
 
-/** Meldung fuer den Laden, wenn der Server ablehnt. */
-export function vorschauFehler(error, t) {
+/**
+ * Meldung fuer den Laden, wenn der Server ablehnt. 503 heisst "Wallet nicht
+ * eingerichtet" oder "Google hat abgelehnt" - beides kommt als dieselbe
+ * Antwort, deshalb ein neutraler Text. Bei 400 sagt der Server genau, was
+ * falsch ist, aber nur auf Deutsch: in anderen Sprachen ein eigener Text.
+ */
+export function vorschauFehler(error, t, lang = 'de') {
   const status = error?.response?.status
   if (status === 429) return t('wv_zu_oft')
   if (status === 503) return t('wv_nicht_bereit')
-  if (status === 400 && error.response?.data?.error) return error.response.data.error
+  if (status === 400) return lang === 'de' && error.response?.data?.error ? error.response.data.error : t('wv_eingabe')
   if (status === 404) return t('wv_karte_weg')
   return t('wv_fehler')
 }
