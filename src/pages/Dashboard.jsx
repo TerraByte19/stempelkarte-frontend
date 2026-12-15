@@ -246,7 +246,7 @@ export default function Dashboard() {
                 {t('konto_loeschen_beantragt', { datum: datum(standort.loeschungAm) })}
               </div>
               {/* Bis zur Loeschung kommt der Laden an seine Daten (Data Act). */}
-              <Link to={`/profil#${DATEN_EXPORT_ANKER}`} style={styles.warnLink}>{t('daten_export_link')}</Link>
+              <DatenExportLink t={t} />
             </div>
         )}
 
@@ -256,7 +256,7 @@ export default function Dashboard() {
               <div style={styles.warnTitel}>{t('app_gesperrt_title')}</div>
               <div style={styles.warnText}>{t('app_gesperrt_text')}</div>
               <a href="mailto:info@stampit-app.de" style={styles.warnBtn}>info@stampit-app.de</a>
-              <Link to={`/profil#${DATEN_EXPORT_ANKER}`} style={styles.warnLink}>{t('daten_export_link')}</Link>
+              <DatenExportLink t={t} />
             </div>
         )}
 
@@ -273,6 +273,7 @@ export default function Dashboard() {
                 <div style={styles.warnTitel}>{titel}</div>
                 <div style={styles.warnText}>{text}</div>
                 <Link to="/profil" style={styles.warnBtn}>{t('zahlung_dash_cta')}</Link>
+                {z.gesperrt && <DatenExportLink t={t} />}
               </div>
           )
         })()}
@@ -422,6 +423,16 @@ export default function Dashboard() {
         )}
       </div>
   )
+}
+
+/**
+ * Link zu "Deine Daten" im Profil, in den Sperr-Hinweisen: auch gesperrt
+ * und bis zur Loeschung kommt der Laden an seine Daten (Data Act). Im
+ * Support-Zugang nicht - dort ist auch der Bereich im Profil ausgeblendet.
+ */
+function DatenExportLink({ t }) {
+  if (supportAusToken(localStorage.getItem('token'))) return null
+  return <Link to={`/profil#${DATEN_EXPORT_ANKER}`} style={styles.warnLink}>{t('daten_export_link')}</Link>
 }
 
 const styles = {
