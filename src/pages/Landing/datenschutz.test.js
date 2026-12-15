@@ -17,7 +17,7 @@ test('Loeschfrist 30 Tage nach Vertragsende steht ueberall gleich', () => {
   assert.match(datenschutz, /löschen wir die Daten deines Ladens 30 Tage nach Ende des Vertrags/)
   assert.match(lies('./Avv.jsx'), /hält Stampit die Daten 30 Tage zum Export bereit/)
   assert.match(lies('./KontoLoeschen.jsx'), /Nach 30 Tagen: Wir löschen/)
-  assert.match(agbVolltext(), /30 Tage nach Vertragsende/)
+  assert.match(agbVolltext(), /Nach dem Ende des Vertrags kann der Kunde die Daten seiner Endkunden noch 30 Tage in der App exportieren\. Danach löscht Stampit innerhalb von 7 Tagen/)
   assert.doesNotMatch(datenschutz, /sechs Monate|6 Monate/)
 })
 
@@ -147,4 +147,22 @@ test('Datenschutz, Vertrauen und AVV ohne lange Striche', () => {
   for (const datei of ['./Datenschutz.jsx', './Vertrauen.jsx', './Avv.jsx', './rechtliches.js']) {
     assert.doesNotMatch(lies(datei), /–|—/, datei)
   }
+})
+
+test('Stand 15.12. nach Fable-Pruefung: keine Versprechen, die der Code nicht haelt', () => {
+  const avv = lies('./Avv.jsx')
+  const agb = agbVolltext()
+  // Loeschen eines Kunden: nicht "alle Daten", iPhone-Rest 30 Tage.
+  assert.doesNotMatch(avv, /entfernt alle seine Daten/)
+  assert.match(avv, /nach dem Löschen eines einzelnen Kunden, dann\s+für bis zu 30 Tage/)
+  // Wallet-Mitteilungen gehen heute an alle; nur der Newsletter braucht die Einwilligung.
+  assert.doesNotMatch(avv, /Werbung nur mit Einwilligung|Werbung per E-Mail oder Mitteilung versendet der Laden nur/)
+  assert.match(avv, /Mitteilungen über die Wallet-Karte gehen an alle Kunden/)
+  assert.match(avv, /Lösch-Link in der Bestätigungs-Mail und in jedem Newsletter/)
+  // Nichtzahler-Loeschung ist aus: AGB versprechen sie nicht.
+  assert.doesNotMatch(agb, /nach dem Gratismonat keine Zahlung einrichten/)
+  assert.match(agb, /bis zu 90 Tage länger auf, wie im AVV \(§ 8\)/)
+  assert.match(agb, /in der Regel am nächsten Werktag auf, spätestens nach 3 Werktagen/)
+  // Hinweis auf der AGB-Seite ohne langen Strich.
+  assert.doesNotMatch(lies('./Agb.jsx'), /–|—|rechtlich geprüft/)
 })

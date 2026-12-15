@@ -63,13 +63,15 @@ export const UNTERAUFTRAGSVERARBEITER = [
 /** Was zu einem Kunden eines Ladens gespeichert wird. */
 export const KUNDENDATEN = [
   'Name und E-Mail-Adresse (zur Anmeldung, Bestätigung und Zustellung der Karte)',
-  'Stempel, Punkte oder Besuche mit Zeitpunkt, eingelöste Prämien',
+  'Stempel, Punkte oder Besuche mit Zeitpunkt und, bei mehreren Standorten, an welchem Standort gescannt wurde; eingelöste Prämien',
+  'Welche Nachrichten der Laden an die Karte geschickt hat',
   'Gewählte Sprache (Deutsch, Englisch, Arabisch, Türkisch)',
   'Einwilligungen mit Zeitpunkt (E-Mail-Bestätigung, Newsletter)',
   'Geburtstag und Telefonnummer nur, wenn der Laden diese Felder abfragt und der Kunde sie ausfüllt',
   'Ältere freiwillige Rückmeldungen an den Laden (Sterne, kurzer Text), die Funktion gibt es nicht mehr',
   'Bei Punktekarten der Einkaufsbetrag, aus dem die Punkte berechnet werden',
   'Technische Kennungen der Wallet-Karte (Seriennummer, bei Apple eine Gerätekennung und eine Push-Kennung für Aktualisierungen)',
+  'Ein Cookie mit der Kundennummer im Browser des Kunden, damit das Stempeln per NFC-Karte im Laden die Karte erkennt',
 ]
 
 export const NICHT_GESPEICHERT = [

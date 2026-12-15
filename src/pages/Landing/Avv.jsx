@@ -50,8 +50,9 @@ export default function Avv() {
       <h2>§ 2 Art, Zweck und Umfang der Verarbeitung</h2>
       <ol>
         <li><strong>Zweck:</strong> Führung des Treueprogramms des Ladens, Ausstellung und Aktualisierung der
-          Wallet-Karten, Versand von Bestätigungen, Karten, Erinnerungen und, bei Einwilligung, Werbung,
-          Auswertung der Nutzung für den Laden.</li>
+          Wallet-Karten, Versand von Bestätigungen per E-Mail, Mitteilungen über die Wallet-Karte (zum Beispiel neuer
+          Stempel, Angebote, Geburtstagsgruß, Erinnerungen, Bitte um eine Bewertung), Newsletter per E-Mail an Kunden
+          mit Einwilligung, Auswertung der Nutzung für den Laden.</li>
         <li><strong>Art der Daten:</strong>
           <ul>{KUNDENDATEN.map(x => <li key={x}>{x}</li>)}</ul>
         </li>
@@ -94,8 +95,10 @@ export default function Avv() {
         <li>Der Laden fragt bei der Anmeldung nur Daten ab, die er braucht, und setzt Geburtstag und Telefonnummer
           nur ein, wenn er dafür einen Zweck hat.</li>
         <li>Der Laden sichert die Zugänge seines Personals und sperrt sie, wenn Mitarbeitende ausscheiden.</li>
-        <li>Werbung per E-Mail oder Mitteilung versendet der Laden nur an Kunden, die eingewilligt haben, und hält
-          sich an die Vorgaben der App.</li>
+        <li>Den Newsletter per E-Mail verschickt Stampit nur an Kunden, die eingewilligt und ihre E-Mail-Adresse
+          bestätigt haben. Mitteilungen über die Wallet-Karte gehen an alle Kunden, die die Karte gespeichert haben,
+          unabhängig von einer Einwilligung. Der Laden ist für den Inhalt seiner Nachrichten verantwortlich und
+          dafür, dass sie rechtmäßig sind.</li>
       </ol>
 
       <h2>§ 6 Kontrollrechte</h2>
@@ -131,7 +134,8 @@ export default function Avv() {
         <li>Abweichend davon weist der Laden Stampit an, die Seriennummer jeder Karte, einen Prüfwert ihres
           Zugangsschlüssels, die Sprache, die Namen von Laden und Karte sowie die Geräte- und Push-Kennung von Apple
           bis zu 90 Tage länger zu speichern. Stampit nutzt diese Angaben nur dazu, die Karten auf den Geräten als
-          ungültig anzuzeigen, und löscht sie danach.</li>
+          ungültig anzuzeigen, und löscht sie danach. Dasselbe gilt nach dem Löschen eines einzelnen Kunden, dann
+          für bis zu 30 Tage.</li>
         <li>Wallet-Karten der Kunden werden mit der Löschung ungültig. Der Kunde entfernt sie selbst aus seinem Wallet.</li>
         <li>Stampit bestätigt die Löschung auf Anfrage in Textform.</li>
       </ol>
@@ -170,8 +174,11 @@ export default function Avv() {
       <ul>
         <li>Datensparsamkeit: Geburtstag und Telefonnummer nur, wenn der Laden sie einschaltet; keine Zahlungsdaten,
           kein Kundenstandort.</li>
-        <li>Double-Opt-In bei E-Mail-Anmeldung; Lösch-Link in jeder E-Mail; Werbung nur mit Einwilligung.</li>
-        <li>Löschung eines Kunden entfernt alle seine Daten einschließlich der Wallet-Registrierungen.</li>
+        <li>Newsletter nur mit Einwilligung und bestätigter E-Mail-Adresse (Double-Opt-In); die Karte selbst gibt es
+          sofort. Lösch-Link in der Bestätigungs-Mail und in jedem Newsletter.</li>
+        <li>Löschung eines Kunden entfernt seine Karte mit Stempelstand, Einwilligungen, Geburtstag und Telefonnummer
+          sofort, Name und E-Mail-Adresse, sobald er bei keinem Laden mehr eine Karte hat. Was befristet bleibt, steht
+          in der <Link to="/datenschutz">Datenschutzerklärung</Link> unter Punkt 4.</li>
       </ul>
 
       <h2>Anlage 2: Weisungsberechtigte und Ansprechpartner</h2>
