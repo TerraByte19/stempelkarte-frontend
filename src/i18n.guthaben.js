@@ -152,6 +152,9 @@ export const guthaben = {
     cards_balance_holen: 'Diese Karte holt man sich nicht über den QR-Code am Tresen. Kunden bekommen sie, wenn du im Scanner auf „Gutschein verkaufen“ tippst.',
     kunden_guthaben: '{betrag} Guthaben',
     kunden_guthaben_hint: 'Guthaben änderst du im Scanner.',
+    support_kunde_verborgen: 'Support-Zugang: Die Kennung dieser Karte ist ausgeblendet. Guthaben ändert nur der Laden im Scanner.',
+    support_geraete_lesen: 'Support-Zugang: Geräte kannst du hier nur ansehen. Links und Änderungen gibt es nur für den Laden selbst.',
+    support_qr_verborgen: 'Support-Zugang: QR-Codes und Links zum Einrichten sieht nur der Laden selbst.',
     kiosk_guthaben: 'Das ist eine Guthabenkarte. Bitte zeig sie dem Personal.',
   },
   en: {
@@ -295,6 +298,9 @@ export const guthaben = {
     cards_balance_holen: 'Customers do not get this card from the QR code at the counter. They get it when you tap "Sell a voucher" in the scanner.',
     kunden_guthaben: '{betrag} balance',
     kunden_guthaben_hint: 'You change the balance in the scanner.',
+    support_kunde_verborgen: 'Support access: the ID of this card is hidden. Only the shop changes the balance, in the scanner.',
+    support_geraete_lesen: 'Support access: you can only view devices here. Links and changes are only available to the shop itself.',
+    support_qr_verborgen: 'Support access: only the shop itself can see setup QR codes and links.',
     kiosk_guthaben: 'This is a balance card. Please show it to the staff.',
   },
   ar: {
@@ -438,6 +444,9 @@ export const guthaben = {
     cards_balance_holen: 'لا يحصل الزبائن على هذه البطاقة من رمز QR على الطاولة. يحصلون عليها عندما تضغط على «بيع قسيمة» في الماسح.',
     kunden_guthaben: 'الرصيد {betrag}',
     kunden_guthaben_hint: 'يمكنك تغيير الرصيد في الماسح.',
+    support_kunde_verborgen: 'وصول الدعم: معرّف هذه البطاقة مخفي. المتجر وحده يغيّر الرصيد في الماسح.',
+    support_geraete_lesen: 'وصول الدعم: يمكنك هنا عرض الأجهزة فقط. الروابط والتعديلات متاحة للمتجر نفسه فقط.',
+    support_qr_verborgen: 'وصول الدعم: رموز QR وروابط الإعداد تظهر للمتجر نفسه فقط.',
     kiosk_guthaben: 'هذه بطاقة رصيد. يرجى إظهارها للموظفين.',
   },
   tr: {
@@ -581,6 +590,9 @@ export const guthaben = {
     cards_balance_holen: 'Müşteriler bu kartı tezgâhtaki QR kodundan almaz. Tarayıcıda “Hediye çeki sat” seçeneğine dokunduğunda alırlar.',
     kunden_guthaben: '{betrag} bakiye',
     kunden_guthaben_hint: 'Bakiyeyi tarayıcıda değiştirirsin.',
+    support_kunde_verborgen: 'Destek erişimi: Bu kartın kimliği gizli. Bakiyeyi yalnızca işletme tarayıcıda değiştirir.',
+    support_geraete_lesen: 'Destek erişimi: Cihazları burada yalnızca görüntüleyebilirsin. Bağlantılar ve değişiklikler yalnızca işletmeye açıktır.',
+    support_qr_verborgen: 'Destek erişimi: Kurulum için QR kodlarını ve bağlantıları yalnızca işletme görür.',
     kiosk_guthaben: 'Bu bir bakiye kartı. Lütfen personele göster.',
   },
 }

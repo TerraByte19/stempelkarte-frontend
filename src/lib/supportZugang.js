@@ -31,6 +31,26 @@ export function supportAusToken(token, jetzt = Date.now()) {
 }
 
 /**
+ * Geraete-Zugaenge nur ansehen? Im Support-Zugang gibt das Backend kein
+ * Geraete-Token heraus (token leer, tokenVerborgen true) und legt keine
+ * Geraete an (403, und das meldet ab). Ohne Token gibt es auch nichts zu
+ * aendern oder zu loeschen: es steht in der Adresse.
+ */
+export function geraeteNurLesen(zugaenge, token, jetzt = Date.now()) {
+  return !!supportAusToken(token, jetzt)
+    || (Array.isArray(zugaenge) && zugaenge.some(z => z?.tokenVerborgen === true || !z?.token))
+}
+
+/**
+ * Guthabenkarte ohne Kennung in der Kundenliste (Support-Zugang): die Kennung
+ * ist der Inhalt des QR-Codes, mit dem die Kasse abbucht. idVerborgen steht
+ * auch an Stempelkarten desselben Kunden, dort fehlt aber nichts Sichtbares.
+ */
+export function guthabenkarteVerborgen(kunde) {
+  return kunde?.type === 'BALANCE' && kunde.idVerborgen === true
+}
+
+/**
  * Legt den Support-Zugang so ab, wie der Login es fuer einen Laden tut.
  *
  * Der Mitarbeiter-Token wird entfernt und NICHT neu gesetzt: laege noch einer

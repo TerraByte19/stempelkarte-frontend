@@ -99,6 +99,18 @@ export default function Datenschutz() {
         wie beim Scannen durch das Personal, der Standort des Tablets zum Vergleich (siehe oben). Wir speichern den
         Stempel wie jeden anderen, mit Zeitpunkt und Namen des Zugangs. Daraus ergibt sich die Wartezeit bis zum
         nächsten Stempel, die du einstellst. Rechtsgrundlage: Art. 6 Abs. 1 lit. b DSGVO (Vertrag).</p>
+      <h3>Guthabenkarten und Gutscheine</h3>
+      <p>Wenn du Guthabenkarten anbietest, speichern wir zu jeder Aufladung, Abbuchung und Rücknahme und zu jedem
+        Gutschein auch den Namen des Geräts oder Zugangs und, bei mehreren Standorten, den Standort. Welche Daten deiner
+        Kunden dazukommen, steht unter Punkt 4. Das Geld nimmst du selbst an der Kasse entgegen, wir führen nur den
+        Stand. Rechtsgrundlage: Art. 6 Abs. 1 lit. b DSGVO (Vertrag).</p>
+      <p>Der Scanner merkt sich dafür auf dem Gerät (Local Storage): eine Buchung mit Kartennummer, Betrag und einem
+        Wiederhol-Schlüssel, bis unser Server sie klar beantwortet hat, damit nach einem Netzfehler nichts doppelt
+        gebucht wird; den zuletzt verkauften, noch nicht abgeholten Gutschein mit Nummer und Betrag; und ob dein Laden
+        eine Guthabenkarte hat. Namen von Kunden stehen dort nicht.</p>
+      <p>Im Daten-Export stehen die Guthabenstände, Buchungen und Gutscheine. Nutzt du den Webhook, schicken wir auch
+        Buchungen und Gutscheine an die Adresse, die du einträgst. Name und Nachricht aus einem Geschenk sind in beiden
+        Fällen nicht dabei.</p>
       <h3>Daten exportieren</h3>
       <p>Im Profil kannst du alle Daten deines Ladens als ZIP-Datei herunterladen („Alle Daten herunterladen“), zum
         Sichern oder für den Wechsel zu einem anderen Anbieter. Das kann nur der Inhaber des Ladens. In unserem
@@ -146,7 +158,11 @@ export default function Datenschutz() {
         Aufbewahrungspflichten entgegenstehen. Mindestens 7 Tage vorher kündigen wir dir das per E-Mail an. Löschst du
         dein Konto selbst, löschen wir 30 Tage nach deinem Antrag. Gelöscht werden das Konto, die Karten, die Bilder
         (auch bei Cloudinary, soweit sie deinem Laden zugeordnet sind), die Zugänge des Teams, die Protokolle der Stempel und Scans und die Daten deiner Kunden
-        (Näheres unter Punkt 4). Bestehen bleiben:</p>
+        (Näheres unter Punkt 4), auch Guthabenstände, Buchungen und Gutscheine.</p>
+      <p>Haben deine Kunden bei dir noch Guthaben, auch abgelaufenes, oder gibt es nicht abgeholte Gutscheine, löschen
+        wir die Daten deines Ladens nicht automatisch. Wir löschen sie erst, wenn kein Guthaben mehr offen ist, oder von
+        Hand, wenn du die Löschung trotzdem verlangst.</p>
+      <p>Bestehen bleiben:</p>
       <ul>
         <li>Zahlungsbelege bei uns und bei Stripe, solange das Gesetz ihre Aufbewahrung verlangt,</li>
         <li>der Eintrag zum Gratismonat, wie oben beschrieben,</li>
@@ -182,10 +198,52 @@ export default function Datenschutz() {
         E-Mail-Adresse. Dein Browser merkt sich die Kundennummer im Local Storage, damit du beim nächsten Mal dieselbe
         Karte bekommst. Ohne E-Mail gibt es keinen Lösch-Link: Zum Löschen wendest du dich an den Laden, der es an uns
         weitergibt, oder du schreibst uns direkt an <a href={`mailto:${BETREIBER.email}`}>{BETREIBER.email}</a>.</p>
+      <h3>Guthabenkarte und Gutscheine</h3>
+      <p>Wenn ein Laden Guthabenkarten anbietet, kannst du dort Guthaben aufladen oder einen Gutschein kaufen, behalten
+        oder verschenken. Das Guthaben gibt der Laden heraus, nicht wir. Er ist auch hier Verantwortlicher, und wir
+        verarbeiten die Daten in seinem Auftrag, damit er deinen Guthabenstand führen und abbuchen kann. Bezahlt wird
+        beim Laden: Wir nehmen kein Geld entgegen und bekommen keine Zahlungsdaten, nur den Betrag. Gespeichert wird:</p>
+      <ul>
+        <li>dein Guthabenstand und bis wann er gilt,</li>
+        <li>jede Buchung (Gutschein, Aufladung, Abbuchung, Rücknahme) mit Betrag, neuem Stand, Zeitpunkt, dem Namen des
+          Geräts oder Zugangs, an dem gebucht wurde, und, bei mehreren Standorten, dem Standort. Eine Abbuchung zählt
+          auch als Besuch,</li>
+        <li>zu jedem Gutschein der Betrag, die Gültigkeit, das Gerät, an dem er verkauft wurde, und wann er verkauft,
+          verschenkt, eingelöst, gesperrt oder storniert wurde,</li>
+        <li>beim Verschenken der Name und die Nachricht, wenn der Käufer sie einträgt. Beides ist freiwillig.</li>
+      </ul>
+      <p>Deinen Namen und deine E-Mail-Adresse fragen wir für eine Guthabenkarte nicht ab. Deshalb gibt es auch hier
+        keinen Lösch-Link (siehe „Karte ohne Anmeldung“). Rechtsgrundlage: Art. 6 Abs. 1 lit. b DSGVO (dein Guthaben
+        beim Laden).</p>
+      <p><strong>Name und Nachricht:</strong> Beides sieht, wer den Geschenk-Link oder die Seite des Käufers öffnet, und
+        nach dem Einlösen, wer die Karte hat oder ihre Kartenseite öffnet. In der App und im Daten-Export zeigen wir sie
+        dem Laden nicht. Er kann aber deine Kartenseite öffnen, um dir eine verlorene Karte wiederzugeben. Beim
+        Einlösen wandern Name und Nachricht auf die Karte und werden beim Gutschein gelöscht. Nimmt der Käufer den
+        Gutschein doch selbst, löschen wir sie. Wird der Gutschein nie eingelöst, bleiben sie gespeichert, bis der Laden
+        einen neuen Code dafür ausstellt oder die Daten des Ladens gelöscht werden.</p>
+      <p><strong>Links:</strong> Den Geschenk-Link verschickt der Käufer selbst, zum Beispiel über WhatsApp. Wir
+        verschicken ihn nicht. Wer den Link hat, kann den Gutschein einlösen. In unserer Datenbank stehen die Links zum
+        Gutschein nur als Hash.</p>
+      <p><strong>Speicher im Browser:</strong> Auf den Seiten zum Gutschein merkt sich dein Browser (Local Storage) den
+        Link zu deiner Karte, den Link zur Seite des Käufers und den Geschenk-Link, damit du sie wiederfindest. Der
+        Geschenk-Link verschwindet dort, wenn du ihn sperrst oder die Seite des Käufers nach dem Einlösen wieder
+        öffnest. Dazu kommt ein zufälliger Wiederhol-Schlüssel. Reißt beim Einlösen
+        oder Verschenken die Verbindung ab, bekommst du damit dasselbe Ergebnis noch einmal, und der Gutschein ist nicht
+        verloren. Unser Server speichert ihn nur als Hash und nimmt ihn 24 Stunden lang an; aus deinem Browser
+        verschwindet er, sobald es geklappt hat. Dass du ein Geschenk schon geöffnet hast, merkt sich der Browser nur,
+        bis du den Tab schließt. Die Links zu Karte und Käufer-Seite bleiben, bis du die Daten der Website im Browser
+        löschst. Das alles ist für den Dienst unbedingt erforderlich (§ 25 Abs. 2 Nr. 2 TDDDG).</p>
+      <p><strong>Löschen:</strong> Wird deine Guthabenkarte gelöscht, sind Guthabenstand, Name und Nachricht sofort weg,
+        und du kannst das restliche Guthaben nicht mehr einlösen. Ohne deinen Namen bleiben beim Laden die Buchungen mit
+        Kartennummer, Betrag, Zeitpunkt und Gerät und die Angaben zum Gutschein, bis die Daten des Ladens gelöscht
+        werden. Läuft dein Guthaben ab, löschen wir nichts von selbst. Ist bei einem Laden noch Guthaben offen, löschen
+        wir seine Daten nach dem Ende des Vertrags nicht automatisch (siehe Punkt 3).</p>
       <h3>Wallet-Karte</h3>
       <p>Die Karte enthält den Namen des Ladens und der Karte, deinen Namen, wie du ihn angegeben hast, den
         Stempelstand, die Prämie, einen QR-Code mit deiner Kartennummer und einen Link zu deiner
-        Kartenseite.</p>
+        Kartenseite. Auf einer Guthabenkarte stehen statt Stempelstand und Prämie dein Guthabenstand und bis wann er
+        gilt, bei einem Geschenk auch Name und Nachricht des Käufers. Legst du sie in Google Wallet, liegen auch diese
+        Angaben bei Google.</p>
       <p><strong>Apple Wallet:</strong> Dein iPhone lädt die Karte direkt von unserem Server. Es meldet bei uns eine
         Gerätekennung und eine Push-Kennung von Apple an. Ändert sich deine Karte, schicken wir über den Push-Dienst
         von Apple ein leeres Signal an diese Push-Kennung; dein iPhone holt die neue Karte dann bei uns. Den Inhalt
@@ -210,7 +268,7 @@ export default function Datenschutz() {
       <h3>Mitteilungen</h3>
       <p>Über die Wallet-Karte kommen Mitteilungen, zum Beispiel: neuer Stempel, Karte fast voll oder voll, Prämie bereit,
         Willkommensgeschenk, zweiter Besuch, Aufstieg in eine höhere Stufe oder zum VIP-Kunden, ein fast oder ganz
-        aufgebrauchtes Paket (zum Beispiel 10 Besuche), Angebote und
+        aufgebrauchtes Paket (zum Beispiel 10 Besuche), der neue Stand nach einer Buchung auf deiner Guthabenkarte, Angebote und
         Erinnerungen des Ladens, eine Nachricht, wenn du länger nicht da warst, ein Geburtstagsgruß (nur wenn du deinen
         Geburtstag angegeben hast), eine Bitte um eine Bewertung bei Google und die Mitteilung in der Nähe des Ladens.
         Diese Mitteilungen hängen nicht an der Einwilligung zum Newsletter; der Abmelde-Link im Newsletter stoppt sie
@@ -257,7 +315,7 @@ export default function Datenschutz() {
         noch bis zu 90 Tage, nachdem die Daten des Ladens gelöscht wurden.</p>
       <p>Einen Eintrag bei Google Wallet kann man bei Google nicht löschen. Wird deine Karte gelöscht (über den
         Lösch-Link oder mit den Daten des Ladens), leeren wir ihn deshalb sofort: Name, Kartennummer, Stempelstand,
-        QR-Code, Link und Mitteilungen werden entfernt, und Google Wallet zeigt die Karte als abgelaufen an. Bei Google
+        Guthabenstand, Geschenk-Nachricht, QR-Code, Link und Mitteilungen werden entfernt, und Google Wallet zeigt die Karte als abgelaufen an. Bei Google
         bleibt eine leere, abgelaufene Hülle mit einer technischen Kennung. Klappt das Leeren nicht gleich, versuchen
         wir es automatisch wieder. Löscht der Laden eine seiner Kartenarten, bleibt deine Karte bei uns
         gespeichert, und den Eintrag bei Google markieren wir nur als abgelaufen; dein Name bleibt dann darin stehen.</p>
@@ -274,7 +332,9 @@ export default function Datenschutz() {
       <h3>Server-Protokolle</h3>
       <p>Bei jedem Aufruf unseres Servers protokollieren Render und Cloudflare (das Netz vor unserem Server)
         technische Daten: IP-Adresse, Zeitpunkt und aufgerufene Adresse. Die Adresse einer Kartenseite enthält deine
-        Kundennummer. Unsere eigenen Protokolle enthalten Nummern (zum Beispiel von Laden, Karte und Kunde) und keine Namen von Kunden.
+        Kundennummer, die Adresse einer Gutschein-Seite den geheimen Link zum Gutschein. Unsere eigenen Protokolle
+        enthalten Nummern (zum Beispiel von Laden, Karte und Kunde), bei Buchungen auf einer Guthabenkarte auch Betrag und
+        Stand, und keine Namen von Kunden.
         Beim Versand einer E-Mail steht dort die Empfänger-Adresse gekürzt (zum Beispiel a***@gmail.com) mit dem
         Betreff; im Betreff kann der Name des Ladens stehen. Rechtsgrundlage: Art. 6 Abs. 1 lit. f DSGVO (sicherer Betrieb, Fehlersuche).</p>
       <p>Für Läden kommen Stripe (Zahlung) und Nominatim der OpenStreetMap Foundation (Suche nach der Adresse) dazu,

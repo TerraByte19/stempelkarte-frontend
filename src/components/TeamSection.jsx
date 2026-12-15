@@ -4,6 +4,7 @@ import { useLang } from '../LangContext'
 import KioskAnleitung from './KioskAnleitung'
 import { einrichtungsLink } from '../lib/website'
 import { kopiere } from '../lib/geraet/kopieren'
+import { geraeteNurLesen } from '../lib/supportZugang'
 
 /**
  * Mitarbeiter-Zugaenge (Staff-Tokens) mit Name, Rolle, Filiale, zuletzt
@@ -42,6 +43,7 @@ export default function TeamSection() {
   }, [])
 
   if (!zugaenge) return null
+  const nurLesen = geraeteNurLesen(zugaenge, localStorage.getItem('token'))
 
   function fehler(err) {
     setError(err.response?.data?.error || err.response?.data?.message || t('profil_staff_error'))
@@ -115,6 +117,7 @@ export default function TeamSection() {
     } catch { return iso }
   }
 
+  const rollenName = { MITARBEITER: 'profil_team_role_staff', AUSHILFE: 'profil_team_role_helper', KIOSK: 'profil_team_role_kiosk' }
   const rollen = (
       <>
         <option value="MITARBEITER">{t('profil_team_role_staff')}</option>
@@ -133,14 +136,18 @@ export default function TeamSection() {
   return (
       <div style={s.card}>
         <h2 style={s.cardTitle}>👥 {t('profil_team_title')}</h2>
-        <p style={s.hint}>{t('profil_team_hint')}</p>
+        <p style={s.hint}>{t(nurLesen ? 'support_geraete_lesen' : 'profil_team_hint')}</p>
 
         {error && <div style={s.errorBox}>{error}</div>}
 
         <div style={{ display: 'flex', flexDirection: 'column', gap: 10, marginBottom: 16 }}>
-          {zugaenge.map(z => (
-              <div key={z.token} style={{ border: '1.5px solid #e8e8e8', borderRadius: 10, padding: 12 }}>
-                <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
+          {zugaenge.map((z, i) => (
+              <div key={z.token || i} style={{ border: '1.5px solid #e8e8e8', borderRadius: 10, padding: 12 }}>
+                {nurLesen ? (
+                    <div style={{ fontSize: 14, overflowWrap: 'anywhere' }}>
+                      <b>{z.label}</b>{rollenName[z.rolle] && <> · {t(rollenName[z.rolle])}</>}
+                    </div>
+                ) : <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
                   <input key={z.label} style={{ ...s.input, marginBottom: 0, flex: 1, minWidth: 140 }}
                          defaultValue={z.label} maxLength={40} aria-label={t('profil_team_name')}
                          onBlur={e => umbenennen(z, e.target.value)} />
@@ -154,12 +161,12 @@ export default function TeamSection() {
                         {filialen}
                       </select>
                   )}
-                </div>
+                </div>}
                 <div style={{ fontSize: 12, color: '#888', marginTop: 8 }}>
                   {t('profil_team_last_used')}: {zuletzt(z.zuletzt)} · {t('profil_team_stamps7', { n: z.stempel7d })}
                   {z.ortLabel && orte.length > 0 && <> · {t('team_filiale')}: {z.ortId === 'HAUPT' ? t('team_filiale_haupt') : z.ortLabel}</>}
                 </div>
-                <div style={{ display: 'flex', gap: 8, marginTop: 10 }}>
+                {!nurLesen && <div style={{ display: 'flex', gap: 8, marginTop: 10 }}>
                   <button type="button" style={{ ...s.btnSecondary, flex: 1 }} onClick={() => linkKopieren(z)}>
                     {copied === z.token ? t('scanner_setup_copied') : t('profil_team_copy_link')}
                   </button>
@@ -167,12 +174,12 @@ export default function TeamSection() {
                           onClick={() => entfernen(z)}>
                     {t('profil_team_delete')}
                   </button>
-                </div>
+                </div>}
               </div>
           ))}
         </div>
 
-        <form onSubmit={anlegen} style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+        {!nurLesen && <form onSubmit={anlegen} style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
           <input style={{ ...s.input, marginBottom: 0, flex: 1, minWidth: 140 }} value={label} maxLength={40}
                  onChange={e => setLabel(e.target.value)} placeholder={t('profil_staff_placeholder')} required />
           <select style={{ ...s.input, marginBottom: 0, width: 'auto' }} value={rolle}
@@ -186,7 +193,7 @@ export default function TeamSection() {
               </select>
           )}
           <button style={s.btnPrimary} type="submit" disabled={busy}>{t('profil_team_create')}</button>
-        </form>
+        </form>}
         <p style={{ ...s.hint, margin: '12px 0 0' }}>{t('profil_team_roles_hint')}</p>
         {kioskSperre != null && (
             <div style={{ marginTop: 18, paddingTop: 14, borderTop: '1px solid #eee' }}>

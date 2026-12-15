@@ -83,6 +83,7 @@ export default function Avv() {
       <ol>
         <li>Stampit stellt dem Laden ein digitales Treueprogramm bereit: Stempelkarten für Apple Wallet und Google
           Wallet, Anmeldeseiten für Kunden, Scanner für das Personal, Mitteilungen an Kunden sowie Auswertungen.
+          Bietet der Laden Guthabenkarten und Gutscheine an, führt Stampit für ihn auch deren Stand und Buchungen.
           Dabei verarbeitet Stampit personenbezogene Daten der Kunden des Ladens in dessen Auftrag.</li>
         <li>Dieser Vertrag gilt für die Dauer des Nutzungsvertrags über Stampit. Er endet mit ihm.</li>
       </ol>
@@ -92,12 +93,13 @@ export default function Avv() {
         <li><strong>Zweck:</strong> Führung des Treueprogramms des Ladens, Ausstellung und Aktualisierung der
           Wallet-Karten, Versand von Bestätigungen per E-Mail, Mitteilungen über die Wallet-Karte (zum Beispiel neuer
           Stempel, Angebote, Geburtstagsgruß, Erinnerungen, Bitte um eine Bewertung), Newsletter per E-Mail an Kunden
-          mit Einwilligung, Auswertung der Nutzung für den Laden.</li>
+          mit Einwilligung, Auswertung der Nutzung für den Laden. Wenn der Laden Guthabenkarten anbietet, auch das Führen
+          der Guthabenstände und Buchungen und das Verkaufen, Verschenken und Einlösen von Gutscheinen.</li>
         <li><strong>Art der Daten:</strong>
           <ul>{KUNDENDATEN.map(x => <li key={x}>{x}</li>)}</ul>
         </li>
-        <li><strong>Betroffene:</strong> Kunden des Ladens, die eine Karte holen; Mitarbeitende des Ladens mit
-          Zugang zum Scanner (Name des Zugangs, Zeitpunkte der Scans).</li>
+        <li><strong>Betroffene:</strong> Kunden des Ladens, die eine Karte holen, einen Gutschein kaufen oder geschenkt bekommen; Mitarbeitende des Ladens mit
+          Zugang zum Scanner (Name des Zugangs, Zeitpunkte der Scans und Buchungen).</li>
         <li><strong>Ort:</strong> Server und Datenbank bei Render in einem Rechenzentrum in {SERVER_REGION}. Weitere
           Dienste und wo sie die Daten verarbeiten siehe § 7.</li>
       </ol>
@@ -178,6 +180,9 @@ export default function Avv() {
           bis zu 90 Tage länger zu speichern. Stampit nutzt diese Angaben nur dazu, die Karten auf den Geräten als
           ungültig anzuzeigen, und löscht sie danach. Dasselbe gilt nach dem Löschen eines einzelnen Kunden, dann
           für bis zu 30 Tage.</li>
+        <li>Haben Kunden beim Laden noch Guthaben, auch abgelaufenes, oder gibt es nicht abgeholte Gutscheine, weist der
+          Laden Stampit an, seine Daten abweichend von Absatz 1 weiter zu speichern, bis kein Guthaben mehr offen ist.
+          Verlangt der Laden die Löschung trotzdem, führt Stampit sie von Hand aus.</li>
         <li>Wallet-Karten der Kunden werden mit der Löschung ungültig. Der Kunde entfernt sie selbst aus seinem Wallet.</li>
         <li>Stampit bestätigt die Löschung auf Anfrage in Textform.</li>
       </ol>
@@ -220,7 +225,7 @@ export default function Avv() {
           kein Kundenstandort.</li>
         <li>Newsletter nur mit Einwilligung und bestätigter E-Mail-Adresse (Double-Opt-In); die Karte selbst gibt es
           sofort. Lösch-Link in der Bestätigungs-Mail und in jedem Newsletter.</li>
-        <li>Löschung eines Kunden entfernt seine Karte mit Stempelstand, Einwilligungen, Geburtstag und Telefonnummer
+        <li>Löschung eines Kunden entfernt seine Karte mit Stempelstand, Guthaben, Einwilligungen, Geburtstag und Telefonnummer
           sofort, Name und E-Mail-Adresse, sobald er bei keinem Laden mehr eine Karte hat. Was befristet bleibt, steht
           in der <Link to="/datenschutz">Datenschutzerklärung</Link> unter Punkt 4.</li>
       </ul>

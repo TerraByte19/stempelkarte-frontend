@@ -236,6 +236,7 @@ export const AGB_ABSCHNITTE = [
       },
       { fett: 'Datenschutz:', text: 'Für die Daten seiner Endkunden ist der Kunde Verantwortlicher im Sinne der DSGVO. Er informiert seine Endkunden nach Art. 13 DSGVO und fragt nur Daten ab, die er braucht. Geburtstag und Telefonnummer schaltet er nur ein, wenn er dafür einen Zweck hat.' },
       { fett: 'Prämien:', text: 'Die Prämien und Angebote auf seinen Karten gewährt der Kunde selbst. Stampit ist nicht Vertragspartner der Endkunden.' },
+      { fett: 'Guthabenkarten und Gutscheine:', text: 'Gibt der Kunde Guthabenkarten oder Gutscheine an Endkunden aus, führt Stampit für ihn nur den Stand des Guthabens. Aussteller und Schuldner des Guthabens ist allein der Kunde. Stampit nimmt dafür kein Geld entgegen. Stampit ist kein Kassensystem; Kassenführung, Belege und Steuern sind Sache des Kunden.' },
       { fett: 'Ladenstandort:', text: 'Der Kunde hinterlegt den Standort seines Ladens richtig. Davon hängen die Standortprüfung beim Scannen und die Mitteilung in der Nähe des Ladens ab.' },
       { fett: 'E-Mail-Adresse:', text: 'Der Kunde hält seine E-Mail-Adresse aktuell. Vorabankündigungen, Rechnungen und Hinweise zur Zahlung gehen an diese Adresse.' },
       { fett: 'Missbrauch:', text: 'Der Kunde umgeht keine Schutzmaßnahmen (zum Beispiel die Standortprüfung), greift die Dienste nicht an und fragt sie nicht automatisiert ab, außer über die Schnittstelle (API).' },

@@ -165,3 +165,13 @@ test('§ 11 Abs. 4 (Frage 18): keine Loeschung waehrend der Sperre, erst nach Ve
   // (kein Vertragsende nach 2 Monaten Sperre, keine Mail dazu im Code).
   assert.doesNotMatch(text, /2 Monate nach der Sperre/)
 })
+
+test('§ 13 Abs. 7 Guthabenkarte: nur der Stand, kein Geld, kein Kassensystem', () => {
+  const a = absatz(13, 7)
+  for (const satz of [
+    'führt Stampit für ihn nur den Stand des Guthabens.',
+    'Aussteller und Schuldner des Guthabens ist allein der Kunde.',
+    'Stampit nimmt dafür kein Geld entgegen.',
+    'Stampit ist kein Kassensystem; Kassenführung, Belege und Steuern sind Sache des Kunden.',
+  ]) assert.ok(a.includes(satz), satz)
+})

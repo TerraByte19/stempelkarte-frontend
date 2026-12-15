@@ -40,6 +40,8 @@ export default function Vertrauen() {
       <ul>
         {KUNDENDATEN.map(x => <li key={x}>{x}</li>)}
       </ul>
+      <p>Wenn du Guthabenkarten anbietest, führen wir für dich nur den Stand. Das Geld nimmst du selbst an der Kasse
+        entgegen, und das Guthaben schuldest du deinen Kunden, nicht wir.</p>
       <p>Zu dir als Laden speichern wir das Konto (E-Mail, Name, Passwort nur als Hash), deine Einstellungen,
         den Standort des Ladens für die Mitteilung in der Nähe, die Zugänge deines Teams und das Protokoll der
         Stempel. Scannt das Personal oder ein Kunde am Tablet, prüfen wir anhand des Standorts des Geräts, ob im

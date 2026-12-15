@@ -4,6 +4,7 @@ import api from '../api'
 import { useLang } from '../LangContext'
 import { einrichtungsLink } from '../lib/website'
 import { kopiere } from '../lib/geraet/kopieren'
+import { geraeteNurLesen } from '../lib/supportZugang'
 
 export default function ScannerSetupSection() {
   const { t } = useLang()
@@ -34,6 +35,16 @@ export default function ScannerSetupSection() {
   }
 
   if (loading) return null
+
+  // Support-Zugang: ohne Token waere jeder QR-Code kaputt.
+  if (geraeteNurLesen(tokens, localStorage.getItem('token'))) {
+    return (
+      <div style={s.card}>
+        <h2 style={s.title}>{t('scanner_setup_title')}</h2>
+        <p style={{ ...s.hint, margin: 0 }}>{t('support_qr_verborgen')}</p>
+      </div>
+    )
+  }
 
   return (
     <div style={s.card}>

@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { supportAusToken, supportStarten, supportBeenden, uhrzeit } from './supportZugang.js'
+import { geraeteNurLesen, guthabenkarteVerborgen, supportAusToken, supportStarten, supportBeenden, uhrzeit } from './supportZugang.js'
 
 // Token wie vom Backend: kopf.inhalt.unterschrift, base64url ohne Auffuellung.
 function token(inhalt) {
@@ -81,4 +81,29 @@ test('Beenden raeumt alles vom Laden weg, den Rest nicht', () => {
 test('Uhrzeit zweistellig', () => {
   assert.equal(uhrzeit(new Date(2026, 10, 10, 9, 5).getTime()), '09:05')
   assert.equal(uhrzeit(new Date(2026, 10, 10, 14, 30).getTime()), '14:30')
+})
+
+test('Geraete nur ansehen: im Support-Zugang immer, sonst nur ohne Token', () => {
+  const support = token({ support: true, exp: IN_EINER_STUNDE })
+  const laden = token({ role: 'SHOP', exp: IN_EINER_STUNDE })
+  const offen = [{ token: 'ST-1', label: 'Kasse 1', tokenVerborgen: false }]
+  const verborgen = [{ token: '', label: 'Kasse 1', tokenVerborgen: true }]
+  assert.equal(geraeteNurLesen(verborgen, support, JETZT), true)
+  // Leere Liste und aelteres Backend: Anlegen gaebe 403 und meldete ab.
+  assert.equal(geraeteNurLesen([], support, JETZT), true)
+  assert.equal(geraeteNurLesen(offen, support, JETZT), true)
+  assert.equal(geraeteNurLesen(verborgen, laden, JETZT), true)
+  // Der Laden selbst, auch mit aelterem Backend ohne tokenVerborgen.
+  assert.equal(geraeteNurLesen(offen, laden, JETZT), false)
+  assert.equal(geraeteNurLesen([{ token: 'ST-1' }], laden, JETZT), false)
+  assert.equal(geraeteNurLesen([], laden, JETZT), false)
+})
+
+test('Kundenliste: Hinweis nur an der Guthabenkarte ohne Kennung', () => {
+  assert.equal(guthabenkarteVerborgen({ type: 'BALANCE', customerCardId: null, idVerborgen: true }), true)
+  assert.equal(guthabenkarteVerborgen({ type: 'BALANCE', customerCardId: 'CC-1', idVerborgen: false }), false)
+  assert.equal(guthabenkarteVerborgen({ type: 'BALANCE', customerCardId: 'CC-1' }), false)
+  // Stempelkarte desselben Kunden: nur customerId fehlt, die zeigt die Liste nie.
+  assert.equal(guthabenkarteVerborgen({ type: 'STAMP', customerCardId: 'CC-2', idVerborgen: true }), false)
+  assert.equal(guthabenkarteVerborgen(null), false)
 })

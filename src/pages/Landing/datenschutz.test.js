@@ -233,3 +233,32 @@ test('AVV und Vertrauen: Häkchen-Text nur scharf, sonst Übergangstext ohne E-M
     assert.doesNotMatch(seite.replace(scharf, ''), /Zustimmung per Häkchen/)
   }
 })
+
+test('Guthabenkarte im Datenschutz: nur was der Code tut (Backend 5dcfa33)', () => {
+  const abschnitt = datenschutz.split('<h3>Guthabenkarte und Gutscheine</h3>')[1]?.split('<h3>')[0] ?? ''
+  for (const teil of [
+    /Wenn ein Laden Guthabenkarten anbietet/, /Er ist auch hier Verantwortlicher/, /Wir nehmen kein Geld entgegen/,
+    // Gutschein.eingeloest / neuerKassenCode: Name und Nachricht wandern aufs Konto oder werden geleert.
+    /Beim Einlösen wandern Name und Nachricht auf die Karte und werden beim Gutschein gelöscht/,
+    /Wird der Gutschein nie eingelöst, bleiben sie gespeichert/,
+    // Der Laden kann die Kartenseite oeffnen (kartenlink), also kein "sieht der Laden nie".
+    /Er kann aber deine Kartenseite öffnen/,
+    // seiten/basis.js: Links und Wiederhol-Schluessel, GuthabenRegeln.WIEDERHOL_FRIST = 24 h.
+    /Wiederhol-Schlüssel/, /nimmt ihn 24 Stunden lang an/, /nur als Hash/,
+    // CustomerService.kartenLoeschen: Konto weg, Buchungen bleiben ohne Person.
+    /bleiben beim Laden die Buchungen mit Kartennummer/, /§ 25 Abs\. 2 Nr\. 2 TDDDG/,
+  ]) assert.match(abschnitt, teil)
+  assert.match(datenschutz, /die Adresse einer Gutschein-Seite den geheimen Link zum Gutschein/)
+  assert.match(datenschutz, /Legst du sie in Google Wallet, liegen auch diese Angaben bei Google/)
+})
+
+test('Laden mit offenem Guthaben: Datenschutz und AVV versprechen keine automatische Loeschung', () => {
+  // LadenLoeschService.guthabenSchutz: auch abgelaufenes Guthaben und nicht abgeholte Gutscheine schuetzen.
+  assert.match(datenschutz, /Haben deine Kunden bei dir noch Guthaben, auch abgelaufenes, oder gibt es nicht abgeholte Gutscheine, löschen wir die Daten deines Ladens nicht automatisch/)
+  assert.match(lies('./Avv.jsx'), /abweichend von Absatz 1 weiter zu speichern, bis kein Guthaben mehr offen ist/)
+})
+
+test('Guthabenkarte steht in der gemeinsamen Liste (Datenschutz, AVV, Vertrauen)', () => {
+  assert.equal(KUNDENDATEN.filter(x => x.startsWith('Wenn der Laden Guthabenkarten anbietet')).length, 2)
+  assert.match(lies('./Vertrauen.jsx'), /Wenn du Guthabenkarten anbietest, führen wir für dich nur den Stand/)
+})

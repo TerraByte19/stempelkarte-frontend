@@ -6,6 +6,7 @@ import { GRUPPEN, GRUPPEN_FARBEN, istGruppe } from '../kundengruppen'
 import { istApp } from '../lib/plattform'
 import { teileDatei } from '../lib/geraet/teilen'
 import { euroText } from '../lib/guthabenBetrag'
+import { guthabenkarteVerborgen } from '../lib/supportZugang'
 import { exportDateiname, exportFehler, exportSprache, herunterladen } from '../lib/kundenExport'
 
 /**
@@ -147,8 +148,9 @@ export default function Kunden() {
 
           {seite && seite.items.length > 0 && (
               <div style={{ opacity: loading ? 0.6 : 1 }}>
-                {seite.items.map(k => (
-                    <KundenZeile key={k.customerCardId} kunde={k} t={t} lang={lang} datum={datum} onChange={aktualisiere} />
+                {/* Im Support-Zugang fehlt die Kennung einer Guthabenkarte. */}
+                {seite.items.map((k, i) => (
+                    <KundenZeile key={k.customerCardId || `ohne-${seite.page}-${i}`} kunde={k} t={t} lang={lang} datum={datum} onChange={aktualisiere} />
                 ))}
               </div>
           )}
@@ -315,7 +317,7 @@ function KundenZeile({ kunde, t, lang, datum, onChange }) {
         </div>
         {punkte && <p style={s.hint}>{t('kunden_fix_points_hint')}</p>}
         {mitglied && <p style={s.hint}>{t('kunden_member_hint')}</p>}
-        {guthaben && <p style={s.hint}>{t('kunden_guthaben_hint')}</p>}
+        {guthaben && <p style={s.hint}>{t(guthabenkarteVerborgen(kunde) ? 'support_kunde_verborgen' : 'kunden_guthaben_hint')}</p>}
         {!offen && meldung && (
             <div style={{ ...s.meldung, background: meldung.ok ? '#f0fff4' : '#fff0f0', color: meldung.ok ? '#2C5F2E' : '#c00' }}>
               {meldung.text}
