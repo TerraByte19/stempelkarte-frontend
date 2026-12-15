@@ -67,9 +67,19 @@ export const PASSWORT_FELD = {
   ...OHNE_MANAGER,
 }
 
-/** Body fuer POST /api/shop/konto/loeschen. */
-export function loeschenBody(passwort) {
-  return { bestaetigung: 'LOESCHEN', passwort }
+/** Body fuer POST /api/shop/konto/loeschen. guthabenCents: bestaetigtes offenes Guthaben der Kunden. */
+export function loeschenBody(passwort, guthabenCents) {
+  return { bestaetigung: 'LOESCHEN', passwort, ...(guthabenCents > 0 ? { guthabenCents } : {}) }
+}
+
+/**
+ * Haben Kunden noch Guthaben, lehnt das Backend mit 409 GUTHABEN_OFFEN ab und
+ * nennt den Betrag. Den bestaetigt der Inhaber, dann geht es damit nochmal.
+ * Sonst null.
+ */
+export function offenesGuthaben(status, data) {
+  const cents = data?.offenCents
+  return status === 409 && data?.code === 'GUTHABEN_OFFEN' && Number.isSafeInteger(cents) && cents > 0 ? cents : null
 }
 
 /**

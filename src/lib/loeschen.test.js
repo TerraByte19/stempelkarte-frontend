@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
-import { PASSWORT_FELD, SATZ, SATZ_FELD, loeschenBereit, loeschenBody, loeschFehlerSchluessel, satzFuer, satzRichtig } from './loeschen.js'
+import { PASSWORT_FELD, SATZ, SATZ_FELD, loeschenBereit, loeschenBody, loeschFehlerSchluessel, offenesGuthaben, satzFuer, satzRichtig } from './loeschen.js'
 
 test('der Satz der gewaehlten Sprache schaltet frei', () => {
   for (const lang of ['de', 'en', 'ar', 'tr']) assert.equal(satzRichtig(SATZ[lang], lang), true, lang)
@@ -38,6 +38,17 @@ test('Knopf erst mit Satz und Passwort', () => {
 
 test('Body mit Bestaetigung und Passwort', () => {
   assert.deepEqual(loeschenBody('pw 1'), { bestaetigung: 'LOESCHEN', passwort: 'pw 1' })
+})
+
+test('offenes Guthaben: Betrag nur aus der passenden 409, im Body nur bestaetigt', () => {
+  const data = { error: 'x', code: 'GUTHABEN_OFFEN', offenCents: 120000 }
+  assert.equal(offenesGuthaben(409, data), 120000)
+  assert.equal(offenesGuthaben(400, data), null)
+  assert.equal(offenesGuthaben(409, { ...data, code: 'ANDERS' }), null)
+  for (const c of [0, -1, 1.5, '120000', undefined]) assert.equal(offenesGuthaben(409, { ...data, offenCents: c }), null)
+  assert.equal(offenesGuthaben(409, undefined), null)
+  assert.deepEqual(loeschenBody('pw', 120000), { bestaetigung: 'LOESCHEN', passwort: 'pw', guthabenCents: 120000 })
+  assert.equal('guthabenCents' in loeschenBody('pw', null), false)
 })
 
 test('Ablehnung: 400 Passwort falsch, 429 zu viele, sonst null', () => {
