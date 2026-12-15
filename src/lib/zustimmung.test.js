@@ -103,11 +103,14 @@ test('Dialog fragt Inhaber und Anschrift nur, wenn sie fehlen', () => {
 
 test('Dialog-Body: beide Fassungen und Sprache, Angaben nur wenn abgefragt', () => {
   const me = { agb: { version: '2027-01', avvVersion: '2027-01-avv' } }
-  assert.deepEqual(agbZustimmungBody(me, 'tr', null), { version: '2027-01', avvVersion: '2027-01-avv', language: 'tr' })
-  assert.deepEqual(agbZustimmungBody(me, 'de', { inhaber: ' Ali Yilmaz ', strasse: 'Weg 1 ', plz: '10115', ort: 'Berlin' }), {
-    version: '2027-01', avvVersion: '2027-01-avv', language: 'de',
+  assert.deepEqual(agbZustimmungBody(me, 'tr', null, true),
+    { version: '2027-01', avvVersion: '2027-01-avv', language: 'tr', unternehmer: true })
+  assert.deepEqual(agbZustimmungBody(me, 'de', { inhaber: ' Ali Yilmaz ', strasse: 'Weg 1 ', plz: '10115', ort: 'Berlin' }, true), {
+    version: '2027-01', avvVersion: '2027-01-avv', language: 'de', unternehmer: true,
     inhaber: 'Ali Yilmaz', strasse: 'Weg 1', plz: '10115', ort: 'Berlin',
   })
+  // Ohne Haken (oder alter Aufruf): unternehmer false, das Backend sagt dann 400.
+  assert.equal(agbZustimmungBody(me, 'de', null).unternehmer, false)
 })
 
 test('Neue Fassung: auch eine geaenderte AVV-Fassung zaehlt', () => {
@@ -129,4 +132,15 @@ test('AVV-Seite: eingeloggt die Angaben des Ladens, sonst Platzhalter', () => {
     { name: 'Café Sonne', inhaber: 'Ali Yilmaz', adresse: 'Weg 1, 10115 Berlin' })
   assert.deepEqual(avvLadenZeilen({ name: 'Café Sonne', inhaber: null, adresse: ' ' }),
     { name: 'Café Sonne', inhaber: '[Inhaber]', adresse: '[Anschrift]' })
+})
+
+test('Dialog nach dem Login: eigener Pflicht-Haken "als Unternehmer" (Frage 27)', () => {
+  const dialog = readFileSync(new URL('../components/AgbDialog.jsx', import.meta.url), 'utf8')
+  assert.match(dialog, /<UnternehmerHaken id="agb-unternehmer" checked=\{unternehmer\} onChange=\{setUnternehmer\} \/>/)
+  // Weiter erst mit beiden Haken, und beide gehen ans Backend.
+  assert.match(dialog, /const bereit = haken && unternehmer/)
+  assert.match(dialog, /disabled=\{!bereit \|\| sendet\}/)
+  assert.match(dialog, /agbZustimmungBody\(me, lang, mitAngaben \? angaben : null, unternehmer\)/)
+  // Der Dialog zeigt denselben Satz wie die Anmeldung, das Backend speichert ihn mit.
+  assert.match(readFileSync(new URL('../components/ZustimmungHaken.jsx', import.meta.url), 'utf8'), /t\('zust_unternehmer'\)/)
 })

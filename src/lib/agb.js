@@ -67,8 +67,11 @@ export function agbAngabenNoetig(me) {
  * sie abgefragt hat - sonst wuerde er nichts ueberschreiben, aber auch nichts
  * zu tun haben.
  */
-export function agbZustimmungBody(me, lang, angaben) {
-  const body = { version: me?.agb?.version, avvVersion: me?.agb?.avvVersion, language: lang }
+export function agbZustimmungBody(me, lang, angaben, unternehmer = false) {
+  // unternehmer: eigener Haken "als Unternehmer" (Frage 27). Das Backend
+  // nimmt die Zustimmung ohne ihn nicht an (400).
+  const body = { version: me?.agb?.version, avvVersion: me?.agb?.avvVersion, language: lang,
+    unternehmer: unternehmer === true }
   if (angaben) {
     body.inhaber = String(angaben.inhaber ?? '').trim()
     body.strasse = String(angaben.strasse ?? '').trim()
