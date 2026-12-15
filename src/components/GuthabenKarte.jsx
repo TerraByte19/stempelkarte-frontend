@@ -130,7 +130,6 @@ export default function GuthabenKarte({ qrPayload, scanState, rolle, ortPflicht,
   )
 
   const letzte = karte?.letzteBuchung
-  const verlauf = karte ? (letzte ? [letzte] : []) : null
   const letzterText = letzte
       ? `${t(`guth_art_${letzte.art}`)} ${deltaText(letzte.deltaCents, lang)}, ${new Date(letzte.createdAt).toLocaleString(localeTag(lang), { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })}`
       : ''
@@ -160,8 +159,7 @@ export default function GuthabenKarte({ qrPayload, scanState, rolle, ortPflicht,
         )}
 
         {vorgang.unklar && vorgang.alt ? (
-            <AlterVorgang vorgang={vorgang.unklar} verlauf={verlauf} laedt={laedt} laeuft={gesperrt} fehler={vorgang.fehler}
-                          onLaden={ladeStand}
+            <AlterVorgang vorgang={vorgang.unklar} qrPayload={qrPayload} laeuft={gesperrt} fehler={vorgang.fehler}
                           onSenden={() => buchen(vorgang.unklar, () => vorgang.nochmal({ bestaetigt: true }))}
                           onVerwerfen={() => { vorgang.verwerfen(); ladeStand() }} />
         ) : vorgang.unklar ? (

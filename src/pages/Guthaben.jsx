@@ -237,7 +237,10 @@ function Gutschein({ gs, seite, zeit, onNeu }) {
                     )}
                   </div>
               ) : gs.status === 'EINGELOEST' && (
-                  <button type="button" style={{ ...s.neuBtn, opacity: laeuft ? 0.5 : 1 }} disabled={laeuft} onClick={karteZeigen}>{t('guth_gs_karte')}</button>
+                  <div style={s.knoepfe}>
+                    <button type="button" style={{ ...s.neuBtn, opacity: laeuft ? 0.5 : 1 }} disabled={laeuft} onClick={karteZeigen}>{t('guth_gs_karte')}</button>
+                    {gs.customerCardId && <KarteErsetzen key={gs.customerCardId} customerCardId={gs.customerCardId} onFertig={onNeu} stil={s.neuBtn} />}
+                  </div>
               )}
         </div>
         {frage === 'neu' && (

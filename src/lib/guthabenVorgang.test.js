@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { antwortArt, buchungsAnfrage, istAlt, merkeVorgang, neuerKey, offenerVorgang, vergissVorgang, vorgangFuer } from './guthabenVorgang.js'
+import { antwortArt, buchungsAnfrage, istAlt, merkeVorgang, neuerKey, offenerVorgang, vergissVorgang, vorgangFuer, vorgangStand } from './guthabenVorgang.js'
 
 function speicher(start = {}) {
   const m = new Map(Object.entries(start))
@@ -98,4 +98,14 @@ test('Anfragen genau wie im Design', () => {
     { pfad: '/api/guthaben/storno', rumpf: { qrPayload: 'QR', bookingId: 'B1', idempotencyKey: 'K' } })
   assert.deepEqual(buchungsAnfrage({ ...v, aktion: 'gutschein' }),
     { pfad: '/api/guthaben/gutscheine', rumpf: { amountCents: 1350, idempotencyKey: 'K' } })
+})
+
+test('alter Vorgang: "nicht gebucht" nur, wenn der Server das sagt', () => {
+  const leer = { gebucht: false, art: null, id: null, amountCents: null, createdAt: null, storniert: false }
+  assert.equal(vorgangStand({ status: 200, data: leer }), 'offen')
+  assert.equal(vorgangStand({ status: 200, data: { ...leer, gebucht: true, art: 'ABBUCHUNG', amountCents: -500 } }), 'gebucht')
+  assert.equal(vorgangStand({ status: 200, data: { ...leer, gebucht: true, storniert: true } }), 'zurueckgenommen')
+  for (const a of [undefined, { status: 0, data: null }, { status: 200, data: null }, { status: 200, data: {} }, { status: 404, data: leer }, { status: 502, data: null }]) {
+    assert.equal(vorgangStand(a), null)
+  }
 })

@@ -42,7 +42,7 @@ export default function KarteErsetzen({ customerCardId, onFertig, stil }) {
   }
 
   if (neu) return (
-      <div style={{ textAlign: 'center', marginTop: 12 }} role="status">
+      <div style={{ textAlign: 'center', marginTop: 12, flexBasis: '100%' }} role="status">
         <div style={g.vorschau}>{t('guth_ersetzen_fertig', { betrag: euroText(neu.standCents, lang) })}</div>
         <GrosserQr url={neu.url} />
         <div style={g.warnung}>{t('guth_ersetzen_scannen')}</div>
@@ -52,7 +52,7 @@ export default function KarteErsetzen({ customerCardId, onFertig, stil }) {
 
   return (
       <>
-        {fehler && <div style={{ ...g.fehler, marginTop: 8 }} role="alert">{fehler}</div>}
+        {fehler && <div style={{ ...g.fehler, marginTop: 8, flexBasis: '100%' }} role="alert">{fehler}</div>}
         <button type="button" style={{ ...stil, opacity: laeuft ? 0.5 : 1 }} disabled={laeuft} onClick={() => setFrage(true)}>{t('guth_ersetzen')}</button>
         {frage && (
             <BestaetigenDialog id="guth-ersetzen" laeuft={laeuft} titel={t('guth_ersetzen_frage')} text={t('guth_ersetzen_text')}

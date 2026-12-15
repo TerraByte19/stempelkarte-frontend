@@ -73,6 +73,17 @@ export function istAlt(v, jetzt = Date.now()) {
   return !(alter >= -60_000 && alter < TAG_MS)
 }
 
+/**
+ * Antwort auf /api/guthaben/vorgang: 'gebucht' | 'zurueckgenommen' | 'offen'
+ * (der Server kennt den Schluessel nicht). null = keine verwertbare Auskunft,
+ * dann nie als "nicht gebucht" behandeln.
+ */
+export function vorgangStand({ status, data } = {}) {
+  if (status !== 200 || typeof data?.gebucht !== 'boolean') return null
+  if (!data.gebucht) return 'offen'
+  return data.storniert === true ? 'zurueckgenommen' : 'gebucht'
+}
+
 function lesen(speicher) {
   try {
     const liste = JSON.parse(speicher.getItem(SPEICHER) || '[]')
