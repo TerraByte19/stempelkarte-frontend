@@ -194,7 +194,7 @@ export const AGB_ABSCHNITTE = [
       'Der Kunde kann jederzeit kündigen. Die Kündigung wirkt zum Ende des laufenden, bezahlten Abrechnungszeitraums. Bei monatlicher Zahlweise ist Stampit damit monatlich kündbar. Bei jährlicher Zahlweise oder alle 2 Jahre läuft der Vertrag bis zum Ende der 12 oder 24 Monate.',
       'Der Kunde kündigt im Kundenportal („Zahlung verwalten“ im Bereich „Dein Preis“ auf www.stampit-app.de) oder per E-Mail an info@stampit-app.de.',
       'Bis zum Ende des bezahlten Zeitraums bleibt alles aktiv. Ab dem Folgetag, 0 Uhr (Berliner Zeit), ist gesperrt, was § 11 Abs. 3 nennt. Was mit den Daten geschieht, regelt Abs. 7.',
-      'Kündigt der Kunde zum Ende des Zeitraums, erstattet Stampit schon gezahlte Entgelte nicht. Endet der Vertrag aus wichtigem Grund früher, erstattet Stampit gezahlte Entgelte für die Zeit danach anteilig.',
+      'Kündigt der Kunde zum Ende des Zeitraums, erstattet Stampit schon gezahlte Entgelte nicht. Endet der Vertrag aus wichtigem Grund früher, erstattet Stampit gezahlte Entgelte für die Zeit danach anteilig. Bei einem Wechsel nach § 12a gilt § 12a Abs. 7.',
       {
         text: 'Kündigung durch Stampit:',
         punkte: [
@@ -202,8 +202,20 @@ export const AGB_ABSCHNITTE = [
           'Das Recht beider Seiten zur Kündigung aus wichtigem Grund bleibt. Ein wichtiger Grund für Stampit ist insbesondere ein Zahlungsrückstand in Höhe von mindestens zwei Monatsentgelten oder ein schwerer Verstoß gegen die Pflichten aus § 13.',
         ],
       },
-      { fett: 'Daten nach Vertragsende:', text: 'Nach dem Ende des Vertrags kann der Kunde die Daten seiner Endkunden noch 30 Tage in der App exportieren. Danach löscht Stampit innerhalb von 7 Tagen die Daten des Kunden und seiner Endkunden, soweit keine gesetzlichen Aufbewahrungspflichten entgegenstehen. 7 Tage vor der Löschung erinnert Stampit den Kunden per E-Mail. Mit der Löschung werden die Wallet-Karten der Endkunden ungültig. Damit die Karten auf iPhones als ungültig erscheinen, bewahrt Stampit wenige technische Angaben je Karte bis zu 90 Tage länger auf, wie im AVV (§ 8) beschrieben.' },
-      { fett: 'Herausgabe der Daten:', text: 'Auf Anfrage vor der Löschung stellt Stampit dem Kunden die Daten seiner Endkunden bereit.' },
+      { fett: 'Daten nach Vertragsende:', text: 'Nach dem Ende des Vertrags kann der Kunde alle Daten seines Ladens (§ 12a Abs. 5) noch 30 Tage in der App herunterladen. Danach löscht Stampit innerhalb von 7 Tagen die Daten des Kunden und seiner Endkunden, soweit keine gesetzlichen Aufbewahrungspflichten entgegenstehen. 7 Tage vor der Löschung erinnert Stampit den Kunden per E-Mail. Mit der Löschung werden die Wallet-Karten der Endkunden ungültig. Damit die Karten auf iPhones als ungültig erscheinen, bewahrt Stampit wenige technische Angaben je Karte bis zu 90 Tage länger auf, wie im AVV (§ 8) beschrieben.' },
+      { fett: 'Herausgabe der Daten:', text: 'Der Kunde lädt seine Daten selbst herunter (§ 12a Abs. 5). Auf Anfrage hilft Stampit dabei.' },
+    ],
+  },
+  {
+    nr: '12a', titel: 'Anbieterwechsel',
+    absaetze: [
+      'Abweichend von § 12 Abs. 2 kann der Kunde jederzeit in Textform verlangen, seine Daten zu einem anderen Anbieter oder in eigene Systeme mitzunehmen oder sie löschen zu lassen. Die Frist dafür beträgt höchstens 2 Monate.',
+      'Danach folgt eine Übergangszeit von höchstens 30 Tagen. Der Kunde kann sie einmal verlängern. In dieser Zeit läuft Stampit weiter, und Stampit hilft beim Wechsel.',
+      'Der Vertrag endet, wenn der Wechsel abgeschlossen ist. Will der Kunde seine Daten nur löschen lassen, endet er mit Ablauf der Frist nach Abs. 1.',
+      'Nach dem Vertragsende kann der Kunde seine Daten noch mindestens 30 Tage herunterladen. Danach löscht Stampit sie vollständig, wie in § 12 Abs. 7 beschrieben.',
+      'Mitnehmen kann der Kunde alles, was die ZIP-Datei von „Alle Daten herunterladen“ im Profil der App enthält: Kunden mit Stempel- und Punkteständen und Einwilligungen, den Verlauf von Stempeln, Punkten und Prämien, Karten mit ihren Einstellungen, Kampagnen, Automationen, Filialen, Team und die Einstellungen des Ladens, als CSV- und JSON-Dateien. Bilder stehen darin als Adresse. Nicht enthalten sind Passwörter, Zugangsschlüssel und Zahlungen an Stampit. Den Export startet der Kunde selbst, jederzeit, auch während einer Sperre nach § 11 Abs. 3 und bis zur Löschung. Zum Schutz des Betriebs kann Stampit die Zahl der Exporte je Stunde begrenzen. Ist das Konto nach § 11 Abs. 9 ganz gesperrt, ermöglicht Stampit den Export auf Anfrage.',
+      'Der Wechsel kostet nichts.',
+      'Endet ein im Voraus bezahlter Vertrag dadurch früher, erstattet Stampit den Betrag für die nicht genutzten vollen Monate. Davon zieht Stampit den Rabatt ab, den der Kunde für die genutzten Monate gegenüber dem Monatspreis bekommen hat.',
     ],
   },
   {
@@ -240,6 +252,7 @@ export const AGB_ABSCHNITTE = [
       'Stampit haftet unbeschränkt bei Vorsatz und grober Fahrlässigkeit, bei Verletzung von Leben, Körper oder Gesundheit, bei Übernahme einer Garantie und nach dem Produkthaftungsgesetz.',
       'Bei leichter Fahrlässigkeit haftet Stampit nur, wenn eine wesentliche Vertragspflicht verletzt ist. Wesentlich ist eine Pflicht, deren Erfüllung den Vertrag erst möglich macht und auf die der Kunde regelmäßig vertrauen darf. Die Haftung ist dann auf den vertragstypischen, vorhersehbaren Schaden begrenzt.',
       'Stampit haftet nicht für Ausfälle oder Änderungen bei Apple, Google, Internet- und Mobilfunkanbietern oder auf den Geräten der Endkunden, soweit Stampit sie nicht zu vertreten hat. Für Dienstleister, die Stampit selbst einsetzt (zum Beispiel für Server und Datenbank), haftet Stampit wie für eigenes Verschulden.',
+      'Der Kunde sichert die Daten seines Ladens regelmäßig über „Alle Daten herunterladen“ im Profil der App. Bei einem Verlust von Daten haftet Stampit nur für den Aufwand, der auch bei einer solchen Sicherung entstanden wäre.',
       'Diese Regeln gelten auch für die Haftung von Mitarbeitern, Vertretern und Erfüllungsgehilfen von Stampit.',
       'Ansprüche des Kunden auf Schadensersatz verjähren in einem Jahr ab dem gesetzlichen Verjährungsbeginn, außer in den Fällen von Abs. 1.',
     ],

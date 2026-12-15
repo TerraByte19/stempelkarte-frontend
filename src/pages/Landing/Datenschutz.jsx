@@ -98,9 +98,12 @@ export default function Datenschutz() {
         wie beim Scannen durch das Personal, der Standort des Tablets zum Vergleich (siehe oben). Wir speichern den
         Stempel wie jeden anderen, mit Zeitpunkt und Namen des Zugangs. Daraus ergibt sich die Wartezeit bis zum
         nächsten Stempel, die du einstellst. Rechtsgrundlage: Art. 6 Abs. 1 lit. b DSGVO (Vertrag).</p>
-      <h3>Kundendaten exportieren</h3>
-      <p>Du kannst die Daten deiner Kunden als Datei herunterladen oder über eine Schnittstelle (Webhook, API) an dein
-        eigenes System übertragen. Über den Webhook schicken wir zum Beispiel bei einer neuen Anmeldung Name und
+      <h3>Daten exportieren</h3>
+      <p>Im Profil kannst du alle Daten deines Ladens als ZIP-Datei herunterladen („Alle Daten herunterladen“), zum
+        Sichern oder für den Wechsel zu einem anderen Anbieter. Das kann nur der Inhaber des Ladens. In unserem
+        Server-Protokoll halten wir dazu nur die Nummer des Ladens, den Zeitpunkt und Zahlen fest (zum Beispiel wie
+        viele Kundenkarten die Datei enthält). Die Kundenliste gibt es auch als CSV-Datei. Daten deiner Kunden kannst
+        du außerdem über eine Schnittstelle (Webhook, API) an dein eigenes System übertragen. Über den Webhook schicken wir zum Beispiel bei einer neuen Anmeldung Name und
         E-Mail-Adresse des Kunden an die Adresse, die du einträgst. Was du so überträgst, liegt danach auch bei dir.</p>
       <h3>Zahlung über Stripe</h3>
       <p>Richtest du die Zahlung ein, öffnet sich die Bezahlseite des Zahlungsdienstes Stripe. Zahlungen per

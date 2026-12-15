@@ -25,8 +25,10 @@ test('keine internen Notizen, Entscheidungen oder offenen Fragen', () => {
   }
 })
 
-test('§ 1 bis § 18, lueckenlos und mit Titel', () => {
-  assert.deepEqual(AGB_ABSCHNITTE.map(a => a.nr), Array.from({ length: 18 }, (_, i) => i + 1))
+test('§ 1 bis § 18 mit § 12a, lueckenlos und mit Titel', () => {
+  const erwartet = Array.from({ length: 18 }, (_, i) => i + 1)
+  erwartet.splice(12, 0, '12a')
+  assert.deepEqual(AGB_ABSCHNITTE.map(a => a.nr), erwartet)
   for (const a of AGB_ABSCHNITTE) {
     assert.ok(a.titel && a.titel.trim(), `§ ${a.nr} ohne Titel`)
     assert.ok(a.absaetze.length > 0, `§ ${a.nr} ohne Absatz`)
@@ -35,14 +37,14 @@ test('§ 1 bis § 18, lueckenlos und mit Titel', () => {
 
 test('Verweise "§ x Abs. y" zeigen auf vorhandene Absaetze', () => {
   const anzahl = Object.fromEntries(AGB_ABSCHNITTE.map(a => [a.nr, a.absaetze.length]))
-  const treffer = [...text.matchAll(/§ (\d+) Abs\. (\d+)/g)]
+  const treffer = [...text.matchAll(/§ (\d+a?) Abs\. (\d+)/g)]
   assert.ok(treffer.length > 0)
   for (const [, p, abs] of treffer) {
     assert.ok(anzahl[p] >= Number(abs), `§ ${p} Abs. ${abs} gibt es nicht`)
   }
   // Auch Verweise innerhalb eines Paragraphen ("siehe Abs. 7", "regelt Abs. 7").
   for (const a of AGB_ABSCHNITTE) {
-    const eigen = agbVolltext([a]).replace(/§ \d+ Abs\. \d+/g, '')
+    const eigen = agbVolltext([a]).replace(/§ \d+a? Abs\. \d+/g, '')
     for (const [, abs] of eigen.matchAll(/Abs\. (\d+)/g)) {
       assert.ok(a.absaetze.length >= Number(abs), `§ ${a.nr}: Abs. ${abs} gibt es nicht`)
     }
@@ -115,4 +117,24 @@ test('Stand 15.12. (Rechtspruefung): Leistung, Haftung, Aenderungen', () => {
   assert.match(absatz(17, 5), /gilt die alte Fassung weiter/)
   // Frage 17: Komplettsperre mit Vorwarnung.
   assert.match(absatz(11, 9), /Vorher informiert Stampit den Kunden per E-Mail über den Grund/)
+})
+
+test('Stand 15.12. Daten-Export: § 12a Anbieterwechsel, § 15 Abs. 4, § 12 Abs. 7 und 8', () => {
+  // Frage 8 (Data Act): Wechsel mit hoechstens 2 Monaten Frist, 30 Tage Uebergang, kostenlos.
+  assert.match(absatz('12a', 1), /Abweichend von § 12 Abs\. 2 kann der Kunde jederzeit in Textform verlangen/)
+  assert.match(absatz('12a', 1), /höchstens 2 Monate/)
+  assert.match(absatz('12a', 2), /höchstens 30 Tagen\. Der Kunde kann sie einmal verlängern/)
+  assert.match(absatz('12a', 4), /mindestens 30 Tage herunterladen/)
+  // Umfang = Inhalt der ZIP (Backend DatenExportService), ohne Passwoerter und Schluessel.
+  assert.match(absatz('12a', 5), /„Alle Daten herunterladen“ im Profil der App/)
+  assert.match(absatz('12a', 5), /Nicht enthalten sind Passwörter, Zugangsschlüssel und Zahlungen an Stampit/)
+  assert.match(absatz('12a', 5), /auch während einer Sperre nach § 11 Abs\. 3/)
+  assert.equal(absatz('12a', 6).split('\n')[1], 'Der Wechsel kostet nichts.')
+  assert.match(absatz('12a', 7), /nicht genutzten vollen Monate/)
+  assert.match(absatz(12, 5), /Bei einem Wechsel nach § 12a gilt § 12a Abs\. 7/)
+  assert.match(absatz(12, 7), /alle Daten seines Ladens \(§ 12a Abs\. 5\) noch 30 Tage/)
+  assert.match(absatz(12, 8), /Der Kunde lädt seine Daten selbst herunter \(§ 12a Abs\. 5\)/)
+  // Frage 6: Datensicherung ueber den Export, Verjaehrung rueckt auf Abs. 6.
+  assert.match(absatz(15, 4), /sichert die Daten seines Ladens regelmäßig über „Alle Daten herunterladen“/)
+  assert.match(absatz(15, 6), /verjähren in einem Jahr/)
 })

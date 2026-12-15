@@ -130,7 +130,9 @@ export default function Avv() {
       <ol>
         <li>Nach Ende des Nutzungsvertrags hält Stampit die Daten 30 Tage zum Export bereit. Danach löscht Stampit
           innerhalb von 7 Tagen alle Kundendaten des Ladens, soweit keine gesetzlichen Aufbewahrungspflichten
-          entgegenstehen.</li>
+          entgegenstehen. Den Export („Alle Daten herunterladen“, eine ZIP-Datei mit CSV- und JSON-Dateien) startet
+          der Laden selbst im Profil der App, auch während einer Sperre wegen offener Zahlung und bis zur
+          Löschung.</li>
         <li>Abweichend davon weist der Laden Stampit an, die Seriennummer jeder Karte, einen Prüfwert ihres
           Zugangsschlüssels, die Sprache, die Namen von Laden und Karte sowie die Geräte- und Push-Kennung von Apple
           bis zu 90 Tage länger zu speichern. Stampit nutzt diese Angaben nur dazu, die Karten auf den Geräten als
@@ -156,6 +158,8 @@ export default function Avv() {
           Passwort (nur als Hash gespeichert); Zugänge des Personals über Einmal-Codes mit Rollen (Aushilfe,
           Mitarbeiter, Tablet), die der Laden jederzeit sperren kann.</li>
         <li>Schnittstellen-Schlüssel werden nur als Hash gespeichert; Webhook-Aufrufe sind signiert.</li>
+        <li>Den Export aller Daten kann nur der Inhaber des Ladens starten, nicht Filialen, Geräte des Personals oder
+          der Support-Zugang von Stampit. Passwörter und Schlüssel stehen nicht in der Datei.</li>
       </ul>
       <h3>Übertragung und Speicherung</h3>
       <ul>

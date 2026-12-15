@@ -45,6 +45,8 @@ export default function Vertrauen() {
         Laden gescannt wird. Der Standort wird nur verglichen, nicht gespeichert, seit dem 11. Dezember 2026 auch
         nicht mehr bei abgelehnten Scans. Ältere Einträge über abgelehnte Scans haben wir
         gelöscht.</p>
+      <p><strong>Deine Daten gehören dir:</strong> Du kannst alles jederzeit als ZIP-Datei herunterladen, auch für
+        den Wechsel zu einem anderen Anbieter.</p>
 
       <h2>So kommen Kunden an ihre Karte, so werden sie sie wieder los</h2>
       <ul>

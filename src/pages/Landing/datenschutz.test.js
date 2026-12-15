@@ -17,7 +17,7 @@ test('Loeschfrist 30 Tage nach Vertragsende steht ueberall gleich', () => {
   assert.match(datenschutz, /löschen wir die Daten deines Ladens 30 Tage nach Ende des Vertrags/)
   assert.match(lies('./Avv.jsx'), /hält Stampit die Daten 30 Tage zum Export bereit/)
   assert.match(lies('./KontoLoeschen.jsx'), /Nach 30 Tagen: Wir löschen/)
-  assert.match(agbVolltext(), /Nach dem Ende des Vertrags kann der Kunde die Daten seiner Endkunden noch 30 Tage in der App exportieren\. Danach löscht Stampit innerhalb von 7 Tagen/)
+  assert.match(agbVolltext(), /Nach dem Ende des Vertrags kann der Kunde alle Daten seines Ladens \(§ 12a Abs\. 5\) noch 30 Tage in der App herunterladen\. Danach löscht Stampit innerhalb von 7 Tagen/)
   // Alte Frist fuer Ladendaten war 6 Monate; nur die Scanner-Messungen haben 6 Monate.
   assert.doesNotMatch(datenschutz.replace(/Diese Messungen löschen wir nach sechs Monaten automatisch\./, ''), /sechs Monate|6 Monate/)
 })
@@ -73,7 +73,7 @@ test('Stand 12.12. nach Pruefung: was nach dem Loeschen bleibt, keine falschen V
   // Karte wird bei der Anmeldung sofort angelegt, Bestaetigung nur fuer den Newsletter.
   assert.doesNotMatch(datenschutz, /erst nach dem Klick wird die Karte\s+aktiv/)
   for (const teil of [/<h3>Karte ohne Anmeldung<\/h3>/, /<h3>Server-Protokolle<\/h3>/, /<h3>Bilder des Ladens<\/h3>/,
-    /<h3>Kundendaten exportieren<\/h3>/, /§ 25 Abs\. 2 Nr\. 2 TDDDG/, /g_state/, /leere, abgelaufene Hülle/]) {
+    /<h3>Daten exportieren<\/h3>/, /§ 25 Abs\. 2 Nr\. 2 TDDDG/, /g_state/, /leere, abgelaufene Hülle/]) {
     assert.match(datenschutz, teil)
   }
   const vertrauen = lies('./Vertrauen.jsx')
@@ -175,4 +175,14 @@ test('Stand 15.12. nach Fable-Pruefung: keine Versprechen, die der Code nicht ha
   assert.match(agb, /in der Regel am nächsten Werktag auf, spätestens nach 3 Werktagen/)
   // Hinweis auf der AGB-Seite ohne langen Strich.
   assert.doesNotMatch(lies('./Agb.jsx'), /–|—|rechtlich geprüft/)
+})
+
+test('Stand 15.12. Daten-Export (ZIP): Datenschutz, AVV und Vertrauen', () => {
+  assert.match(datenschutz, /alle Daten deines Ladens als ZIP-Datei herunterladen/)
+  assert.match(datenschutz, /nur die Nummer des Ladens, den Zeitpunkt und Zahlen fest/)
+  const avv = lies('./Avv.jsx')
+  assert.match(avv, /auch während einer Sperre wegen offener Zahlung und bis zur\s+Löschung/)
+  assert.match(avv, /nicht Filialen, Geräte des Personals oder\s+der Support-Zugang von Stampit/)
+  assert.match(avv, /Passwörter und Schlüssel stehen nicht in der Datei/)
+  assert.match(lies('./Vertrauen.jsx'), /Deine Daten gehören dir/)
 })
