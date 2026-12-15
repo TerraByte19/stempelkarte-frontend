@@ -1,8 +1,9 @@
-import { useState } from 'react'
+import { useLayoutEffect, useRef, useState } from 'react'
 import { useInstallPrompt } from '../hooks/useInstallPrompt'
 import { useLang } from '../LangContext'
 import Icon from './Icon'
 import AppAnleitung from './AppAnleitung'
+import { platzFuerBanner, setzeBannerPlatz } from '../lib/installieren'
 
 export default function InstallBanner() {
     const { t } = useLang()
@@ -23,10 +24,32 @@ export default function InstallBanner() {
     // Schliessen auf seinen Knopf zurueck kann.
     const weg = installiert || dismissed || (!kannInstallieren && geraet === 'desktop')
 
+    // Solange der Balken zu sehen ist, bekommt die Seite unten Platz (index.css),
+    // sonst verdeckt er das Letzte jeder Seite. Gemessen statt fest, weil der
+    // Text je nach Sprache und Breite umbricht; Hoehe 0 = per CSS ausgeblendet.
+    const bannerRef = useRef(null)
+    useLayoutEffect(() => {
+        const el = bannerRef.current
+        const wurzel = document.documentElement
+        if (weg || !el) return
+        const messen = () => setzeBannerPlatz(wurzel, platzFuerBanner(
+            el.getBoundingClientRect().height,
+            parseFloat(getComputedStyle(el).bottom)))
+        messen()
+        const beobachter = typeof ResizeObserver === 'function' ? new ResizeObserver(messen) : null
+        beobachter?.observe(el)
+        window.addEventListener('resize', messen)
+        return () => {
+            beobachter?.disconnect()
+            window.removeEventListener('resize', messen)
+            setzeBannerPlatz(wurzel, 0)
+        }
+    }, [weg])
+
     return (
         <>
         {!weg && (
-        <div className="install-banner" style={styles.banner}>
+        <div ref={bannerRef} className="install-banner" style={styles.banner}>
             <div style={styles.left}>
                 <div style={{ ...styles.icon, display: 'flex' }}><Icon name="download" size={26} strokeWidth={1.8} /></div>
                 <div>
@@ -51,7 +74,8 @@ export default function InstallBanner() {
 
 const styles = {
     banner: {
-        position: 'fixed', bottom: 80, left: 12, right: 12,
+        // ueber der unteren Leiste; die waechst um die Home-Leiste (Layout.css)
+        position: 'fixed', bottom: 'calc(80px + env(safe-area-inset-bottom))', left: 12, right: 12,
         background: '#3C3489', color: 'white', borderRadius: 14,
         padding: '12px 16px', display: 'flex', alignItems: 'center',
         justifyContent: 'space-between', boxShadow: '0 4px 20px rgba(0,0,0,0.25)',
