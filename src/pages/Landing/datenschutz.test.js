@@ -23,9 +23,9 @@ test('Loeschfrist 30 Tage nach Vertragsende steht ueberall gleich', () => {
 })
 
 test('Scanner-Messung: genannt, ohne Kundendaten, 6 Monate', () => {
-  // Messung lief nur 05.-18.11.2026 im Browser-Scanner des Personals (MESSUNG_AN = false), nie in App oder Kiosk.
-  assert.match(datenschutz, /Vom 5\. bis 18\. November 2026 hat der Scanner im Browser/)
-  assert.match(datenschutz, /Seitdem ist die Messung abgeschaltet/)
+  // Messung lief nur 06.11.-01.12.2026 (DB, alte Caches) im Browser-Scanner des Personals (MESSUNG_AN = false), nie in App oder Kiosk.
+  assert.match(datenschutz, /Von November bis Anfang Dezember 2026 hat der Scanner im Browser/)
+  assert.match(datenschutz, /Inzwischen ist die Messung abgeschaltet/)
   assert.match(datenschutz, /Kamerabilder und Daten deiner Kunden sind nicht dabei/)
   assert.match(datenschutz, /Diese Messungen löschen wir nach sechs Monaten automatisch\./)
   assert.doesNotMatch(datenschutz, /Messung des Scanners/)

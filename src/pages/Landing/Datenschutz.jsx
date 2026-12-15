@@ -84,10 +84,10 @@ export default function Datenschutz() {
       <p>Scannst du im Browser statt in der App, liest die Website den QR-Code direkt auf deinem Gerät aus. Auch dabei
         werden keine Kamerabilder gespeichert oder übertragen; an unseren Server gehen nur der Inhalt des QR-Codes und
         der Standort des Geräts (siehe oben).</p>
-      <p>Vom 5. bis 18. November 2026 hat der Scanner im Browser beim Scannen durch das Personal mitgemessen, wie
-        schnell zwei Scanner den Code erkennen. So konnten wir den zuverlässigsten Scanner wählen. Seitdem ist die
-        Messung abgeschaltet. Aus dieser Zeit gespeichert sind: dein Laden, der Name des Zugangs, Art und
-        Browserkennung des Geräts, welche zwei Scanner verglichen wurden, wie das Gerät gehalten wurde, die Größe des
+      <p>Von November bis Anfang Dezember 2026 hat der Scanner im Browser beim Scannen durch das Personal mitgemessen,
+        wie schnell zwei Scanner den Code erkennen. So konnten wir den zuverlässigsten Scanner wählen. Inzwischen ist
+        die Messung abgeschaltet. Aus dieser Zeit gespeichert sind: dein Laden, der Name des Zugangs, Art und
+        Browserkennung des Geräts, welche zwei Scanner verglichen wurden und welcher eingestellt war, wie das Gerät gehalten wurde, die Größe des
         Kamerabilds, ob die Seite als App auf dem Startbildschirm installiert war, die gemessenen Zeiten und der
         Zeitpunkt. Kamerabilder und Daten deiner Kunden sind nicht dabei. Rechtsgrundlage: Art. 6 Abs. 1 lit. f DSGVO (ein zuverlässiger
         Scanner). Diese Messungen löschen wir nach sechs Monaten automatisch.</p>
