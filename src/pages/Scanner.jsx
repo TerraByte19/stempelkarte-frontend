@@ -25,6 +25,9 @@ import { hapticArt, vibriere } from '../lib/geraet/haptik'
 import { einstellungenOeffnen } from '../lib/geraet/einstellungen'
 import NativScanner from '../components/NativScanner'
 import KioskBeenden from '../components/KioskBeenden'
+import GuthabenKarte from '../components/GuthabenKarte'
+import GutscheinVerkaufen from '../components/GutscheinVerkaufen'
+import { guthabenAnfrage } from '../lib/guthabenApi'
 import AppAnleitung from '../components/AppAnleitung'
 import { useInstallPrompt } from '../hooks/useInstallPrompt'
 
@@ -102,6 +105,12 @@ export default function Scanner() {
   // Kunde auch beim Laden, ohne Netz und bei entzogenem Zugang kein "Abmelden".
   const [kioskGemerkt] = useState(() => warKiosk())
   const [zugangWeg, setZugangWeg] = useState(false)
+  // Rolle dieses Zugangs: was der Server einer Aushilfe verbietet, zeigt die
+  // Guthaben-Maske gar nicht erst an.
+  const [rolle, setRolle] = useState(null)
+  // Antwort von /api/guthaben/info, nur wenn der Laden Guthaben verkauft.
+  const [guthabenInfo, setGuthabenInfo] = useState(null)
+  const [gutscheinOffen, setGutscheinOffen] = useState(false)
 
   // Besitzer (mit token) → Zurück-Pfeil zum Dashboard.
   // Mitarbeiter (nur staffToken) → Abmelden-Button zurück zum Login.
@@ -160,7 +169,7 @@ export default function Scanner() {
   // nach der Anleitung. Sonst geht der naechste Scan verloren, und sein Enter
   // oeffnet die Anleitung noch einmal. Laeuft nach dem Aufraeumen von
   // useDialogFokus, das den Fokus auf den Knopf zuruecklegt.
-  const feldBereit = kiosk === false && ortStatus === 'frei' && !pendingScan && !result && !cameraActive && !anleitung
+  const feldBereit = kiosk === false && ortStatus === 'frei' && !pendingScan && !result && !cameraActive && !anleitung && !gutscheinOffen
   useEffect(() => {
     if (feldBereit) inputRef.current?.focus()
   }, [feldBereit])
@@ -176,12 +185,31 @@ export default function Scanner() {
       if (!res.ok) { setKiosk('fehler'); return true }
       const data = await res.json()
       if (data.kiosk !== true) vergissKiosk()
+      setRolle(data.rolle || null)
       setKiosk(data.kiosk === true ? { shopName: data.shopName || '' } : false)
       return data.standortPflicht !== false
     } catch {
       setKiosk('fehler')
       return true
     }
+  }
+
+  // "Gutschein verkaufen" nur, wenn der Laden freigeschaltet ist. Aelteres
+  // Backend (404) oder kein Netz: kein Knopf. Scannen und Abbuchen haengen
+  // nicht daran.
+  useEffect(() => {
+    if (kiosk !== false) return
+    let aktiv = true
+    guthabenAnfrage('/api/guthaben/info').then(a => {
+      if (aktiv) setGuthabenInfo(a.status === 200 && a.data?.aktiv === true && a.data.cardId ? a.data : null)
+    })
+    return () => { aktiv = false }
+  }, [kiosk])
+
+  async function gutscheinVerkaufen() {
+    // Erst die Kamera aus, sonst liest sie hinter dem QR-Code weiter Karten.
+    await stopCamera()
+    setGutscheinOffen(true)
   }
 
   function einstellungenNochmal() {
@@ -783,6 +811,13 @@ export default function Scanner() {
   // Tablet-Zugang: eigene Oberflaeche, keine Masken fuers Personal.
   if (kiosk) return <Kiosk shopName={kiosk.shopName} ortPflicht={ortPflicht} />
 
+  const gutscheinKnopf = guthabenInfo && (
+      <button type="button" style={styles.btnGutschein} onClick={gutscheinVerkaufen}>
+        <Icon name="gift" size={20} />
+        {t('guth_gs_verkaufen')}
+      </button>
+  )
+
   return (
       <div style={styles.seite}>
         {kopf}
@@ -802,6 +837,7 @@ export default function Scanner() {
                   <p style={{ ...styles.camHint, opacity: .6 }} title={t('scan_wahl_hint')}>{t('scan_wahl_status', { status: wahlStatus })}</p>
               )}
               <button style={styles.btnStop} onClick={stopCamera}>{t('scan_stop_camera')}</button>
+              {gutscheinKnopf}
             </>
         )}
 
@@ -979,6 +1015,14 @@ export default function Scanner() {
           const typ = scanState?.type ?? 'STAMP'
           const istPunkte = typ === 'POINTS'
           const cents = centsAusEingabe(betrag)
+
+          // Guthabenkarte: eigene Maske, auch wenn der Laden gerade nichts Neues
+          // verkauft. Was auf der Karte ist, muss sich immer abbuchen lassen.
+          if (typ === 'BALANCE') return (
+            <GuthabenKarte key={pendingScan} qrPayload={pendingScan} scanState={scanState} rolle={rolle}
+                           ortPflicht={ortPflicht} minCents={guthabenInfo?.minCents}
+                           onFertig={cancelScan} onAbbrechen={cancelScan} />
+          )
 
           // Mitgliedskarte: ein Tipp = ein Besuch. Keine Anzahl, kein Reset.
           if (typ === 'MEMBER') return (
@@ -1163,7 +1207,11 @@ export default function Scanner() {
           )
         })()}
 
-        {!pendingScan && !result && !cameraActive && (
+        {gutscheinOffen && (
+            <GutscheinVerkaufen info={guthabenInfo} ortPflicht={ortPflicht} onZu={() => setGutscheinOffen(false)} />
+        )}
+
+        {!pendingScan && !result && !cameraActive && !gutscheinOffen && (
             <>
               <p style={styles.subtitle}>{t('scan_ready')}</p>
               {/* inputMode none: auf dem Handy keine Bildschirmtastatur, der Scanner tippt trotzdem. */}
@@ -1180,6 +1228,7 @@ export default function Scanner() {
                 <div style={styles.scanHint}>{t('scan_hint')}</div>
               </div>
               <button style={styles.btnCamera} onClick={startCamera}>{t('scan_camera')}</button>
+              {gutscheinKnopf}
               {zeigeAnleitung && (
                   <button type="button" style={styles.btnHandy} onClick={() => setAnleitung(true)}>
                     <Icon name="download" size={18} />
@@ -1287,5 +1336,6 @@ const styles = {
   camHint: { fontSize: '12px', color: '#999', textAlign: 'center', margin: '0 0 12px' },
   btnStop: { width: '100%', padding: '12px', background: '#ff4444', color: 'white', border: 'none', borderRadius: '12px', fontSize: '14px', fontWeight: '600', cursor: 'pointer', marginBottom: '16px' },
   btnHandy: { width: '100%', marginTop: '12px', padding: '12px', background: 'transparent', color: '#3C3489', border: 'none', borderRadius: '12px', fontSize: '14px', fontWeight: '600', fontFamily: 'inherit', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px' },
+  btnGutschein: { width: '100%', minHeight: '50px', marginTop: '12px', padding: '13px', background: 'white', color: '#3C3489', border: '1.5px solid #3C3489', borderRadius: '12px', fontSize: '15px', fontWeight: '600', fontFamily: 'inherit', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px' },
   btnCamera: { width: '100%', padding: '14px', background: '#f0eeff', color: '#3C3489', border: 'none', borderRadius: '12px', fontSize: '15px', fontWeight: '600', cursor: 'pointer' },
 }

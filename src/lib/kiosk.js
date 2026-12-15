@@ -86,6 +86,9 @@ export function ablehnung(status, data, t, app) {
   const d = data || {}
   if (status === 401 || (status === 403 && !d.error)) return { art: 'gesperrt' }
   if (status === 400 && CODES[d.code]) return { art: 'fehler', titel: '', text: t(CODES[d.code]) }
+  // "Bitte Scanner oder App neu laden" hilft dem Kunden nicht: Guthaben gibt
+  // es am Tablet nicht, das bucht das Personal.
+  if (status === 400 && d.error?.includes('Guthabenkarte')) return { art: 'fehler', titel: '', text: t('kiosk_guthaben') }
   if (status === 400 && d.error) return { art: 'fehler', titel: '', text: d.error }
   return {
     art: 'fehler',

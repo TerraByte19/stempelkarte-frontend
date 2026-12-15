@@ -61,6 +61,7 @@ test('stehendes Bild: Spur zu Ende, stumm, pausiert oder keine neue Zeit', () =>
 
 test('Meldung fuer den Kunden: Text des Servers, ohne Sprache der Text des Tablets', () => {
   assert.deepEqual(ablehnung(400, { error: 'Kartın doldu!' }, t, false), { art: 'fehler', titel: '', text: 'Kartın doldu!' })
+  assert.equal(ablehnung(400, { error: 'Das ist eine Guthabenkarte. Bitte Scanner oder App neu laden.' }, t, false).text, '[kiosk_guthaben]')
   assert.equal(ablehnung(400, { error: 'deutsch', code: 'KIOSK_FREMD' }, t, false).text, '[kiosk_fremd]')
   assert.equal(ablehnung(400, { error: 'deutsch', code: 'KIOSK_UNLESBAR' }, t, false).text, '[kiosk_unlesbar]')
   assert.equal(ablehnung(400, { error: 'deutsch', code: 'KIOSK_FILIALE' }, t, false).text, '[kiosk_filiale]')

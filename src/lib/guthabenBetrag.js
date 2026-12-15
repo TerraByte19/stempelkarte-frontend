@@ -72,7 +72,7 @@ export function euroText(cents, lang = 'de') {
   const ganz = String(Math.trunc(betrag / 100)).replace(/\B(?=(\d{3})+$)/g, lang === 'en' ? ',' : '.')
   const rest = String(betrag % 100).padStart(2, '0')
   if (lang === 'en') return `${minus}€${ganz}.${rest}`
-  const text = `${minus}${ganz},${rest} €`
+  const text = `${minus}${ganz},${rest}\u00a0€`
   return lang === 'ar' ? `⁦${text}⁩` : text
 }
 

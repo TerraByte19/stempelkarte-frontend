@@ -1,0 +1,82 @@
+import { useRef, useState } from 'react'
+import { holeStandort } from '../lib/standort'
+import { appSperrText } from '../lib/zahlung'
+import { vibriere } from '../lib/geraet/haptik'
+import { BUCHUNG_MS, guthabenAnfrage } from '../lib/guthabenApi'
+import { antwortArt, buchungsAnfrage, merkeVorgang, offenerVorgang, vergissVorgang, vorgangFuer } from '../lib/guthabenVorgang'
+
+/** Meldung zu einer klaren Absage. Ohne Text vom Server: 404 = Deploy laeuft, sonst allgemein. */
+export function absageText(antwort, t) {
+  if (antwort.status === -1) return t('guth_nicht_gesendet')
+  return appSperrText(antwort.data, t) || antwort.data?.error
+      || t(antwort.status === 404 ? 'guth_server_alt' : 'guth_abgelehnt')
+}
+
+/**
+ * Eine Buchung senden, ohne sie je doppelt zu buchen (Regeln in
+ * lib/guthabenVorgang.js). Fuer Guthabenkarte und Gutschein-Verkauf.
+ *
+ * ziel: woran ein offener Vorgang haengt (Kundenkarte bzw. Verkauf).
+ * unklar: der Vorgang, dessen Ausgang nicht feststeht, sonst null. Solange er
+ * da ist, zeigt die Ansicht nur "nochmal senden" oder verwerfen.
+ * senden(wunsch): liefert die Antwort des Servers oder null.
+ */
+export default function useGuthabenVorgang({ ziel, qrPayload, ortPflicht, t }) {
+  const [unklar, setUnklar] = useState(() => offenerVorgang(ziel))
+  const [laeuft, setLaeuft] = useState(false)
+  const [fehler, setFehler] = useState(null)
+  // Behaelt den Key auch, wenn gar nicht gesendet wurde (kein Standort).
+  const vorgangRef = useRef(unklar)
+  // Sperrt sofort; der State sperrt erst nach dem naechsten Zeichnen, und
+  // dazwischen passt ein zweiter Tipp.
+  const sperreRef = useRef(false)
+
+  async function senden(wunsch) {
+    if (sperreRef.current) return null
+    sperreRef.current = true
+    setLaeuft(true)
+    setFehler(null)
+    const v = vorgangFuer(vorgangRef.current, wunsch)
+    vorgangRef.current = v
+    try {
+      const ort = ortPflicht ? await holeStandort() : null
+      if (ortPflicht && !ort) { setFehler(t('scan_geo_none')); return null }
+      const { pfad, rumpf } = buchungsAnfrage(v, qrPayload)
+      merkeVorgang(v)
+      const antwort = await guthabenAnfrage(pfad, { rumpf: { ...rumpf, ...(ort || {}) }, timeoutMs: BUCHUNG_MS })
+      if (antwort.status === -1) {
+        if (!v.unklar) vergissVorgang(v.key)
+        setFehler(absageText(antwort, t))
+        return null
+      }
+      const art = antwortArt(antwort, v)
+      if (art === 'unklar') {
+        vorgangRef.current = { ...v, unklar: true }
+        setUnklar(vorgangRef.current)
+        // Absage beim Wiederholen (z. B. ausserhalb des Ladens): sagen, warum.
+        if (antwort.status >= 400 && antwort.status < 500 && antwort.data?.error) setFehler(absageText(antwort, t))
+        vibriere('fehler')
+        return null
+      }
+      vergissVorgang(v.key)
+      vorgangRef.current = null
+      setUnklar(null)
+      vibriere(art === 'erfolg' ? 'erfolg' : 'fehler')
+      if (art === 'erfolg') return antwort.data
+      setFehler(absageText(antwort, t))
+      return null
+    } finally {
+      sperreRef.current = false
+      setLaeuft(false)
+    }
+  }
+
+  function verwerfen() {
+    if (vorgangRef.current) vergissVorgang(vorgangRef.current.key)
+    vorgangRef.current = null
+    setUnklar(null)
+    setFehler(null)
+  }
+
+  return { unklar, laeuft, fehler, senden, nochmal: () => senden(unklar), verwerfen, fehlerWeg: () => setFehler(null) }
+}
