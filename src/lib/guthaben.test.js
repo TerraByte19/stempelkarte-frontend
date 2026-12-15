@@ -147,12 +147,12 @@ test('neuer Code nur beim Inhaber: am code erkannt, nicht am Status', () => {
 test('Auffaelliges: nur was vorkam, aelteres Backend ohne Felder leer', () => {
   const stand = { auffaelligAb: '2026-12-09', auffaellig: [
     { geraet: 'Theke', ruecknahmen: 2, ruecknahmenCents: 1500, neueCodes: 0, neueCodesCents: 0, kartenlinks: 1 },
-    { geraet: 'Dashboard', ruecknahmen: 0, ruecknahmenCents: 0, neueCodes: 1, neueCodesCents: 5000, kartenlinks: 0, ersetzteKarten: 2, ersetzteKartenCents: 4200 },
+    { geraet: 'Dashboard', ruecknahmen: 0, ruecknahmenCents: 0, neueCodes: 1, neueCodesCents: 5000, kartenlinks: 0, ersetzteKarten: 2, ersetzteKartenCents: 4200, abmeldungen: 1 },
     { geraet: 'Leer', ruecknahmen: 0, ruecknahmenCents: 0, neueCodes: 0, neueCodesCents: 0, kartenlinks: 0 },
   ] }
   assert.deepEqual(auffaelligeGeraete(stand), [
     { geraet: 'Theke', teile: [['ruecknahmen', 2, 1500], ['kartenlinks', 1, 0]] },
-    { geraet: 'Dashboard', teile: [['neueCodes', 1, 5000], ['ersetzteKarten', 2, 4200]] },
+    { geraet: 'Dashboard', teile: [['neueCodes', 1, 5000], ['ersetzteKarten', 2, 4200], ['abmeldungen', 1, 0]] },
   ])
   for (const x of [null, undefined, {}, { auffaellig: [] }, { ...stand, auffaelligAb: undefined }]) assert.deepEqual(auffaelligeGeraete(x), [])
   assert.equal(istAuffaellig({ auffaellig: ['RUECKNAHME'] }, 'RUECKNAHME'), true)

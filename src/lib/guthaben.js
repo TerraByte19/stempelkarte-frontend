@@ -126,6 +126,7 @@ export function auffaelligeGeraete(stand) {
       ['neueCodes', x.neueCodes, x.neueCodesCents],
       ['kartenlinks', x.kartenlinks, 0],
       ['ersetzteKarten', x.ersetzteKarten, x.ersetzteKartenCents],
+      ['abmeldungen', x.abmeldungen, 0],
     ].filter(([, n]) => n > 0),
   })).filter(x => x.teile.length > 0)
 }

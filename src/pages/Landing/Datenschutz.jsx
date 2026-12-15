@@ -110,8 +110,8 @@ export default function Datenschutz() {
         (Name des Geräts, verkaufter Betrag und Grenze, höchstens eine je Gerät und Tag), wenn der Laden seine Grenze
         erreicht (verkaufter Betrag und Grenze, höchstens eine am Tag) und wenn eine Grenze erhöht wird (alter und neuer
         Betrag). Dazu kommt höchstens eine E-Mail am Tag, wenn es am Vortag Rücknahmen, neue Gutschein-Codes, am
-        Gerät gezeigte oder ersetzte Karten gab: mit dem Zeitraum und je Gerät dem Namen, der Anzahl und, außer bei
-        gezeigten Karten, der Summe. Dieselben Zahlen siehst du für die letzten sieben Tage im Dashboard. Daten deiner Kunden
+        Gerät gezeigte oder ersetzte Karten gab oder alle Geräte abgemeldet wurden: mit dem Zeitraum und je Gerät dem
+        Namen, der Anzahl und, außer bei gezeigten Karten und beim Abmelden, der Summe. Dieselben Zahlen siehst du für die letzten sieben Tage im Dashboard. Daten deiner Kunden
         stehen in keiner dieser E-Mails.</p>
       <p>Damit du nachsehen kannst, wer was gemacht hat, speichern wir einen Verlauf: jeden neuen Code für einen
         Gutschein und jede Karte, die am Gerät als QR-Code gezeigt wurde, mit Zeitpunkt, Gerät, Betrag und Nummer, und

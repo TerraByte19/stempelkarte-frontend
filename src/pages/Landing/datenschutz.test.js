@@ -270,7 +270,7 @@ test('Guthabenkarte steht in der gemeinsamen Liste (Datenschutz, AVV, Vertrauen)
   assert.match(lies('./Vertrauen.jsx'), /Wenn du Guthabenkarten anbietest, führen wir für dich nur den Stand/)
 })
 
-test('Zahlcode, Tagesgrenzen, Verlauf und Karte ersetzen: nur was der Code tut (Backend e2490fa)', () => {
+test('Zahlcode, Tagesgrenzen, Verlauf und Karte ersetzen: nur was der Code tut (Backend ed68544)', () => {
   for (const satz of [
     // QrPayload.fuerGuthaben, GuthabenKonto.zahlCode und seitenCode.
     /enthält statt der Kartennummer einen zufälligen Code/, /Beide speichern wir, weil wir deine Wallet-Karte nach jeder Buchung neu erstellen\./,
@@ -280,7 +280,7 @@ test('Zahlcode, Tagesgrenzen, Verlauf und Karte ersetzen: nur was der Code tut (
     /\(Name des Geräts, verkaufter Betrag und Grenze, höchstens eine je Gerät und Tag\)/,
     /\(verkaufter Betrag und Grenze, höchstens eine am Tag\)/, /wenn eine Grenze erhöht wird \(alter und neuer Betrag\)/,
     // GuthabenAuffaellig (7:10 Uhr, fuer gestern) und EmailService.sendGuthabenAuffaelligMail.
-    /höchstens eine E-Mail am Tag, wenn es am Vortag Rücknahmen, neue Gutschein-Codes, am Gerät gezeigte oder ersetzte Karten gab/,
+    /höchstens eine E-Mail am Tag, wenn es am Vortag Rücknahmen, neue Gutschein-Codes, am Gerät gezeigte oder ersetzte Karten gab oder alle Geräte abgemeldet wurden/,
     /stehen in keiner dieser E-Mails/, /Meldest du alle Geräte auf einmal ab, stehen dort der Zeitpunkt und die Anzahl/,
     // GuthabenEreignis.
     /speichern wir einen Verlauf: jeden neuen Code/, /jede Änderung der Tagesgrenzen/, /Gutscheine und der Verlauf\./,
