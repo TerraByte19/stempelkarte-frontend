@@ -1240,7 +1240,7 @@ export default function Scanner() {
         })()}
 
         {gutscheinOffen && (
-            <GutscheinVerkaufen info={guthabenInfo} ortPflicht={ortPflicht} onZu={() => setGutscheinOffen(false)} />
+            <GutscheinVerkaufen info={guthabenInfo} rolle={rolle} ortPflicht={ortPflicht} onZu={() => setGutscheinOffen(false)} />
         )}
 
         {!pendingScan && !result && !cameraActive && !gutscheinOffen && (

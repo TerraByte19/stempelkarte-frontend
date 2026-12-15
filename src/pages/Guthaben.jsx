@@ -9,7 +9,8 @@ import { g } from '../components/guthabenStil'
 import { guthabenNeuLaden, useGuthaben } from '../guthabenUebersicht'
 import { deltaText, euroText } from '../lib/guthabenBetrag'
 import { serverText } from '../lib/guthabenApi'
-import { codeAbgelaufen, listenSeite, naechsteSeite, neuAusstellbar, nochOffen } from '../lib/guthaben'
+import { artText, codeAbgelaufen, gutscheinEnde, listenSeite, naechsteSeite, neuAusstellbar, nochOffen, statusText, stornoAusgang } from '../lib/guthaben'
+import { absageText } from '../hooks/useGuthabenVorgang'
 
 const REITER = ['buchungen', 'gutscheine']
 const FRAGE_ALLE_MS = 3000
@@ -99,7 +100,7 @@ function Buchung({ b, zeit }) {
       <div style={s.zeile}>
         <div style={{ minWidth: 0, flex: 1 }}>
           <div style={s.name}>
-            {t(`guth_art_${b.art}`)}
+            {t(artText(b.art))}
             {weg && <span style={s.weg}>{t('guth_storniert')}</span>}
           </div>
           <div style={s.klein}>{[b.customerName, b.staffLabel].filter(Boolean).join(', ')}</div>
@@ -120,17 +121,19 @@ const STATUS_FARBE = {
   VERSCHENKT: { background: '#fbecd2', color: '#8a5000' },
   EINGELOEST: { background: '#ddf2e6', color: '#1e6b43' },
   GESPERRT: { background: '#f4e1e1', color: '#8a3b3b' },
+  STORNIERT: { background: '#ececf0', color: '#555' },
 }
 
 /**
  * Ein verkaufter Gutschein. Solange ihn niemand abgeholt hat, kann der Laden
  * ihn neu ausstellen: so geht bezahltes Geld nicht verloren, wenn der Kaeufer
- * den Link verliert. Ist er eingeloest, zeigt der Laden dem Kunden die Karte
+ * den Link verliert. Versehentlich verkauft: stornieren. Ist er eingeloest, zeigt der Laden dem Kunden die Karte
  * noch einmal.
  */
 function Gutschein({ gs, seite, zeit, onNeu }) {
   const { t, lang } = useLang()
-  const [frage, setFrage] = useState(false)
+  // Offene Rueckfrage: 'neu' | 'storno' | null
+  const [frage, setFrage] = useState(null)
   const [laeuft, setLaeuft] = useState(false)
   const [fehler, setFehler] = useState(null)
   const [neu, setNeu] = useState(null)
@@ -175,21 +178,40 @@ function Gutschein({ gs, seite, zeit, onNeu }) {
       setFehler(!status || status >= 500 ? t('guth_gs_neuer_code_unklar') : (serverText(e.response.data) || t('guth_abgelehnt')))
     } finally {
       setLaeuft(false)
-      setFrage(false)
+      setFrage(null)
     }
+  }
+
+  async function stornieren() {
+    setLaeuft(true)
+    setFehler(null)
+    setWeg(null)
+    const antwort = await api.post(`/api/shop/guthaben/gutscheine/${encodeURIComponent(gs.id)}/storno`)
+        .catch(e => ({ status: e.response?.status ?? 0, data: e.response?.data }))
+    const ausgang = stornoAusgang(antwort)
+    if (ausgang === 'storniert') setWeg('STORNIERT')
+    else {
+      setFehler(ausgang === 'vergeben' ? t('guth_gs_storno_zu_spaet')
+          : ausgang === 'unklar' ? t('guth_gs_storno_unklar') : absageText(antwort, t))
+    }
+    setLaeuft(false)
+    setFrage(null)
+    // Ausser bei klarer Absage kann sich der Status geaendert haben.
+    if (ausgang !== 'abgelehnt') onNeu()
   }
 
   return (
       <div style={{ ...s.zeile, flexWrap: 'wrap' }}>
         <div style={{ minWidth: 0, flex: 1 }}>
-          <span style={{ ...s.status, ...STATUS_FARBE[gs.status] }}>{t(`guth_gs_status_${gs.status}`)}</span>
+          <span style={{ ...s.status, ...(STATUS_FARBE[gs.status] || STATUS_FARBE.STORNIERT) }}>{t(statusText(gs.status))}</span>
           <div style={s.klein}>{[zeit(gs.createdAt), gs.staffLabel].filter(Boolean).join(', ')}</div>
           {gs.eingeloestAm && <div style={s.klein}>{t('guth_gs_status_EINGELOEST')}: {zeit(gs.eingeloestAm)}</div>}
+          {gs.storniertAm && <div style={s.klein}>{t('guth_gs_status_STORNIERT')}: {[zeit(gs.storniertAm), gs.storniertVon].filter(Boolean).join(', ')}</div>}
         </div>
-        <div style={s.betrag}>{euroText(gs.betragCents, lang)}</div>
+        <div style={{ ...s.betrag, textDecoration: gs.status === 'STORNIERT' ? 'line-through' : 'none' }}>{euroText(gs.betragCents, lang)}</div>
         <div style={{ flexBasis: '100%' }}>
               {fehler && <div style={{ ...g.fehler, marginTop: 8 }} role="alert">{fehler}</div>}
-              {weg && <div style={{ ...(weg === 'GESPERRT' || weg === 'OFFEN' ? g.warnung : g.vorschau), marginTop: 8 }} role="status">{t(WEG_TEXT[weg] || 'guth_gs_abgeholt')}</div>}
+              {weg && <div style={{ ...(gutscheinEnde(weg) === 'abgeholt' ? g.vorschau : g.warnung), marginTop: 8 }} role="status">{wegText(weg, t, euroText(gs.betragCents, lang))}</div>}
               {neu?.url ? (
                   <NeuerCode neu={neu} seite={seite} zeit={zeit} onWeg={codeWeg} onZu={() => { setNeu(null); onNeu() }} />
               ) : karte ? (
@@ -199,22 +221,37 @@ function Gutschein({ gs, seite, zeit, onNeu }) {
                     <button type="button" style={g.neben} onClick={() => setKarte(null)}>{t('guth_gs_schliessen')}</button>
                   </div>
               ) : neuAusstellbar(gs.status) ? (
-                  <button type="button" style={s.neuBtn} disabled={laeuft} onClick={() => setFrage(true)}>{t('guth_gs_neu_ausstellen')}</button>
+                  <div style={s.knoepfe}>
+                    <button type="button" style={s.neuBtn} disabled={laeuft} onClick={() => setFrage('neu')}>{t('guth_gs_neu_ausstellen')}</button>
+                    {nochOffen(gs.status) && (
+                        <button type="button" style={{ ...s.neuBtn, ...s.stornoBtn }} disabled={laeuft} onClick={() => setFrage('storno')}>{t('guth_gs_storno')}</button>
+                    )}
+                  </div>
               ) : gs.status === 'EINGELOEST' && (
                   <button type="button" style={{ ...s.neuBtn, opacity: laeuft ? 0.5 : 1 }} disabled={laeuft} onClick={karteZeigen}>{t('guth_gs_karte')}</button>
               )}
         </div>
-        {frage && (
+        {frage === 'neu' && (
             <BestaetigenDialog id="guth-neu" laeuft={laeuft} titel={t('guth_gs_neu_frage')} text={t('guth_gs_neu_text')}
                                ja={laeuft ? t('scan_processing') : t('guth_gs_neu_ja')} nein={t('scan_cancel')}
-                               onJa={neuAusstellen} onNein={() => setFrage(false)} />
+                               onJa={neuAusstellen} onNein={() => setFrage(null)} />
+        )}
+        {frage === 'storno' && (
+            <BestaetigenDialog id="guth-gs-storno" laeuft={laeuft} titel={t('guth_gs_storno_frage')}
+                               text={t('guth_gs_storno_text', { betrag: euroText(gs.betragCents, lang) })}
+                               ja={laeuft ? t('scan_processing') : t('guth_gs_storno')} nein={t('guth_zurueck')}
+                               onJa={stornieren} onNein={() => setFrage(null)} />
         )}
       </div>
   )
 }
 
-// OFFEN heisst hier: nur der Code ist abgelaufen.
-const WEG_TEXT = { GESPERRT: 'guth_gs_gesperrt', OFFEN: 'guth_gs_code_weg' }
+/** Warum der gezeigte Code weg ist. OFFEN heisst hier: nur der Code ist abgelaufen. */
+function wegText(status, t, betrag) {
+  if (status === 'OFFEN') return t('guth_gs_code_weg')
+  const ende = gutscheinEnde(status)
+  return ende === 'storniert' ? `${t('guth_gs_storniert')}. ${t('guth_gs_storniert_text', { betrag })}` : t(`guth_gs_${ende}`)
+}
 
 /**
  * Frisch ausgestellter Kassen-Code. Verschwindet wie im Scanner, sobald der
@@ -276,6 +313,8 @@ const s = {
   weg: { fontSize: 12, fontWeight: 600, color: '#8a3b3b', background: '#f4e1e1', borderRadius: 6, padding: '2px 8px', marginInlineStart: 8 },
   status: { display: 'inline-block', fontSize: 13, fontWeight: 600, borderRadius: 6, padding: '3px 9px' },
   neuBtn: { marginTop: 8, minHeight: 40, padding: '8px 14px', background: '#f0eeff', color: '#3C3489', border: 'none', borderRadius: 8, fontSize: 14, fontWeight: 600, fontFamily: 'inherit', cursor: 'pointer' },
+  knoepfe: { display: 'flex', flexWrap: 'wrap', columnGap: 8 },
+  stornoBtn: { background: '#fbeaea', color: '#8a3b3b' },
   seiten: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: 14 },
   seitenBtn: { minHeight: 40, background: '#f0eeff', color: '#3C3489', border: 'none', borderRadius: 8, padding: '8px 14px', fontSize: 14, fontWeight: 600, fontFamily: 'inherit', cursor: 'pointer' },
 }

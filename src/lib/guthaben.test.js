@@ -1,9 +1,11 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import {
-  artenZurWahl, codeAbgelaufen, darfStornieren, gemerkterGutschein, guthabenSichtbar, kartenFuerAutomation,
-  listenSeite, merkeGutschein, naechsteSeite, neuAusstellbar, nochmalLadbar, nochOffen, stornoMoeglich, vergissGutschein,
+  artenZurWahl, artText, codeAbgelaufen, darfStornieren, gemerkterGutschein, gutscheinEnde, guthabenSichtbar, kartenFuerAutomation,
+  listenSeite, merkeGutschein, naechsteSeite, neuAusstellbar, nochmalLadbar, nochOffen,
+  statusText, stornoAusgang, stornoMoeglich, vergissGutschein,
 } from './guthaben.js'
+import { guthaben } from '../i18n.guthaben.js'
 
 test('Storno und Kartenlink nicht fuer Aushilfe und Tablet', () => {
   assert.equal(darfStornieren('MITARBEITER'), true)
@@ -27,9 +29,32 @@ test('Uebersicht: aus und leer unsichtbar, Geld der Kunden bleibt sichtbar', () 
 
 test('Gutschein: QR nur solange OFFEN, neu ausstellen bis er abgeholt ist', () => {
   assert.equal(nochOffen('OFFEN'), true)
-  for (const s of ['VERSCHENKT', 'EINGELOEST', 'GESPERRT']) assert.equal(nochOffen(s), false)
+  for (const s of ['VERSCHENKT', 'EINGELOEST', 'GESPERRT', 'STORNIERT', 'NEU', undefined]) assert.equal(nochOffen(s), false)
   for (const s of ['OFFEN', 'VERSCHENKT', 'GESPERRT']) assert.equal(neuAusstellbar(s), true)
-  assert.equal(neuAusstellbar('EINGELOEST'), false)
+  for (const s of ['EINGELOEST', 'STORNIERT', 'NEU', undefined]) assert.equal(neuAusstellbar(s), false)
+})
+
+test('Status und Art: jeder Wert hat einen Text, auch unbekannte', () => {
+  for (const s of ['OFFEN', 'VERSCHENKT', 'EINGELOEST', 'GESPERRT', 'STORNIERT', 'NEU', 'constructor', null, undefined]) {
+    assert.ok(guthaben.de[statusText(s)], String(s))
+    assert.ok(guthaben.de[`guth_gs_${gutscheinEnde(s)}`] && guthaben.de[`guth_gs_${gutscheinEnde(s)}_text`], String(s))
+  }
+  for (const a of ['AUFLADUNG', 'ABBUCHUNG', 'STORNO', 'GUTSCHEIN', 'NEU', undefined]) assert.ok(guthaben.de[artText(a)], String(a))
+  assert.equal(statusText('NEU'), 'guth_gs_status_unbekannt')
+  // Nur wer das Geld wirklich hat, gilt als abgeholt.
+  assert.equal(gutscheinEnde('EINGELOEST'), 'abgeholt')
+  assert.equal(gutscheinEnde('STORNIERT'), 'storniert')
+  for (const s of ['NEU', 'constructor', undefined]) assert.equal(gutscheinEnde(s), 'unbekannt')
+})
+
+test('Gutschein-Storno: was die Antwort heisst', () => {
+  assert.equal(stornoAusgang({ status: 200, data: { id: 'G1', status: 'STORNIERT', betragCents: 2000 } }), 'storniert')
+  for (const code of ['VERSCHENKT', 'GESPERRT', 'EINGELOEST', 'NEU']) assert.equal(stornoAusgang({ status: 409, data: { code } }), 'vergeben')
+  for (const status of [0, 408, 500, 502]) assert.equal(stornoAusgang({ status, data: null }), 'unklar')
+  // 200 ohne lesbares STORNIERT beweist nichts.
+  assert.equal(stornoAusgang({ status: 200, data: null }), 'unklar')
+  // 404 = aelteres Backend, 400 = aelter als 24 Stunden, 403 = Rolle oder Ort, -1 = nicht gesendet.
+  for (const status of [-1, 400, 403, 404, 409]) assert.equal(stornoAusgang({ status, data: {} }), 'abgelehnt')
 })
 
 test('Kassen-Code abgelaufen', () => {

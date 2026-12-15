@@ -6,8 +6,10 @@ import { g } from './guthabenStil'
 import useGuthabenVorgang, { absageText } from '../hooks/useGuthabenVorgang'
 import { euroText, pruefeBetrag } from '../lib/guthabenBetrag'
 import { guthabenAnfrage } from '../lib/guthabenApi'
-import { codeAbgelaufen, gemerkterGutschein, merkeGutschein, nochOffen, vergissGutschein } from '../lib/guthaben'
+import { codeAbgelaufen, darfStornieren, gemerkterGutschein, gutscheinEnde, merkeGutschein, nochOffen, stornoAusgang, vergissGutschein } from '../lib/guthaben'
 import { holeStandort } from '../lib/standort'
+import { vibriere } from '../lib/geraet/haptik'
+import BestaetigenDialog from './BestaetigenDialog'
 
 const FRAGE_ALLE_MS = 2000
 
@@ -17,8 +19,9 @@ const FRAGE_ALLE_MS = 2000
  * verschwindet er sofort vom Bildschirm.
  *
  * info: Antwort von /api/guthaben/info (aktiv, cardId, minCents, maxCents).
+ * rolle: eine Aushilfe darf einen Verkauf nicht stornieren.
  */
-export default function GutscheinVerkaufen({ info, ortPflicht, onZu }) {
+export default function GutscheinVerkaufen({ info, rolle, ortPflicht, onZu }) {
   const { t, lang } = useLang()
   const [text, setText] = useState('')
   // Bezahlter Gutschein, der nach Neuladen oder Schliessen noch offen ist.
@@ -28,6 +31,9 @@ export default function GutscheinVerkaufen({ info, ortPflicht, onZu }) {
   const [offline, setOffline] = useState(false)
   const [holt, setHolt] = useState(false)
   const [codeFehler, setCodeFehler] = useState(null)
+  const [stornoFrage, setStornoFrage] = useState(false)
+  const [storniert, setStorniert] = useState(false)
+  const [stornoFehler, setStornoFehler] = useState(null)
   const vorgang = useGuthabenVorgang({ ziel: `gutschein:${info.cardId}`, ortPflicht, t })
   const min = info.minCents ?? 100
   const max = info.maxCents ?? Infinity
@@ -78,9 +84,10 @@ export default function GutscheinVerkaufen({ info, ortPflicht, onZu }) {
    * harmlos: es bleibt ein Gutschein mit einem Betrag.
    */
   async function neuerCode(von) {
-    if (holt) return
+    if (holt || storniert) return
     setHolt(true)
     setCodeFehler(null)
+    setStornoFehler(null)
     setSchein({ ...von, url: null, status: 'OFFEN' })
     const ort = ortPflicht ? await holeStandort() : null
     if (ortPflicht && !ort) {
@@ -94,15 +101,61 @@ export default function GutscheinVerkaufen({ info, ortPflicht, onZu }) {
     setHolt(false)
   }
 
+  /**
+   * Versehentlich verkauft: nur solange niemand den Code benutzt hat. Ob das
+   * noch so ist, entscheidet der Server. Ohne klare Antwort bleibt der
+   * Gutschein stehen; das Nachsehen zeigt, wenn er doch storniert ist.
+   */
+  async function stornieren(von) {
+    if (storniert || holt) return
+    setStorniert(true)
+    setStornoFehler(null)
+    const ort = ortPflicht ? await holeStandort() : null
+    if (ortPflicht && !ort) {
+      setStornoFehler(t('scan_geo_none'))
+    } else {
+      const antwort = await guthabenAnfrage(`/api/guthaben/gutscheine/${encodeURIComponent(von.id)}/storno`, { rumpf: ort || {} })
+      const ausgang = stornoAusgang(antwort)
+      vibriere(ausgang === 'storniert' ? 'erfolg' : 'fehler')
+      if (ausgang === 'storniert' || ausgang === 'vergeben') {
+        vergissGutschein()
+        setWieder(null)
+        setSchein({ ...von, url: null, status: ausgang === 'storniert' ? 'STORNIERT' : antwort.data.code })
+      }
+      if (ausgang !== 'storniert') {
+        setStornoFehler(ausgang === 'vergeben' ? t('guth_gs_storno_zu_spaet')
+            : ausgang === 'unklar' ? t('guth_gs_storno_unklar') : absageText(antwort, t))
+      }
+    }
+    setStorniert(false)
+    setStornoFrage(false)
+  }
+
   function vonVorn() {
     setSchein(null)
     setWieder(null)
     setCodeFehler(null)
+    setStornoFehler(null)
     setText('')
   }
 
   const blass = aus => (aus ? { opacity: 0.5, cursor: 'default' } : {})
   const zu = text => <button type="button" style={{ ...g.still, ...blass(vorgang.laeuft) }} disabled={vorgang.laeuft} onClick={onZu}>{text}</button>
+
+  const stornoTeil = von => darfStornieren(rolle) && (
+      <>
+        {stornoFehler && <div style={g.fehler} role="alert">{stornoFehler}</div>}
+        <button type="button" style={{ ...g.neben, ...blass(holt || storniert) }} disabled={holt || storniert} onClick={() => setStornoFrage(true)}>
+          {t('guth_gs_storno')}
+        </button>
+        {stornoFrage && (
+            <BestaetigenDialog id="guth-gs-storno" laeuft={storniert} titel={t('guth_gs_storno_frage')}
+                               text={t('guth_gs_storno_text', { betrag: euroText(von.betragCents, lang) })}
+                               ja={storniert ? t('scan_processing') : t('guth_gs_storno')} nein={t('guth_zurueck')}
+                               onJa={() => stornieren(von)} onNein={() => setStornoFrage(false)} />
+        )}
+      </>
+  )
 
   if (vorgang.unklar) return (
       <div style={g.box}>
@@ -115,19 +168,19 @@ export default function GutscheinVerkaufen({ info, ortPflicht, onZu }) {
   )
 
   if (schein && !nochOffen(schein.status)) {
-    const gesperrt = schein.status === 'GESPERRT'
+    const ende = gutscheinEnde(schein.status)
+    const warnung = ende === 'gesperrt' || ende === 'unbekannt'
     const betrag = euroText(schein.betragCents, lang)
+    const text = schein.status === 'VERSCHENKT' ? 'guth_gs_verschenkt_text' : `guth_gs_${ende}_text`
     return (
-        <div style={{ ...g.box, border: `2px solid ${gesperrt ? '#B35309' : '#2C5F2E'}` }} role="status">
-          <div style={{ ...g.erfolgIcon, ...(gesperrt ? { color: '#B35309' } : {}) }}>
-            <Icon name={gesperrt ? 'warning' : schein.status === 'VERSCHENKT' ? 'gift' : 'check-circle'} size={52} strokeWidth={1.8} />
+        <div style={{ ...g.box, border: `2px solid ${warnung ? '#B35309' : '#2C5F2E'}` }} role="status">
+          <div style={{ ...g.erfolgIcon, ...(warnung ? { color: '#B35309' } : {}) }}>
+            <Icon name={warnung ? 'warning' : schein.status === 'VERSCHENKT' ? 'gift' : 'check-circle'} size={52} strokeWidth={1.8} />
           </div>
-          <h2 style={g.titel}>{t(gesperrt ? 'guth_gs_gesperrt' : 'guth_gs_abgeholt')}</h2>
-          <p style={g.unter}>
-            {gesperrt ? t('guth_gs_gesperrt_text')
-                : t(schein.status === 'VERSCHENKT' ? 'guth_gs_verschenkt_text' : 'guth_gs_abgeholt_text', { betrag })}
-          </p>
-          {!gesperrt && <KasseHinweis />}
+          <h2 style={g.titel}>{t(`guth_gs_${ende}`)}</h2>
+          {ende !== 'storniert' && stornoFehler && <div style={g.warnung} role="alert">{stornoFehler}</div>}
+          <p style={g.unter}>{t(text, { betrag })}</p>
+          {ende === 'abgeholt' && <KasseHinweis />}
           <button type="button" style={g.haupt} onClick={onZu}>{t('scan_next')}</button>
           <button type="button" style={g.neben} onClick={vonVorn}>{t('guth_gs_nochmal')}</button>
         </div>
@@ -161,6 +214,7 @@ export default function GutscheinVerkaufen({ info, ortPflicht, onZu }) {
         <div style={g.abschnitt}>
           <p style={g.klein}>{t('guth_gs_schliessen_text')}</p>
           <button type="button" style={g.neben} onClick={onZu}>{t('guth_gs_schliessen')}</button>
+          {stornoTeil(schein)}
         </div>
       </div>
   )
@@ -176,7 +230,8 @@ export default function GutscheinVerkaufen({ info, ortPflicht, onZu }) {
                 <p style={g.unklarText}>{t('guth_gs_wieder_text', { betrag: euroText(wieder.betragCents, lang) })}</p>
                 <button type="button" style={{ ...g.haupt, marginBottom: 0 }} onClick={() => neuerCode(wieder)}>{t('guth_gs_neuer_code')}</button>
               </div>
-              <button type="button" style={g.neben} onClick={() => setWieder(null)}>{t('guth_gs_neu')}</button>
+              <button type="button" style={{ ...g.neben, ...blass(storniert) }} disabled={storniert} onClick={() => { setWieder(null); setStornoFehler(null) }}>{t('guth_gs_neu')}</button>
+              {stornoTeil(wieder)}
             </>
         ) : (
             <>

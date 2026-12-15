@@ -34,6 +34,41 @@ export function neuAusstellbar(status) {
   return status === 'OFFEN' || status === 'VERSCHENKT' || status === 'GESPERRT'
 }
 
+const STATUS = ['OFFEN', 'VERSCHENKT', 'EINGELOEST', 'GESPERRT', 'STORNIERT']
+const ENDE = new Map([['VERSCHENKT', 'abgeholt'], ['EINGELOEST', 'abgeholt'], ['GESPERRT', 'gesperrt'], ['STORNIERT', 'storniert']])
+const ARTEN = ['AUFLADUNG', 'ABBUCHUNG', 'STORNO', 'GUTSCHEIN']
+
+/** Text-Schluessel zum Status. Ein neueres Backend kann Werte schicken, die es hier noch nicht gibt. */
+export function statusText(status) {
+  return `guth_gs_status_${STATUS.includes(status) ? status : 'unbekannt'}`
+}
+
+/** Text-Schluessel zur Art einer Buchung, unbekannte wie bei statusText. */
+export function artText(art) {
+  return `guth_art_${ARTEN.includes(art) ? art : 'unbekannt'}`
+}
+
+/**
+ * Was mit einem Gutschein passiert ist, der nicht mehr OFFEN ist:
+ * 'abgeholt' | 'gesperrt' | 'storniert' | 'unbekannt'. Bei unbekannt nie
+ * behaupten, das Geld sei angekommen.
+ */
+export function gutscheinEnde(status) {
+  return ENDE.get(status) ?? 'unbekannt'
+}
+
+/**
+ * Was die Antwort auf ein Gutschein-Storno heisst: 'storniert' | 'vergeben'
+ * (409 mit code = Status: der Kaeufer war schneller) | 'unklar' | 'abgelehnt'.
+ * Nach 'unklar' darf man einfach nochmal: der Server storniert nur einmal.
+ */
+export function stornoAusgang({ status, data }) {
+  if (status === 200 && data?.status === 'STORNIERT') return 'storniert'
+  if (status === 409 && typeof data?.code === 'string') return 'vergeben'
+  if (status === 0 || status === 408 || status >= 500 || (status >= 200 && status < 300)) return 'unklar'
+  return 'abgelehnt'
+}
+
 /** Kassen-Code abgelaufen? Ohne lesbares Datum: nein, der Server entscheidet. */
 export function codeAbgelaufen(codeBis, jetzt = Date.now()) {
   const bis = codeBis ? new Date(codeBis).getTime() : NaN
