@@ -54,6 +54,14 @@ export default function Datenschutz() {
         Einstellungen und Gestaltung der Karten, den Standort des Ladens (für die Mitteilung in der Nähe),
         Zugänge des Teams mit Namen und Rolle, das Protokoll der Stempel und Prämien, Tarif und Testphase sowie
         Rechnungsdaten. Rechtsgrundlage: Art. 6 Abs. 1 lit. b DSGVO (Vertrag).</p>
+      <p>Damit niemand Passwörter durchprobieren kann, zählen wir die Anmeldeversuche je IP-Adresse (bei IPv6 je Netz)
+        und je eingegebener E-Mail-Adresse oder eingegebenem Benutzernamen. Ein Zähler gilt 10 Minuten, der für alle
+        Versuche auf dasselbe Konto bis eine Stunde nach dem letzten Versuch. Stimmt das Passwort, merken wir uns zum
+        Konto auch die IP-Adresse oder das Netz. So musst du dort nicht warten, wenn jemand anderes dein Passwort zu
+        erraten versucht. Das alles steht nur im Arbeitsspeicher unseres Servers, nicht in der Datenbank, und ist
+        spätestens beim nächsten Neustart des Servers weg. Sind es zu viele Versuche, kann die IP-Adresse oder das Netz
+        im Protokoll unseres Servers stehen, ohne E-Mail-Adresse und Benutzernamen. Rechtsgrundlage: Art. 6 Abs. 1
+        lit. f DSGVO (Schutz vor Missbrauch).</p>
       <p>Beim Scannen schickt das Gerät, mit dem gescannt wird, seinen Standort an unseren Server. So erkennen wir
         Stempel außerhalb des Ladens (Art. 6 Abs. 1 lit. f DSGVO, Schutz vor Missbrauch). Der Standort wird nur
         verglichen und nicht gespeichert. Hat dein Laden mehrere Standorte, speichern wir beim Stempel nur, an welchem
