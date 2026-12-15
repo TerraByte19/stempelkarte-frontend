@@ -211,7 +211,7 @@ export default function GuthabenKarte({ qrPayload, scanState, rolle, ortPflicht,
                   </>
               )}
               {karte && personal && !darfAufladen && <p style={g.klein}>{geraetBegrenzt(karte) && karte.darfAufladen === true
-                  ? t('guth_tagesgrenze', { betrag: euroText(karte.tagesRestCents, lang) }) : t('guth_nicht_aufladbar')}</p>}
+                  ? t('guth_tagesgrenze_rest', { betrag: euroText(karte.tagesRestCents, lang) }) : t('guth_nicht_aufladbar')}</p>}
 
               {letzte && (
                   <div style={g.abschnitt}>

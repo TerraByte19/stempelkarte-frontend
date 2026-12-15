@@ -1,9 +1,9 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import {
-  artenZurWahl, artText, buchungsModus, codeAbgelaufen, ersetzenAusgang, geraetBegrenzt, darfMehrAlsAbbuchen, gemerkterGutschein, gutscheinEnde, guthabenSichtbar,
-  istZahlcode, kartenFuerAutomation, listenSeite, merkeGutschein, naechsteSeite, neuAusstellbar, nochOffen,
-  scanStateAus, statusText, stornoAusgang, stornoMoeglich, tagesgrenzeRest, vergissGutschein,
+  artenZurWahl, artText, buchungsModus, codeAbgelaufen, ereignisText, ersetzenAusgang, geraetBegrenzt, darfMehrAlsAbbuchen, gemerkterGutschein, gutscheinEnde, guthabenSichtbar,
+  istZahlcode, kartenFuerAutomation, listenSeite, merkeGutschein, naechsteSeite, neuAusstellbar, nochOffen, nurInhaber,
+  scanStateAus, statusText, stornoAusgang, stornoMoeglich, tagesgrenzeRest, vergissGutschein, warVergeben,
 } from './guthaben.js'
 import { guthaben } from '../i18n.guthaben.js'
 
@@ -123,9 +123,10 @@ test('Guthabenkarte nur freigeschaltet und nur einmal waehlbar', () => {
 })
 
 test('Tagesgrenze: nur 409 mit code, Rest nie negativ', () => {
-  assert.equal(tagesgrenzeRest({ status: 409, data: { code: 'TAGESGRENZE', restCents: 1500 } }), 1500)
-  assert.equal(tagesgrenzeRest({ status: 409, data: { code: 'TAGESGRENZE', restCents: -5 } }), 0)
-  assert.equal(tagesgrenzeRest({ status: 409, data: { code: 'TAGESGRENZE' } }), 0)
+  assert.deepEqual(tagesgrenzeRest({ status: 409, data: { code: 'TAGESGRENZE', restCents: 1500 } }), { cents: 1500, laden: false })
+  assert.deepEqual(tagesgrenzeRest({ status: 409, data: { code: 'TAGESGRENZE_LADEN', restCents: 700 } }), { cents: 700, laden: true })
+  assert.deepEqual(tagesgrenzeRest({ status: 409, data: { code: 'TAGESGRENZE', restCents: -5 } }), { cents: 0, laden: false })
+  assert.deepEqual(tagesgrenzeRest({ status: 409, data: { code: 'TAGESGRENZE' } }), { cents: 0, laden: false })
   for (const a of [{ status: 409, data: { code: 'OFFEN' } }, { status: 400, data: { code: 'TAGESGRENZE' } }, { status: 0, data: null }, undefined]) assert.equal(tagesgrenzeRest(a), null)
   assert.equal(geraetBegrenzt({ aufladbarCents: 1000, tagesRestCents: 1000 }), true)
   assert.equal(geraetBegrenzt({ aufladbarCents: 1000, tagesRestCents: 5000 }), false)
@@ -137,4 +138,19 @@ test('Karte ersetzen: ohne Adresse oder Antwort ist der Ausgang unklar', () => {
   assert.equal(ersetzenAusgang({ status: 200, data: { url: 'https://x/g/karte/a' } }), 'ersetzt')
   for (const a of [{ status: 200, data: {} }, { status: 0 }, { status: 408 }, { status: 502 }]) assert.equal(ersetzenAusgang(a), 'unklar', a.status)
   for (const status of [400, 404, 409, 429]) assert.equal(ersetzenAusgang({ status, data: {} }), 'abgelehnt', status)
+})
+
+test('neuer Code nur beim Inhaber: am code erkannt, nicht am Status', () => {
+  assert.equal(nurInhaber({ status: 409, data: { code: 'NUR_INHABER', error: 'x' } }), true)
+  for (const a of [{ status: 409, data: { code: 'VERSCHENKT' } }, { status: 403, data: { code: 'NUR_INHABER' } }, { status: 0, data: null }, undefined]) assert.equal(nurInhaber(a), false)
+  assert.equal(warVergeben('VERSCHENKT'), true)
+  assert.equal(warVergeben('GESPERRT'), true)
+  for (const x of ['OFFEN', null, undefined]) assert.equal(warVergeben(x), false)
+})
+
+test('Verlauf: jede Art des Servers hat in allen Sprachen einen Text', () => {
+  for (const art of ['NEUER_CODE', 'KARTENLINK', 'GRENZE_GERAET', 'GRENZE_LADEN', 'GERAETE_ABGEMELDET', 'SPAETER_NEU']) {
+    for (const lang of ['de', 'en', 'ar', 'tr']) assert.ok(guthaben[lang][ereignisText(art)], `${lang} ${art}`)
+  }
+  assert.equal(ereignisText('SPAETER_NEU'), 'guth_verlauf_unbekannt')
 })

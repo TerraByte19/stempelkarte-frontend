@@ -105,15 +105,20 @@ export default function Datenschutz() {
         Gutschein auch den Namen und eine Nummer des Geräts oder Zugangs und, bei mehreren Standorten, den Standort. Welche Daten deiner
         Kunden dazukommen, steht unter Punkt 4. Das Geld nimmst du selbst an der Kasse entgegen, wir führen nur den
         Stand. Rechtsgrundlage: Art. 6 Abs. 1 lit. b DSGVO (Vertrag).</p>
-      <p>Für jedes Gerät gilt eine Tagesgrenze. Dafür zählen wir, wie viel Guthaben es am Tag auflädt und als Gutschein
-        verkauft. Ist die Grenze erreicht, schicken wir dir eine E-Mail mit dem Namen des Geräts, dem verkauften Betrag
-        und der Grenze, höchstens eine je Gerät und Tag. Daten deiner Kunden stehen dort nicht. Ersetzt du eine
-        Guthabenkarte, speichern wir die alte und die neue Kartennummer und den Zeitpunkt.</p>
+      <p>Für jedes Gerät und für den ganzen Laden gilt eine Tagesgrenze. Dafür zählen wir, wie viel Guthaben am Tag
+        aufgeladen und als Gutschein verkauft wird. Dazu schicken wir dir E-Mails: wenn ein Gerät seine Grenze erreicht
+        (Name des Geräts, verkaufter Betrag und Grenze, höchstens eine je Gerät und Tag), wenn der Laden seine Grenze
+        erreicht (verkaufter Betrag und Grenze, höchstens eine am Tag) und wenn eine Grenze erhöht wird (alter und neuer
+        Betrag). Daten deiner Kunden stehen dort nicht.</p>
+      <p>Damit du nachsehen kannst, wer was gemacht hat, speichern wir einen Verlauf: jeden neuen Code für einen
+        Gutschein und jede Karte, die am Gerät als QR-Code gezeigt wurde, mit Zeitpunkt, Gerät, Betrag und Nummer, und
+        jede Änderung der Tagesgrenzen. Ersetzt du eine Guthabenkarte, speichern wir die alte und die neue Kartennummer
+        und den Zeitpunkt.</p>
       <p>Der Scanner merkt sich dafür auf dem Gerät (Local Storage): eine Buchung mit Kartennummer, Betrag und einem
         Wiederhol-Schlüssel, bis unser Server sie klar beantwortet hat, damit nach einem Netzfehler nichts doppelt
         gebucht wird; und den zuletzt verkauften, noch nicht abgeholten Gutschein mit Nummer und Betrag. Namen von
         Kunden und der Code zum Bezahlen stehen dort nicht.</p>
-      <p>Im Daten-Export stehen die Guthabenstände, Buchungen und Gutscheine. Nutzt du den Webhook, schicken wir auch
+      <p>Im Daten-Export stehen die Guthabenstände, Buchungen, Gutscheine und der Verlauf. Nutzt du den Webhook, schicken wir auch
         Buchungen, Gutscheine und das Ersetzen einer Karte an die Adresse, die du einträgst. Name und Nachricht aus einem Geschenk sind in beiden
         Fällen nicht dabei.</p>
       <h3>Daten exportieren</h3>
@@ -216,6 +221,8 @@ export default function Datenschutz() {
           auch als Besuch,</li>
         <li>zu jedem Gutschein der Betrag, die Gültigkeit, das Gerät, an dem er verkauft wurde, und wann er verkauft,
           verschenkt, eingelöst, gesperrt oder storniert wurde,</li>
+        <li>jeder neue Code, den der Laden für einen Gutschein ausstellt, und jedes Mal, wenn das Personal dir deine
+          Karte als QR-Code zeigt: Zeitpunkt, Gerät, Betrag und die Nummer von Gutschein oder Karte,</li>
         <li>wenn der Laden deine Karte ersetzt: die alte und die neue Kartennummer und der Zeitpunkt,</li>
         <li>beim Verschenken der Name und die Nachricht, wenn der Käufer sie einträgt. Beides ist freiwillig.</li>
       </ul>

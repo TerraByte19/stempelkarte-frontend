@@ -12,10 +12,11 @@ import { guthabenNeuLaden, useGuthaben } from '../guthabenUebersicht'
 import { deltaText, euroText } from '../lib/guthabenBetrag'
 import { serverText } from '../lib/guthabenApi'
 import { supportAusToken } from '../lib/supportZugang'
-import { artText, codeAbgelaufen, gutscheinEnde, listenSeite, naechsteSeite, neuAusstellbar, nochOffen, statusText, stornoAusgang } from '../lib/guthaben'
+import { artText, codeAbgelaufen, ereignisText, gutscheinEnde, listenSeite, naechsteSeite, neuAusstellbar, nochOffen, statusText, stornoAusgang, warVergeben } from '../lib/guthaben'
 import { absageText } from '../hooks/useGuthabenVorgang'
 
-const REITER = ['buchungen', 'gutscheine']
+const REITER = ['buchungen', 'gutscheine', 'verlauf']
+const LEER = { buchungen: 'guth_keine_buchungen', gutscheine: 'guth_keine_gutscheine', verlauf: 'guth_kein_verlauf' }
 const FRAGE_ALLE_MS = 3000
 
 /** Alles zum Guthaben des Ladens: offener Betrag, Buchungen, Gutscheine. */
@@ -35,7 +36,8 @@ export default function Guthaben() {
         {stand && (
             <div style={s.card}>
               <div style={s.reiter}>
-                {REITER.map(r => (
+                {/* Verlauf: erst seit es die Grenze fuer den Laden gibt. */}
+                {REITER.filter(r => r !== 'verlauf' || Number.isSafeInteger(stand.tagesgrenzeLadenCents)).map(r => (
                     <button key={r} type="button" aria-pressed={reiter === r} onClick={() => setReiter(r)}
                             style={{ ...s.reiterKnopf, ...(reiter === r ? s.reiterAn : {}) }}>
                       {t(`guth_tab_${r}`)}
@@ -45,7 +47,7 @@ export default function Guthaben() {
               <Liste key={reiter} art={reiter} />
             </div>
         )}
-        {Number.isSafeInteger(stand?.tagesgrenzeCents) && <Tagesgrenze cents={stand.tagesgrenzeCents} />}
+        {stand && <Tagesgrenze stand={stand} />}
       </div>
   )
 }
@@ -78,7 +80,7 @@ function Liste({ art }) {
       </div>
   )
   if (!daten) return fehlerBox || <p style={s.leer}>{t('guth_laden')}</p>
-  if (daten.items.length === 0 && seite === 0) return <p style={s.leer}>{t(art === 'buchungen' ? 'guth_keine_buchungen' : 'guth_keine_gutscheine')}</p>
+  if (daten.items.length === 0 && seite === 0) return <p style={s.leer}>{t(LEER[art])}</p>
 
   return (
       <>
@@ -86,7 +88,8 @@ function Liste({ art }) {
         {daten.items.map((x, i) => (art === 'buchungen'
             ? <Buchung key={x.id} b={x} zeit={zeit} onErsetzt={() => { neuLaden(); guthabenNeuLaden() }}
                        ersetzbar={!!x.customerCardId && daten.items.findIndex(y => y.customerCardId === x.customerCardId) === i} />
-            : <Gutschein key={x.id} gs={x} seite={seite} zeit={zeit} onNeu={() => { neuLaden(); guthabenNeuLaden() }} />))}
+            : art === 'verlauf' ? <Ereignis key={x.id} e={x} zeit={zeit} />
+                : <Gutschein key={x.id} gs={x} seite={seite} zeit={zeit} onNeu={() => { neuLaden(); guthabenNeuLaden() }} />))}
         {daten.totalPages > 1 && (
             <div style={s.seiten}>
               <button type="button" style={{ ...s.seitenBtn, opacity: seite === 0 ? 0.4 : 1 }} disabled={seite === 0} onClick={() => setSeite(n => n - 1)}>{t('guth_zurueck')}</button>
@@ -119,6 +122,26 @@ function Buchung({ b, zeit, ersetzbar, onErsetzt }) {
           {Number.isSafeInteger(b.standDanachCents) && <div style={s.klein}>{t('guth_stand_danach', { betrag: euroText(b.standDanachCents, lang) })}</div>}
         </div>
         {ersetzbar && <div style={{ flexBasis: '100%' }}><KarteErsetzen key={b.customerCardId} customerCardId={b.customerCardId} onFertig={onErsetzt} stil={s.neuBtn} /></div>}
+      </div>
+  )
+}
+
+/** Was keine Buchung ist, aber Geld betrifft: neue Codes, gezeigte Karten, geaenderte Grenzen. */
+function Ereignis({ e, zeit }) {
+  const { t, lang } = useLang()
+  const grenze = Number.isSafeInteger(e.vorherCents) && Number.isSafeInteger(e.nachherCents)
+  return (
+      <div style={s.zeile}>
+        <div style={{ minWidth: 0, flex: 1 }}>
+          <div style={s.name}>
+            {t(ereignisText(e.art))}
+            {warVergeben(e.statusVorher) && <span style={s.weg}>{t('guth_verlauf_vergeben')}</span>}
+          </div>
+          {grenze && <div style={s.klein}>{t('guth_verlauf_grenze', { vorher: euroText(e.vorherCents, lang), nachher: euroText(e.nachherCents, lang) })}</div>}
+          {Number.isSafeInteger(e.anzahl) && <div style={s.klein}>{t('guth_verlauf_anzahl', { n: e.anzahl })}</div>}
+          <div style={s.klein}>{[zeit(e.createdAt), e.von].filter(Boolean).join(', ')}</div>
+        </div>
+        {Number.isSafeInteger(e.betragCents) && <div style={s.betrag}>{euroText(e.betragCents, lang)}</div>}
       </div>
   )
 }
@@ -215,6 +238,13 @@ function Gutschein({ gs, seite, zeit, onNeu }) {
           <span style={{ ...s.status, ...(STATUS_FARBE[gs.status] || STATUS_FARBE.STORNIERT) }}>{t(statusText(gs.status))}</span>
           <div style={s.klein}>{[zeit(gs.createdAt), gs.staffLabel].filter(Boolean).join(', ')}</div>
           {gs.eingeloestAm && <div style={s.klein}>{t('guth_gs_status_EINGELOEST')}: {zeit(gs.eingeloestAm)}</div>}
+          {/* Jeder neue Code macht den alten Link tot: zeigen, wer das war. */}
+          {(gs.neuausstellungen || []).map((n, i) => (
+              <div key={`${n.am}-${i}`} style={s.klein}>
+                {t('guth_verlauf_NEUER_CODE')}: {[zeit(n.am), n.von].filter(Boolean).join(', ')}
+                {warVergeben(n.statusVorher) && <span style={s.weg}>{t('guth_verlauf_vergeben')}</span>}
+              </div>
+          ))}
           {gs.storniertAm && <div style={s.klein}>{t('guth_gs_status_STORNIERT')}: {[zeit(gs.storniertAm), gs.storniertVon].filter(Boolean).join(', ')}</div>}
         </div>
         <div style={{ ...s.betrag, textDecoration: gs.status === 'STORNIERT' ? 'line-through' : 'none' }}>{euroText(gs.betragCents, lang)}</div>

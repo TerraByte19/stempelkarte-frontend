@@ -270,14 +270,17 @@ test('Guthabenkarte steht in der gemeinsamen Liste (Datenschutz, AVV, Vertrauen)
   assert.match(lies('./Vertrauen.jsx'), /Wenn du Guthabenkarten anbietest, führen wir für dich nur den Stand/)
 })
 
-test('Zahlcode, Tagesgrenze und Karte ersetzen: nur was der Code tut (Backend 16d8bec)', () => {
+test('Zahlcode, Tagesgrenzen, Verlauf und Karte ersetzen: nur was der Code tut (Backend 15775c9)', () => {
   for (const satz of [
     // QrPayload.fuerGuthaben, GuthabenKonto.zahlCode und seitenCode.
     /enthält statt der Kartennummer einen zufälligen Code/, /Beide speichern wir, weil wir deine Wallet-Karte nach jeder Buchung neu erstellen\./,
     /Ihr QR-Code enthält den Code zum Bezahlen und nicht die Kartennummer\./,
     /bei einer Guthabenkarte den geheimen Code der Seite/,
-    // EmailService.sendTagesgrenzeMail, StaffTokenRepository.grenzMailAm.
-    /E-Mail mit dem Namen des Geräts, dem verkauften Betrag und der Grenze, höchstens eine je Gerät und Tag/,
+    // EmailService: sendTagesgrenzeMail, sendLadengrenzeMail, sendGrenzeErhoehtMail.
+    /\(Name des Geräts, verkaufter Betrag und Grenze, höchstens eine je Gerät und Tag\)/,
+    /\(verkaufter Betrag und Grenze, höchstens eine am Tag\)/, /wenn eine Grenze erhöht wird \(alter und neuer Betrag\)/,
+    // GuthabenEreignis.
+    /speichern wir einen Verlauf: jeden neuen Code/, /jede Änderung der Tagesgrenzen/, /Gutscheine und der Verlauf\./,
     // GuthabenErsetzung und Webhook balance.card_replaced.
     /speichern wir die alte und die neue Kartennummer und den Zeitpunkt/, /Gutscheine und das Ersetzen einer Karte an die Adresse/,
   ]) assert.match(datenschutz, satz)

@@ -79,17 +79,40 @@ export function artText(art) {
   return `guth_art_${ARTEN.includes(art) ? art : 'unbekannt'}`
 }
 
-// Tagesgrenze je Geraet, wie im Backend erlaubt.
+// Tagesgrenze je Geraet und fuer den ganzen Laden, wie im Backend erlaubt.
 export const TAGESGRENZE_MIN = 5_000
 export const TAGESGRENZE_MAX = 500_000
+export const LADENGRENZE_MAX = 2_000_000
 
-/** 409 TAGESGRENZE: was an diesem Geraet heute noch geht, in Cent. Sonst null. */
+/** 409 wegen einer Tagesgrenze: { cents, laden }, cents = was heute noch geht. Sonst null. */
 export function tagesgrenzeRest({ status, data } = {}) {
-  if (status !== 409 || data?.code !== 'TAGESGRENZE') return null
-  return Number.isSafeInteger(data.restCents) ? Math.max(0, data.restCents) : 0
+  const laden = data?.code === 'TAGESGRENZE_LADEN'
+  if (status !== 409 || (!laden && data?.code !== 'TAGESGRENZE')) return null
+  return { cents: Number.isSafeInteger(data.restCents) ? Math.max(0, data.restCents) : 0, laden }
 }
 
-/** Begrenzt gerade das Geraet und nicht die Karte, was sich aufladen laesst? */
+/**
+ * Neuer Code am Scanner abgelehnt, den gibt es nur beim Inhaber. Der Status
+ * allein verraet das nicht: auch ein OFFENER Gutschein kann schon einem Kunden
+ * gehoert haben oder aelter als 24 Stunden sein.
+ */
+export function nurInhaber({ status, data } = {}) {
+  return status === 409 && data?.code === 'NUR_INHABER'
+}
+
+const EREIGNISSE = ['NEUER_CODE', 'KARTENLINK', 'GRENZE_GERAET', 'GRENZE_LADEN', 'GERAETE_ABGEMELDET']
+
+/** Text-Schluessel zu einer Zeile im Verlauf, unbekannte wie bei statusText. */
+export function ereignisText(art) {
+  return `guth_verlauf_${EREIGNISSE.includes(art) ? art : 'unbekannt'}`
+}
+
+/** Neuer Code fuer einen Gutschein, den vorher schon ein Kunde hatte: dessen Link ist tot. Das soll auffallen. */
+export function warVergeben(statusVorher) {
+  return statusVorher === 'VERSCHENKT' || statusVorher === 'GESPERRT'
+}
+
+/** Begrenzt gerade eine Tagesgrenze und nicht die Karte, was sich aufladen laesst? */
 export function geraetBegrenzt(karte) {
   return Number.isSafeInteger(karte?.tagesRestCents) && karte.aufladbarCents >= karte.tagesRestCents
 }

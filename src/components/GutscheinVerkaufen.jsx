@@ -6,7 +6,7 @@ import { g } from './guthabenStil'
 import useGuthabenVorgang, { absageText } from '../hooks/useGuthabenVorgang'
 import { euroText, pruefeBetrag } from '../lib/guthabenBetrag'
 import { guthabenAnfrage } from '../lib/guthabenApi'
-import { codeAbgelaufen, darfMehrAlsAbbuchen, gemerkterGutschein, gutscheinEnde, merkeGutschein, nochOffen, stornoAusgang, vergissGutschein } from '../lib/guthaben'
+import { codeAbgelaufen, darfMehrAlsAbbuchen, gemerkterGutschein, gutscheinEnde, merkeGutschein, nochOffen, nurInhaber, stornoAusgang, vergissGutschein } from '../lib/guthaben'
 import { holeStandort } from '../lib/standort'
 import { vibriere } from '../lib/geraet/haptik'
 import BestaetigenDialog from './BestaetigenDialog'
@@ -21,15 +21,16 @@ const FRAGE_ALLE_MS = 2000
  * info: Antwort von /api/guthaben/info (aktiv, cardId, minCents, maxCents).
  * rolle: Aushilfen kommen gar nicht hierher (Scanner.jsx).
  *
- * Neuer Code geht hier nur, solange der Gutschein OFFEN ist. Verschenkte und
- * gesperrte stellt nur der Inhaber auf der Seite Guthaben neu aus.
+ * Neuer Code geht hier nur direkt nach dem Verkauf: OFFEN, nie verschenkt,
+ * hoechstens 24 Stunden alt. Sonst sagt der Server NUR_INHABER, und der stellt
+ * auf der Seite Guthaben neu aus.
  */
 export default function GutscheinVerkaufen({ info, rolle, ortPflicht, onZu }) {
   const { t, lang } = useLang()
   const [text, setText] = useState('')
   // Bezahlter Gutschein, der nach Neuladen oder Schliessen noch offen ist.
   const [wieder, setWieder] = useState(() => gemerkterGutschein(info.cardId))
-  // { id, betragCents, codeBis, url, status }; url null = Code nicht (mehr) zeigen.
+  // { id, betragCents, codeBis, url, status, nurInhaber }; url null = Code nicht (mehr) zeigen.
   const [schein, setSchein] = useState(null)
   const [offline, setOffline] = useState(false)
   const [holt, setHolt] = useState(false)
@@ -99,7 +100,15 @@ export default function GutscheinVerkaufen({ info, rolle, ortPflicht, onZu }) {
       const antwort = await guthabenAnfrage(`/api/guthaben/gutscheine/${encodeURIComponent(von.id)}/neuer-code`, { rumpf: ort || {} })
       if (antwort.status === 200 && antwort.data?.url) zeige({ ...von, ...antwort.data })
       else if (antwort.status === 0 || antwort.status >= 500 || antwort.status === 200) setCodeFehler(t('guth_gs_neuer_code_unklar'))
-      else setCodeFehler(absageText(antwort, t))
+      else {
+        setCodeFehler(absageText(antwort, t, lang))
+        // Hier ist nichts mehr zu holen: Knopf weg und beim naechsten Oeffnen nicht wieder anbieten.
+        if (nurInhaber(antwort)) {
+          vergissGutschein()
+          setWieder(null)
+          setSchein({ ...von, url: null, status: 'OFFEN', nurInhaber: true })
+        }
+      }
     }
     setHolt(false)
   }
@@ -218,13 +227,15 @@ export default function GutscheinVerkaufen({ info, rolle, ortPflicht, onZu }) {
               {codeFehler
                   ? <div style={g.fehler} role="alert">{codeFehler}</div>
                   : !holt && <div style={g.warnung}>{t('guth_gs_code_weg')}</div>}
-              <button type="button" style={{ ...g.haupt, ...blass(holt) }} disabled={holt} onClick={() => neuerCode(schein)}>
-                {holt ? t('scan_processing') : t('guth_gs_neuer_code')}
-              </button>
+              {!schein.nurInhaber && (
+                  <button type="button" style={{ ...g.haupt, ...blass(holt) }} disabled={holt} onClick={() => neuerCode(schein)}>
+                    {holt ? t('scan_processing') : t('guth_gs_neuer_code')}
+                  </button>
+              )}
             </>
         )}
         <div style={g.abschnitt}>
-          <p style={g.klein}>{t('guth_gs_schliessen_text')}</p>
+          {!schein.nurInhaber && <p style={g.klein}>{t('guth_gs_schliessen_text')}</p>}
           <button type="button" style={g.neben} onClick={onZu}>{t('guth_gs_schliessen')}</button>
           {stornoTeil(schein)}
         </div>
