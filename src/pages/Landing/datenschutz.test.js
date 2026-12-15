@@ -186,3 +186,32 @@ test('Stand 15.12. Daten-Export (ZIP): Datenschutz, AVV und Vertrauen', () => {
   assert.match(avv, /Passwörter und Schlüssel stehen nicht in der Datei/)
   assert.match(lies('./Vertrauen.jsx'), /Deine Daten gehören dir/)
 })
+
+test('Nachweis der Zustimmung zu AGB und AVV: Inhalt, Zweck, Grundlage, drei Jahre', () => {
+  const absatz = datenschutz.split('<h3>Zustimmung zu AGB und AVV</h3>')[1]?.split('</p>')[0] ?? ''
+  for (const teil of [/die Nummer deines Ladens/, /E-Mail-Adresse, mit der du zugestimmt hast/,
+    /Inhaber und Anschrift des Ladens/, /Sprache/, /die Fassung von AGB und AVV/, /den genauen Text des Häkchens/,
+    /als Unternehmer handelst/, /Zeitpunkt/, /Zweck ist der Nachweis des Vertragsschlusses/,
+    /Art\. 6 Abs\. 1 lit\. b DSGVO/, /Art\. 6 Abs\. 1 lit\. f DSGVO/,
+    /Wird dein Laden gelöscht, löschen wir den Nachweis drei Jahre danach automatisch/, /§ 195 BGB/]) {
+    assert.match(absatz, teil)
+  }
+  // Steht auch unter dem, was nach dem Loeschen des Ladens bleibt.
+  assert.match(datenschutz, /<li>der Nachweis deiner Zustimmung zu AGB und AVV, wie oben beschrieben, drei Jahre lang,<\/li>/)
+})
+
+test('AVV: keine unterschriebene Fassung, Zustimmung per Häkchen, Kopie per Druck', () => {
+  const avv = lies('./Avv.jsx')
+  const vertrauen = lies('./Vertrauen.jsx')
+  for (const seite of [avv, vertrauen]) {
+    assert.doesNotMatch(seite, /unterschriebene Fassung erhältst|bekommst du die unterschriebene|du die unterschriebene Fassung/)
+    assert.match(seite, /Der AVV gilt ab deiner Zustimmung per Häkchen, bei der Anmeldung oder, wenn du schon Kunde bist, beim nächsten Login/)
+    assert.match(seite, /Deine Zustimmung speichern wir mit Fassung und Zeitpunkt als Nachweis/)
+  }
+  assert.match(avv, /Die jeweils gültige Fassung steht immer auf dieser Seite/)
+  assert.match(avv, /Eine Kopie für deine Unterlagen bekommst du mit „Drucken oder als PDF speichern“/)
+  // Den Knopf gibt es wirklich.
+  assert.match(avv, /onClick=\{\(\) => window\.print\(\)\}>Drucken oder als PDF speichern</)
+  // Angaben des Ladens im Ausdruck nur, wenn die Zustimmung scharf ist (useLadenAngaben).
+  assert.match(avv, /\{zustimmungScharf\(\) && ' Bist du eingeloggt, stehen darin schon Name, Inhaber und Anschrift deines Ladens\.'\}/)
+})

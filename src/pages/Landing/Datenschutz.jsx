@@ -126,6 +126,17 @@ export default function Datenschutz() {
         nach dem letzten Ereignis (Laden angelegt oder gelöscht) löschen wir ihn automatisch. Rechtsgrundlage:
         Art. 6 Abs. 1 lit. f DSGVO (Schutz vor Missbrauch des Gratismonats). Du kannst dieser Speicherung aus Gründen
         widersprechen, die sich aus deiner besonderen Situation ergeben (Art. 21 DSGVO).</p>
+      <h3>Zustimmung zu AGB und AVV</h3>
+      <p>Den AGB und dem Vertrag zur Auftragsverarbeitung (AVV) stimmst du per Häkchen zu, bei der Anmeldung oder,
+        wenn du schon Kunde bist, nach dem Login. Als Nachweis speichern wir dazu: die Nummer deines Ladens, die
+        E-Mail-Adresse, mit der du zugestimmt hast, Inhaber und Anschrift des Ladens (soweit schon angegeben), die
+        Sprache, die Fassung von AGB und AVV, den genauen Text des Häkchens, ob du bei der Anmeldung oder nach dem
+        Login zugestimmt hast, bei der Anmeldung deine Bestätigung, dass du als Unternehmer handelst, und den
+        Zeitpunkt. Zweck ist der Nachweis des Vertragsschlusses. Rechtsgrundlage: Art. 6 Abs. 1 lit. b DSGVO
+        (Vertrag) und Art. 6 Abs. 1 lit. f DSGVO (berechtigtes Interesse, den Vertragsschluss belegen zu können).
+        Der Nachweis bleibt, solange dein Laden besteht, auch wenn du später einer neuen Fassung zustimmst. Wird dein
+        Laden gelöscht, löschen wir den Nachweis drei Jahre danach automatisch (regelmäßige Verjährungsfrist,
+        § 195 BGB).</p>
       <h3>Löschung nach Vertragsende</h3>
       <p>Kündigst du, löschen wir die Daten deines Ladens 30 Tage nach Ende des Vertrags, soweit keine gesetzlichen
         Aufbewahrungspflichten entgegenstehen. Mindestens 7 Tage vorher kündigen wir dir das per E-Mail an. Löschst du
@@ -135,6 +146,7 @@ export default function Datenschutz() {
       <ul>
         <li>Zahlungsbelege bei uns und bei Stripe, solange das Gesetz ihre Aufbewahrung verlangt,</li>
         <li>der Eintrag zum Gratismonat, wie oben beschrieben,</li>
+        <li>der Nachweis deiner Zustimmung zu AGB und AVV, wie oben beschrieben, drei Jahre lang,</li>
         <li>das Protokoll unserer eigenen Zugriffe auf dein Konto: Name und Nummer des Ladens, Zeitpunkt und, wenn wir
           deine Login-Adresse geändert haben, die alte und die neue Adresse. Es dient dem Nachweis und der Sicherheit
           (Art. 6 Abs. 1 lit. f DSGVO). Einträge löschen wir nach 12 Monaten automatisch,</li>

@@ -32,8 +32,11 @@ function useLadenAngaben() {
 /**
  * /avv: Muster des Auftragsverarbeitungsvertrags nach Art. 28 DSGVO zwischen
  * Laden (Verantwortlicher) und Stampit (Auftragsverarbeiter). Lesbar und
- * druckbar ("Als PDF speichern" = Druckdialog). Mit dem Vertrag bekommt der
- * Laden die unterschriebene Fassung.
+ * druckbar ("Als PDF speichern" = Druckdialog). Es gibt keine unterschriebene
+ * Fassung: der AVV gilt ab der Zustimmung per Haken (Selbst-Anmeldung oder
+ * Dialog nach dem Login, Backend AgbService), der Nachweis liegt in
+ * zustimmung_nachweis. Die Kopie des Ladens ist der Druck dieser Seite; mit
+ * Login und scharfer Zustimmung stehen seine Angaben im Kasten "Verantwortlicher".
  */
 export default function Avv() {
   const verantwortlicher = avvLadenZeilen(useLadenAngaben())
@@ -49,8 +52,12 @@ export default function Avv() {
       </div>
 
       <div className="lp-recht-box lp-recht-box--hinweis">
-        <p><strong>Muster, Stand {STAND_AVV}.</strong> Die unterschriebene Fassung mit den Angaben des Ladens erhältst du
-          mit dem Vertrag. Änderungswünsche deines Datenschutzbeauftragten nehmen wir gern auf.</p>
+        <p><strong>Muster, Stand {STAND_AVV}.</strong> Der AVV gilt ab deiner Zustimmung per Häkchen, bei der
+          Anmeldung oder, wenn du schon Kunde bist, beim nächsten Login. Die jeweils gültige Fassung steht immer auf
+          dieser Seite. Deine Zustimmung speichern wir mit Fassung und Zeitpunkt als Nachweis. Eine Kopie für deine
+          Unterlagen bekommst du mit „Drucken oder als PDF speichern“.
+          {zustimmungScharf() && ' Bist du eingeloggt, stehen darin schon Name, Inhaber und Anschrift deines Ladens.'}
+          {' '}Änderungswünsche deines Datenschutzbeauftragten nehmen wir gern auf.</p>
       </div>
 
       <div className="lp-avv-parteien">

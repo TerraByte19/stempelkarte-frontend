@@ -84,9 +84,11 @@ export default function Vertrauen() {
 
       <h2>Der Auftragsverarbeitungsvertrag (AVV)</h2>
       <div className="lp-recht-box">
-        <p>Die DSGVO verlangt zwischen dir und uns einen schriftlichen Vertrag über die Verarbeitung der
-          Kundendaten (Art. 28 DSGVO). Unser Muster kannst du jetzt lesen und drucken. Mit dem Vertrag bekommst
-          du die unterschriebene Fassung.</p>
+        <p>Die DSGVO verlangt zwischen dir und uns einen Vertrag über die Verarbeitung der Kundendaten
+          (Art. 28 DSGVO). Der AVV gilt ab deiner Zustimmung per Häkchen, bei der Anmeldung oder, wenn du schon
+          Kunde bist, beim nächsten Login. Die jeweils gültige Fassung steht immer auf der AVV-Seite, dort kannst
+          du sie auch drucken oder als PDF speichern. Deine Zustimmung speichern wir mit Fassung und Zeitpunkt als
+          Nachweis.</p>
         <div className="lp-recht-aktionen">
           <Link className="lp-btn lp-btn--primary" to="/avv">AVV lesen</Link>
           <Link className="lp-btn lp-btn--ghost" to="/datenschutz">Datenschutzerklärung</Link>

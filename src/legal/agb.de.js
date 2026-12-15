@@ -35,7 +35,7 @@ export const AGB_ABSCHNITTE = [
     absaetze: [
       { text: 'Anbieter ist:', anbieter: true },
       'Diese AGB gelten für alle Verträge über die Nutzung von Stampit zwischen Stampit und dem Kunden.',
-      'Stampit schließt Verträge nur mit Unternehmern im Sinne von § 14 BGB, mit juristischen Personen des öffentlichen Rechts und mit öffentlich-rechtlichen Sondervermögen. Mit Verbrauchern (§ 13 BGB) schließt Stampit keine Verträge. Mit dem Vertragsschluss bestätigt der Kunde, dass er in Ausübung seiner gewerblichen oder selbstständigen beruflichen Tätigkeit handelt. Stampit prüft das nicht gesondert. Die Bestätigung erfolgt über das Häkchen beim Vertragsschluss.',
+      'Stampit schließt Verträge nur mit Unternehmern im Sinne von § 14 BGB, mit juristischen Personen des öffentlichen Rechts und mit öffentlich-rechtlichen Sondervermögen. Mit Verbrauchern (§ 13 BGB) schließt Stampit keine Verträge. Der Kunde bestätigt mit einem eigenen Häkchen, dass er in Ausübung seiner gewerblichen oder selbstständigen beruflichen Tätigkeit handelt (§ 5 Abs. 2). Stampit prüft das nicht gesondert.',
       'Stampit schließt Verträge über die Website nur mit Kunden, die ihren Sitz in Deutschland haben. Kunden mit Sitz in einem anderen Land können Stampit per E-Mail an info@stampit-app.de anfragen; dafür wird ein eigener Vertrag geschlossen.',
       'Allgemeine Geschäftsbedingungen des Kunden gelten nicht, auch dann nicht, wenn Stampit ihnen nicht ausdrücklich widerspricht.',
       'Einzelne Vereinbarungen mit dem Kunden, zum Beispiel ein Sonderpreis, gehen diesen AGB vor.',
@@ -94,7 +94,7 @@ export const AGB_ABSCHNITTE = [
     nr: 5, titel: 'Vertragsschluss',
     absaetze: [
       'Die Darstellung von Stampit auf der Website ist kein bindendes Angebot.',
-      'Der Kunde meldet sich über das Kontaktformular. Stampit legt danach das Konto des Kunden an. Eine Selbst-Anmeldung auf der Website gibt es derzeit nicht. Mit dem Konto beginnt der kostenlose Testmonat (§ 6). Beim ersten Anmelden in der App stimmt der Kunde diesen AGB per Häkchen zu. Ab dann gelten sie auch für den Gratismonat.',
+      'Der Kunde meldet sich selbst auf der Website an, soweit Stampit das dort anbietet, oder über das Kontaktformular; dann legt Stampit das Konto für ihn an. Mit dem Konto beginnt der kostenlose Testmonat (§ 6). Bei der Selbst-Anmeldung stimmt der Kunde diesen AGB und dem AVV (§ 14) per Häkchen zu und bestätigt mit einem eigenen Häkchen, dass er als Unternehmer handelt (§ 1 Abs. 3). Hat Stampit das Konto angelegt oder hatte der Kunde es schon, bevor diese AGB galten, gibt er beide Erklärungen auf dieselbe Weise nach dem ersten Anmelden in der App. Ab der Zustimmung gelten die AGB auch für den Gratismonat.',
       {
         text: 'Der kostenpflichtige Vertrag kommt so zustande:',
         punkte: [
@@ -103,7 +103,7 @@ export const AGB_ABSCHNITTE = [
           'Mit dem Abschluss der Bezahlseite ist der Vertrag geschlossen. Stampit bestätigt das per E-Mail („Deine Zahlung ist eingerichtet“).',
         ],
       },
-      'Die Bezahlseite nennt den Preis, der beim Öffnen der Seite gilt. Eine Bezahlseite ist 35 Minuten gültig, danach muss der Kunde neu beginnen. Hat sich der Preis des Kunden bis zum Abschluss geändert (zum Beispiel ein neuer Sonderpreis), stellt Stampit das neue Abo automatisch auf den aktuellen Preis um. Der aktuelle Preis gilt dann ab der nächsten Abbuchung.',
+      'Es gilt der Preis, den die Bezahlseite zeigt. Ändert sich der Preis, während die Seite offen ist, wird sie ungültig, und der Kunde beginnt neu. Eine Bezahlseite ist höchstens 35 Minuten gültig, danach muss der Kunde ebenfalls neu beginnen.',
       'Vertragssprache ist Deutsch. Die AGB sind jederzeit auf der Website unter https://www.stampit-app.de/agb abrufbar.',
     ],
   },
@@ -181,7 +181,7 @@ export const AGB_ABSCHNITTE = [
           'das Anlegen neuer API-Schlüssel und das Einrichten von Webhooks',
         ],
       },
-      'Auch während der Sperre funktionieren: Anmelden in der App, Dashboard, Kundenliste und das Einlösen von Prämien, damit Endkunden nicht leer ausgehen. Die Wallet-Karten der Endkunden bleiben bestehen. Die Mitteilung in der Nähe des Ladens steckt in der Wallet-Karte selbst und erscheint deshalb weiter. Während der Sperre löscht Stampit keine Daten.',
+      'Auch während der Sperre funktionieren: Anmelden in der App, Dashboard, Kundenliste und das Einlösen von Prämien, damit Endkunden nicht leer ausgehen. Die Wallet-Karten der Endkunden bleiben bestehen. Die Mitteilung in der Nähe des Ladens steckt in der Wallet-Karte selbst und erscheint deshalb weiter. Während der Sperre löscht Stampit keine Daten. Gelöscht wird erst nach dem Ende des Vertrags (§ 12 Abs. 7).',
       'Die Sperre nach einer fehlgeschlagenen Abbuchung endet von selbst, sobald die offene Rechnung bezahlt ist, zum Beispiel über „Nachzahlen“ im Kundenportal. Bei einer Lastschrift kann es einige Werktage dauern, bis die Zahlung bestätigt ist. Ein neu abgeschlossenes Abo allein hebt die Sperre nicht auf, nur die Zahlung.',
       { fett: 'Zurückgeholte Lastschrift:', text: 'Holt der Kunde eine Lastschrift zurück, läuft ab dann eine Frist von höchstens 7 Tagen. Eine schon laufende kürzere Frist bleibt. Die Rechnung bleibt bei Stripe als „bezahlt“ stehen, der Kunde kann sie im Kundenportal also nicht neu bezahlen. Die Frist fällt erst mit der nächsten bezahlten Rechnung weg oder wenn Stampit sie von Hand aufhebt. Der bezahlte Zeitraum („bezahlt bis“) wird dabei nicht zurückgesetzt. Will der Kunde die Sperre vermeiden, meldet er sich bei Stampit. Hat der Kunde den offenen Betrag gezahlt, hebt Stampit die Sperre in der Regel am nächsten Werktag auf, spätestens nach 3 Werktagen.' },
       'Nach einer fehlgeschlagenen Abbuchung versucht Stripe den Einzug einmal erneut. Scheitert auch dieser Versuch, gilt die Rechnung als nicht bezahlt.',
@@ -273,6 +273,7 @@ export const AGB_ABSCHNITTE = [
       'Stampit schickt die neue Fassung mit markierten Änderungen mindestens 6 Wochen vorher per E-Mail.',
       'Widerspricht der Kunde nicht bis zum Inkrafttreten, gilt die neue Fassung. Darauf weist Stampit in der E-Mail ausdrücklich hin.',
       'Widerspricht der Kunde, gilt die alte Fassung weiter. Beide Seiten können dann zum Inkrafttreten kündigen. Bezahlte Zeit erstattet Stampit anteilig.',
+      'Jede neue Fassung zeigt die App nach dem Anmelden mit einem Häkchen zur Zustimmung an, bis der Kunde zugestimmt hat. Stimmt der Kunde per Häkchen zu, gilt die neue Fassung ab diesem Tag.',
     ],
   },
   {
