@@ -18,6 +18,7 @@ import { rueckkehrErgebnis } from './lib/zahlung'
 import { anmeldungStatt } from './lib/loginZiel'
 import ScannerZugang from './components/ScannerZugang'
 import { PREIS_PFADE, PREIS_ZIEL, kundenZiel } from './lib/adressen'
+import { zoomErlaubt, viewportInhalt } from './lib/zoom'
 
 // Nachgeladen statt mitgebundelt. Scanner zieht html5-qrcode (~3 MB) nach
 // sich, Statistik und Admin sind gross und werden selten als erstes geoeffnet.
@@ -118,6 +119,21 @@ function Unbekannt({ angemeldet }) {
   return <NichtGefunden />
 }
 
+/**
+ * Zoomen mit zwei Fingern: auf oeffentlichen Seiten an, in der App aus
+ * (lib/zoom.js). index.html startet mit Zoom aus, hier wird je Seite umgestellt.
+ */
+function ZoomRegel({ ziel, app }) {
+  const { pathname } = useLocation()
+  const zoom = zoomErlaubt({ pfad: pathname, ziel, app })
+  useEffect(() => {
+    const meta = document.querySelector('meta[name="viewport"]')
+    const inhalt = viewportInhalt(zoom)
+    if (meta && meta.getAttribute('content') !== inhalt) meta.setAttribute('content', inhalt)
+  }, [zoom])
+  return null
+}
+
 function App() {
   const token = localStorage.getItem('token')
   const staffToken = localStorage.getItem('staffToken')
@@ -153,6 +169,7 @@ function App() {
 
   return (
     <LangProvider>
+      <ZoomRegel ziel={ziel} app={app} />
       <Suspense fallback={<div className="route-loading">Lädt…</div>}>
       <Routes>
         <Route path="/login" element={<Login />} />
