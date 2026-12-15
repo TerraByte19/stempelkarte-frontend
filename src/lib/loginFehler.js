@@ -11,6 +11,9 @@ export function warteText(sekunden, gebiet) {
       .format(minuten ? Math.ceil(sekunden / 60) : Math.ceil(sekunden))
 }
 
+// Gruende, die der Server nur bei richtigem Passwort nennt (AnmeldungAbgelehnt).
+const GRUENDE = ['KONTO_DEAKTIVIERT', 'LOGIN_GESPERRT', 'FILIALE_AUS']
+
 /**
  * fehler: der axios-Fehler, oder null, wenn die Antwort keinen Zugang enthielt.
  * 429 sagt nichts darueber, ob das Passwort stimmt: der Server hat es nicht
@@ -25,6 +28,8 @@ export function loginFehlerText(fehler, t, gebiet) {
       ? t('login_warten', { dauer: warteText(warten, gebiet) })
       : t('login_warten_ohne_zeit')
   }
+  // Fehlt der Grund oder ist er neu, bleibt es beim allgemeinen Text: der verraet nicht, ob es das Konto gibt.
+  if (status === 400 && GRUENDE.includes(data?.code)) return t(`login_${data.code}`)
   // Das Backend antwortet bei falschen Zugangsdaten mit 400.
   return t([400, 401, 403].includes(status) ? 'login_error' : 'login_server')
 }

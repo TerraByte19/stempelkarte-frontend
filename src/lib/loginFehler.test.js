@@ -32,12 +32,26 @@ test('falsche Zugangsdaten wie bisher', () => {
   for (const s of [400, 401, 403]) assert.equal(text(s, { error: 'E-Mail oder Passwort falsch' }), 'login_error')
 })
 
+test('richtiges Passwort, aber kein Zugang: eigener Text je Grund', () => {
+  for (const code of ['KONTO_DEAKTIVIERT', 'LOGIN_GESPERRT', 'FILIALE_AUS']) {
+    assert.equal(text(400, { error: 'x', code }), `login_${code}`)
+    assert.equal(text(500, { code }), 'login_server')
+  }
+})
+
+test('ohne oder mit unbekanntem code bleibt es beim allgemeinen Text', () => {
+  for (const data of [undefined, null, '', {}, { error: 'Account ist deaktiviert' }, { code: null }, { code: 'NEU' }, { code: 'konto_deaktiviert' }, { code: ['FILIALE_AUS'] }]) {
+    assert.equal(text(400, data), 'login_error')
+  }
+})
+
 test('alle Sprachen: Platzhalter da, kein Wort ueber das Passwort', () => {
   const passwort = { de: /passwort/i, en: /password/i, ar: /كلمة المرور/, tr: /şifre/i }
   for (const lang of ['de', 'en', 'ar', 'tr']) {
     const x = translations[lang]
     assert.match(x.login_warten, /\{dauer\}/, lang)
-    for (const k of ['login_warten', 'login_warten_ohne_zeit', 'login_keine_verbindung', 'login_server']) {
+    for (const k of ['login_warten', 'login_warten_ohne_zeit', 'login_keine_verbindung', 'login_server',
+      'login_KONTO_DEAKTIVIERT', 'login_LOGIN_GESPERRT', 'login_FILIALE_AUS']) {
       assert.ok(x[k], `${lang}.${k}`)
       assert.doesNotMatch(x[k], passwort[lang], `${lang}.${k}`)
     }
