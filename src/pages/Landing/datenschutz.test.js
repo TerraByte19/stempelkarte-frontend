@@ -1,0 +1,188 @@
+import { test } from 'node:test'
+import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
+import { agbVolltext } from '../../legal/agb.de.js'
+import { KUNDENDATEN, SERVER_REGION, STAND_AVV, UNTERAUFTRAGSVERARBEITER } from './rechtliches.js'
+
+/**
+ * Datenschutz, AVV, AGB und die Seite "Konto löschen" nennen dieselbe
+ * Löschfrist. Bis 09.12.2026 stand im Datenschutz noch sechs Monate.
+ * Die Seiten sind JSX und werden hier nur als Text gelesen.
+ */
+
+const lies = (datei) => readFileSync(new URL(datei, import.meta.url), 'utf8').replace(/\s+/g, ' ')
+const datenschutz = lies('./Datenschutz.jsx')
+
+test('Loeschfrist 30 Tage nach Vertragsende steht ueberall gleich', () => {
+  assert.match(datenschutz, /löschen wir die Daten deines Ladens 30 Tage nach Ende des Vertrags/)
+  assert.match(lies('./Avv.jsx'), /hält Stampit die Daten 30 Tage zum Export bereit/)
+  assert.match(lies('./KontoLoeschen.jsx'), /Nach 30 Tagen: Wir löschen/)
+  assert.match(agbVolltext(), /Nach dem Ende des Vertrags kann der Kunde alle Daten seines Ladens \(§ 12a Abs\. 5\) noch 30 Tage in der App herunterladen\. Danach löscht Stampit innerhalb von 7 Tagen/)
+  // Alte Frist fuer Ladendaten war 6 Monate; nur die Scanner-Messungen haben 6 Monate.
+  assert.doesNotMatch(datenschutz.replace(/Diese Messungen löschen wir nach sechs Monaten automatisch\./, ''), /sechs Monate|6 Monate/)
+})
+
+test('Scanner-Messung: genannt, ohne Kundendaten, 6 Monate', () => {
+  // Messung lief nur 06.11.-01.12.2026 (DB, alte Caches) im Browser-Scanner des Personals (MESSUNG_AN = false), nie in App oder Kiosk.
+  assert.match(datenschutz, /Von November bis Anfang Dezember 2026 hat der Scanner im Browser/)
+  assert.match(datenschutz, /Inzwischen ist die Messung abgeschaltet/)
+  assert.match(datenschutz, /Kamerabilder und Daten deiner Kunden sind nicht dabei/)
+  assert.match(datenschutz, /Diese Messungen löschen wir nach sechs Monaten automatisch\./)
+  assert.doesNotMatch(datenschutz, /Messung des Scanners/)
+})
+
+test('Eintrag zum Gratismonat: Zweck, Inhalt, Frist und Rechtsgrundlage', () => {
+  const absatz = datenschutz.split('<h3>Gratismonat nur einmal</h3>')[1]?.split('</p>')[0] ?? ''
+  for (const teil of [/Prüfwert/, /geheimen Schlüssel/, /interne Nummer des Ladens/, /2 Jahre nach dem letzten Ereignis/,
+    /Art\. 6 Abs\. 1 lit\. f DSGVO/]) {
+    assert.match(absatz, teil)
+  }
+})
+
+test('keine internen Notizen und keine langen Striche im Text', () => {
+  const sichtbar = datenschutz.slice(datenschutz.indexOf('<RechtSeite'))
+  for (const muster of [/–|—/, /OFFEN|TODO|Entwurf|Anwalt/, /LOESCHUNG_|GRATIS_MONAT_/]) {
+    assert.doesNotMatch(sichtbar, muster)
+  }
+})
+
+test('Stand 12.12.: Loesch-Link mit Wahl, abgelehnte Scans, Google, Tablet', () => {
+  // Inhaber 10.12.2026: Link in der Mail eines Ladens loescht wahlweise nur dort oder alles.
+  assert.match(datenschutz, /nur deine Karte bei diesem Laden löschen oder alle deine Daten bei Stampit/)
+  assert.doesNotMatch(datenschutz, /mit dem du alle deine Daten bei Stampit unwiderruflich löschst/)
+  // Seit dem Paket vom 11.12. werden abgelehnte Scans nicht mehr gespeichert.
+  assert.match(datenschutz, /Seit dem 11\. Dezember 2026 legen wir dazu keinen Eintrag mehr an/)
+  // Google: Eintrag erst auf Knopfdruck, beim Loeschen geleert.
+  assert.match(datenschutz, /erst an, wenn du auf „Zu Google Wallet“ tippst/)
+  assert.match(datenschutz, /leeren wir ihn deshalb sofort/)
+  // Apple bekommt nur ein leeres Signal, nicht den Inhalt der Karte.
+  assert.match(datenschutz, /Den Inhalt der Karte schicken wir dabei nicht an Apple/)
+  // Tablet: Kamera nur lokal.
+  assert.match(datenschutz, /<h3>Selbst-Stempeln am Tablet<\/h3>/)
+  assert.match(datenschutz, /Kamerabilder werden weder gespeichert noch übertragen/)
+  // Kunden bekommen keine Erinnerungen per Mail, die laufen ueber die Wallet-Karte.
+  assert.doesNotMatch(datenschutz, /Bestätigung, Karte und Erinnerungen gehen per E-Mail/)
+})
+
+test('Stand 12.12. nach Pruefung: was nach dem Loeschen bleibt, keine falschen Versprechen', () => {
+  // Nach dem Loeschen bleibt einiges ohne Namen beim Laden: kein pauschales "sofort weg".
+  assert.doesNotMatch(datenschutz, /Gelöscht wird sofort und unwiderruflich|sind sie sofort weg/)
+  assert.match(datenschutz, /bleiben bis zur Löschung der Daten des Ladens/)
+  // Keine Loeschung nach Inaktivitaet. Anfragen: 12 Monate (ANFRAGEN_LOESCHUNG_AKTIV seit 14.12. an).
+  assert.doesNotMatch(datenschutz, /solange du die Karte nutzt/)
+  // Karte wird bei der Anmeldung sofort angelegt, Bestaetigung nur fuer den Newsletter.
+  assert.doesNotMatch(datenschutz, /erst nach dem Klick wird die Karte\s+aktiv/)
+  for (const teil of [/<h3>Karte ohne Anmeldung<\/h3>/, /<h3>Server-Protokolle<\/h3>/, /<h3>Bilder des Ladens<\/h3>/,
+    /<h3>Daten exportieren<\/h3>/, /§ 25 Abs\. 2 Nr\. 2 TDDDG/, /g_state/, /leere, abgelaufene Hülle/]) {
+    assert.match(datenschutz, teil)
+  }
+  const vertrauen = lies('./Vertrauen.jsx')
+  assert.match(vertrauen, /so werden sie sie wieder los/)
+  assert.match(vertrauen, /Ältere Einträge über abgelehnte Scans haben wir\s+gelöscht/)
+  assert.match(vertrauen, /\{SERVER_REGION\}/)
+})
+
+test('Stand 12.12. nach zweiter Pruefung: Anmeldung, Anfragen, Protokolle', () => {
+  assert.match(datenschutz, /auch wenn du den\s+Link in der E-Mail nicht anklickst/)
+  assert.doesNotMatch(datenschutz, /du kannst die Karte gleich nutzen/)
+  assert.match(datenschutz, /spätestens zwölf Monate nach\s+dem Eingang/)
+  assert.match(datenschutz, /a\*\*\*@gmail\.com/)
+  assert.match(datenschutz, /an welche Kartennummer der Laden welche Nachrichten geschickt hat/)
+  const vertrauen = lies('./Vertrauen.jsx')
+  assert.match(vertrauen, /bekommt den\s+Link zur Karte per E-Mail/)
+  assert.doesNotMatch(vertrauen, /hat die Karte\s+sofort/)
+})
+
+test('Stand 15.12. (Rechtspruefung): Ort und Garantie je Dienst, gleiche Listen in Datenschutz, Vertrauen und AVV', () => {
+  // Frage 7: Serverort und Garantie je Dienst, auch im AVV.
+  assert.equal(SERVER_REGION, 'Oregon (USA)')
+  for (const u of UNTERAUFTRAGSVERARBEITER) {
+    assert.ok(u.ort && u.ort.trim(), `${u.name} ohne Ort und Garantie`)
+  }
+  const ort = (anfang) => UNTERAUFTRAGSVERARBEITER.find(u => u.name.startsWith(anfang)).ort
+  assert.match(ort('Render'), /Oregon \(USA\)\. EU-US Data Privacy Framework, ersatzweise EU-Standardvertragsklauseln/)
+  // Apple steht nicht auf der DPF-Liste (14.12.2026).
+  assert.match(ort('Apple'), /EU-Standardvertragsklauseln/)
+  assert.doesNotMatch(ort('Apple'), /Data Privacy Framework/)
+  assert.match(lies('./RechtSeite.jsx'), /<th>Ort und Garantie<\/th>/)
+  // Seit der AVV Ort und Garantie nennt, gibt es nur noch eine Liste je Sache.
+  // Vorher hatte der AVV eigene, aeltere Listen (ohne Ort, Erinnerungen per Mail).
+  for (const datei of ['./Datenschutz.jsx', './Vertrauen.jsx', './Avv.jsx']) {
+    const seite = lies(datei)
+    assert.doesNotMatch(seite, /KUNDENDATEN_DATENSCHUTZ|UAV_DATENSCHUTZ|SERVER_ORT|UavTabelle liste=/, datei)
+    assert.match(seite, /<UavTabelle \/>/, datei)
+    assert.match(seite, /KUNDENDATEN\.map/, datei)
+  }
+  // Rueckmeldungen legt der Code nicht mehr an, alte gibt es noch.
+  assert.ok(KUNDENDATEN.includes('Ältere freiwillige Rückmeldungen an den Laden (Sterne, kurzer Text), die Funktion gibt es nicht mehr'))
+  assert.ok(!KUNDENDATEN.some(x => x.startsWith('Freiwillige Rückmeldungen')))
+})
+
+test('Stand 15.12. (Rechtspruefung): Datenschutz zu Render, Stripe, Gratismonat und Nominatim', () => {
+  assert.match(datenschutz, /Fällt er\s+weg, gelten die mit Render vereinbarten EU-Standardvertragsklauseln \(Art\. 46 Abs\. 2 lit\. c DSGVO\)/)
+  assert.match(datenschutz, /in einem\s+Rechenzentrum in \{SERVER_REGION\}/)
+  // Frage 22: Vertragspartner und Rolle von Stripe.
+  assert.match(datenschutz, /Stripe Payments Europe, Limited, Dublin, Irland/)
+  assert.match(datenschutz, /teils in unserem Auftrag, teils als eigener Verantwortlicher/)
+  assert.match(datenschutz, /Stripe,\s+LLC ist nach dem EU-US Data Privacy Framework zertifiziert/)
+  assert.doesNotMatch(datenschutz, /Sitz in Irland/)
+  // Frage 20: Widerspruch gegen den Gratismonat-Eintrag.
+  const gratis = datenschutz.split('<h3>Gratismonat nur einmal</h3>')[1]?.split('</p>')[0] ?? ''
+  assert.match(gratis, /widersprechen, die sich aus deiner besonderen Situation ergeben \(Art\. 21 DSGVO\)/)
+  // Frage 25: Nominatim mit Sitz und Grundlage.
+  assert.match(datenschutz, /Nominatim der OpenStreetMap Foundation, Cambridge, Vereinigtes\s+Königreich/)
+  assert.match(datenschutz, /Kartendaten © OpenStreetMap-Mitwirkende/)
+  // Frage 21: Grundlage fuer das Protokoll eigener Zugriffe.
+  assert.match(datenschutz, /Es dient dem Nachweis und der Sicherheit\s+\(Art\. 6 Abs\. 1 lit\. f DSGVO\)/)
+})
+
+test('Stand 15.12. (Rechtspruefung): AVV § 1, § 7, § 8 und Anlage 1', () => {
+  const avv = lies('./Avv.jsx')
+  assert.equal(STAND_AVV, '15. Dezember 2026')
+  assert.match(avv, /Stand \{STAND_AVV\}/)
+  // Frage 29: nur Stempelkarten.
+  assert.match(avv, /Treueprogramm bereit: Stempelkarten für Apple Wallet/)
+  assert.doesNotMatch(avv, /Punkte-, Mitglieds-/)
+  // Frage 7: Weisung zur Uebermittlung.
+  assert.match(avv, /weist der Laden Stampit an, die Daten dafür an diese\s+Dienste zu übermitteln/)
+  // Frage 18: 30 Tage Export, dann 7 Tage; iPhone-Rest als Weisung.
+  assert.match(avv, /Danach löscht Stampit\s+innerhalb von 7 Tagen/)
+  assert.match(avv, /bis zu 90 Tage länger zu speichern/)
+  assert.doesNotMatch(avv, /innerhalb von 30 Tagen/)
+  // Abgelehnte Scans werden seit dem 11.12. nicht mehr gespeichert.
+  assert.doesNotMatch(avv, /als Vorfall festgehalten/)
+})
+
+test('Datenschutz, Vertrauen und AVV ohne lange Striche', () => {
+  for (const datei of ['./Datenschutz.jsx', './Vertrauen.jsx', './Avv.jsx', './rechtliches.js']) {
+    assert.doesNotMatch(lies(datei), /–|—/, datei)
+  }
+})
+
+test('Stand 15.12. nach Fable-Pruefung: keine Versprechen, die der Code nicht haelt', () => {
+  const avv = lies('./Avv.jsx')
+  const agb = agbVolltext()
+  // Loeschen eines Kunden: nicht "alle Daten", iPhone-Rest 30 Tage.
+  assert.doesNotMatch(avv, /entfernt alle seine Daten/)
+  assert.match(avv, /nach dem Löschen eines einzelnen Kunden, dann\s+für bis zu 30 Tage/)
+  // Wallet-Mitteilungen gehen heute an alle; nur der Newsletter braucht die Einwilligung.
+  assert.doesNotMatch(avv, /Werbung nur mit Einwilligung|Werbung per E-Mail oder Mitteilung versendet der Laden nur/)
+  assert.match(avv, /Mitteilungen über die Wallet-Karte gehen an alle Kunden/)
+  assert.match(avv, /Lösch-Link in der Bestätigungs-Mail und in jedem Newsletter/)
+  // Nichtzahler-Loeschung ist aus: AGB versprechen sie nicht.
+  assert.doesNotMatch(agb, /nach dem Gratismonat keine Zahlung einrichten/)
+  assert.match(agb, /bis zu 90 Tage länger auf, wie im AVV \(§ 8\)/)
+  assert.match(agb, /in der Regel am nächsten Werktag auf, spätestens nach 3 Werktagen/)
+  // Hinweis auf der AGB-Seite ohne langen Strich.
+  assert.doesNotMatch(lies('./Agb.jsx'), /–|—|rechtlich geprüft/)
+})
+
+test('Stand 15.12. Daten-Export (ZIP): Datenschutz, AVV und Vertrauen', () => {
+  assert.match(datenschutz, /alle Daten deines Ladens als ZIP-Datei herunterladen/)
+  assert.match(datenschutz, /nur die Nummer des Ladens, den Zeitpunkt und Zahlen fest/)
+  const avv = lies('./Avv.jsx')
+  assert.match(avv, /auch während einer Sperre wegen offener Zahlung und bis zur\s+Löschung/)
+  assert.match(avv, /nicht Filialen, Geräte des Personals oder\s+der Support-Zugang von Stampit/)
+  assert.match(avv, /Passwörter und Schlüssel stehen nicht in der Datei/)
+  assert.match(lies('./Vertrauen.jsx'), /Deine Daten gehören dir/)
+})

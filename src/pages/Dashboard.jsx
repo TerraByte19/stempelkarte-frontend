@@ -15,6 +15,7 @@ import { AUSHANG_ERLEDIGT, assistentZeigen, aushangText, checkliste } from '../l
 import { teileVonUrl } from '../lib/geraet/teilen'
 import { istApp } from '../lib/plattform'
 import { paketText } from '../lib/paketText'
+import { DATEN_EXPORT_ANKER } from '../lib/datenExport'
 
 /**
  * Rueckkehr von der Bezahlseite (Stripe): ?zahlung=ok oder ?zahlung=abbruch.
@@ -244,6 +245,8 @@ export default function Dashboard() {
               <div style={{ ...styles.warnText, marginBottom: 0 }}>
                 {t('konto_loeschen_beantragt', { datum: datum(standort.loeschungAm) })}
               </div>
+              {/* Bis zur Loeschung kommt der Laden an seine Daten (Data Act). */}
+              <DatenExportLink t={t} />
             </div>
         )}
 
@@ -253,6 +256,7 @@ export default function Dashboard() {
               <div style={styles.warnTitel}>{t('app_gesperrt_title')}</div>
               <div style={styles.warnText}>{t('app_gesperrt_text')}</div>
               <a href="mailto:info@stampit-app.de" style={styles.warnBtn}>info@stampit-app.de</a>
+              <DatenExportLink t={t} />
             </div>
         )}
 
@@ -269,6 +273,7 @@ export default function Dashboard() {
                 <div style={styles.warnTitel}>{titel}</div>
                 <div style={styles.warnText}>{text}</div>
                 <Link to="/profil" style={styles.warnBtn}>{t('zahlung_dash_cta')}</Link>
+                {z.gesperrt && <DatenExportLink t={t} />}
               </div>
           )
         })()}
@@ -420,6 +425,16 @@ export default function Dashboard() {
   )
 }
 
+/**
+ * Link zu "Deine Daten" im Profil, in den Sperr-Hinweisen: auch gesperrt
+ * und bis zur Loeschung kommt der Laden an seine Daten (Data Act). Im
+ * Support-Zugang nicht - dort ist auch der Bereich im Profil ausgeblendet.
+ */
+function DatenExportLink({ t }) {
+  if (supportAusToken(localStorage.getItem('token'))) return null
+  return <Link to={`/profil#${DATEN_EXPORT_ANKER}`} style={styles.warnLink}>{t('daten_export_link')}</Link>
+}
+
 const styles = {
   testInfo: { background: '#EEF2FF', border: '1.5px solid #C7CCF5', borderRadius: '12px', padding: '16px 18px', marginBottom: '20px' },
   warnWeich: { background: '#FFF7E6', border: '1.5px solid #E3B77E', borderRadius: '12px', padding: '16px 18px', marginBottom: '20px' },
@@ -427,6 +442,7 @@ const styles = {
   warnTitel: { fontWeight: '700', fontSize: '15px', marginBottom: '4px', color: '#333' },
   warnText: { fontSize: '14px', color: '#555', marginBottom: '10px', lineHeight: '1.5' },
   warnBtn: { display: 'inline-block', background: '#3C3489', color: 'white', padding: '9px 16px', borderRadius: '9px', fontSize: '14px', fontWeight: '600', textDecoration: 'none' },
+  warnLink: { display: 'block', marginTop: '10px', fontSize: '13px', color: '#3C3489', fontWeight: '600' },
   title: { fontSize: '26px', fontWeight: '700', margin: '0 0 4px', color: 'var(--sk-ink)' },
   subtitle: { fontSize: '14px', color: 'var(--sk-muted)', margin: '0 0 24px' },
 

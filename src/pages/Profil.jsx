@@ -7,6 +7,7 @@ import SchnittstellenSection from '../components/SchnittstellenSection'
 import StimmeSection from '../components/StimmeSection'
 import PreisSection from '../components/PreisSection'
 import KontoLoeschenSection from '../components/KontoLoeschenSection'
+import DatenExportSection from '../components/DatenExportSection'
 import { merken } from '../lib/geraet/speicher'
 import { ortAbfragen, ortVerfuegbar } from '../lib/geraet/ort'
 import { oeffneExtern } from '../lib/geraet/extern'
@@ -127,6 +128,8 @@ export default function Profil() {
                       onClick={() => oeffneExtern(`${websiteUrl()}/datenschutz?app=1`)}>{t('app_datenschutz')}</button>
             </div>
         )}
+        {/* Alle Daten als ZIP (Data Act). Auch gesperrt und nach "Konto loeschen" bis zur Loeschung. */}
+        <DatenExportSection />
         {/* Ganz unten: Konto loeschen (Pflicht bei Apple und Google). */}
         <KontoLoeschenSection loeschungAm={shop.loeschungAm} />
       </div>

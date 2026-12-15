@@ -58,12 +58,12 @@ export default function RechtSeite({ titel, eyebrow, beschreibung, breit = false
   )
 }
 
-/** Tabelle der Unterauftragsverarbeiter, auf Vertrauensseite, Datenschutz und AVV identisch. */
+/** Tabelle der Unterauftragsverarbeiter, gleich in Datenschutz, Vertrauen und AVV. */
 export function UavTabelle() {
   return (
     <table className="lp-recht-tabelle">
       <thead>
-        <tr><th>Dienst</th><th>Sitz</th><th>Wofür</th></tr>
+        <tr><th>Dienst</th><th>Sitz</th><th>Wofür</th><th>Ort und Garantie</th></tr>
       </thead>
       <tbody>
         {UNTERAUFTRAGSVERARBEITER.map(u => (
@@ -71,6 +71,7 @@ export function UavTabelle() {
             <td data-l="Dienst">{u.name}</td>
             <td data-l="Sitz">{u.sitz}</td>
             <td data-l="Wofür">{u.zweck}</td>
+            <td data-l="Ort und Garantie">{u.ort}</td>
           </tr>
         ))}
       </tbody>

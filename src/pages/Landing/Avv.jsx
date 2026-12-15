@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom'
 import RechtSeite, { UavTabelle } from './RechtSeite'
-import { BETREIBER, KUNDENDATEN, SERVER_REGION, STAND } from './rechtliches'
+import { BETREIBER, KUNDENDATEN, SERVER_REGION, STAND_AVV } from './rechtliches'
 
 /**
  * /avv: Muster des Auftragsverarbeitungsvertrags nach Art. 28 DSGVO zwischen
@@ -21,7 +21,7 @@ export default function Avv() {
       </div>
 
       <div className="lp-recht-box lp-recht-box--hinweis">
-        <p><strong>Muster, Stand {STAND}.</strong> Die unterschriebene Fassung mit den Angaben des Ladens erhältst du
+        <p><strong>Muster, Stand {STAND_AVV}.</strong> Die unterschriebene Fassung mit den Angaben des Ladens erhältst du
           mit dem Vertrag. Änderungswünsche deines Datenschutzbeauftragten nehmen wir gern auf.</p>
       </div>
 
@@ -41,25 +41,25 @@ export default function Avv() {
 
       <h2>§ 1 Gegenstand und Dauer</h2>
       <ol>
-        <li>Stampit stellt dem Laden ein digitales Treueprogramm bereit: Stempel-, Punkte-, Mitglieds- und
-          Paketkarten für Apple Wallet und Google Wallet, Anmeldeseiten für Kunden, Scanner für das Personal,
-          Mitteilungen an Kunden sowie Auswertungen. Dabei verarbeitet Stampit personenbezogene Daten der Kunden
-          des Ladens in dessen Auftrag.</li>
+        <li>Stampit stellt dem Laden ein digitales Treueprogramm bereit: Stempelkarten für Apple Wallet und Google
+          Wallet, Anmeldeseiten für Kunden, Scanner für das Personal, Mitteilungen an Kunden sowie Auswertungen.
+          Dabei verarbeitet Stampit personenbezogene Daten der Kunden des Ladens in dessen Auftrag.</li>
         <li>Dieser Vertrag gilt für die Dauer des Nutzungsvertrags über Stampit. Er endet mit ihm.</li>
       </ol>
 
       <h2>§ 2 Art, Zweck und Umfang der Verarbeitung</h2>
       <ol>
         <li><strong>Zweck:</strong> Führung des Treueprogramms des Ladens, Ausstellung und Aktualisierung der
-          Wallet-Karten, Versand von Bestätigungen, Karten, Erinnerungen und, bei Einwilligung, Werbung,
-          Auswertung der Nutzung für den Laden.</li>
+          Wallet-Karten, Versand von Bestätigungen per E-Mail, Mitteilungen über die Wallet-Karte (zum Beispiel neuer
+          Stempel, Angebote, Geburtstagsgruß, Erinnerungen, Bitte um eine Bewertung), Newsletter per E-Mail an Kunden
+          mit Einwilligung, Auswertung der Nutzung für den Laden.</li>
         <li><strong>Art der Daten:</strong>
           <ul>{KUNDENDATEN.map(x => <li key={x}>{x}</li>)}</ul>
         </li>
         <li><strong>Betroffene:</strong> Kunden des Ladens, die eine Karte holen; Mitarbeitende des Ladens mit
           Zugang zum Scanner (Name des Zugangs, Zeitpunkte der Scans).</li>
-        <li><strong>Ort:</strong> Server und Datenbank bei Render{SERVER_REGION ? ` im Rechenzentrum ${SERVER_REGION}` : ''}. Weitere
-          Dienste siehe § 7.</li>
+        <li><strong>Ort:</strong> Server und Datenbank bei Render in einem Rechenzentrum in {SERVER_REGION}. Weitere
+          Dienste und wo sie die Daten verarbeiten siehe § 7.</li>
       </ol>
 
       <h2>§ 3 Weisungen des Ladens</h2>
@@ -95,8 +95,10 @@ export default function Avv() {
         <li>Der Laden fragt bei der Anmeldung nur Daten ab, die er braucht, und setzt Geburtstag und Telefonnummer
           nur ein, wenn er dafür einen Zweck hat.</li>
         <li>Der Laden sichert die Zugänge seines Personals und sperrt sie, wenn Mitarbeitende ausscheiden.</li>
-        <li>Werbung per E-Mail oder Mitteilung versendet der Laden nur an Kunden, die eingewilligt haben, und hält
-          sich an die Vorgaben der App.</li>
+        <li>Den Newsletter per E-Mail verschickt Stampit nur an Kunden, die eingewilligt und ihre E-Mail-Adresse
+          bestätigt haben. Mitteilungen über die Wallet-Karte gehen an alle Kunden, die die Karte gespeichert haben,
+          unabhängig von einer Einwilligung. Der Laden ist für den Inhalt seiner Nachrichten verantwortlich und
+          dafür, dass sie rechtmäßig sind.</li>
       </ol>
 
       <h2>§ 6 Kontrollrechte</h2>
@@ -115,8 +117,10 @@ export default function Avv() {
       <UavTabelle />
       <ol start="2">
         <li>Stampit verpflichtet Unterauftragsverarbeiter vertraglich auf ein Schutzniveau, das diesem Vertrag
-          entspricht. Für Dienste außerhalb der EU gelten EU-Standardvertragsklauseln bzw. das EU-US Data
-          Privacy Framework.</li>
+          entspricht. Die Tabelle nennt für jeden Dienst, wo er die Daten verarbeitet und auf welcher Grundlage Daten
+          in ein Land außerhalb der EU gehen (EU-US Data Privacy Framework, Angemessenheitsbeschluss oder
+          EU-Standardvertragsklauseln). Mit diesem Vertrag weist der Laden Stampit an, die Daten dafür an diese
+          Dienste zu übermitteln.</li>
         <li>Stampit informiert den Laden über geplante Änderungen (neue oder ausgetauschte Dienste) per E-Mail
           mindestens 30 Tage im Voraus. Der Laden kann aus wichtigem Grund widersprechen; kommt keine Einigung
           zustande, darf er den Nutzungsvertrag zum Zeitpunkt der Änderung kündigen.</li>
@@ -124,11 +128,18 @@ export default function Avv() {
 
       <h2>§ 8 Löschung und Rückgabe</h2>
       <ol>
-        <li>Nach Ende des Nutzungsvertrags löscht Stampit alle Kundendaten des Ladens innerhalb von 30 Tagen,
-          sofern der Laden sie nicht vorher exportiert hat oder gesetzliche Aufbewahrungspflichten entgegenstehen.
-          Auf Wunsch stellt Stampit die Daten vorher in einem gängigen Format bereit.</li>
-        <li>Wallet-Karten der Kunden werden mit der Löschung ungültig; der Kunde entfernt sie selbst aus seinem Wallet.</li>
-        <li>Stampit bestätigt die Löschung auf Anfrage schriftlich.</li>
+        <li>Nach Ende des Nutzungsvertrags hält Stampit die Daten 30 Tage zum Export bereit. Danach löscht Stampit
+          innerhalb von 7 Tagen alle Kundendaten des Ladens, soweit keine gesetzlichen Aufbewahrungspflichten
+          entgegenstehen. Den Export („Alle Daten herunterladen“, eine ZIP-Datei mit CSV- und JSON-Dateien) startet
+          der Laden selbst im Profil der App, auch während einer Sperre wegen offener Zahlung und bis zur
+          Löschung.</li>
+        <li>Abweichend davon weist der Laden Stampit an, die Seriennummer jeder Karte, einen Prüfwert ihres
+          Zugangsschlüssels, die Sprache, die Namen von Laden und Karte sowie die Geräte- und Push-Kennung von Apple
+          bis zu 90 Tage länger zu speichern. Stampit nutzt diese Angaben nur dazu, die Karten auf den Geräten als
+          ungültig anzuzeigen, und löscht sie danach. Dasselbe gilt nach dem Löschen eines einzelnen Kunden, dann
+          für bis zu 30 Tage.</li>
+        <li>Wallet-Karten der Kunden werden mit der Löschung ungültig. Der Kunde entfernt sie selbst aus seinem Wallet.</li>
+        <li>Stampit bestätigt die Löschung auf Anfrage in Textform.</li>
       </ol>
 
       <h2>§ 9 Haftung, Schlussbestimmungen</h2>
@@ -141,12 +152,14 @@ export default function Avv() {
       <h2>Anlage 1: Technische und organisatorische Maßnahmen</h2>
       <h3>Zugang und Zutritt</h3>
       <ul>
-        <li>Betrieb in Rechenzentren von Render{SERVER_REGION ? ` (${SERVER_REGION})` : ''} mit Zutrittskontrolle durch den
+        <li>Betrieb in Rechenzentren von Render in {SERVER_REGION} mit Zutrittskontrolle durch den
           Anbieter; kein eigener Serverraum.</li>
         <li>Zugang zur Verwaltung nur für den Betreiber mit eigenem Zugang; Zugang der Läden mit E-Mail und
           Passwort (nur als Hash gespeichert); Zugänge des Personals über Einmal-Codes mit Rollen (Aushilfe,
           Mitarbeiter, Tablet), die der Laden jederzeit sperren kann.</li>
         <li>Schnittstellen-Schlüssel werden nur als Hash gespeichert; Webhook-Aufrufe sind signiert.</li>
+        <li>Den Export aller Daten kann nur der Inhaber des Ladens starten, nicht Filialen, Geräte des Personals oder
+          der Support-Zugang von Stampit. Passwörter und Schlüssel stehen nicht in der Datei.</li>
       </ul>
       <h3>Übertragung und Speicherung</h3>
       <ul>
@@ -159,15 +172,17 @@ export default function Avv() {
       <ul>
         <li>Datenbank und Anwendung werden von Render betrieben und überwacht; Software-Änderungen durchlaufen
           automatisierte Tests, bevor sie live gehen.</li>
-        <li>Protokollierung von Stempeln, Prämien und Nachrichten mit Zeitpunkt; Scans außerhalb des Ladens werden
-          als Vorfall festgehalten.</li>
+        <li>Protokollierung von Stempeln, Prämien und Nachrichten mit Zeitpunkt.</li>
       </ul>
       <h3>Datenschutz durch Technik</h3>
       <ul>
         <li>Datensparsamkeit: Geburtstag und Telefonnummer nur, wenn der Laden sie einschaltet; keine Zahlungsdaten,
           kein Kundenstandort.</li>
-        <li>Double-Opt-In bei E-Mail-Anmeldung; Lösch-Link in jeder E-Mail; Werbung nur mit Einwilligung.</li>
-        <li>Löschung eines Kunden entfernt alle seine Daten einschließlich der Wallet-Registrierungen.</li>
+        <li>Newsletter nur mit Einwilligung und bestätigter E-Mail-Adresse (Double-Opt-In); die Karte selbst gibt es
+          sofort. Lösch-Link in der Bestätigungs-Mail und in jedem Newsletter.</li>
+        <li>Löschung eines Kunden entfernt seine Karte mit Stempelstand, Einwilligungen, Geburtstag und Telefonnummer
+          sofort, Name und E-Mail-Adresse, sobald er bei keinem Laden mehr eine Karte hat. Was befristet bleibt, steht
+          in der <Link to="/datenschutz">Datenschutzerklärung</Link> unter Punkt 4.</li>
       </ul>
 
       <h2>Anlage 2: Weisungsberechtigte und Ansprechpartner</h2>
@@ -177,7 +192,7 @@ export default function Avv() {
       <div className="lp-recht-aktionen">
         <button type="button" className="lp-btn lp-btn--primary" onClick={() => window.print()}>Drucken oder als PDF speichern</button>
       </div>
-      <p className="lp-recht-meta">Stand: {STAND}</p>
+      <p className="lp-recht-meta">Stand: {STAND_AVV}</p>
     </RechtSeite>
   )
 }

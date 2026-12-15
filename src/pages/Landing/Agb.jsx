@@ -9,7 +9,7 @@ import { useLang } from '../../LangContext'
 /**
  * /agb: Allgemeine Geschaeftsbedingungen, nur Deutsch. Der Text steht in
  * src/legal/agb.de.js. Solange AGB_PFLICHT im Backend aus ist (oder das
- * Backend nicht antwortet), steht oben "Entwurf - noch nicht in Kraft".
+ * Backend nicht antwortet), steht oben "Entwurf, noch nicht in Kraft".
  */
 export default function Agb() {
   const { lang } = useLang()
@@ -51,7 +51,7 @@ export default function Agb() {
 
       {!inKraft && (
         <div className="lp-recht-box lp-recht-box--hinweis" role="note">
-          <p><strong>Entwurf – noch nicht in Kraft.</strong> Diese AGB werden derzeit rechtlich geprüft und
+          <p><strong>Entwurf, noch nicht in Kraft.</strong> Diese AGB
             gelten noch nicht.</p>
         </div>
       )}
