@@ -1,19 +1,22 @@
 import { useState } from 'react'
 import api from '../api'
 import { useLang } from '../LangContext'
-import { PASSWORT_FELD, SATZ_FELD, loeschenBereit, loeschenBody, loeschFehlerSchluessel, offenesGuthaben, satzFuer } from '../lib/loeschen'
+import { PASSWORT_FELD, SATZ_FELD, loeschenBereit, loeschenBody, loeschFehlerSchluessel, loeschText, offenesGuthaben, satzFuer } from '../lib/loeschen'
 import { datum } from '../lib/zahlung'
 import { euroText } from '../lib/guthabenBetrag'
+import { useLoeschOffen } from '../guthabenUebersicht'
 import { supportAusToken } from '../lib/supportZugang'
 import { vergessen } from '../lib/geraet/speicher'
 import { istApp } from '../lib/plattform'
+import LoeschungBeantragt from './LoeschungBeantragt'
 
 /**
  * Konto loeschen (Apple 5.1.1(v), Google Play): nur der Inhaber. Der Knopf
  * geht erst an, wenn der Satz in der gewaehlten Sprache und das Passwort
  * dastehen - ein versehentlicher Tipp oder ein fremdes Handy schaltet sonst
  * einen ganzen Laden ab. Das Passwort prueft das Backend. Wirkt sofort
- * (Sperre), endgueltig nach 30 Tagen (Backend: KontoLoeschung).
+ * (Sperre), endgueltig nach 30 Tagen (Backend: KontoLoeschung), mit offenem
+ * Guthaben der Kunden erst, wenn es weg ist.
  */
 export default function KontoLoeschenSection({ loeschungAm }) {
   const { t, lang } = useLang()
@@ -25,6 +28,7 @@ export default function KontoLoeschenSection({ loeschungAm }) {
   // gilt nur fuer genau diesen Betrag.
   const [offenCents, setOffenCents] = useState(null)
   const [verstanden, setVerstanden] = useState(false)
+  const offen = useLoeschOffen({ frisch: true })
 
   const satz = satzFuer(lang)
   const bereit = loeschenBereit(eingabe, passwort, lang) && (!offenCents || verstanden) && !laeuft
@@ -35,15 +39,15 @@ export default function KontoLoeschenSection({ loeschungAm }) {
     setFehler('')
     try {
       const { data } = await api.post('/api/shop/konto/loeschen', loeschenBody(passwort, verstanden ? offenCents : null))
-      alert(t('konto_loeschen_ok', { datum: datum(data?.loeschungAm) }))
+      alert(t(loeschText('ok', verstanden ? offenCents : 0), { datum: datum(data?.loeschungAm) }))
       // Erst warten, bis auch die Preferences (App) geloescht sind: sonst
       // kommt das geloeschte Konto nach einem Aufraeumen der WebView wieder.
       await vergessen('token', 'shop', 'staffToken', 'staffTokenLabel')
       window.location.href = '/login'
     } catch (e) {
-      const offen = offenesGuthaben(e?.response?.status, e?.response?.data)
-      if (offen) {
-        setOffenCents(offen)
+      const betrag = offenesGuthaben(e?.response?.status, e?.response?.data)
+      if (betrag) {
+        setOffenCents(betrag)
         setVerstanden(false)
         setLaeuft(false)
         return
@@ -63,7 +67,7 @@ export default function KontoLoeschenSection({ loeschungAm }) {
     return (
         <div style={s.card} role="status">
           <h2 style={s.titel}>{t('konto_loeschen_title')}</h2>
-          <p style={s.text}>{t('konto_loeschen_beantragt', { datum: datum(loeschungAm) })}</p>
+          <LoeschungBeantragt loeschungAm={loeschungAm} offen={offen} style={s.text} />
         </div>
     )
   }
@@ -71,7 +75,8 @@ export default function KontoLoeschenSection({ loeschungAm }) {
   return (
       <div style={s.card}>
         <h2 style={s.titel}>{t('konto_loeschen_title')}</h2>
-        <p style={s.text}>{t('konto_loeschen_text')}</p>
+        <p style={s.text}>{t(loeschText('text', offenCents || offen))}</p>
+        {offen > 0 && !offenCents && <p style={s.text}>{t('guth_konto_stand', { betrag: euroText(offen, lang) })}</p>}
         {!istApp() && <p style={s.text}>{t('konto_loeschen_abo')}</p>}
         <label style={s.label}>
           {t('konto_loeschen_satz_label', { satz })}

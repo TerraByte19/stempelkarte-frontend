@@ -6,6 +6,8 @@ import AktivitaetSection from '../components/AktivitaetSection'
 import FilialenSection from '../components/FilialenSection'
 import KundengruppenSection from '../components/KundengruppenSection'
 import GuthabenSection from '../components/GuthabenSection'
+import LoeschungBeantragt from '../components/LoeschungBeantragt'
+import { useLoeschOffen } from '../guthabenUebersicht'
 import MitteilungBalken from '../components/MitteilungBalken'
 import { useTarif } from '../tarif'
 import { preisZeile } from '../lib/preis'
@@ -247,9 +249,7 @@ export default function Dashboard() {
         {standort?.loeschungAm && (
             <div style={styles.warnHart} role="alert">
               <div style={styles.warnTitel}>{t('konto_loeschen_dash_title')}</div>
-              <div style={{ ...styles.warnText, marginBottom: 0 }}>
-                {t('konto_loeschen_beantragt', { datum: datum(standort.loeschungAm) })}
-              </div>
+              <LoeschDatum loeschungAm={standort.loeschungAm} />
               {/* Bis zur Loeschung kommt der Laden an seine Daten (Data Act). */}
               <DatenExportLink t={t} />
             </div>
@@ -443,6 +443,12 @@ export default function Dashboard() {
 function DatenExportLink({ t }) {
   if (supportAusToken(localStorage.getItem('token'))) return null
   return <Link to={`/profil#${DATEN_EXPORT_ANKER}`} style={styles.warnLink}>{t('daten_export_link')}</Link>
+}
+
+/** Eigene Komponente, damit nur ein Laden mit Loeschantrag danach fragt. */
+function LoeschDatum({ loeschungAm }) {
+  const offen = useLoeschOffen()
+  return <LoeschungBeantragt loeschungAm={loeschungAm} offen={offen} style={{ ...styles.warnText, margin: '0 0 4px' }} />
 }
 
 const styles = {

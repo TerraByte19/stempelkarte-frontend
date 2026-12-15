@@ -82,6 +82,38 @@ export function offenesGuthaben(status, data) {
   return status === 409 && data?.code === 'GUTHABEN_OFFEN' && Number.isSafeInteger(cents) && cents > 0 ? cents : null
 }
 
+/** Es gibt eine Guthabenkarte, der offene Betrag laesst sich gerade nicht lesen. */
+export const OFFEN_UNBEKANNT = 'UNBEKANNT'
+
+export function betragBekannt(uebersicht) {
+  return Number.isSafeInteger(uebersicht?.offenCents)
+}
+
+/**
+ * Offenes Guthaben der Kunden in Cent, 0 = keins. undefined = laedt noch.
+ * uebersicht null = Abfrage fehlgeschlagen: dann OFFEN_UNBEKANNT, wenn der
+ * Laden eine Guthabenkarte hat, sonst 0.
+ */
+export function loeschOffen(uebersicht, karten) {
+  if (uebersicht === undefined) return undefined
+  if (betragBekannt(uebersicht)) return Math.max(0, uebersicht.offenCents)
+  if (karten === undefined) return undefined
+  return karten.some(k => k?.type === 'BALANCE') ? OFFEN_UNBEKANNT : 0
+}
+
+// Mit offenem Guthaben loescht das Backend nicht von selbst, und Abbuchen
+// geht trotz Sperre weiter. Dann kein festes Datum versprechen.
+const TEXTE = {
+  text: ['konto_loeschen_text', 'guth_konto_text'],
+  ok: ['konto_loeschen_ok', 'guth_konto_ok'],
+  beantragt: ['konto_loeschen_beantragt', 'guth_konto_beantragt'],
+}
+
+/** Text-Schluessel zum Konto loeschen, art: text | ok | beantragt. offen wie von loeschOffen. */
+export function loeschText(art, offen) {
+  return TEXTE[art][offen ? 1 : 0]
+}
+
 /**
  * Text-Schluessel fuer eine Ablehnung des Backends: 400 mit code
  * KONTO_GESCHUETZT = Demo-, Intern- oder geschuetzter Laden (laesst sich

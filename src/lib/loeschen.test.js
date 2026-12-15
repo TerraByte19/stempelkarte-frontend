@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
-import { PASSWORT_FELD, SATZ, SATZ_FELD, loeschenBereit, loeschenBody, loeschFehlerSchluessel, offenesGuthaben, satzFuer, satzRichtig } from './loeschen.js'
+import { PASSWORT_FELD, SATZ, SATZ_FELD, loeschenBereit, loeschenBody, loeschFehlerSchluessel, loeschOffen, loeschText, OFFEN_UNBEKANNT, offenesGuthaben, satzFuer, satzRichtig } from './loeschen.js'
 
 test('der Satz der gewaehlten Sprache schaltet frei', () => {
   for (const lang of ['de', 'en', 'ar', 'tr']) assert.equal(satzRichtig(SATZ[lang], lang), true, lang)
@@ -49,6 +49,26 @@ test('offenes Guthaben: Betrag nur aus der passenden 409, im Body nur bestaetigt
   assert.equal(offenesGuthaben(409, undefined), null)
   assert.deepEqual(loeschenBody('pw', 120000), { bestaetigung: 'LOESCHEN', passwort: 'pw', guthabenCents: 120000 })
   assert.equal('guthabenCents' in loeschenBody('pw', null), false)
+})
+
+test('offen: Betrag aus der Uebersicht, bei Ausfall entscheidet die Guthabenkarte', () => {
+  const balance = [{ type: 'STAMP' }, { type: 'BALANCE' }]
+  assert.equal(loeschOffen(undefined, balance), undefined)
+  assert.equal(loeschOffen({ offenCents: 120000 }), 120000)
+  // Gelesen und nichts offen: auch mit Guthabenkarte die alten Texte.
+  assert.equal(loeschOffen({ offenCents: 0 }, balance), 0)
+  assert.equal(loeschOffen(null, undefined), undefined)
+  assert.equal(loeschOffen(null, balance), OFFEN_UNBEKANNT)
+  assert.equal(loeschOffen({}, balance), OFFEN_UNBEKANNT)
+  assert.equal(loeschOffen(null, [{ type: 'STAMP' }]), 0)
+  assert.equal(loeschOffen(null, []), 0)
+})
+
+test('Texte: ohne Guthaben die bisherigen, mit Guthaben ohne festes Datum', () => {
+  for (const art of ['text', 'ok', 'beantragt']) {
+    for (const offen of [0, null, undefined]) assert.equal(loeschText(art, offen), 'konto_loeschen_' + art)
+    for (const offen of [1, OFFEN_UNBEKANNT]) assert.equal(loeschText(art, offen), 'guth_konto_' + art)
+  }
 })
 
 test('Ablehnung: 400 Passwort falsch, 429 zu viele, sonst null', () => {
