@@ -256,6 +256,13 @@ test('Laden mit offenem Guthaben: Datenschutz und AVV versprechen keine automati
   // LadenLoeschService.guthabenSchutz: auch abgelaufenes Guthaben und nicht abgeholte Gutscheine schuetzen.
   assert.match(datenschutz, /Haben deine Kunden bei dir noch Guthaben, auch abgelaufenes, oder gibt es nicht abgeholte Gutscheine, löschen wir die Daten deines Ladens nicht automatisch/)
   assert.match(lies('./Avv.jsx'), /abweichend von Absatz 1 weiter zu speichern, bis kein Guthaben mehr offen ist/)
+  assert.match(lies('./KontoLoeschen.jsx'), /geht das Abbuchen am Scanner weiter, und wir löschen den Laden nach den 30 Tagen nicht automatisch/)
+  assert.match(datenschutz, /nach 30 Tagen \(Ausnahme bei offenem Guthaben deiner Kunden: Punkt 3\)/)
+})
+
+test('NFC-Cookie: nicht auf der Seite einer Guthabenkarte', () => {
+  assert.match(datenschutz, /Auf der Seite einer Guthabenkarte setzen wir dieses Cookie nicht\./)
+  assert.ok(KUNDENDATEN.some(x => /Cookie.*\(nicht bei Guthabenkarten\)/.test(x)))
 })
 
 test('Guthabenkarte steht in der gemeinsamen Liste (Datenschutz, AVV, Vertrauen)', () => {

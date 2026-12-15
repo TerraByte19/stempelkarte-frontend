@@ -166,6 +166,16 @@ test('§ 11 Abs. 4 (Frage 18): keine Loeschung waehrend der Sperre, erst nach Ve
   assert.doesNotMatch(text, /2 Monate nach der Sperre/)
 })
 
+test('Guthabenkarte in § 3, § 11 und § 12: freigeschaltet, Sperre, keine automatische Loeschung', () => {
+  assert.match(absatz(3, 2), /Guthabenkarte und Gutscheine mit Guthabenstand, wenn Stampit sie für den Kunden einzeln freischaltet\. Ein Anspruch auf die Freischaltung besteht nicht/)
+  // Backend: nur aufladen und ausstellen rufen GuthabenSchalter.pruefeVerkauf (402 bei Sperre).
+  const sperre = absatz(11, 4)
+  assert.match(sperre, /auch während der Sperre am Scanner Guthaben abbuchen, den Stand ansehen und Buchungen zurücknehmen/)
+  assert.match(sperre, /schon verkaufte Gutscheine weiter einlösen\. Guthaben aufladen und neue Gutscheine verkaufen kann er nicht\./)
+  // LadenLoeschService.guthabenSchutz, von Hand nur mit bestaetigtem Betrag.
+  assert.match(absatz(12, 7), /auch abgelaufenes, oder gibt es nicht abgeholte Gutscheine, löscht Stampit die Daten nicht automatisch\. Stampit löscht sie erst, wenn kein Guthaben mehr offen ist, oder von Hand, wenn der Kunde die Löschung trotzdem verlangt\./)
+})
+
 test('§ 13 Abs. 7 Guthabenkarte: nur der Stand, kein Geld, kein Kassensystem', () => {
   const a = absatz(13, 7)
   for (const satz of [

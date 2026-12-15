@@ -74,7 +74,8 @@ export default function Datenschutz() {
         fragt sie beim Scannen ab (wie oben beschrieben) und wenn du den Ort deines Ladens festlegst. In deinen Fotos
         speichert sie nur, was du selbst über „Teilen“ sicherst (QR-Code, Aufkleber). Die App enthält kein Werbe-Tracking
         und keine Werbung. Dein Konto löschst du selbst unter Profil › Konto löschen
-        (siehe <Link to="/konto-loeschen">Konto löschen</Link>); die Daten löschen wir dann nach 30 Tagen.</p>
+        (siehe <Link to="/konto-loeschen">Konto löschen</Link>); die Daten löschen wir dann nach 30 Tagen
+        (Ausnahme bei offenem Guthaben deiner Kunden: Punkt 3).</p>
       <p>Den QR-Code erkennt in der App der Baustein „ML Kit“ von Google direkt auf dem Gerät. ML Kit verbindet sich
         dabei mit Servern von Google, auch in den USA, und schickt technische Angaben: unter anderem Hersteller und
         Modell des Geräts, Version des Betriebssystems, Kennung und Version der App, eine Kennung der Installation,
@@ -264,6 +265,7 @@ export default function Datenschutz() {
       <p>Öffnest du deine Kartenseite im Browser, setzt unser Server ein Cookie mit deiner Kundennummer. Hältst du dein
         Handy später an die NFC-Karte im Laden, erkennt er daran deine Stempelkarte. Das Cookie gilt ein Jahr ab dem
         letzten Öffnen der Kartenseite, je Karte gibt es eins. Wir nutzen es nur dafür, nicht zur Nachverfolgung.
+        Auf der Seite einer Guthabenkarte setzen wir dieses Cookie nicht.
         Rechtsgrundlage: § 25 Abs. 2 Nr. 2 TDDDG und Art. 6 Abs. 1 lit. b DSGVO.</p>
       <h3>Mitteilungen</h3>
       <p>Über die Wallet-Karte kommen Mitteilungen, zum Beispiel: neuer Stempel, Karte fast voll oder voll, Prämie bereit,

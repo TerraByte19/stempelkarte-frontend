@@ -25,6 +25,10 @@ export default function KontoLoeschen() {
           Karten deiner Kunden funktionieren nicht mehr.</li>
         <li>Nach 30 Tagen: Wir löschen den Laden mit allen Karten, Kunden, Stempeln, Mitarbeiter-Geräten und
           Einstellungen endgültig.</li>
+        <li>Haben deine Kunden bei dir noch Guthaben, auch abgelaufenes, oder gibt es nicht abgeholte Gutscheine, geht
+          das Abbuchen am Scanner weiter, und wir löschen den Laden nach den 30 Tagen nicht automatisch. Wir löschen
+          ihn erst, wenn kein Guthaben mehr offen ist, oder von Hand, wenn du uns schreibst, dass du die Löschung
+          trotzdem willst.</li>
         <li>Zahlungsbelege bewahren wir auf, solange das Gesetz es verlangt. Was sonst noch bestehen bleibt, zum
           Beispiel der Eintrag zum Gratismonat, steht im <a href="/datenschutz">Datenschutz</a> unter Punkt 3.</li>
         <li>Bis zum Löschtag können wir die Löschung auf deinen Wunsch zurücknehmen.</li>

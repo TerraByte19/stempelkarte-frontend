@@ -72,7 +72,7 @@ export const KUNDENDATEN = [
   'Ältere freiwillige Rückmeldungen an den Laden (Sterne, kurzer Text), die Funktion gibt es nicht mehr',
   'Bei Punktekarten der Einkaufsbetrag, aus dem die Punkte berechnet werden',
   'Technische Kennungen der Wallet-Karte (Seriennummer, bei Apple eine Gerätekennung und eine Push-Kennung für Aktualisierungen)',
-  'Ein Cookie mit der Kundennummer im Browser des Kunden, damit das Stempeln per NFC-Karte im Laden die Karte erkennt',
+  'Ein Cookie mit der Kundennummer im Browser des Kunden, damit das Stempeln per NFC-Karte im Laden die Karte erkennt (nicht bei Guthabenkarten)',
   'Wenn der Laden Guthabenkarten anbietet: Guthabenstand und Gültigkeit, jede Buchung mit Betrag, Zeitpunkt, Gerät und Standort, verkaufte Gutscheine und, beim Verschenken, Name und Nachricht, wenn der Käufer sie einträgt',
   'Wenn der Laden Guthabenkarten anbietet: im Browser des Kunden die Links zu Gutschein und Karte und ein Wiederhol-Schlüssel, damit bei einer abgerissenen Verbindung nichts verloren geht',
 ]
