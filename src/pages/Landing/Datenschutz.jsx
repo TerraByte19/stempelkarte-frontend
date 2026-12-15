@@ -131,7 +131,7 @@ export default function Datenschutz() {
         wenn du schon Kunde bist, nach dem Login. Als Nachweis speichern wir dazu: die Nummer deines Ladens, die
         E-Mail-Adresse, mit der du zugestimmt hast, Inhaber und Anschrift des Ladens (soweit schon angegeben), die
         Sprache, die Fassung von AGB und AVV, den genauen Text des Häkchens, ob du bei der Anmeldung oder nach dem
-        Login zugestimmt hast, bei der Anmeldung deine Bestätigung, dass du als Unternehmer handelst, und den
+        Login zugestimmt hast, deine Bestätigung, dass du als Unternehmer handelst, und den
         Zeitpunkt. Zweck ist der Nachweis des Vertragsschlusses. Rechtsgrundlage: Art. 6 Abs. 1 lit. b DSGVO
         (Vertrag) und Art. 6 Abs. 1 lit. f DSGVO (berechtigtes Interesse, den Vertragsschluss belegen zu können).
         Der Nachweis bleibt, solange dein Laden besteht, auch wenn du später einer neuen Fassung zustimmst. Wird dein
