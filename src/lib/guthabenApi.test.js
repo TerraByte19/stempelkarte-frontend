@@ -1,6 +1,8 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { guthabenAnfrage, serverText } from './guthabenApi.js'
+import { istZahlcode } from './guthaben.js'
+import { buchungsAnfrage } from './guthabenVorgang.js'
 
 const antwort = (status, json) => ({ status, json: async () => { if (json instanceof Error) throw json; return json } })
 const basis = { basis: 'http://x', token: () => 'T1' }
@@ -41,4 +43,22 @@ test('anderer Laden im anderen Tab: nichts abgeschickt', async () => {
   const r = await guthabenAnfrage('/a', { ...basis, token: () => { throw new Error() }, holen: async () => { gerufen = true } })
   assert.equal(r.status, -1)
   assert.equal(gerufen, false)
+})
+
+test('Zahlcode: nur der Vorsatz gilt gross und klein, gesendet wird Zeichen fuer Zeichen', async () => {
+  const rest = 'aBcDeFgHiJkLmNoPqRsTuVwXyZ-_0123456789AbCdE'
+  for (const code of [`SG:${rest}`, `sg:${rest}`, `Sg:${rest}`]) {
+    assert.equal(istZahlcode(code), true)
+    const anfragen = [
+      { pfad: '/api/guthaben/stand', rumpf: { qrPayload: code } },
+      ...['abbuchen', 'aufladen', 'storno'].map(aktion => buchungsAnfrage({ aktion, betragCents: 500, bookingId: 'B1', key: 'K' }, code)),
+    ]
+    for (const { pfad, rumpf } of anfragen) {
+      let gesendet = null
+      await guthabenAnfrage(pfad, { ...basis, rumpf, holen: async (url, opt) => { gesendet = { url, body: opt.body }; return antwort(200, {}) } })
+      assert.equal(JSON.parse(gesendet.body).qrPayload, code, pfad)
+      // Und nie in der Adresse.
+      assert.equal(gesendet.url, `http://x${pfad}`)
+    }
+  }
 })
