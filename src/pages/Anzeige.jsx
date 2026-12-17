@@ -492,7 +492,7 @@ function StempelReihe({ design, gefuellt, nr }) {
               ? <img className="anz-st-bild" src={bild} alt="" referrerPolicy="no-referrer" onError={() => setKaputt(true)} />
               : (
                   <svg className="anz-st-symbol" viewBox="0 0 24 24" aria-hidden="true">
-                    <PresetIcon preset={art.symbol} cx={12} cy={12} size={13} color={voll ? art.symbolFarbe : 'currentColor'} />
+                    <PresetIcon preset={art.symbol} cx={12} cy={12} size={17} color={voll ? art.symbolFarbe : 'currentColor'} />
                   </svg>
               )
           return voll
