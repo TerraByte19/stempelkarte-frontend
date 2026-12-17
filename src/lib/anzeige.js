@@ -10,6 +10,7 @@
  * Code, der beim Kunden schon abgelaufen waere.
  */
 import { merkeKiosk, warKiosk } from './kiosk.js'
+import { MIN_KONTRAST, helligkeit, kontrast, passendeSchrift } from './kontrast.js'
 
 export const ANZEIGE = 'ANZEIGE'
 
@@ -20,6 +21,12 @@ export const ANZEIGE = 'ANZEIGE'
  * an jeder Minutengrenze kurz auf "keine Verbindung".
  */
 export const GNADE_MS = 20_000
+
+/** Laenge eines Code-Fensters beim Server (SelbstScanCode): Mass fuer den Ablauf-Balken. */
+export const FENSTER_MS = 60_000
+
+/** Mehr leere Stempel zeigt das Display nicht, sonst wird die Reihe zur Wand. */
+export const MAX_STEMPEL_REIHE = 20
 
 const MERKER = 'anzeigeModus'
 const KARTE = 'anzeigeKarte'
@@ -50,6 +57,66 @@ export function merkeCode({ url, restSekunden }, jetzt) {
   const rest = Number.isFinite(restSekunden) ? Math.min(Math.max(restSekunden, 1), 60) : 1
   const neuAb = jetzt + rest * 1000
   return { url, neuAb, gueltigBis: neuAb + GNADE_MS }
+}
+
+/**
+ * Countdown bis zum naechsten Code: { sekunden, anteil }. anteil 1 = Fenster
+ * hat gerade begonnen, 0 = abgelaufen (Balken leer). In der Gnadenzeit nach
+ * neuAb steht 0:00 da, bis der neue Code kommt.
+ */
+export function restZeit(code, jetzt) {
+  if (!code || !Number.isFinite(code.neuAb) || !Number.isFinite(jetzt)) return { sekunden: 0, anteil: 0 }
+  const ms = Math.max(0, code.neuAb - jetzt)
+  return { sekunden: Math.ceil(ms / 1000), anteil: Math.min(1, ms / FENSTER_MS) }
+}
+
+/** 42 -> '0:42', 75 -> '1:15'. */
+export function zeitText(sekunden) {
+  const s = Math.max(0, Math.floor(Number(sekunden) || 0))
+  return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`
+}
+
+function hex(f) {
+  return typeof f === 'string' && helligkeit(f) != null ? f.trim() : null
+}
+
+/**
+ * Design des Displays aus einer Karte von GET /api/anzeige/karten (Server:
+ * AnzeigeController#karte). Hintergrund = Kartenfarbe, Schrift = die
+ * Schriftfarbe der Karte, ausser sie ist darauf schwer lesbar (unter
+ * MIN_KONTRAST, wie die Warnung im Karten-Editor) - dann Schwarz oder Weiss.
+ * Aelteres Backend schickt nur id und name: dann Standardfarbe, kein Logo.
+ *
+ *   dunkel: dunkle Schrift (heller Grund), fuer KioskBeenden und Flaechen
+ *   leise:  halbdurchsichtige Flaeche in Schriftfarbe (Logo-Grund, Balken)
+ *   stempel: Anzahl leerer Kreise, 0 = keine Reihe
+ */
+export function anzeigeDesign(karte, shopName = '') {
+  const hintergrund = hex(karte?.farbe) ?? '#3C3489'
+  const wunsch = hex(karte?.textFarbe)
+  const lesbar = wunsch && kontrast(hintergrund, wunsch) >= MIN_KONTRAST
+  const schrift = lesbar ? wunsch : (passendeSchrift(hintergrund) === '#000000' ? '#1C1C1E' : '#FFFFFF')
+  const dunkel = helligkeit(schrift) < 0.5
+  const n = typeof karte?.stempel === 'number' ? karte.stempel : 0
+  const logo = typeof karte?.logoUrl === 'string' && /^https:\/\//i.test(karte.logoUrl.trim()) ? karte.logoUrl.trim() : ''
+  return {
+    hintergrund,
+    schrift,
+    dunkel,
+    leise: dunkel ? 'rgba(0,0,0,.12)' : 'rgba(255,255,255,.18)',
+    logoUrl: logo,
+    kuerzel: typeof karte?.kuerzel === 'string' ? karte.kuerzel.trim().slice(0, 2) : '',
+    ladenName: (typeof karte?.ladenName === 'string' && karte.ladenName.trim()) || shopName || '',
+    stempel: Number.isInteger(n) && n > 0 && n <= MAX_STEMPEL_REIHE ? n : 0,
+    anzahl: Number.isInteger(n) && n > 0 ? n : 0,
+    praemie: typeof karte?.praemie === 'string' ? karte.praemie.trim() : '',
+  }
+}
+
+/** Kreise je Reihe: bis 10 eine Reihe, darueber zwei gleich lange. */
+export function stempelProReihe(n) {
+  if (!(n > 0)) return 0
+  return n <= 10 ? n : Math.ceil(n / 2)
 }
 
 /** Was der Bildschirm zeigt: nie einen Code, dessen Fenster ohne Nachfolger abgelaufen ist. */

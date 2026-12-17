@@ -1,0 +1,188 @@
+/*
+ * Scan-Display (pages/Anzeige.jsx), Design "A · Kartenfarbe": Hintergrund =
+ * Farbe der Stempelkarte, Kopf mit Logo, Ueberschrift, kleiner QR-Code in
+ * weisser Karte, Countdown, Stempelreihe mit Praemie.
+ *
+ * Alle Masse haengen an --u: 1 % der Breite, im Hochformat aber hoechstens
+ * so viel, dass alles in die Hoehe passt (0.54 % der Hoehe). So sieht ein
+ * Handy (390 x 844) aus wie ein iPad (820 x 1180), nur kleiner.
+ * Farben setzt die Seite: background, color und --anz-leise (Flaechen).
+ */
+
+.anz {
+  --u: min(1vw, 0.54vh);
+  --u: min(1vw, 0.54dvh);
+  --anz-leise: rgba(255, 255, 255, .18);
+  box-sizing: border-box;
+  min-height: calc(100vh - env(safe-area-inset-top));
+  min-height: calc(100dvh - env(safe-area-inset-top));
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  gap: calc(var(--u) * 4);
+  /* Unten Platz fuer "Scan-Display beenden" (KioskBeenden, 48 px hoch). */
+  padding: calc(var(--u) * 8) calc(var(--u) * 7) calc(max(var(--u) * 8, 52px) + env(safe-area-inset-bottom));
+  text-align: center;
+  overflow: hidden;
+  position: relative;
+}
+
+.anz-kopf {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: calc(var(--u) * 3);
+  max-width: 100%;
+  font-size: calc(var(--u) * 4.6);
+  font-weight: 700;
+  line-height: 1.2;
+}
+.anz-kopf-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.anz-logo {
+  flex: none;
+  width: calc(var(--u) * 12);
+  height: calc(var(--u) * 12);
+  border-radius: 50%;
+  object-fit: cover;
+  background: var(--anz-leise);
+}
+.anz-logo-text {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: calc(var(--u) * 4.4);
+  font-weight: 700;
+  letter-spacing: .02em;
+}
+
+.anz-block {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: calc(var(--u) * 4);
+}
+
+/* Fraunces nur, wenn auf dem Geraet vorhanden: keine Anfrage an Google Fonts (DSGVO). */
+.anz-titel {
+  margin: 0;
+  font-family: Fraunces, Georgia, 'Noto Serif', 'Times New Roman', serif;
+  font-weight: 700;
+  font-size: calc(var(--u) * 11);
+  line-height: 1.04;
+  letter-spacing: -.01em;
+  text-wrap: balance;
+}
+html[dir='rtl'] .anz-titel { font-family: inherit; letter-spacing: 0; line-height: 1.25; }
+
+.anz-unter {
+  margin: 0;
+  font-size: calc(var(--u) * 4.4);
+  line-height: 1.4;
+  opacity: .9;
+}
+
+/* Weisse Karte = Ruhezone des Codes, bleibt auch auf heller Kartenfarbe weiss. */
+.anz-qrkarte {
+  background: #fff;
+  border-radius: calc(var(--u) * 7);
+  padding: calc(var(--u) * 6);
+  line-height: 0;
+  animation: anz-ein .45s ease-out;
+}
+.anz-qrkarte svg {
+  display: block;
+  width: calc(var(--u) * 38);
+  height: calc(var(--u) * 38);
+}
+@keyframes anz-ein {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.anz-zeit {
+  font-size: calc(var(--u) * 3.6);
+  opacity: .85;
+  font-variant-numeric: tabular-nums;
+}
+
+.anz-balken {
+  width: calc(var(--u) * 40);
+  height: 6px;
+  margin-top: calc(var(--u) * -2);
+  border-radius: 3px;
+  background: var(--anz-leise);
+  overflow: hidden;
+}
+.anz-balken-lauf {
+  height: 100%;
+  border-radius: 3px;
+  background: currentColor;
+  transform-origin: left center;
+  transition: transform 1s linear;
+}
+html[dir='rtl'] .anz-balken-lauf { transform-origin: right center; }
+
+/* Feste Spalten je Reihe (--pro-reihe, lib/anzeige stempelProReihe); wird
+   es eng, schrumpfen die Kreise statt umzubrechen. */
+.anz-stempelblock { align-self: stretch; justify-self: stretch; }
+.anz-reihe {
+  display: grid;
+  grid-template-columns: repeat(var(--pro-reihe, 10), minmax(0, calc(var(--u) * 7)));
+  justify-content: center;
+  gap: calc(var(--u) * 2) calc(var(--u) * 1.8);
+  width: 100%;
+}
+.anz-st {
+  box-sizing: border-box;
+  width: 100%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  border: 2px dashed currentColor;
+  opacity: .55;
+}
+.anz-praemie {
+  margin: 0;
+  font-size: calc(var(--u) * 4);
+  font-weight: 600;
+  line-height: 1.3;
+}
+.anz-hinweis { max-width: calc(var(--u) * 80); }
+
+@media (prefers-reduced-motion: reduce) {
+  .anz-qrkarte { animation: none; }
+  .anz-balken-lauf { transition: none; }
+}
+
+/*
+ * Querformat: zwei Spalten, links Kopf, Ueberschrift und Stempel, rechts der
+ * Code. Sonst wuerde --u ueber die Hoehe so klein, dass der Code am
+ * Handy quer kaum noch zu scannen waere.
+ */
+@media (orientation: landscape) and (min-aspect-ratio: 5/4) {
+  .anz {
+    --u: min(0.6vw, 1vh);
+    --u: min(0.6vw, 1dvh);
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      "kopf    qr"
+      "titel   qr"
+      "stempel qr";
+    align-content: center;
+    align-items: center;
+    justify-items: center;
+    column-gap: calc(var(--u) * 10);
+    row-gap: calc(var(--u) * 6);
+    padding: calc(var(--u) * 5) calc(var(--u) * 8) calc(max(var(--u) * 5, 44px) + env(safe-area-inset-bottom));
+  }
+  .anz-kopf { grid-area: kopf; }
+  .anz-titelblock { grid-area: titel; }
+  .anz-qrblock { grid-area: qr; gap: calc(var(--u) * 3.5); }
+  .anz-stempelblock { grid-area: stempel; }
+  .anz-titel { font-size: calc(var(--u) * 9); }
+  .anz-qrkarte { padding: calc(var(--u) * 5); border-radius: calc(var(--u) * 6); }
+  .anz-qrkarte svg { width: calc(var(--u) * 52); height: calc(var(--u) * 52); }
+  .anz-balken { width: calc(var(--u) * 46); margin-top: calc(var(--u) * -1.5); }
+}

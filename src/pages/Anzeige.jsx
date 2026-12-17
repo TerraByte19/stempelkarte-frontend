@@ -4,11 +4,13 @@ import { useLang } from '../LangContext'
 import { geraeteToken } from '../lib/tabLaden'
 import { haltWach, sperreZurueck } from '../lib/kioskGeraet'
 import {
-  ANZEIGE, ablehnungArt, anzeigeStand, gemerkteKarte, karteWaehlen, merkeAnzeige, merkeCode, merkeKarte,
+  ANZEIGE, ablehnungArt, anzeigeDesign, anzeigeStand, gemerkteKarte, karteWaehlen, merkeAnzeige, merkeCode, merkeKarte,
+  restZeit, stempelProReihe, zeitText,
 } from '../lib/anzeige'
 import KioskBeenden from '../components/KioskBeenden'
 import { KioskPersonal } from '../components/KioskTafel'
 import { kioskStil as s } from '../lib/kioskStil'
+import './Anzeige.css'
 
 const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:8080'
 
@@ -55,10 +57,15 @@ async function holen(pfad) {
  * Kunden, Zurueck-Taste gesperrt, jede Panne erholt sich von selbst. Ohne
  * Netz steht nach Ablauf "keine Verbindung" da, nie ein alter Code
  * (lib/anzeige). Beenden und Karte wechseln nur ueber KioskBeenden.
+ *
+ * Aussehen (Anzeige.css): in der Farbe der gezeigten Stempelkarte, mit Logo,
+ * Ueberschrift, kleinem Code in weisser Karte, Countdown bis zum naechsten
+ * Code und der Stempelreihe samt Praemie. Das Design kommt mit der
+ * Kartenliste (GET /api/anzeige/karten).
  */
 export default function Anzeige({ shopName }) {
   const { t } = useLang()
-  // null = laedt, 'fehler' = nicht geladen, sonst [{ id, name }]
+  // null = laedt, 'fehler' = nicht geladen, sonst [{ id, name, farbe, ... }]
   const [karten, setKarten] = useState(null)
   const [karte, setKarte] = useState(null)
   // Das Personal hat im Menue "Andere Stempelkarte zeigen" gewaehlt.
@@ -236,23 +243,28 @@ export default function Anzeige({ shopName }) {
   const qrUrl = stand.art === 'code' ? stand.url : null
   const qrTitel = t('anzeige_scannen')
   const qr = useMemo(() => (qrUrl
-      ? <QRCodeSVG value={qrUrl} size={512} level="M" style={q.svg} title={qrTitel} />
+      ? <QRCodeSVG value={qrUrl} size={512} level="M" title={qrTitel} />
       : null), [qrUrl, qrTitel])
   const kartenListe = Array.isArray(karten) ? karten : []
-  const kartenName = kartenListe.find(k => k.id === karte)?.name || ''
+  const aktiv = kartenListe.find(k => k.id === karte)
+  // Kartenfarbe auch fuer Warten und Pannen, sobald eine Karte feststeht.
+  const design = anzeigeDesign(aktiv, shopName)
+  const farben = aktiv ? { background: design.hintergrund, color: design.schrift, '--anz-leise': design.leise } : null
+  const box = aktiv ? { ...s.box, background: design.leise } : s.box
 
   let inhalt
+  let codeAnsicht = false
   if (problem?.art === 'gesperrt') {
-    inhalt = <Panne t={t} personal={t('anzeige_gesperrt_personal')} />
+    inhalt = <Panne t={t} box={box} personal={t('anzeige_gesperrt_personal')} />
   } else if (karten === null || (karten === 'fehler' && !karte)) {
     inhalt = karten === null
-        ? <div style={s.box}><h1 style={s.titel}>{t('kiosk_wait')}</h1></div>
-        : <Panne t={t} titel={t('anzeige_offline_title')} text={t('anzeige_offline_text')} personal={t('anzeige_offline_personal')} />
+        ? <div style={box}><h1 style={s.titel}>{t('kiosk_wait')}</h1></div>
+        : <Panne t={t} box={box} titel={t('anzeige_offline_title')} text={t('anzeige_offline_text')} personal={t('anzeige_offline_personal')} />
   } else if (Array.isArray(karten) && karten.length === 0) {
-    inhalt = <Panne t={t} personal={problem?.text || t('anzeige_keine_karten')} />
+    inhalt = <Panne t={t} box={box} personal={problem?.text || t('anzeige_keine_karten')} />
   } else if (!karte || waehlen) {
     inhalt = (
-        <div style={s.box}>
+        <div style={box}>
           <h1 style={{ ...s.titel, fontSize: 26 }}>{t('anzeige_karte_waehlen')}</h1>
           <div style={q.liste}>
             {kartenListe.map(k => (
@@ -266,37 +278,99 @@ export default function Anzeige({ shopName }) {
         </div>
     )
   } else if (problem?.art === 'problem') {
-    inhalt = <Panne t={t} personal={problem.text} />
+    inhalt = <Panne t={t} box={box} personal={problem.text} />
   } else if (stand.art === 'code') {
-    inhalt = (
-        <>
-          <div style={q.rahmen}>{qr}</div>
-          <h1 style={s.prompt}>{t('anzeige_scannen')}</h1>
-          <p style={q.unter} dir="auto">{kartenName ? `${t('anzeige_scannen_sub')} · ${kartenName}` : t('anzeige_scannen_sub')}</p>
-          {einrichten && !wach && <KioskPersonal t={t} text={t('kiosk_wach_hinweis')} />}
-        </>
-    )
+    codeAnsicht = true
   } else if (ersterAbruf) {
-    inhalt = <div style={s.box}><h1 style={s.titel}>{t('kiosk_wait')}</h1></div>
+    inhalt = <div style={box}><h1 style={s.titel}>{t('kiosk_wait')}</h1></div>
   } else {
-    inhalt = <Panne t={t} titel={t('anzeige_offline_title')} text={t('anzeige_offline_text')} personal={t('anzeige_offline_personal')} />
+    inhalt = <Panne t={t} box={box} titel={t('anzeige_offline_title')} text={t('anzeige_offline_text')} personal={t('anzeige_offline_personal')} />
+  }
+
+  const beenden = (
+      <KioskBeenden anzeige dunkel={!!farben && design.dunkel}
+                    onKarte={kartenListe.length > 1 && karte && !waehlen ? () => setWaehlen(true) : undefined}
+                    hinweis={wach ? null : t('kiosk_wach_hinweis')} />
+  )
+
+  if (codeAnsicht) {
+    const rest = restZeit(code, jetzt)
+    return (
+        <div className="kiosk-seite anz" style={{ background: design.hintergrund, color: design.schrift, '--anz-leise': design.leise }}>
+          <CodeAnsicht t={t} design={design} qr={qr} qrUrl={qrUrl} rest={rest}
+                       hinweis={einrichten && !wach ? <KioskPersonal t={t} text={t('kiosk_wach_hinweis')} /> : null} />
+          {beenden}
+        </div>
+    )
   }
 
   return (
-      <div className="kiosk-seite" style={s.seite}>
-        <div style={s.kopf} dir="auto">{shopName}</div>
+      <div className="kiosk-seite" style={farben ? { ...s.seite, ...farben } : s.seite}>
+        <div style={s.kopf} dir="auto">{aktiv ? design.ladenName : shopName}</div>
         {inhalt}
-        <KioskBeenden anzeige
-                      onKarte={kartenListe.length > 1 && karte && !waehlen ? () => setWaehlen(true) : undefined}
-                      hinweis={wach ? null : t('kiosk_wach_hinweis')} />
+        {beenden}
       </div>
   )
 }
 
-/** Gerade kein Code: ein Satz fuer den Kunden, einer fuer den Laden. */
-function Panne({ t, titel, text, personal }) {
+/**
+ * Der Code samt Ladendesign. Neuer Code: die weisse Karte haengt am Code
+ * (key), blendet also kurz ein, und der Balken faengt ohne Ruecklauf wieder
+ * voll an. Bei prefers-reduced-motion beides ohne Bewegung (Anzeige.css).
+ */
+function CodeAnsicht({ t, design, qr, qrUrl, rest, hinweis }) {
+  const n = design.anzahl
+  // Text des Ladens isoliert (FSI ... PDI): ein deutscher Praemientext im
+  // arabischen Satz zerfiel sonst in "Kaffee gratis 1 = 10".
+  const praemie = design.praemie
+      ? (n ? t('anzeige_praemie', { n, praemie: `\u2068${design.praemie}\u2069` }) : design.praemie)
+      : (n ? t('anzeige_stempel', { n }) : '')
   return (
-      <div style={s.box} role="status">
+      <>
+        <header className="anz-kopf" dir="auto">
+          <Logo key={design.logoUrl} design={design} />
+          {design.ladenName && <span className="anz-kopf-name">{design.ladenName}</span>}
+        </header>
+        <div className="anz-block anz-titelblock">
+          <h1 className="anz-titel">{t('anzeige_titel')}</h1>
+          <p className="anz-unter">{t('anzeige_unter')}</p>
+        </div>
+        <div className="anz-block anz-qrblock">
+          <div key={qrUrl} className="anz-qrkarte">{qr}</div>
+          <div className="anz-zeit">{t('anzeige_neu_in', { zeit: zeitText(rest.sekunden) })}</div>
+          <div className="anz-balken" aria-hidden="true">
+            <div key={qrUrl} className="anz-balken-lauf" style={{ transform: `scaleX(${rest.anteil})` }} />
+          </div>
+          {hinweis && <div className="anz-hinweis">{hinweis}</div>}
+        </div>
+        {(design.stempel > 0 || praemie) && (
+            <div className="anz-block anz-stempelblock" style={{ gap: 'calc(var(--u) * 3)' }}>
+              {design.stempel > 0 && (
+                  <div className="anz-reihe" style={{ '--pro-reihe': stempelProReihe(design.stempel) }} aria-hidden="true">
+                    {Array.from({ length: design.stempel }, (_, i) => <i key={i} className="anz-st" />)}
+                  </div>
+              )}
+              {praemie && <p className="anz-praemie" dir="auto">{praemie}</p>}
+            </div>
+        )}
+      </>
+  )
+}
+
+/** Rundes Logo der Karte (sonst des Ladens); fehlt es oder laedt nicht: die Anfangsbuchstaben. */
+function Logo({ design }) {
+  const [kaputt, setKaputt] = useState(false)
+  if (design.logoUrl && !kaputt) {
+    return <img className="anz-logo" src={design.logoUrl} alt="" referrerPolicy="no-referrer" onError={() => setKaputt(true)} />
+  }
+  if (!design.kuerzel) return null
+  return <span className="anz-logo anz-logo-text" aria-hidden="true">{design.kuerzel}</span>
+}
+
+/** Gerade kein Code: ein Satz fuer den Kunden, einer fuer den Laden. */
+function Panne({ t, titel, text, personal, box = s.box }) {
+  return (
+      <div style={box} role="status">
         <h1 style={s.titel}>{titel || t('anzeige_pause_title')}</h1>
         <p style={s.text}>{text || t('anzeige_pause_text')}</p>
         {personal && <KioskPersonal t={t} text={personal} />}
@@ -305,10 +379,6 @@ function Panne({ t, titel, text, personal }) {
 }
 
 const q = {
-  // Weisser Rand um den Code (Ruhezone), so gross wie der Bildschirm hergibt.
-  rahmen: { width: 'min(82vw, 60dvh, calc(100dvh - 190px))', aspectRatio: '1 / 1', background: 'white', borderRadius: 20, padding: 'min(4vw, 24px)', boxSizing: 'border-box' },
-  svg: { width: '100%', height: '100%', display: 'block' },
-  unter: { fontSize: 20, margin: '8px 0 0', opacity: .8, textAlign: 'center' },
   liste: { display: 'flex', flexDirection: 'column', gap: 12, width: '100%', maxWidth: 420, marginTop: 8 },
   wahl: { marginTop: 0, width: '100%' },
 }
