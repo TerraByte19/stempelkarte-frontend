@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { guthabenAnfrage, serverText } from './guthabenApi.js'
+import { geraetAbgemeldet, guthabenAnfrage, serverText } from './guthabenApi.js'
 import { istZahlcode } from './guthaben.js'
 import { buchungsAnfrage } from './guthabenVorgang.js'
 
@@ -61,4 +61,10 @@ test('Zahlcode: nur der Vorsatz gilt gross und klein, gesendet wird Zeichen fuer
       assert.equal(gesendet.url, `http://x${pfad}`)
     }
   }
+})
+
+test('Nur 401 heisst: Geraet abgemeldet', () => {
+  assert.equal(geraetAbgemeldet({ status: 401, data: { error: 'Kein gueltiger Staff-Token' } }), true)
+  for (const status of [0, -1, 200, 400, 403, 404, 409, 500]) assert.equal(geraetAbgemeldet({ status }), false)
+  assert.equal(geraetAbgemeldet(null), false)
 })

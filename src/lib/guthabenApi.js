@@ -9,6 +9,13 @@ export const ABFRAGE_MS = 10_000
 const OHNE_TEXT = /^(Bad Request|Unauthorized|Forbidden|Not Found|Method Not Allowed|Conflict|Gone|Unprocessable Entity|Internal Server Error)$/
 
 /** Fehlertext des Servers fuer Menschen. Englische Standardwoerter wie "Not Found" zaehlen nicht: null. */
+/**
+ * 401: der Geraete-Zugang gilt nicht mehr (abgemeldet, geloescht). Dann nie
+ * den Servertext zeigen, sondern sagen, dass das Geraet neu angemeldet werden muss.
+ * 403 heisst etwas anderes (Rolle, Standort) und bleibt beim Servertext.
+ */
+export const geraetAbgemeldet = antwort => antwort?.status === 401
+
 export function serverText(data) {
   const text = data?.error
   return typeof text === 'string' && text && !OHNE_TEXT.test(text) ? text : null

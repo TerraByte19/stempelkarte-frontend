@@ -2,7 +2,7 @@ import { useRef, useState } from 'react'
 import { holeStandort } from '../lib/standort'
 import { appSperrText } from '../lib/zahlung'
 import { vibriere } from '../lib/geraet/haptik'
-import { BUCHUNG_MS, guthabenAnfrage, serverText } from '../lib/guthabenApi'
+import { BUCHUNG_MS, geraetAbgemeldet, guthabenAnfrage, serverText } from '../lib/guthabenApi'
 import { euroText } from '../lib/guthabenBetrag'
 import { nurInhaber, tagesgrenzeRest } from '../lib/guthaben'
 import { antwortArt, buchungsAnfrage, istAlt, merkeVorgang, offenerVorgang, vergissVorgang, vorgangFuer } from '../lib/guthabenVorgang'
@@ -10,6 +10,7 @@ import { antwortArt, buchungsAnfrage, istAlt, merkeVorgang, offenerVorgang, verg
 /** Meldung zu einer klaren Absage. Ohne Text vom Server: 404 = Deploy laeuft, sonst allgemein. */
 export function absageText(antwort, t, lang) {
   if (antwort.status === -1) return t('guth_nicht_gesendet')
+  if (geraetAbgemeldet(antwort)) return t('scan_zugang_weg_text')
   const rest = tagesgrenzeRest(antwort)
   if (rest) return t(rest.laden ? 'guth_tagesgrenze_laden' : 'guth_tagesgrenze', { betrag: euroText(rest.cents, lang) })
   if (nurInhaber(antwort)) return t('guth_gs_nur_inhaber')
@@ -23,6 +24,7 @@ export function absageText(antwort, t, lang) {
  */
 export function leseText(antwort, t, sonst) {
   if (antwort.status === -1) return t('guth_nicht_gesendet')
+  if (geraetAbgemeldet(antwort)) return t('scan_zugang_weg_text')
   const text = antwort.status >= 400 && antwort.status < 500 && serverText(antwort.data)
   if (text) return text
   return t(antwort.status === 404 ? 'guth_server_alt' : sonst)

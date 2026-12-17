@@ -27,7 +27,7 @@ import NativScanner from '../components/NativScanner'
 import KioskBeenden from '../components/KioskBeenden'
 import GuthabenKarte from '../components/GuthabenKarte'
 import GutscheinVerkaufen from '../components/GutscheinVerkaufen'
-import { BUCHUNG_MS, guthabenAnfrage } from '../lib/guthabenApi'
+import { BUCHUNG_MS, geraetAbgemeldet, guthabenAnfrage } from '../lib/guthabenApi'
 import { darfMehrAlsAbbuchen, istZahlcode, scanStateAus } from '../lib/guthaben'
 import { leseText } from '../hooks/useGuthabenVorgang'
 import AppAnleitung from '../components/AppAnleitung'
@@ -324,6 +324,8 @@ export default function Scanner() {
     const antwort = await guthabenAnfrage('/api/guthaben/stand', { rumpf: { qrPayload: payload }, timeoutMs: BUCHUNG_MS })
     if (runde !== typRunde.current) return
     if (antwort.status === 200 && antwort.data) setScanState(scanStateAus(antwort.data))
+    // Geraet abgemeldet: derselbe Hinweis samt Weg zur Anmeldung wie beim Start.
+    else if (geraetAbgemeldet(antwort)) { setZugangWeg(true); setKiosk('fehler') }
     else setZahlcodeFehler(leseText(antwort, t, 'guth_lade_fehler'))
     setTypPruefung(false)
   }
