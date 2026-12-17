@@ -115,17 +115,19 @@ export default function Datenschutz() {
         Gutschein auch den Namen und eine Nummer des Geräts oder Zugangs und, bei mehreren Standorten, den Standort. Welche Daten deiner
         Kunden dazukommen, steht unter Punkt 4. Das Geld nimmst du selbst an der Kasse entgegen, wir führen nur den
         Stand. Rechtsgrundlage: Art. 6 Abs. 1 lit. b DSGVO (Vertrag).</p>
-      <p>Für jedes Gerät und für den ganzen Laden gilt eine Tagesgrenze. Dafür zählen wir, wie viel Guthaben am Tag
-        aufgeladen und als Gutschein verkauft wird. Dazu schicken wir dir E-Mails: wenn ein Gerät seine Grenze erreicht
-        (Name des Geräts, verkaufter Betrag und Grenze, höchstens eine je Gerät und Tag), wenn der Laden seine Grenze
-        erreicht (verkaufter Betrag und Grenze, höchstens eine am Tag) und wenn eine Grenze erhöht wird (alter und neuer
-        Betrag). Dazu kommt höchstens eine E-Mail am Tag, wenn es am Vortag Rücknahmen, neue Gutschein-Codes, am
+      <p>Guthaben buchen (aufladen, abbuchen, zurücknehmen, Gutscheine verkaufen, stornieren oder neu ausstellen, die
+        Kartenseite zeigen) geht am Scanner nur im Laden. Dafür schickt das Gerät bei jedem dieser Schritte seinen Standort mit, und wir vergleichen ihn wie beim Stempeln mit
+        dem Standort deines Ladens und deiner Filialen (siehe oben): nur verglichen, nicht gespeichert. Ist für deinen
+        Laden kein Standort hinterlegt, lässt sich am Scanner kein Guthaben buchen. Rechtsgrundlage: Art. 6 Abs. 1
+        lit. f DSGVO (Schutz vor Missbrauch, damit niemand außerhalb des Ladens Guthaben erzeugt).</p>
+      <p>Wir schicken dir höchstens eine E-Mail am Tag, wenn es am Vortag Rücknahmen, neue Gutschein-Codes, am
         Gerät gezeigte oder ersetzte Karten gab oder alle Geräte abgemeldet wurden: mit dem Zeitraum und je Gerät dem
         Namen, der Anzahl und, außer bei gezeigten Karten und beim Abmelden, der Summe. Dieselben Zahlen siehst du für die letzten sieben Tage im Dashboard. Daten deiner Kunden
         stehen in keiner dieser E-Mails.</p>
       <p>Damit du nachsehen kannst, wer was gemacht hat, speichern wir einen Verlauf: jeden neuen Code für einen
-        Gutschein und jede Karte, die am Gerät als QR-Code gezeigt wurde, mit Zeitpunkt, Gerät, Betrag und Nummer, und
-        jede Änderung der Tagesgrenzen. Meldest du alle Geräte auf einmal ab, stehen dort der Zeitpunkt und die
+        Gutschein und jede Karte, die am Gerät als QR-Code gezeigt wurde, mit Zeitpunkt, Gerät, Betrag und Nummer.
+        Änderungen der früheren Tagesgrenzen (bis 17. Dezember 2026) bleiben dort mit altem und neuem Betrag stehen;
+        neue kommen nicht mehr dazu. Meldest du alle Geräte auf einmal ab, stehen dort der Zeitpunkt und die
         Anzahl. Ersetzt du eine Guthabenkarte, speichern wir die alte und die neue Kartennummer, das Guthaben zu dieser
         Zeit und den Zeitpunkt.</p>
       <p>Der Scanner merkt sich dafür auf dem Gerät (Local Storage): eine Buchung mit Kartennummer, Betrag und einem

@@ -34,7 +34,7 @@ export const STAND_AVV = '15. Dezember 2026'
 // Kennung der geltenden AVV-Fassung: AVV_FASSUNG in src/legal/fassungen.js.
 
 /** Datenschutzerklaerung und Vertrauensseite. Beim Veroeffentlichen auf den Tag setzen. */
-export const STAND_DATENSCHUTZ = '15. Dezember 2026'
+export const STAND_DATENSCHUTZ = '17. Dezember 2026'
 
 /**
  * Unterauftragsverarbeiter: wer ausser uns Daten sieht, wofuer, wo.

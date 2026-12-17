@@ -80,16 +80,19 @@ export function artText(art) {
   return `guth_art_${ARTEN.includes(art) ? art : 'unbekannt'}`
 }
 
-// Tagesgrenze je Geraet und fuer den ganzen Laden, wie im Backend erlaubt.
-export const TAGESGRENZE_MIN = 5_000
-export const TAGESGRENZE_MAX = 500_000
-export const LADENGRENZE_MAX = 2_000_000
+const ORT_TEXT = { KEIN_STANDORT: 'guth_ort_fehlt', ZU_WEIT_WEG: 'guth_ort_weit', KEIN_LADENSTANDORT: 'guth_ort_laden_fehlt' }
 
-/** 409 wegen einer Tagesgrenze: { cents, laden }, cents = was heute noch geht. Sonst null. */
-export function tagesgrenzeRest({ status, data } = {}) {
-  const laden = data?.code === 'TAGESGRENZE_LADEN'
-  if (status !== 409 || (!laden && data?.code !== 'TAGESGRENZE')) return null
-  return { cents: Number.isSafeInteger(data.restCents) ? Math.max(0, data.restCents) : 0, laden }
+/**
+ * 403, weil das Geraet nicht im Laden ist (Backend GuthabenStandort): Guthaben
+ * bucht der Scanner nur dort. { key, werte } fuer t(), sonst null. Ohne lesbare
+ * Entfernung null: dann gilt der Text des Servers, statt "rund ? m" zu sagen.
+ */
+export function standortAbsage({ status, data } = {}) {
+  const key = status === 403 && Object.hasOwn(ORT_TEXT, data?.code ?? '') ? ORT_TEXT[data.code] : null
+  if (!key) return null
+  if (key !== 'guth_ort_weit') return { key, werte: {} }
+  const meter = data.entfernungMeter
+  return Number.isSafeInteger(meter) && meter > 0 ? { key, werte: { meter } } : null
 }
 
 /**
@@ -135,11 +138,6 @@ export function auffaelligeGeraete(stand) {
 /** Kennzeichen an einer Buchung oder einem Gutschein: RUECKNAHME oder NEUER_CODE. */
 export function istAuffaellig(zeile, was) {
   return Array.isArray(zeile?.auffaellig) && zeile.auffaellig.includes(was)
-}
-
-/** Begrenzt gerade eine Tagesgrenze und nicht die Karte, was sich aufladen laesst? */
-export function geraetBegrenzt(karte) {
-  return Number.isSafeInteger(karte?.tagesRestCents) && karte.aufladbarCents >= karte.tagesRestCents
 }
 
 /**

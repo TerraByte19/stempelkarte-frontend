@@ -6,7 +6,6 @@ import BestaetigenDialog from '../components/BestaetigenDialog'
 import GuthabenAuffaellig from '../components/GuthabenAuffaellig'
 import GuthabenSection from '../components/GuthabenSection'
 import KarteErsetzen from '../components/KarteErsetzen'
-import Tagesgrenze from '../components/Tagesgrenze'
 import { GrosserQr } from '../components/GuthabenTeile'
 import { g } from '../components/guthabenStil'
 import { guthabenNeuLaden, useGuthaben } from '../guthabenUebersicht'
@@ -38,8 +37,7 @@ export default function Guthaben() {
         {stand && (
             <div style={s.card}>
               <div style={s.reiter}>
-                {/* Verlauf: erst seit es die Grenze fuer den Laden gibt. */}
-                {REITER.filter(r => r !== 'verlauf' || Number.isSafeInteger(stand.tagesgrenzeLadenCents)).map(r => (
+                {REITER.map(r => (
                     <button key={r} type="button" aria-pressed={reiter === r} onClick={() => setReiter(r)}
                             style={{ ...s.reiterKnopf, ...(reiter === r ? s.reiterAn : {}) }}>
                       {t(`guth_tab_${r}`)}
@@ -49,7 +47,6 @@ export default function Guthaben() {
               <Liste key={reiter} art={reiter} />
             </div>
         )}
-        {stand && <Tagesgrenze stand={stand} />}
       </div>
   )
 }

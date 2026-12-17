@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { KUNDEN_NAME_MAX, kundenName, nameFehler, verkaufBereit, artText, artenZurWahl, auffaelligeGeraete, buchungsModus, codeAbgelaufen, darfMehrAlsAbbuchen, ereignisText, ersetzenAusgang, gemerkterGutschein, geraetBegrenzt, guthabenSichtbar, gutscheinEnde, istAuffaellig, istZahlcode, kartenFuerAutomation, listenSeite, merkeGutschein, naechsteSeite, neuAusstellbar, nochOffen, nurInhaber, scanStateAus, statusText, stornoAusgang, stornoMoeglich, tagesgrenzeRest, vergissGutschein, warVergeben } from './guthaben.js'
+import { KUNDEN_NAME_MAX, kundenName, nameFehler, verkaufBereit, artText, artenZurWahl, auffaelligeGeraete, buchungsModus, codeAbgelaufen, darfMehrAlsAbbuchen, ereignisText, ersetzenAusgang, gemerkterGutschein, guthabenSichtbar, gutscheinEnde, istAuffaellig, istZahlcode, kartenFuerAutomation, listenSeite, merkeGutschein, naechsteSeite, neuAusstellbar, nochOffen, nurInhaber, scanStateAus, statusText, stornoAusgang, stornoMoeglich, standortAbsage, vergissGutschein, warVergeben } from './guthaben.js'
 import { guthaben } from '../i18n.guthaben.js'
 
 test('spaete Antwort: ein Aufladebetrag wird nie zur Abbuchung', () => {
@@ -119,16 +119,19 @@ test('Guthabenkarte nur freigeschaltet und nur einmal waehlbar', () => {
   assert.deepEqual(artenZurWahl(['STAMP'], { guthabenAktiv: true }, [{ type: 'BALANCE' }]), ['STAMP'])
 })
 
-test('Tagesgrenze: nur 409 mit code, Rest nie negativ', () => {
-  assert.deepEqual(tagesgrenzeRest({ status: 409, data: { code: 'TAGESGRENZE', restCents: 1500 } }), { cents: 1500, laden: false })
-  assert.deepEqual(tagesgrenzeRest({ status: 409, data: { code: 'TAGESGRENZE_LADEN', restCents: 700 } }), { cents: 700, laden: true })
-  assert.deepEqual(tagesgrenzeRest({ status: 409, data: { code: 'TAGESGRENZE', restCents: -5 } }), { cents: 0, laden: false })
-  assert.deepEqual(tagesgrenzeRest({ status: 409, data: { code: 'TAGESGRENZE' } }), { cents: 0, laden: false })
-  for (const a of [{ status: 409, data: { code: 'OFFEN' } }, { status: 400, data: { code: 'TAGESGRENZE' } }, { status: 0, data: null }, undefined]) assert.equal(tagesgrenzeRest(a), null)
-  assert.equal(geraetBegrenzt({ aufladbarCents: 1000, tagesRestCents: 1000 }), true)
-  assert.equal(geraetBegrenzt({ aufladbarCents: 1000, tagesRestCents: 5000 }), false)
-  assert.equal(geraetBegrenzt({ aufladbarCents: 1000 }), false)
-  assert.equal(geraetBegrenzt(null), false)
+test('Standort: nur 403 mit bekanntem code, Entfernung nur wenn lesbar', () => {
+  assert.deepEqual(standortAbsage({ status: 403, data: { code: 'KEIN_STANDORT' } }), { key: 'guth_ort_fehlt', werte: {} })
+  assert.deepEqual(standortAbsage({ status: 403, data: { code: 'KEIN_LADENSTANDORT' } }), { key: 'guth_ort_laden_fehlt', werte: {} })
+  assert.deepEqual(standortAbsage({ status: 403, data: { code: 'ZU_WEIT_WEG', entfernungMeter: 480 } }), { key: 'guth_ort_weit', werte: { meter: 480 } })
+  // Ohne lesbare Entfernung: lieber der Text des Servers als "rund ? m".
+  for (const m of [undefined, null, -3, 0, 1.5, '480']) {
+    assert.equal(standortAbsage({ status: 403, data: { code: 'ZU_WEIT_WEG', entfernungMeter: m } }), null)
+  }
+  // Rolle, Filiale aus, alte Tagesgrenze (409) und alles andere: nicht der Standort.
+  for (const a of [{ status: 403, data: { error: 'Filiale aus' } }, { status: 409, data: { code: 'TAGESGRENZE' } },
+    { status: 400, data: { code: 'KEIN_STANDORT' } }, { status: 403, data: { code: 'toString' } }, { status: 0, data: null }, undefined]) {
+    assert.equal(standortAbsage(a), null)
+  }
 })
 
 test('Karte ersetzen: ohne Adresse oder Antwort ist der Ausgang unklar', () => {
