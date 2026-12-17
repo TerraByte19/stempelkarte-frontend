@@ -76,6 +76,7 @@ export const AGB_ABSCHNITTE = [
           'Mitteilungen erreichen nur Endkunden, die die Karte in Apple Wallet oder Google Wallet gespeichert haben. Ob und wie das Handy eine Mitteilung anzeigt, bestimmen der Endkunde und der Hersteller des Handys.',
           'Bei Kampagnen, Tagesangebot und automatischen Nachrichten bekommt ein Endkunde von einem Laden in der Regel höchstens eine Nachricht am Tag. Ausgenommen sind heute die Erinnerung an die Google-Bewertung und Mitteilungen zu einem Stempel. Diese Grenze kann sich ändern.',
           'Ist die Standort-Pflicht für den Laden aktiv, kann der Scanner nur innerhalb von 100 Metern um den hinterlegten Ladenstandort stempeln. Dafür muss das Gerät seinen Standort freigeben.',
+          'Guthaben bucht der Scanner nur im Laden: Aufladen, Abbuchen, Zurücknehmen und das Verkaufen von Gutscheinen gehen nur innerhalb von 100 Metern um den hinterlegten Standort des Ladens oder einer Filiale, und nur, wenn das Gerät seinen Standort freigibt. Ohne hinterlegten Ladenstandort lässt sich am Scanner kein Guthaben buchen. Eine Ausnahme kann nur Stampit einrichten. Ein Tageslimit für den Verkauf von Guthaben gibt es nicht.',
         ],
       },
       'Apple Wallet und Google Wallet sind Dienste von Apple und Google. Stampit steht in keiner Verbindung zu diesen Unternehmen und hat keinen Einfluss auf ihre Verfügbarkeit, ihre Regeln oder die Anzeige auf den Geräten. Ändern Apple oder Google ihre Dienste, können einzelne Funktionen eingeschränkt sein.',

@@ -185,3 +185,13 @@ test('§ 13 Abs. 7 Guthabenkarte: nur der Stand, kein Geld, kein Kassensystem', 
     'Stampit ist kein Kassensystem; Kassenführung, Belege und Steuern sind Sache des Kunden.',
   ]) assert.ok(a.includes(satz), satz)
 })
+
+test('§ 3 Guthaben nur im Laden, keine Tagesgrenze (Backend GuthabenStandort, 17.12.)', () => {
+  const abs = AGB_ABSCHNITTE.find(a => a.nr === 3).absaetze.map((_, i) => absatz(3, i + 1)).find(x => x.includes('technisch begrenzen'))
+  assert.ok(abs, 'Absatz zur technischen Begrenzung in § 3')
+  assert.match(abs, /Ist die Standort-Pflicht für den Laden aktiv, kann der Scanner nur innerhalb von 100 Metern um den hinterlegten Ladenstandort stempeln\./)
+  assert.match(abs, /Guthaben bucht der Scanner nur im Laden: Aufladen, Abbuchen, Zurücknehmen und das Verkaufen von Gutscheinen gehen nur innerhalb von 100 Metern um den hinterlegten Standort des Ladens oder einer Filiale/)
+  assert.match(abs, /Ohne hinterlegten Ladenstandort lässt sich am Scanner kein Guthaben buchen\. Eine Ausnahme kann nur Stampit einrichten\./)
+  assert.match(abs, /Ein Tageslimit für den Verkauf von Guthaben gibt es nicht\./)
+  assert.doesNotMatch(text, /Tagesgrenze/)
+})

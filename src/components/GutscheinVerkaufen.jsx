@@ -102,7 +102,7 @@ export default function GutscheinVerkaufen({ info, rolle, geraet, ortPflicht, on
     setSchein({ ...von, url: null, status: 'OFFEN' })
     const ort = ortPflicht ? await holeStandort() : null
     if (ortPflicht && !ort) {
-      setCodeFehler(t('scan_geo_none'))
+      setCodeFehler(t('guth_ort_fehlt'))
     } else {
       const antwort = await guthabenAnfrage(`/api/guthaben/gutscheine/${encodeURIComponent(von.id)}/neuer-code`, { rumpf: ort || {} })
       if (antwort.status === 200 && antwort.data?.url) zeige({ ...von, ...antwort.data })
@@ -131,7 +131,7 @@ export default function GutscheinVerkaufen({ info, rolle, geraet, ortPflicht, on
     setStornoFehler(null)
     const ort = ortPflicht ? await holeStandort() : null
     if (ortPflicht && !ort) {
-      setStornoFehler(t('scan_geo_none'))
+      setStornoFehler(t('guth_ort_fehlt'))
     } else {
       const antwort = await guthabenAnfrage(`/api/guthaben/gutscheine/${encodeURIComponent(von.id)}/storno`, { rumpf: ort || {} })
       const ausgang = stornoAusgang(antwort)

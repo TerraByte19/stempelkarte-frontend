@@ -3,16 +3,15 @@ import { holeStandort } from '../lib/standort'
 import { appSperrText } from '../lib/zahlung'
 import { vibriere } from '../lib/geraet/haptik'
 import { BUCHUNG_MS, geraetAbgemeldet, guthabenAnfrage, serverText } from '../lib/guthabenApi'
-import { euroText } from '../lib/guthabenBetrag'
-import { nameFehler, nurInhaber, tagesgrenzeRest } from '../lib/guthaben'
+import { nameFehler, nurInhaber, standortAbsage } from '../lib/guthaben'
 import { antwortArt, buchungsAnfrage, istAlt, merkeVorgang, offenerVorgang, vergissVorgang, vorgangFuer } from '../lib/guthabenVorgang'
 
 /** Meldung zu einer klaren Absage. Ohne Text vom Server: 404 = Deploy laeuft, sonst allgemein. */
-export function absageText(antwort, t, lang) {
+export function absageText(antwort, t) {
   if (antwort.status === -1) return t('guth_nicht_gesendet')
   if (geraetAbgemeldet(antwort)) return t('scan_zugang_weg_text')
-  const rest = tagesgrenzeRest(antwort)
-  if (rest) return t(rest.laden ? 'guth_tagesgrenze_laden' : 'guth_tagesgrenze', { betrag: euroText(rest.cents, lang) })
+  const ort = standortAbsage(antwort)
+  if (ort) return t(ort.key, ort.werte)
   if (nurInhaber(antwort)) return t('guth_gs_nur_inhaber')
   const name = nameFehler(antwort)
   if (name) return t(name)
@@ -64,7 +63,7 @@ export default function useGuthabenVorgang({ ziel, qrPayload, ortPflicht, t, lan
     vorgangRef.current = v
     try {
       const ort = ortPflicht ? await holeStandort() : null
-      if (ortPflicht && !ort) { setFehler(t('scan_geo_none')); return null }
+      if (ortPflicht && !ort) { setFehler(t('guth_ort_fehlt')); return null }
       const { pfad, rumpf } = buchungsAnfrage(v, qrPayload)
       merkeVorgang(v, localStorage, geraet)
       const antwort = await guthabenAnfrage(pfad, { rumpf: { ...rumpf, ...(ort || {}) }, timeoutMs: BUCHUNG_MS })

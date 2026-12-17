@@ -7,7 +7,7 @@ import { g } from './guthabenStil'
 import useGuthabenVorgang, { leseText } from '../hooks/useGuthabenVorgang'
 import { deltaText, euroText, pruefeBetrag } from '../lib/guthabenBetrag'
 import { guthabenAnfrage } from '../lib/guthabenApi'
-import { buchungsModus, darfMehrAlsAbbuchen, geraetBegrenzt, stornoMoeglich } from '../lib/guthaben'
+import { buchungsModus, darfMehrAlsAbbuchen, stornoMoeglich } from '../lib/guthaben'
 import { holeStandort } from '../lib/standort'
 
 /** So viel passt noch auf die Karte, 0 = Aufladen geht gerade nicht. */
@@ -198,7 +198,7 @@ export default function GuthabenKarte({ qrPayload, scanState, rolle, geraet, ort
                                 label={t(aufladen ? 'guth_betrag_aufladen' : 'guth_betrag_abbuchen')}
                                 text={text} onText={wert => { setText(wert); vorgang.fehlerWeg() }}
                                 zuGross={aufladen ? null : 'guth_err_stand'} {...grenzen} />
-                    {aufladen && <p style={g.klein}>{t(geraetBegrenzt(karte) ? 'guth_tagesrest' : 'guth_aufladbar', { betrag: euroText(aufladbar, lang) })} {t('guth_erst_kassieren')}</p>}
+                    {aufladen && <p style={g.klein}>{t('guth_aufladbar', { betrag: euroText(aufladbar, lang) })} {t('guth_erst_kassieren')}</p>}
                     {cents !== null && bekannt && (
                         <div style={g.vorschau}>{t('guth_danach', { betrag: euroText(aufladen ? stand + cents : stand - cents, lang) })}</div>
                     )}
@@ -212,8 +212,7 @@ export default function GuthabenKarte({ qrPayload, scanState, rolle, geraet, ort
                     <p style={g.klein}>{t('guth_kasse')}</p>
                   </>
               )}
-              {karte && personal && !darfAufladen && <p style={g.klein}>{geraetBegrenzt(karte) && karte.darfAufladen === true
-                  ? t('guth_tagesgrenze_rest', { betrag: euroText(karte.tagesRestCents, lang) }) : t('guth_nicht_aufladbar')}</p>}
+              {karte && personal && !darfAufladen && <p style={g.klein}>{t('guth_nicht_aufladbar')}</p>}
 
               {letzte && (
                   <div style={g.abschnitt}>
