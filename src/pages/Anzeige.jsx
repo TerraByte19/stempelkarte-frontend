@@ -22,6 +22,11 @@ const NOCHMAL_MS = 5000
 const PROBLEM_MS = 60_000
 // Zugang entzogen: so oft fragen, ob er wieder gilt.
 const ZUGANG_MS = 60_000
+// Kartenliste samt Design neu holen: Aenderungen im Editor und neue oder
+// pausierte Karten kommen an, ohne dass jemand das Display neu laedt.
+const KARTEN_MS = 5 * 60_000
+// Logo nicht geladen (WLAN-Aussetzer): so oft neu versuchen.
+const LOGO_MS = 60_000
 // Bleibt der Bildschirm nicht an: so lange steht der Hinweis offen da (wie Kiosk).
 const EINRICHTEN_MS = 60_000
 // Kartenwahl aus dem Menue: bleibt sie offen stehen, zeigt das Display keinen
@@ -90,6 +95,8 @@ export default function Anzeige({ shopName }) {
     let karteJetzt = null
     let codeUhr = null
     let kartenUhr = null
+    // Zugang gesperrt: kartenUhr gehoert dann allein zugangPruefen.
+    let zugangWeg = false
     // Zaehlt die Abrufe: eine verspaetete Antwort zaehlt nicht mehr.
     let runde = 0
 
@@ -105,17 +112,19 @@ export default function Anzeige({ shopName }) {
     }
 
     async function ladeKarten() {
+      if (zugangWeg) return
       clearTimeout(kartenUhr)
       const a = await holen('/api/anzeige/karten')
-      if (!lebt) return
+      // Waehrend des Abrufs gesperrt: nicht die Uhr der Zugangspruefung ueberschreiben.
+      if (!lebt || zugangWeg) return
       if (a.status === 200 && Array.isArray(a.data)) {
         const liste = a.data.filter(k => k && typeof k.id === 'string')
         setKarten(liste)
         const id = karteWaehlen(liste, karteJetzt || gemerkteKarte())
         if (id) merkeKarte(id)
         setzeKarte(id)
-        // Noch keine Stempelkarte: nachsehen, ob der Laden eine anlegt oder einschaltet.
-        if (liste.length === 0) kartenUhr = setTimeout(ladeKarten, PROBLEM_MS)
+        // Noch keine Stempelkarte: oefter nachsehen, ob der Laden eine anlegt oder einschaltet.
+        kartenUhr = setTimeout(ladeKarten, liste.length === 0 ? PROBLEM_MS : KARTEN_MS)
         return
       }
       if (ablehnungArt(a.status, a.data) === 'gesperrt') {
@@ -168,6 +177,7 @@ export default function Anzeige({ shopName }) {
     }
 
     function gesperrt() {
+      zugangWeg = true
       clearTimeout(codeUhr)
       setProblem({ art: 'gesperrt' })
       clearTimeout(kartenUhr)
@@ -183,6 +193,7 @@ export default function Anzeige({ shopName }) {
       const a = await holen('/api/scan/einstellungen')
       if (!lebt) return
       if (a.status === 200 && a.data?.rolle === ANZEIGE) {
+        zugangWeg = false
         setProblem(null)
         ladeKarten()
         if (karteJetzt) abrufen(karteJetzt)
@@ -268,7 +279,9 @@ export default function Anzeige({ shopName }) {
           <h1 style={{ ...s.titel, fontSize: 26 }}>{t('anzeige_karte_waehlen')}</h1>
           <div style={q.liste}>
             {kartenListe.map(k => (
-                <button key={k.id} type="button" style={k.id === karte ? { ...s.btn, ...q.wahl, outline: '3px solid white' } : { ...s.btn, ...q.wahl }}
+                <button key={k.id} type="button" style={k.id === karte
+                    ? { ...s.btn, ...q.wahl, outline: `3px solid ${farben ? design.schrift : 'white'}`, outlineOffset: 3 }
+                    : { ...s.btn, ...q.wahl }}
                         onClick={() => karteSetzen(k.id)} dir="auto">
                   {k.name}
                 </button>
@@ -360,6 +373,11 @@ function CodeAnsicht({ t, design, qr, qrUrl, rest, hinweis }) {
 /** Rundes Logo der Karte (sonst des Ladens); fehlt es oder laedt nicht: die Anfangsbuchstaben. */
 function Logo({ design }) {
   const [kaputt, setKaputt] = useState(false)
+  useEffect(() => {
+    if (!kaputt) return
+    const nochmal = setTimeout(() => setKaputt(false), LOGO_MS)
+    return () => clearTimeout(nochmal)
+  }, [kaputt])
   if (design.logoUrl && !kaputt) {
     return <img className="anz-logo" src={design.logoUrl} alt="" referrerPolicy="no-referrer" onError={() => setKaputt(true)} />
   }
