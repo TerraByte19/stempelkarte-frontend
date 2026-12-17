@@ -83,7 +83,9 @@ html[dir='rtl'] .anz-titel { font-family: inherit; letter-spacing: 0; line-heigh
   opacity: .9;
 }
 
-/* Weisse Karte = Ruhezone des Codes, bleibt auch auf heller Kartenfarbe weiss. */
+/* Weisse Karte = Ruhezone des Codes, bleibt auch auf heller Kartenfarbe weiss.
+ * Mindestens 4 Module breit: der kurze Code (Version 3) hat 29 Module,
+ * 6u bei 38u Code = 4,6 Module. */
 .anz-qrkarte {
   background: #fff;
   border-radius: calc(var(--u) * 7);
@@ -182,7 +184,8 @@ html[dir='rtl'] .anz-balken-lauf { transform-origin: right center; }
   .anz-qrblock { grid-area: qr; gap: calc(var(--u) * 3.5); }
   .anz-stempelblock { grid-area: stempel; }
   .anz-titel { font-size: calc(var(--u) * 9); }
-  .anz-qrkarte { padding: calc(var(--u) * 5); border-radius: calc(var(--u) * 6); }
+  /* Ruhezone mind. 4 Module: der kurze Code hat 29 (52u / 29 = 1,8u je Modul). */
+  .anz-qrkarte { padding: calc(var(--u) * 7.5); border-radius: calc(var(--u) * 6); }
   .anz-qrkarte svg { width: calc(var(--u) * 52); height: calc(var(--u) * 52); }
   .anz-balken { width: calc(var(--u) * 46); margin-top: calc(var(--u) * -1.5); }
 }
