@@ -257,3 +257,21 @@ export function artenZurWahl(angeboten, shop, cards) {
   const frei = shop?.guthabenAktiv === true && !(cards || []).some(c => c?.type === 'BALANCE')
   return frei ? [...angeboten, 'BALANCE'] : angeboten
 }
+
+/** Farben und Logo der ersten aktiven Stempelkarte, oder null. */
+export function designDerStempelkarte(cards) {
+  const k = (cards || []).find(c => !c.type || c.type === 'STAMP')
+  if (!k) return null
+  const v = { colorBackground: k.colorBackground || '#3C3489', colorForeground: k.colorForeground || '#FFFFFF', colorLabel: k.colorLabel || '#FAC875' }
+  if (k.logoUrl) v.logoUrl = k.logoUrl
+  return v
+}
+
+/** Design noch wie vorbelegt (Ladenfarben bzw. Stampit, Ladenlogo)? */
+export function unveraendert(d, shop) {
+  const gleich = (a, b) => String(a || '').toUpperCase() === String(b || '').toUpperCase()
+  return gleich(d.colorBackground, shop?.colorBackground || '#3C3489')
+    && gleich(d.colorForeground, shop?.colorForeground || '#FFFFFF')
+    && gleich(d.colorLabel, shop?.colorLabel || '#FAC875')
+    && (d.logoUrl || '') === (shop?.logoUrl || '')
+}
