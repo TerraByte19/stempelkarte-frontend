@@ -82,6 +82,25 @@ export function UnklarBox({ vorgang, laeuft, fehler, onNochmal, onVerwerfen }) {
 }
 
 /**
+ * Offener Vorgang, den in diesem Browser ein anderes Geraet oder eine andere
+ * Rolle gesendet hat. Kein Senden: ob er gebucht ist, klaert der Inhaber.
+ * Ausblenden vergisst ihn nur in diesem Browser.
+ */
+export function FremderVorgang({ vorgang, onAusblenden }) {
+  const { t, lang } = useLang()
+  const zeit = new Date(vorgang.seit).toLocaleString(localeTag(lang), { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' })
+  return (
+      <div style={g.unklar} role="alert">
+        <div style={g.unklarTitel}><Icon name="warning" size={20} /> {t('guth_fremd_title')}</div>
+        <p style={g.unklarText}>{t(`guth_unklar_${vorgang.aktion}`, { betrag: euroText(vorgang.betragCents, lang) })}</p>
+        <p style={g.klein}>{t('guth_unklar_seit', { zeit })}</p>
+        <p style={g.unklarText}>{t('guth_fremd_text')}</p>
+        <button type="button" style={g.still} onClick={onAusblenden}>{t('guth_fremd_ok')}</button>
+      </div>
+  )
+}
+
+/**
  * Offener Vorgang, der ueber 24 Stunden her ist. Anders als bei UnklarBox wird
  * nicht einfach nachgesendet: erst sagt der Server, ob der Vorgang gebucht ist.
  * Ist er es, gibt es nichts mehr zu senden. Ist er es nicht, sieht das Personal

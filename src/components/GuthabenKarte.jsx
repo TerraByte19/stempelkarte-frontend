@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { localeTag, useLang } from '../LangContext'
 import Icon from './Icon'
 import BestaetigenDialog from './BestaetigenDialog'
-import { AlterVorgang, BetragFeld, GrosserQr, KasseHinweis, UnklarBox } from './GuthabenTeile'
+import { AlterVorgang, BetragFeld, FremderVorgang, GrosserQr, KasseHinweis, UnklarBox } from './GuthabenTeile'
 import { g } from './guthabenStil'
 import useGuthabenVorgang, { leseText } from '../hooks/useGuthabenVorgang'
 import { deltaText, euroText, pruefeBetrag } from '../lib/guthabenBetrag'
@@ -21,7 +21,7 @@ const grenzeAufladen = karte => (karte?.darfAufladen === true ? karte.aufladbarC
  * Buchung) holt die Maske selbst nach. Klappt das nicht, geht Abbuchen
  * trotzdem: es ist das Geld des Kunden, und geprueft wird beim Server.
  */
-export default function GuthabenKarte({ qrPayload, scanState, rolle, ortPflicht, minCents, onFertig, onAbbrechen }) {
+export default function GuthabenKarte({ qrPayload, scanState, rolle, geraet, ortPflicht, minCents, onFertig, onAbbrechen }) {
   const { t, lang } = useLang()
   const [karte, setKarte] = useState(null)
   const [ladeFehler, setLadeFehler] = useState(null)
@@ -35,7 +35,7 @@ export default function GuthabenKarte({ qrPayload, scanState, rolle, ortPflicht,
   const [linkFehler, setLinkFehler] = useState(null)
   const ziel = scanState.customerCardId
   const min = minCents ?? 1
-  const vorgang = useGuthabenVorgang({ ziel, qrPayload, ortPflicht, t, lang })
+  const vorgang = useGuthabenVorgang({ ziel, qrPayload, ortPflicht, t, lang, geraet })
   // Nur die juengste Auskunft zaehlt: eine alte, die erst nach einer Buchung
   // eintrifft, braechte den Stand von vorher zurueck.
   const rundeRef = useRef(0)
@@ -158,7 +158,9 @@ export default function GuthabenKarte({ qrPayload, scanState, rolle, ortPflicht,
             </div>
         )}
 
-        {vorgang.unklar && vorgang.alt ? (
+        {vorgang.unklar?.fremd ? (
+            <FremderVorgang vorgang={vorgang.unklar} onAusblenden={() => { vorgang.verwerfen(); ladeStand() }} />
+        ) : vorgang.unklar && vorgang.alt ? (
             <AlterVorgang vorgang={vorgang.unklar} qrPayload={qrPayload} laeuft={gesperrt} fehler={vorgang.fehler}
                           onSenden={() => buchen(vorgang.unklar, () => vorgang.nochmal({ bestaetigt: true }))}
                           onVerwerfen={() => { vorgang.verwerfen(); ladeStand() }} />

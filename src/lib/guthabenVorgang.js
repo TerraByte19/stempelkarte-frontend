@@ -98,10 +98,30 @@ function schreiben(speicher, liste) {
   } catch { /* privat oder voll: dann gilt der Key nur, solange die Seite offen ist */ }
 }
 
+/** FNV-1a, 32 Bit. Nur zum Wiedererkennen, kein Schutz: der Token liegt ohnehin daneben. */
+function kurz(text) {
+  let h = 0x811c9dc5
+  for (let i = 0; i < text.length; i++) h = Math.imul(h ^ text.charCodeAt(i), 0x01000193)
+  return (h >>> 0).toString(16).padStart(8, '0')
+}
+
+/**
+ * Wer einen Vorgang gesendet hat: Geraet und Rolle. geraet kommt vom Server
+ * (/api/scan/einstellungen, bleibt nach "Alle Geraete abmelden" gleich);
+ * fehlt es (aelteres Backend), zaehlt der Zugang selbst. Neu eingerichtet als
+ * anderes Geraet, mit anderer Rolle oder fuer einen anderen Laden: andere Kennung.
+ * null = unbekannt, dann wird nichts verglichen.
+ */
+export function geraetKennung({ geraet, rolle } = {}, token) {
+  const wer = typeof geraet === 'string' && geraet ? `g:${geraet}` : token ? `t:${kurz(token)}` : null
+  return wer ? `${wer}|${rolle || '-'}` : null
+}
+
 /** Vor dem Absenden. Ohne QR-Inhalt und Namen, nur was die Wiederholung braucht. */
-export function merkeVorgang(v, speicher = localStorage) {
+export function merkeVorgang(v, speicher = localStorage, geraet = null) {
   schreiben(speicher, [...lesen(speicher).filter(x => x.key !== v.key),
-    { aktion: v.aktion, ziel: v.ziel, betragCents: v.betragCents, bookingId: v.bookingId, key: v.key, seit: v.seit }])
+    { aktion: v.aktion, ziel: v.ziel, betragCents: v.betragCents, bookingId: v.bookingId, key: v.key, seit: v.seit,
+      ...(geraet ? { von: geraet } : {}) }])
 }
 
 /** Nach klarem Erfolg, klarer Ablehnung oder bewusstem Verwerfen. */
@@ -109,10 +129,16 @@ export function vergissVorgang(key, speicher = localStorage) {
   schreiben(speicher, lesen(speicher).filter(x => x.key !== key))
 }
 
-/** Offener Vorgang dieser Karte (der aelteste zuerst), sonst null. Sein Ausgang ist immer unklar. */
-export function offenerVorgang(ziel, speicher = localStorage) {
+/**
+ * Offener Vorgang dieser Karte (der aelteste zuerst), sonst null. Sein Ausgang
+ * ist immer unklar. fremd: ein anderes Geraet oder eine andere Rolle hat ihn in
+ * diesem Browser gesendet. Der wird hier nie gesendet, das klaert der Inhaber.
+ * Eintraege ohne Absender (von vor diesem Feld) gelten als eigene.
+ */
+export function offenerVorgang(ziel, speicher = localStorage, geraet = null) {
   const v = ziel ? lesen(speicher).find(x => x.ziel === ziel) : null
-  return v ? { ...v, unklar: true } : null
+  if (!v) return null
+  return geraet && v.von && v.von !== geraet ? { ...v, unklar: true, fremd: true } : { ...v, unklar: true }
 }
 
 /** Pfad und Rumpf fuer POST, wie im Design festgelegt. */

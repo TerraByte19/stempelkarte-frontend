@@ -29,6 +29,7 @@ import GuthabenKarte from '../components/GuthabenKarte'
 import GutscheinVerkaufen from '../components/GutscheinVerkaufen'
 import { BUCHUNG_MS, geraetAbgemeldet, guthabenAnfrage } from '../lib/guthabenApi'
 import { darfMehrAlsAbbuchen, istZahlcode, scanStateAus } from '../lib/guthaben'
+import { geraetKennung } from '../lib/guthabenVorgang'
 import { leseText } from '../hooks/useGuthabenVorgang'
 import AppAnleitung from '../components/AppAnleitung'
 import { useInstallPrompt } from '../hooks/useInstallPrompt'
@@ -113,6 +114,8 @@ export default function Scanner() {
   // Rolle dieses Zugangs: was der Server einer Aushilfe verbietet, zeigt die
   // Guthaben-Maske gar nicht erst an.
   const [rolle, setRolle] = useState(null)
+  // Wer offene Guthaben-Vorgaenge gesendet hat (lib/guthabenVorgang.js geraetKennung).
+  const [absender, setAbsender] = useState(null)
   // Zahlcode gescannt, aber der Stand kam nicht, oder der Server lehnt den Code ab (400): Meldung.
   const [zahlcodeFehler, setZahlcodeFehler] = useState(null)
   // Antwort von /api/guthaben/info, nur wenn der Laden Guthaben verkauft.
@@ -193,6 +196,7 @@ export default function Scanner() {
       const data = await res.json()
       if (data.kiosk !== true) vergissKiosk()
       setRolle(data.rolle || null)
+      setAbsender(geraetKennung(data, geraeteToken()))
       setKiosk(data.kiosk === true ? { shopName: data.shopName || '' } : false)
       return data.standortPflicht !== false
     } catch {
@@ -1069,7 +1073,7 @@ export default function Scanner() {
           // Guthabenkarte: eigene Maske, auch wenn der Laden gerade nichts Neues
           // verkauft. Was auf der Karte ist, muss sich immer abbuchen lassen.
           if (typ === 'BALANCE') return (
-            <GuthabenKarte key={pendingScan} qrPayload={pendingScan} scanState={scanState} rolle={rolle}
+            <GuthabenKarte key={pendingScan} qrPayload={pendingScan} scanState={scanState} rolle={rolle} geraet={absender}
                            ortPflicht={ortPflicht} minCents={guthabenInfo?.minCents}
                            onFertig={cancelScan} onAbbrechen={cancelScan} />
           )
@@ -1258,7 +1262,7 @@ export default function Scanner() {
         })()}
 
         {gutscheinOffen && (
-            <GutscheinVerkaufen info={guthabenInfo} rolle={rolle} ortPflicht={ortPflicht} onZu={() => setGutscheinOffen(false)} />
+            <GutscheinVerkaufen info={guthabenInfo} rolle={rolle} geraet={absender} ortPflicht={ortPflicht} onZu={() => setGutscheinOffen(false)} />
         )}
 
         {!pendingScan && !result && !cameraActive && !gutscheinOffen && (

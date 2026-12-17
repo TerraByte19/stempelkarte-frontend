@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { antwortArt, buchungsAnfrage, istAlt, merkeVorgang, neuerKey, offenerVorgang, vergissVorgang, vorgangFuer, vorgangStand } from './guthabenVorgang.js'
+import { antwortArt, buchungsAnfrage, geraetKennung, istAlt, merkeVorgang, neuerKey, offenerVorgang, vergissVorgang, vorgangFuer, vorgangStand } from './guthabenVorgang.js'
 
 function speicher(start = {}) {
   const m = new Map(Object.entries(start))
@@ -108,4 +108,35 @@ test('alter Vorgang: "nicht gebucht" nur, wenn der Server das sagt', () => {
   for (const a of [undefined, { status: 0, data: null }, { status: 200, data: null }, { status: 200, data: {} }, { status: 404, data: leer }, { status: 502, data: null }]) {
     assert.equal(vorgangStand(a), null)
   }
+})
+
+test('Geraet-Kennung: Server-Kennung vor Zugang, Rolle zaehlt mit, Token steht nicht drin', () => {
+  assert.equal(geraetKennung({ geraet: 'Z1', rolle: 'MITARBEITER' }, 'TOKEN-A'), 'g:Z1|MITARBEITER')
+  // "Alle Geraete abmelden": neuer Token, dieselbe Server-Kennung.
+  assert.equal(geraetKennung({ geraet: 'Z1', rolle: 'MITARBEITER' }, 'TOKEN-B'), geraetKennung({ geraet: 'Z1', rolle: 'MITARBEITER' }, 'TOKEN-A'))
+  assert.notEqual(geraetKennung({ geraet: 'Z1', rolle: 'AUSHILFE' }, 'T'), geraetKennung({ geraet: 'Z1', rolle: 'MITARBEITER' }, 'T'))
+  // Aelteres Backend ohne Kennung: der Zugang selbst, nur gekuerzt.
+  const ohne = geraetKennung({ rolle: 'MITARBEITER' }, 'geheimer-token-123')
+  assert.match(ohne, /^t:[0-9a-f]{8}\|MITARBEITER$/)
+  assert.ok(!ohne.includes('geheimer'))
+  assert.notEqual(ohne, geraetKennung({ rolle: 'MITARBEITER' }, 'anderer-token-456'))
+  assert.equal(geraetKennung({ rolle: 'MITARBEITER' }, null), null)
+  assert.equal(geraetKennung(undefined, undefined), null)
+})
+
+test('offener Vorgang eines anderen Geraets oder einer anderen Rolle ist fremd', () => {
+  const sp = speicher()
+  const v = vorgangFuer(null, wunsch, key, 42)
+  merkeVorgang(v, sp, 'g:Z1|MITARBEITER')
+  assert.equal(JSON.parse(sp.m.get('guthabenOffen'))[0].von, 'g:Z1|MITARBEITER')
+  assert.equal(offenerVorgang('CC-1', sp, 'g:Z1|MITARBEITER').fremd, undefined)
+  assert.equal(offenerVorgang('CC-1', sp, 'g:Z1|AUSHILFE').fremd, true)
+  assert.equal(offenerVorgang('CC-1', sp, 'g:Z2|MITARBEITER').fremd, true)
+  // Kennung unbekannt: nichts vergleichen, wie bisher.
+  assert.equal(offenerVorgang('CC-1', sp, null).fremd, undefined)
+  // Eintraege von vor diesem Feld gelten als eigene.
+  const alt = speicher()
+  merkeVorgang(v, alt)
+  assert.equal(JSON.parse(alt.m.get('guthabenOffen'))[0].von, undefined)
+  assert.equal(offenerVorgang('CC-1', alt, 'g:Z2|MITARBEITER').fremd, undefined)
 })

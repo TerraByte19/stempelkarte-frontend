@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { localeTag, useLang } from '../LangContext'
 import Icon from './Icon'
-import { AlterVorgang, BetragFeld, GrosserQr, KasseHinweis, UnklarBox } from './GuthabenTeile'
+import { AlterVorgang, BetragFeld, FremderVorgang, GrosserQr, KasseHinweis, UnklarBox } from './GuthabenTeile'
 import { g } from './guthabenStil'
 import useGuthabenVorgang, { absageText } from '../hooks/useGuthabenVorgang'
 import { euroText, pruefeBetrag } from '../lib/guthabenBetrag'
@@ -25,7 +25,7 @@ const FRAGE_ALLE_MS = 2000
  * hoechstens 24 Stunden alt. Sonst sagt der Server NUR_INHABER, und der stellt
  * auf der Seite Guthaben neu aus.
  */
-export default function GutscheinVerkaufen({ info, rolle, ortPflicht, onZu }) {
+export default function GutscheinVerkaufen({ info, rolle, geraet, ortPflicht, onZu }) {
   const { t, lang } = useLang()
   const [text, setText] = useState('')
   // Bezahlter Gutschein, der nach Neuladen oder Schliessen noch offen ist.
@@ -38,7 +38,7 @@ export default function GutscheinVerkaufen({ info, rolle, ortPflicht, onZu }) {
   const [stornoFrage, setStornoFrage] = useState(false)
   const [storniert, setStorniert] = useState(false)
   const [stornoFehler, setStornoFehler] = useState(null)
-  const vorgang = useGuthabenVorgang({ ziel: `gutschein:${info.cardId}`, ortPflicht, t, lang })
+  const vorgang = useGuthabenVorgang({ ziel: `gutschein:${info.cardId}`, ortPflicht, t, lang, geraet })
   const min = info.minCents ?? 100
   const max = info.maxCents ?? Infinity
   const { cents } = pruefeBetrag(text, { min, max })
@@ -172,7 +172,9 @@ export default function GutscheinVerkaufen({ info, rolle, ortPflicht, onZu }) {
   if (vorgang.unklar) return (
       <div style={g.box}>
         <h2 style={g.titel}>{t('guth_gs_verkaufen')}</h2>
-        {vorgang.alt ? (
+        {vorgang.unklar.fremd ? (
+            <FremderVorgang vorgang={vorgang.unklar} onAusblenden={vorgang.verwerfen} />
+        ) : vorgang.alt ? (
             <AlterVorgang vorgang={vorgang.unklar} laeuft={vorgang.laeuft} fehler={vorgang.fehler}
                           onSenden={() => ausstellen(vorgang.unklar.betragCents, () => vorgang.nochmal({ bestaetigt: true }))}
                           onVerwerfen={vorgang.verwerfen} />

@@ -41,9 +41,9 @@ export function leseText(antwort, t, sonst) {
  * nur mit { bestaetigt: true }, also nach Blick in den Verlauf und Rueckfrage.
  * senden(wunsch): liefert die Antwort des Servers oder null.
  */
-export default function useGuthabenVorgang({ ziel, qrPayload, ortPflicht, t, lang }) {
-  const [unklar, setUnklar] = useState(() => offenerVorgang(ziel))
-  const [alt, setAlt] = useState(() => !!unklar && istAlt(unklar))
+export default function useGuthabenVorgang({ ziel, qrPayload, ortPflicht, t, lang, geraet = null }) {
+  const [unklar, setUnklar] = useState(() => offenerVorgang(ziel, localStorage, geraet))
+  const [alt, setAlt] = useState(() => !!unklar && !unklar.fremd && istAlt(unklar))
   const [laeuft, setLaeuft] = useState(false)
   const [fehler, setFehler] = useState(null)
   // Behaelt den Key auch, wenn gar nicht gesendet wurde (kein Standort).
@@ -53,7 +53,8 @@ export default function useGuthabenVorgang({ ziel, qrPayload, ortPflicht, t, lan
   const sperreRef = useRef(false)
 
   async function senden(wunsch) {
-    if (sperreRef.current) return null
+    // Fremder Vorgang: hier nie senden, auch nicht ueber einen Umweg.
+    if (sperreRef.current || vorgangRef.current?.fremd) return null
     sperreRef.current = true
     setLaeuft(true)
     setFehler(null)
@@ -63,7 +64,7 @@ export default function useGuthabenVorgang({ ziel, qrPayload, ortPflicht, t, lan
       const ort = ortPflicht ? await holeStandort() : null
       if (ortPflicht && !ort) { setFehler(t('scan_geo_none')); return null }
       const { pfad, rumpf } = buchungsAnfrage(v, qrPayload)
-      merkeVorgang(v)
+      merkeVorgang(v, localStorage, geraet)
       const antwort = await guthabenAnfrage(pfad, { rumpf: { ...rumpf, ...(ort || {}) }, timeoutMs: BUCHUNG_MS })
       if (antwort.status === -1) {
         if (!v.unklar) vergissVorgang(v.key)
