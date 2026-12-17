@@ -274,4 +274,15 @@ export function unveraendert(d, shop) {
     && gleich(d.colorForeground, shop?.colorForeground || '#FFFFFF')
     && gleich(d.colorLabel, shop?.colorLabel || '#FAC875')
     && (d.logoUrl || '') === (shop?.logoUrl || '')
+    // Nach "zurueck zur Liste" steht das Formular auf dem Stampit-Standard ohne Logo.
+    || (gleich(d.colorBackground, '#3C3489') && gleich(d.colorForeground, '#FFFFFF')
+      && gleich(d.colorLabel, '#FAC875') && !d.logoUrl)
+}
+
+/** Steht noch genau das geerbte Design der Stempelkarte drin? */
+export function istGeerbt(d, vorbild) {
+  if (!vorbild) return false
+  const gleich = (a, b) => String(a || '').toUpperCase() === String(b || '').toUpperCase()
+  return gleich(d.colorBackground, vorbild.colorBackground) && gleich(d.colorForeground, vorbild.colorForeground)
+    && gleich(d.colorLabel, vorbild.colorLabel) && (d.logoUrl || '') === (vorbild.logoUrl || '')
 }

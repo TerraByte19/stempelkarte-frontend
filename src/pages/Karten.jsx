@@ -9,7 +9,7 @@ import RewardCatalog from '../components/RewardCatalog'
 import WillkommenSettings from '../components/WillkommenSettings'
 import StufenSettings from '../components/StufenSettings'
 import { ANGEBOTENE_KARTENARTEN } from '../lib/kartenarten'
-import { artenZurWahl, designDerStempelkarte, unveraendert } from '../lib/guthaben'
+import { artenZurWahl, designDerStempelkarte, istGeerbt, unveraendert } from '../lib/guthaben'
 
 import AufkleberSettings from '../components/AufkleberSettings'
 import NfcFilialen from '../components/NfcFilialen'
@@ -675,9 +675,18 @@ export default function Karten() {
     // Guthabenkarte ohne eigenes Design bekommt Farben und Logo der
     // Stempelkarte (macht das Backend beim Anlegen). Die Vorschau zeigt das
     // gleich, solange der Laden noch nichts geaendert hat.
+    const vorbild = designDerStempelkarte(cards)
     if (typ === 'BALANCE') {
-      const vorbild = designDerStempelkarte(cards)
       if (vorbild) setDesign(d => unveraendert(d, shop) ? { ...d, ...vorbild } : d)
+    } else if (vorbild) {
+      // Zurueck zu einer anderen Kartenart: geerbtes Design wieder weg.
+      setDesign(d => istGeerbt(d, vorbild) ? {
+        ...d,
+        colorBackground: shop?.colorBackground || '#3C3489',
+        colorForeground: shop?.colorForeground || '#FFFFFF',
+        colorLabel: shop?.colorLabel || '#FAC875',
+        logoUrl: shop?.logoUrl || '',
+      } : d)
     }
   }
 
