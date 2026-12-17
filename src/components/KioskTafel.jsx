@@ -4,8 +4,19 @@ import { sperreZurueck } from '../lib/kioskGeraet'
 import { kioskStil as s } from '../lib/kioskStil'
 import KioskBeenden from './KioskBeenden'
 
-/** Was der Laden wissen muss, klein unter dem Satz fuer den Kunden. */
-export function KioskPersonal({ t, text }) {
+/**
+ * Was der Laden wissen muss, klein unter dem Satz fuer den Kunden.
+ * onWeg: der Hinweis ist ein Knopf, Antippen blendet ihn aus.
+ */
+export function KioskPersonal({ t, text, onWeg }) {
+  if (onWeg) {
+    return (
+        <button type="button" onClick={onWeg} dir="auto"
+                style={{ font: 'inherit', ...s.personal, background: 'none', border: 'none', padding: 0, color: 'inherit', cursor: 'pointer', display: 'block', marginInline: 'auto' }}>
+          <b>{t('kiosk_fuers_personal')}</b> {text} <u>{t('kiosk_tipp_weg')}</u>
+        </button>
+    )
+  }
   return <p style={s.personal} dir="auto"><b>{t('kiosk_fuers_personal')}</b> {text}</p>
 }
 

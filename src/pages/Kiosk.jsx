@@ -332,7 +332,7 @@ export default function Kiosk({ shopName, ortPflicht, selbstEinloesen }) {
         )}
 
         {zustand === 'kamera' && <h1 style={s.prompt}>{t('kiosk_prompt')}</h1>}
-        {zustand === 'kamera' && einrichten && !wach && <KioskPersonal t={t} text={t('kiosk_wach_hinweis')} />}
+        {zustand === 'kamera' && einrichten && !wach && <KioskPersonal t={t} text={t('kiosk_wach_hinweis')} onWeg={() => setEinrichten(false)} />}
         {zustand === 'aus' && !kameraArt && <div style={s.box} />}
         {zustand === 'aus' && kameraArt && (
             <KioskPanne t={t} personal={t(kameraArt === 'verweigert' ? 'kiosk_kamera_verweigert' : 'kiosk_kamera_fehler')}>

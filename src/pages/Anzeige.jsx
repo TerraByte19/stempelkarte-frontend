@@ -372,7 +372,7 @@ export default function Anzeige({ shopName }) {
     return (
         <div className="kiosk-seite anz" style={{ background: design.hintergrund, color: design.schrift, '--anz-leise': design.leise }}>
           <CodeAnsicht t={t} design={design} qr={qr} qrUrl={qrUrl} rest={rest} meldung={meldung}
-                       hinweis={einrichten && !wach ? <KioskPersonal t={t} text={t('kiosk_wach_hinweis')} /> : null} />
+                       hinweis={einrichten && !wach ? <KioskPersonal t={t} text={t('kiosk_wach_hinweis')} onWeg={() => setEinrichten(false)} /> : null} />
           {beenden}
         </div>
     )
