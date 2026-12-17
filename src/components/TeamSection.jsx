@@ -230,8 +230,8 @@ export default function TeamSection({ onAbgemeldet }) {
                 {t('team_kiosk_sperre')}
                 <select style={{ ...s.input, marginBottom: 0, width: 'auto' }} value={kioskSperre}
                         onChange={e => kioskSperreSetzen(Number(e.target.value))}>
-                  {[1, 2, 3, 4, 6, 12, 24].map(h => (
-                      <option key={h} value={h}>{h === 1 ? t('team_kiosk_stunde') : t('team_kiosk_stunden', { n: h })}</option>
+                  {[0, 1, 2, 3, 4, 6, 12, 24].map(h => (
+                      <option key={h} value={h}>{h === 0 ? t('team_kiosk_keine') : h === 1 ? t('team_kiosk_stunde') : t('team_kiosk_stunden', { n: h })}</option>
                   ))}
                 </select>
               </label>
