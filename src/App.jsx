@@ -1,63 +1,93 @@
-import { lazy, Suspense, useEffect } from 'react'
+import { Suspense, useEffect } from 'react'
 import { Routes, Route, Navigate, useLocation } from 'react-router-dom'
 import { LangProvider } from './LangContext'
-import Login from './pages/Login'
-import Dashboard from './pages/Dashboard'
-import Karten from './pages/Karten'
-import Profil from './pages/Profil'
-import Layout from './components/Layout'
 import InstallBanner from './components/InstallBanner'
 import OfflineAnzeige from './components/OfflineAnzeige'
 import TabWaechter from './components/TabWaechter'
 import Landing from './pages/Landing/Landing'
-import FilialeLayout from './components/FilialeLayout'
+import { Ladeanzeige, NachladeGrenze, NachladeHinweis } from './components/SeiteLaedt'
+import { seite } from './lib/seite'
 import { istFiliale } from './lib/rolle'
 import { istApp } from './lib/plattform'
 import { startZiel } from './lib/appModus'
 import { rueckkehrErgebnis } from './lib/zahlung'
 import { anmeldungStatt } from './lib/loginZiel'
+import { vorladen } from './lib/nachladen'
 import ScannerZugang from './components/ScannerZugang'
 import { PREIS_PFADE, PREIS_ZIEL, kundenZiel } from './lib/adressen'
 import { zoomErlaubt, viewportInhalt, ZOOM_KLASSE } from './lib/zoom'
 
-// Nachgeladen statt mitgebundelt. Scanner zieht html5-qrcode (~3 MB) nach
-// sich, Statistik und Admin sind gross und werden selten als erstes geoeffnet.
-// Ohne das laedt ein Besucher der Landing-Page den kompletten App-Code mit.
-const Scanner = lazy(() => import('./pages/Scanner'))
-const Statistik = lazy(() => import('./pages/Statistik'))
-const Admin = lazy(() => import('./pages/Admin'))
-const Kunden = lazy(() => import('./pages/Kunden'))
-const Guthaben = lazy(() => import('./pages/Guthaben'))
-const Nachrichten = lazy(() => import('./pages/Nachrichten'))
-const Team = lazy(() => import('./pages/Team'))
-const Demo = lazy(() => import('./pages/Demo'))
+// Nachgeladen statt mitgebundelt (seite() in lib/seite.js:
+// wie React.lazy, dazu Warten auf Netz und Neuladen nach einem Deploy).
+// Nur die Landing-Page bleibt im ersten Paket: sie ist die erste Seite fuer
+// Besucher. Login, Dashboard und alles fuer Laden und Scanner kommt erst,
+// wenn es gebraucht wird - ein Besucher laedt den App-Code nicht mit.
+// Scanner zieht html5-qrcode (~370 kB) nach sich.
+const Login = seite(() => import('./pages/Login'))
+const Layout = seite(() => import('./components/Layout'))
+const FilialeLayout = seite(() => import('./components/FilialeLayout'))
+const Dashboard = seite(() => import('./pages/Dashboard'))
+const Karten = seite(() => import('./pages/Karten'))
+const Profil = seite(() => import('./pages/Profil'))
+const Scanner = seite(() => import('./pages/Scanner'))
+const Statistik = seite(() => import('./pages/Statistik'))
+const Admin = seite(() => import('./pages/Admin'))
+const Kunden = seite(() => import('./pages/Kunden'))
+const Guthaben = seite(() => import('./pages/Guthaben'))
+const Nachrichten = seite(() => import('./pages/Nachrichten'))
+const Team = seite(() => import('./pages/Team'))
+const Demo = seite(() => import('./pages/Demo'))
 // Unterkonto einer Filiale (Tarif Kette): eigene, kleine Seiten.
-const FilialeStatistik = lazy(() => import('./pages/filiale/FilialeStatistik'))
-const FilialeGeraete = lazy(() => import('./pages/filiale/FilialeGeraete'))
-const FilialeKorrektur = lazy(() => import('./pages/filiale/FilialeKorrektur'))
+const FilialeStatistik = seite(() => import('./pages/filiale/FilialeStatistik'))
+const FilialeGeraete = seite(() => import('./pages/filiale/FilialeGeraete'))
+const FilialeKorrektur = seite(() => import('./pages/filiale/FilialeKorrektur'))
 // Branchenseiten der Werbeseite (/branchen/cafe usw.)
-const Branche = lazy(() => import('./pages/Landing/Branche'))
+const Branche = seite(() => import('./pages/Landing/Branche'))
 // Textseiten: Impressum, Datenschutz, Vertrauen fuer Laeden, AVV-Muster.
-const Impressum = lazy(() => import('./pages/Landing/Impressum'))
-const Datenschutz = lazy(() => import('./pages/Landing/Datenschutz'))
-const Vertrauen = lazy(() => import('./pages/Landing/Vertrauen'))
-const Avv = lazy(() => import('./pages/Landing/Avv'))
-const KontoLoeschen = lazy(() => import('./pages/Landing/KontoLoeschen'))
+const Impressum = seite(() => import('./pages/Landing/Impressum'))
+const Datenschutz = seite(() => import('./pages/Landing/Datenschutz'))
+const Vertrauen = seite(() => import('./pages/Landing/Vertrauen'))
+const Avv = seite(() => import('./pages/Landing/Avv'))
+const KontoLoeschen = seite(() => import('./pages/Landing/KontoLoeschen'))
 // AGB (Text in src/legal/agb.de.js). Oeffentlich, auch ohne Login.
-const Agb = lazy(() => import('./pages/Landing/Agb'))
+const Agb = seite(() => import('./pages/Landing/Agb'))
 // Gratis-Tool fuer Laeden: Google-Bewertungslink und QR-Code.
-const BewertungslinkTool = lazy(() => import('./pages/Landing/BewertungslinkTool'))
+const BewertungslinkTool = seite(() => import('./pages/Landing/BewertungslinkTool'))
 // Testseite zum Vergleich der Scanner (liest nur, stempelt nichts).
-const ScannerTest = lazy(() => import('./pages/ScannerTest'))
+const ScannerTest = seite(() => import('./pages/ScannerTest'))
 // Rueckkehr von Stripe (Bezahlseite, Kundenportal), ohne Login-Pflicht.
-const ZahlungFertig = lazy(() => import('./pages/ZahlungFertig'))
+const ZahlungFertig = seite(() => import('./pages/ZahlungFertig'))
 // Selbst-Anmeldung (Baustein 2). Ist der Schalter im Backend aus, antworten
 // die Endpunkte 404 und die Seite zeigt den Weg zum Kontaktformular.
-const Anmelden = lazy(() => import('./pages/Anmelden'))
-const AnmeldungBestaetigen = lazy(() => import('./pages/AnmeldungBestaetigen'))
-const Einrichtung = lazy(() => import('./pages/Einrichtung'))
+const Anmelden = seite(() => import('./pages/Anmelden'))
+const AnmeldungBestaetigen = seite(() => import('./pages/AnmeldungBestaetigen'))
+const Einrichtung = seite(() => import('./pages/Einrichtung'))
 // Unbekannte Adresse. Selten, deshalb nachgeladen.
-const NichtGefunden = lazy(() => import('./pages/Landing/NichtGefunden'))
+const NichtGefunden = seite(() => import('./pages/Landing/NichtGefunden'))
+
+/**
+ * Was ein angemeldetes Geraet nach dem Start im Hintergrund vorab holt.
+ * Grund: ein Tablet auf der Theke oder ein Handy im Laden verliert das
+ * WLAN. Was schon geholt ist, bleibt im Speicher und im Service Worker
+ * (public/sw.js) und oeffnet sich dann auch ohne Netz. Besucher der
+ * Website holen nichts vorab.
+ */
+const VORLADEN = {
+  laden: [Layout, Dashboard, Karten, Kunden, Guthaben, Nachrichten, Team, Statistik, Profil, Einrichtung, Scanner],
+  filiale: [FilialeLayout, FilialeStatistik, FilialeGeraete, FilialeKorrektur, Scanner],
+  scanner: [Scanner, Login],
+}
+
+function Vorladen({ ziel }) {
+  useEffect(() => {
+    const liste = VORLADEN[ziel]
+    if (!liste) return
+    // Erst wenn die erste Seite steht, damit das Vorladen sie nicht bremst.
+    const id = setTimeout(() => vorladen(liste.map(s => s.vorladen)), 1500)
+    return () => clearTimeout(id)
+  }, [ziel])
+  return null
+}
 
 /**
  * /dashboard gibt es nicht als eigene Seite: das Dashboard liegt auf "/".
@@ -139,6 +169,7 @@ function ZoomRegel({ ziel, app }) {
 }
 
 function App() {
+  const { pathname } = useLocation()
   const token = localStorage.getItem('token')
   const staffToken = localStorage.getItem('staffToken')
   // Unterkonto einer Filiale: eigenes Menue, eigene Seiten. Nur Anzeige -
@@ -174,7 +205,9 @@ function App() {
   return (
     <LangProvider>
       <ZoomRegel ziel={ziel} app={app} />
-      <Suspense fallback={<div className="route-loading">Lädt…</div>}>
+      <Vorladen ziel={ziel} />
+      <NachladeGrenze schluessel={pathname}>
+      <Suspense fallback={<Ladeanzeige />}>
       <Routes>
         <Route path="/login" element={<Login />} />
         {/* /register deaktiviert — Läden werden nur über Admin-Panel angelegt */}
@@ -242,6 +275,8 @@ function App() {
           : <Route path="*" element={<OhneLogin start={ziel}><Unbekannt angemeldet={angemeldet} /></OhneLogin>} />}
       </Routes>
       </Suspense>
+      </NachladeGrenze>
+      <NachladeHinweis />
 
       {/* Nur fuer Besitzer und Scanner-Geraete. Ein Besucher auf der
           Landing-Page kennt die Firma noch nicht — "App installieren" waere

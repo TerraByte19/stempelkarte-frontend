@@ -1,4 +1,5 @@
-import { useRef, useState } from 'react'
+import { Suspense, useRef, useState } from 'react'
+import { Ladeanzeige } from './SeiteLaedt'
 import { Outlet, NavLink, useNavigate, useLocation } from 'react-router-dom'
 import { useLang } from '../LangContext'
 import { languages } from '../i18n'
@@ -140,7 +141,10 @@ export default function Layout() {
             <button type="button" onClick={supportEnde} style={styles.supportBtn}>Beenden</button>
           </div>
         )}
-        <Outlet />
+        {/* Eigener Platzhalter: beim Nachladen einer Seite bleibt das Menue stehen. */}
+        <Suspense fallback={<Ladeanzeige />}>
+          <Outlet />
+        </Suspense>
       </main>
 
       {/* AGB-Zustimmung: nur bei AGB_PFLICHT im Backend, nie im Support-Zugang. */}

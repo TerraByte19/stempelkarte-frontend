@@ -10,6 +10,7 @@ import { installieren } from './i18n.installieren.js'
 import { kiosk } from './i18n.kiosk.js'
 import { guthaben } from './i18n.guthaben.js'
 import { anzeige } from './i18n.anzeige.js'
+import { nachladen } from './i18n.nachladen.js'
 
 // Die Texte des Ausbau-Durchgangs (i18n.ausbau.js) werden je Sprache
 // eingemischt; sie liegen in einer eigenen Datei, damit diese hier nicht
@@ -28,6 +29,7 @@ export const translations = {
     ...kiosk.de,
     ...guthaben.de,
     ...anzeige.de,
+    ...nachladen.de,
     // Navigation
     nav_scanner: 'Scanner', nav_dashboard: 'Dashboard', nav_cards: 'Karten',
     nav_stats: 'Statistik', nav_customers: 'Kunden',
@@ -690,6 +692,7 @@ export const translations = {
     ...kiosk.en,
     ...guthaben.en,
     ...anzeige.en,
+    ...nachladen.en,
     // Navigation
     nav_scanner: 'Scanner', nav_dashboard: 'Dashboard', nav_cards: 'Cards',
     nav_stats: 'Statistics', nav_customers: 'Customers',
@@ -1351,6 +1354,7 @@ export const translations = {
     ...kiosk.ar,
     ...guthaben.ar,
     ...anzeige.ar,
+    ...nachladen.ar,
     // التنقل
     nav_scanner: 'الماسح الضوئي', nav_dashboard: 'لوحة التحكم', nav_cards: 'البطاقات',
     nav_stats: 'الإحصائيات', nav_customers: 'العملاء',
@@ -2011,6 +2015,7 @@ export const translations = {
     ...kiosk.tr,
     ...guthaben.tr,
     ...anzeige.tr,
+    ...nachladen.tr,
     nav_scanner: 'Tarayıcı',
     nav_dashboard: 'Panel',
     nav_cards: 'Kartlar',

@@ -1,5 +1,4 @@
 import { useEffect, useMemo, useState } from 'react'
-import axios from 'axios'
 import { useLang } from '../../../LangContext'
 import { branchenLabels } from '../branchen'
 import { TARIF_EVENT } from './Pricing'
@@ -9,9 +8,11 @@ import './Vorfuehrung.css'
 // Eigener, nackter Client statt src/api.js: dessen Interceptor wirft bei 403
 // auf /login um. Waere der oeffentliche Endpunkt nicht freigegeben, floege ein
 // Besucher beim Absenden aus der Werbeseite. Hier ist kein Token im Spiel.
-const publicApi = axios.create({
-  baseURL: import.meta.env.VITE_API_URL || 'http://localhost:8080',
-})
+// axios erst beim Absenden holen: die Werbeseite laedt so ~40 kB weniger.
+async function publicPost(pfad, body) {
+  const { default: axios } = await import('axios')
+  return axios.post(pfad, body, { baseURL: import.meta.env.VITE_API_URL || 'http://localhost:8080' })
+}
 
 export const INSTAGRAM_URL = 'https://www.instagram.com/stampit2026/'
 
@@ -84,7 +85,7 @@ export default function Contact() {
     }
     setState('sending')
     try {
-      await publicApi.post(anfrage.pfad, anfrage.body)
+      await publicPost(anfrage.pfad, anfrage.body)
       setState('ok')
       setForm(LEER)
     } catch (err) {
