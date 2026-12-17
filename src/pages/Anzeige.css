@@ -138,11 +138,36 @@ html[dir='rtl'] .anz-balken-lauf { transform-origin: right center; }
 }
 .anz-st {
   box-sizing: border-box;
+  position: relative;
   width: 100%;
   aspect-ratio: 1;
   border-radius: 50%;
   border: 2px dashed currentColor;
   opacity: .55;
+}
+/* Nach einem Selbst-Scan: die Kreise bis zum Stand des Kunden fuellen sich
+   nacheinander (--i = Platz in der Reihe), der Ring wird kraeftig. */
+.anz-st-voll {
+  opacity: 1;
+  animation: anz-ring .35s ease-out both;
+  animation-delay: calc(var(--i, 0) * 70ms);
+}
+.anz-st-voll::after {
+  content: '';
+  position: absolute;
+  inset: 14%;
+  border-radius: 50%;
+  background: currentColor;
+  animation: anz-stempel .4s cubic-bezier(.3, 1.45, .6, 1) both;
+  animation-delay: calc(var(--i, 0) * 70ms);
+}
+@keyframes anz-ring {
+  from { opacity: .55; }
+  to { opacity: 1; }
+}
+@keyframes anz-stempel {
+  from { transform: scale(0); }
+  to { transform: scale(1); }
 }
 .anz-praemie {
   margin: 0;
@@ -150,11 +175,16 @@ html[dir='rtl'] .anz-balken-lauf { transform-origin: right center; }
   font-weight: 600;
   line-height: 1.3;
 }
+.anz-gestempelt {
+  font-weight: 800;
+  animation: anz-ein .3s ease-out;
+}
 .anz-hinweis { max-width: calc(var(--u) * 80); }
 
 @media (prefers-reduced-motion: reduce) {
   .anz-qrkarte { animation: none; }
   .anz-balken-lauf { transition: none; }
+  .anz-st-voll, .anz-st-voll::after, .anz-gestempelt { animation: none; }
 }
 
 /*

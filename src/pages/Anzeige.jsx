@@ -4,8 +4,8 @@ import { useLang } from '../LangContext'
 import { geraeteToken } from '../lib/tabLaden'
 import { haltWach, sperreZurueck } from '../lib/kioskGeraet'
 import {
-  ANZEIGE, ablehnungArt, anzeigeDesign, anzeigeStand, gemerkteKarte, karteWaehlen, merkeAnzeige, merkeCode, merkeKarte,
-  restZeit, stempelProReihe, zeitText,
+  ANZEIGE, STEMPEL_ABFRAGE_MS, ablehnungArt, anzeigeDesign, anzeigeStand, gefuellteKreise, gemerkteKarte, karteWaehlen,
+  merkeAnzeige, merkeCode, merkeKarte, neueStempelMeldung, restZeit, stempelAbfrageArt, stempelProReihe, zeitText,
 } from '../lib/anzeige'
 import KioskBeenden from '../components/KioskBeenden'
 import { KioskPersonal } from '../components/KioskTafel'
@@ -67,6 +67,10 @@ async function holen(pfad) {
  * Ueberschrift, kleinem Code in weisser Karte, Countdown bis zum naechsten
  * Code und der Stempelreihe samt Praemie. Das Design kommt mit der
  * Kartenliste (GET /api/anzeige/karten).
+ *
+ * Nach einem Selbst-Scan fuellt sich die Reihe kurz bis zum neuen Stand des
+ * Kunden ("Stempel 5 von 8"), dann ist sie wieder leer: so sehen Kunde und
+ * Personal, dass es geklappt hat (GET /api/anzeige/stempel, lib/anzeige).
  */
 export default function Anzeige({ shopName }) {
   const { t } = useLang()
@@ -86,6 +90,10 @@ export default function Anzeige({ shopName }) {
   const [einrichten, setEinrichten] = useState(true)
   // Was das Menue und die Kartenwahl beim Ablauf unten ausloesen.
   const steuer = useRef(null)
+  // Gerade gezeigter Stempel nach einem Selbst-Scan: { nr, stempel, von, voll } oder null.
+  const [meldung, setMeldung] = useState(null)
+  // Zuletzt gesehene Nummer: jeder Stempel nur einmal, auch nach Kartenwechsel.
+  const letzteNr = useRef(null)
 
   // Der ganze Ablauf in einem Effekt: Kartenliste, Code im Minutentakt,
   // Zugang entzogen. Alles, was er braucht, lebt in seiner Closure; ein
@@ -250,6 +258,55 @@ export default function Anzeige({ shopName }) {
   }
 
   const stand = anzeigeStand(code, jetzt)
+  // Wie codeAnsicht unten: nur dann nach Stempeln fragen.
+  const zeigtCode = !!karte && !waehlen && !problem && Array.isArray(karten) && karten.length > 0
+      && stand.art === 'code'
+
+  // Solange ein Code steht: alle 2 s fragen, ob gerade jemand gestempelt hat.
+  // Im Hintergrund nicht; aelteres Backend ohne den Pfad (403/404) oder
+  // Zugang weg: still aufhoeren (den Zugang prueft der Code-Abruf oben).
+  useEffect(() => {
+    if (!zeigtCode) return undefined
+    let lebt = true
+    let aus = false
+    let unterwegs = false
+    let uhr = null
+    let zeigUhr = null
+
+    async function fragen() {
+      clearTimeout(uhr)
+      if (!lebt || aus || unterwegs || document.visibilityState !== 'visible') return
+      unterwegs = true
+      const a = await holen(`/api/anzeige/stempel?karte=${encodeURIComponent(karte)}`)
+      unterwegs = false
+      if (!lebt) return
+      const art = stempelAbfrageArt(a.status)
+      if (art === 'aus') { aus = true; return }
+      if (a.status === 200) {
+        const neu = neueStempelMeldung(a.data, letzteNr.current)
+        if (Number.isFinite(a.data?.nr)) letzteNr.current = a.data.nr
+        if (neu) {
+          setMeldung(neu)
+          clearTimeout(zeigUhr)
+          zeigUhr = setTimeout(() => { if (lebt) setMeldung(null) }, neu.zeigenMs)
+        }
+      }
+      uhr = setTimeout(fragen, art === 'netz' ? NOCHMAL_MS : STEMPEL_ABFRAGE_MS)
+    }
+
+    // Wieder sichtbar: gleich fragen (im Hintergrund lief keine Uhr weiter).
+    const sichtbar = () => { if (document.visibilityState === 'visible') fragen() }
+    document.addEventListener('visibilitychange', sichtbar)
+    fragen()
+    return () => {
+      lebt = false
+      clearTimeout(uhr)
+      clearTimeout(zeigUhr)
+      document.removeEventListener('visibilitychange', sichtbar)
+      setMeldung(null)
+    }
+  }, [zeigtCode, karte])
+
   // Das SVG nur neu bauen, wenn sich der Code aendert, nicht bei jedem Takt.
   const qrUrl = stand.art === 'code' ? stand.url : null
   const qrTitel = t('anzeige_scannen')
@@ -310,7 +367,7 @@ export default function Anzeige({ shopName }) {
     const rest = restZeit(code, jetzt)
     return (
         <div className="kiosk-seite anz" style={{ background: design.hintergrund, color: design.schrift, '--anz-leise': design.leise }}>
-          <CodeAnsicht t={t} design={design} qr={qr} qrUrl={qrUrl} rest={rest}
+          <CodeAnsicht t={t} design={design} qr={qr} qrUrl={qrUrl} rest={rest} meldung={meldung}
                        hinweis={einrichten && !wach ? <KioskPersonal t={t} text={t('kiosk_wach_hinweis')} /> : null} />
           {beenden}
         </div>
@@ -330,14 +387,23 @@ export default function Anzeige({ shopName }) {
  * Der Code samt Ladendesign. Neuer Code: die weisse Karte haengt am Code
  * (key), blendet also kurz ein, und der Balken faengt ohne Ruecklauf wieder
  * voll an. Bei prefers-reduced-motion beides ohne Bewegung (Anzeige.css).
+ *
+ * meldung (nach einem Selbst-Scan): die ersten Kreise fuellen sich
+ * nacheinander, statt der Praemie steht "Stempel 5 von 8" bzw. "Karte voll".
+ * Die Reihe haengt an der Nummer (key): jeder Stempel faengt neu an.
+ * Ueber 20 Stempel gibt es keine Kreise, dann nur die Zeile.
  */
-function CodeAnsicht({ t, design, qr, qrUrl, rest, hinweis }) {
+function CodeAnsicht({ t, design, qr, qrUrl, rest, hinweis, meldung }) {
   const n = design.anzahl
   // Text des Ladens isoliert (FSI ... PDI): ein deutscher Praemientext im
   // arabischen Satz zerfiel sonst in "Kaffee gratis 1 = 10".
   const praemie = design.praemie
       ? (n ? t('anzeige_praemie', { n, praemie: `\u2068${design.praemie}\u2069` }) : design.praemie)
       : (n ? t('anzeige_stempel', { n }) : '')
+  const gefuellt = gefuellteKreise(meldung, design.stempel)
+  const zeile = meldung
+      ? (meldung.voll ? t('anzeige_gestempelt_voll') : t('anzeige_gestempelt', { n: meldung.stempel, von: meldung.von }))
+      : ''
   return (
       <>
         <header className="anz-kopf" dir="auto">
@@ -356,14 +422,23 @@ function CodeAnsicht({ t, design, qr, qrUrl, rest, hinweis }) {
           </div>
           {hinweis && <div className="anz-hinweis">{hinweis}</div>}
         </div>
-        {(design.stempel > 0 || praemie) && (
+        {(design.stempel > 0 || praemie || zeile) && (
             <div className="anz-block anz-stempelblock" style={{ gap: 'calc(var(--u) * 3)' }}>
               {design.stempel > 0 && (
-                  <div className="anz-reihe" style={{ '--pro-reihe': stempelProReihe(design.stempel) }} aria-hidden="true">
-                    {Array.from({ length: design.stempel }, (_, i) => <i key={i} className="anz-st" />)}
+                  <div key={meldung ? meldung.nr : 'leer'} className="anz-reihe"
+                       style={{ '--pro-reihe': stempelProReihe(design.stempel) }} aria-hidden="true">
+                    {Array.from({ length: design.stempel }, (_, i) => (i < gefuellt
+                        ? <i key={i} className="anz-st anz-st-voll" style={{ '--i': i }} />
+                        : <i key={i} className="anz-st" />))}
                   </div>
               )}
-              {praemie && <p className="anz-praemie" dir="auto">{praemie}</p>}
+              {(zeile || praemie) && (
+                  <div role="status" aria-live="polite">
+                    {zeile
+                        ? <p key={meldung.nr} className="anz-praemie anz-gestempelt" dir="auto">{zeile}</p>
+                        : <p className="anz-praemie" dir="auto">{praemie}</p>}
+                  </div>
+              )}
             </div>
         )}
       </>

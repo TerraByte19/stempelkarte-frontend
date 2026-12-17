@@ -176,3 +176,63 @@ export function warAnzeige(speicher = localStorage) {
     return warKiosk(speicher) && speicher.getItem(MERKER) === '1'
   } catch { return false }
 }
+
+/*
+ * Nach einem Selbst-Scan fuellt das Display kurz seine Stempelreihe bis zum
+ * neuen Stand des Kunden (GET /api/anzeige/stempel, Server:
+ * AnzeigeController#stempel). Der Server merkt sich nur Zahlen und nur 30 s.
+ */
+
+/** So oft fragt das Display, solange ein Code steht. */
+export const STEMPEL_ABFRAGE_MS = 2000
+/** So lange steht die gefuellte Reihe nach dem Scan da. */
+export const STEMPEL_ZEIGEN_MS = 8000
+/** Kommt die Meldung spaet an (Netz langsam), steht sie trotzdem so lange. */
+const STEMPEL_MINDESTENS_MS = 3000
+
+/**
+ * Antwort von GET /api/anzeige/stempel -> was jetzt zu zeigen ist, oder null.
+ * null bei 204 (data null), kaputter Antwort, schon gezeigter Nummer und
+ * bei einer Meldung, deren Zeit schon um ist (Display war weg, Karte
+ * gewechselt). zeigenMs = wie lange ab jetzt.
+ */
+export function neueStempelMeldung(data, letzteNr) {
+  if (!data || typeof data !== 'object') return null
+  const { nr, stempel, von, alterMs } = data
+  if (!Number.isFinite(nr) || nr === letzteNr) return null
+  if (!Number.isInteger(stempel) || !Number.isInteger(von) || stempel < 0 || von <= 0) return null
+  const alter = Number.isFinite(alterMs) && alterMs > 0 ? alterMs : 0
+  if (alter >= STEMPEL_ZEIGEN_MS) return null
+  const voll = data.voll === true
+  return {
+    nr,
+    stempel: voll ? von : Math.min(stempel, von),
+    von,
+    voll,
+    zeigenMs: Math.max(STEMPEL_MINDESTENS_MS, STEMPEL_ZEIGEN_MS - alter),
+  }
+}
+
+/**
+ * Wie viele der kreise leeren Kreise gefuellt werden. Volle Karte: alle.
+ * Hat die Karte inzwischen ein anderes Ziel als in der Kartenliste, nie mehr
+ * als Kreise da sind.
+ */
+export function gefuellteKreise(meldung, kreise) {
+  if (!meldung || !(kreise > 0)) return 0
+  if (meldung.voll) return kreise
+  return Math.max(0, Math.min(meldung.stempel, kreise))
+}
+
+/**
+ * Was eine Antwort fuer die Abfrage heisst.
+ *   'weiter': 200 oder 204, im Takt weiter fragen
+ *   'aus':    4xx - aelteres Backend ohne den Pfad (403/404), Zugang weg
+ *             (das merkt der Code-Abruf selbst): nicht mehr fragen
+ *   'netz':   kein Netz oder Serverpanne, seltener weiter fragen
+ */
+export function stempelAbfrageArt(status) {
+  if (status === 200 || status === 204) return 'weiter'
+  if (status >= 400 && status < 500) return 'aus'
+  return 'netz'
+}
