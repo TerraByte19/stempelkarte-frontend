@@ -29,17 +29,20 @@ export function neuerKey(krypto = globalThis.crypto) {
 
 const gleich = (a, b) => a.aktion === b.aktion && a.ziel === b.ziel
   && (a.betragCents ?? null) === (b.betragCents ?? null) && (a.bookingId ?? null) === (b.bookingId ?? null)
+  && (a.name ?? null) === (b.name ?? null)
 
 /**
- * Der Vorgang zu einem Wunsch { aktion, ziel, betragCents, bookingId }. Laeuft
- * genau dieser schon, bleibt sein Key; anderer Betrag, andere Karte oder
- * andere Aktion bekommt einen neuen.
+ * Der Vorgang zu einem Wunsch { aktion, ziel, betragCents, bookingId, name }.
+ * Laeuft genau dieser schon, bleibt sein Key; anderer Betrag, anderer Name,
+ * andere Karte oder andere Aktion bekommt einen neuen (der Server sagte zu
+ * demselben Key mit anderem Namen 409).
  */
 export function vorgangFuer(alt, wunsch, macheKey = neuerKey, jetzt = Date.now()) {
   if (alt && gleich(alt, wunsch)) return alt
   return {
     aktion: wunsch.aktion, ziel: wunsch.ziel,
     betragCents: wunsch.betragCents ?? null, bookingId: wunsch.bookingId ?? null,
+    ...(wunsch.name ? { name: wunsch.name } : {}),
     key: macheKey(), seit: jetzt, unklar: false,
   }
 }
@@ -117,11 +120,16 @@ export function geraetKennung({ geraet, rolle } = {}, token) {
   return wer ? `${wer}|${rolle || '-'}` : null
 }
 
-/** Vor dem Absenden. Ohne QR-Inhalt und Namen, nur was die Wiederholung braucht. */
+/**
+ * Vor dem Absenden. Ohne QR-Inhalt, nur was die Wiederholung braucht. Beim
+ * Gutschein gehoert der Name des Kunden dazu: ohne ihn lehnte der Server die
+ * Wiederholung ab, und ein vielleicht schon bezahlter Gutschein waere
+ * vergessen. Er verschwindet mit dem Vorgang.
+ */
 export function merkeVorgang(v, speicher = localStorage, geraet = null) {
   schreiben(speicher, [...lesen(speicher).filter(x => x.key !== v.key),
     { aktion: v.aktion, ziel: v.ziel, betragCents: v.betragCents, bookingId: v.bookingId, key: v.key, seit: v.seit,
-      ...(geraet ? { von: geraet } : {}) }])
+      ...(v.name ? { name: v.name } : {}), ...(geraet ? { von: geraet } : {}) }])
 }
 
 /** Nach klarem Erfolg, klarer Ablehnung oder bewusstem Verwerfen. */
@@ -144,7 +152,7 @@ export function offenerVorgang(ziel, speicher = localStorage, geraet = null) {
 /** Pfad und Rumpf fuer POST, wie im Design festgelegt. */
 export function buchungsAnfrage(v, qrPayload) {
   if (v.aktion === 'gutschein') {
-    return { pfad: '/api/guthaben/gutscheine', rumpf: { amountCents: v.betragCents, idempotencyKey: v.key } }
+    return { pfad: '/api/guthaben/gutscheine', rumpf: { amountCents: v.betragCents, name: v.name ?? null, idempotencyKey: v.key } }
   }
   if (v.aktion === 'storno') {
     return { pfad: '/api/guthaben/storno', rumpf: { qrPayload, bookingId: v.bookingId, idempotencyKey: v.key } }

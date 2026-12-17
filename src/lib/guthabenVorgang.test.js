@@ -96,8 +96,8 @@ test('Anfragen genau wie im Design', () => {
     { pfad: '/api/guthaben/aufladen', rumpf: { qrPayload: 'QR', amountCents: 1350, idempotencyKey: 'K' } })
   assert.deepEqual(buchungsAnfrage({ ...v, aktion: 'storno' }, 'QR'),
     { pfad: '/api/guthaben/storno', rumpf: { qrPayload: 'QR', bookingId: 'B1', idempotencyKey: 'K' } })
-  assert.deepEqual(buchungsAnfrage({ ...v, aktion: 'gutschein' }),
-    { pfad: '/api/guthaben/gutscheine', rumpf: { amountCents: 1350, idempotencyKey: 'K' } })
+  assert.deepEqual(buchungsAnfrage({ ...v, aktion: 'gutschein', name: 'Anna' }),
+    { pfad: '/api/guthaben/gutscheine', rumpf: { amountCents: 1350, name: 'Anna', idempotencyKey: 'K' } })
 })
 
 test('alter Vorgang: "nicht gebucht" nur, wenn der Server das sagt', () => {
@@ -139,4 +139,21 @@ test('offener Vorgang eines anderen Geraets oder einer anderen Rolle ist fremd',
   merkeVorgang(v, alt)
   assert.equal(JSON.parse(alt.m.get('guthabenOffen'))[0].von, undefined)
   assert.equal(offenerVorgang('CC-1', alt, 'g:Z2|MITARBEITER').fremd, undefined)
+})
+
+test('Gutschein: anderer Name bekommt einen neuen Key, der Name ueberlebt das Neuladen', () => {
+  const gs = { aktion: 'gutschein', ziel: 'gutschein:K1', betragCents: 2500, name: 'Anna' }
+  const v = vorgangFuer(null, gs, key, 1)
+  assert.equal(vorgangFuer(v, { ...gs }, key), v)
+  assert.notEqual(vorgangFuer(v, { ...gs, name: 'Ali' }, key).key, v.key)
+  const sp = speicher()
+  merkeVorgang(v, sp)
+  const wieder = offenerVorgang('gutschein:K1', sp)
+  assert.equal(wieder.name, 'Anna')
+  assert.equal(buchungsAnfrage(wieder).rumpf.name, 'Anna')
+  vergissVorgang(v.key, sp)
+  assert.equal(offenerVorgang('gutschein:K1', sp), null)
+  // Buchungen an der Karte tragen keinen Namen.
+  merkeVorgang(vorgangFuer(null, wunsch, key, 1), sp)
+  assert.equal('name' in offenerVorgang('CC-1', sp), false)
 })
