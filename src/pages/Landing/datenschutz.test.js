@@ -247,7 +247,11 @@ test('Guthabenkarte im Datenschutz: nur was der Code tut (Backend 5dcfa33)', () 
     /Wiederhol-Schlüssel/, /nimmt ihn 24 Stunden lang an/, /nur als Hash/,
     // CustomerService.kartenLoeschen: Konto weg, Buchungen bleiben ohne Person.
     /bleiben beim Laden die Buchungen mit Kartennummer/, /§ 25 Abs\. 2 Nr\. 2 TDDDG/,
+    // GutscheinService.ausstellen: Name ist Pflicht, Gutschein.eingeloest/stornieren leeren ihn.
+    /der Name, den du an der Kasse nennst/, /Name beim Gutschein-Kauf/,
+    /sobald er eingelöst oder storniert ist/, /Nimmt der Käufer ein Geschenk doch selbst, bekommt die Karte keinen/,
   ]) assert.match(abschnitt, teil)
+  assert.doesNotMatch(abschnitt, /Deinen Namen und deine E-Mail-Adresse fragen wir für eine Guthabenkarte nicht ab/)
   assert.match(datenschutz, /die Adresse einer Gutschein-Seite den geheimen Link zum Gutschein/)
   assert.match(datenschutz, /Legst du sie in Google Wallet, liegen auch diese Angaben bei Google/)
 })

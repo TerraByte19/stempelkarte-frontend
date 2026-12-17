@@ -6,7 +6,7 @@ import { g } from './guthabenStil'
 import useGuthabenVorgang, { absageText } from '../hooks/useGuthabenVorgang'
 import { euroText, pruefeBetrag } from '../lib/guthabenBetrag'
 import { guthabenAnfrage } from '../lib/guthabenApi'
-import { codeAbgelaufen, darfMehrAlsAbbuchen, gemerkterGutschein, gutscheinEnde, merkeGutschein, nochOffen, nurInhaber, stornoAusgang, vergissGutschein } from '../lib/guthaben'
+import { KUNDEN_NAME_MAX, codeAbgelaufen, darfMehrAlsAbbuchen, gemerkterGutschein, gutscheinEnde, kundenName, merkeGutschein, nochOffen, nurInhaber, stornoAusgang, verkaufBereit, vergissGutschein } from '../lib/guthaben'
 import { holeStandort } from '../lib/standort'
 import { vibriere } from '../lib/geraet/haptik'
 import BestaetigenDialog from './BestaetigenDialog'
@@ -21,6 +21,9 @@ const FRAGE_ALLE_MS = 2000
  * info: Antwort von /api/guthaben/info (aktiv, cardId, minCents, maxCents).
  * rolle: Aushilfen kommen gar nicht hierher (Scanner.jsx).
  *
+ * Der Name des Kunden ist Pflicht: der Verkaeufer fragt danach (beim
+ * Geschenk nach dem, den der Kunde nennt). Er steht spaeter auf der Karte.
+ *
  * Neuer Code geht hier nur direkt nach dem Verkauf: OFFEN, nie verschenkt,
  * hoechstens 24 Stunden alt. Sonst sagt der Server NUR_INHABER, und der stellt
  * auf der Seite Guthaben neu aus.
@@ -28,6 +31,7 @@ const FRAGE_ALLE_MS = 2000
 export default function GutscheinVerkaufen({ info, rolle, geraet, ortPflicht, onZu }) {
   const { t, lang } = useLang()
   const [text, setText] = useState('')
+  const [nameText, setNameText] = useState('')
   // Bezahlter Gutschein, der nach Neuladen oder Schliessen noch offen ist.
   const [wieder, setWieder] = useState(() => gemerkterGutschein(info.cardId))
   // { id, betragCents, codeBis, url, status, nurInhaber }; url null = Code nicht (mehr) zeigen.
@@ -42,6 +46,8 @@ export default function GutscheinVerkaufen({ info, rolle, geraet, ortPflicht, on
   const min = info.minCents ?? 100
   const max = info.maxCents ?? Infinity
   const { cents } = pruefeBetrag(text, { min, max })
+  const name = kundenName(nameText)
+  const bereit = verkaufBereit(cents, nameText)
 
   // Waehrend ein neuer Code geholt wird, nicht nachsehen: die Antwort
   // gehoerte noch zum alten Code.
@@ -74,11 +80,12 @@ export default function GutscheinVerkaufen({ info, rolle, geraet, ortPflicht, on
     merkeGutschein(neu, info.cardId)
     setWieder(null)
     setText('')
+    setNameText('')
     setSchein(neu)
   }
 
   async function ausstellen(betragCents, senden = vorgang.senden) {
-    const data = await senden({ aktion: 'gutschein', ziel: `gutschein:${info.cardId}`, betragCents })
+    const data = await senden({ aktion: 'gutschein', ziel: `gutschein:${info.cardId}`, betragCents, name })
     if (data) zeige({ betragCents, ...data })
   }
 
@@ -149,6 +156,7 @@ export default function GutscheinVerkaufen({ info, rolle, geraet, ortPflicht, on
     setCodeFehler(null)
     setStornoFehler(null)
     setText('')
+    setNameText('')
   }
 
   const blass = aus => (aus ? { opacity: 0.5, cursor: 'default' } : {})
@@ -261,16 +269,24 @@ export default function GutscheinVerkaufen({ info, rolle, geraet, ortPflicht, on
         ) : (
             <>
               <p style={g.unter}>{t('guth_gs_hinweis')}</p>
+              <label htmlFor="guth-gs-name" style={g.feldLabel}>{t('guth_gs_name')}</label>
+              {/* dir="auto": arabische Namen stehen richtig, auch wenn der Scanner deutsch ist. */}
+              <input id="guth-gs-name" style={{ ...g.feld, fontSize: 18, fontWeight: 600, textAlign: 'start' }}
+                     type="text" dir="auto" required aria-required="true" autoComplete="off" autoCapitalize="words"
+                     enterKeyHint="next" maxLength={KUNDEN_NAME_MAX} placeholder={t('guth_gs_name_ph')}
+                     value={nameText} disabled={vorgang.laeuft} aria-describedby="guth-gs-name-hinweis"
+                     onChange={e => { setNameText(e.target.value); vorgang.fehlerWeg() }} />
+              <p id="guth-gs-name-hinweis" style={g.klein}>{t('guth_gs_name_hinweis')}</p>
               <BetragFeld id="guth-gutschein" schnell label={t('guth_gs_betrag')} text={text} disabled={vorgang.laeuft}
                           onText={wert => { setText(wert); vorgang.fehlerWeg() }} min={min} max={max} />
               <p style={g.klein}>
                 {max !== Infinity && t('guth_gs_grenzen', { min: euroText(min, lang), max: euroText(max, lang) })} {t('guth_erst_kassieren')}
               </p>
               {vorgang.fehler && <div style={g.fehler} role="alert">{vorgang.fehler}</div>}
-              <button type="button" style={{ ...g.haupt, ...blass(vorgang.laeuft || cents === null) }}
-                      disabled={vorgang.laeuft || cents === null} onClick={() => ausstellen(cents)}>
+              <button type="button" style={{ ...g.haupt, ...blass(vorgang.laeuft || !bereit) }}
+                      disabled={vorgang.laeuft || !bereit} onClick={() => ausstellen(cents)}>
                 {vorgang.laeuft ? t('scan_processing')
-                    : cents === null ? t('guth_gs_verkaufen') : t('guth_gs_btn', { betrag: euroText(cents, lang) })}
+                    : !bereit ? t('guth_gs_verkaufen') : t('guth_gs_btn', { betrag: euroText(cents, lang) })}
               </button>
             </>
         )}

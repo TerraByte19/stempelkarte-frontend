@@ -527,12 +527,17 @@ export default function Karten() {
         logoOriginalUrl: r.data.logoOriginalUrl||'',
         heroOriginalUrl: r.data.heroOriginalUrl||'',
       }))
-    })
+    }).catch(()=>{})   // Sitzung vorbei: api.js meldet ab; sonst bleiben die Startfarben
   },[])
 
+  // Wird an vielen Stellen ohne await aufgerufen: Fehler hier abfangen, sonst
+  // landet ein unbehandelter Fehler in der Konsole (z. B. 403 nach Passwortwechsel,
+  // die Abmeldung macht api.js). Bei anderen Fehlern bleibt die bisherige Liste.
   async function loadCards() {
-    const r = await api.get('/api/shop/cards')
-    setCards(r.data)
+    try {
+      const r = await api.get('/api/shop/cards')
+      setCards(r.data)
+    } catch { /* siehe oben */ }
   }
 
   async function createCard() {

@@ -238,11 +238,17 @@ export default function Datenschutz() {
         <li>jeder neue Code, den der Laden für einen Gutschein ausstellt, und jedes Mal, wenn das Personal dir deine
           Karte als QR-Code zeigt: Zeitpunkt, Gerät, Betrag und die Nummer von Gutschein oder Karte,</li>
         <li>wenn der Laden deine Karte ersetzt: die alte und die neue Kartennummer und der Zeitpunkt,</li>
+        <li>beim Kauf eines Gutscheins der Name, den du an der Kasse nennst (beim Geschenk der Name, den du für den
+          Beschenkten nennst). Das Personal trägt ihn ein,</li>
         <li>beim Verschenken der Name und die Nachricht, wenn der Käufer sie einträgt. Beides ist freiwillig.</li>
       </ul>
-      <p>Deinen Namen und deine E-Mail-Adresse fragen wir für eine Guthabenkarte nicht ab. Deshalb gibt es auch hier
+      <p>Deine E-Mail-Adresse fragen wir für eine Guthabenkarte nicht ab. Deshalb gibt es auch hier
         keinen Lösch-Link (siehe „Karte ohne Anmeldung“). Rechtsgrundlage: Art. 6 Abs. 1 lit. b DSGVO (dein Guthaben
         beim Laden).</p>
+      <p><strong>Name beim Gutschein-Kauf:</strong> Er wird beim Einlösen der Name auf der Karte und steht auf der
+        Wallet-Karte. Der Laden sieht ihn wie den Namen jedes Kunden, auch im Daten-Export. Beim Gutschein löschen wir
+        ihn, sobald er eingelöst oder storniert ist. Nimmt der Käufer ein Geschenk doch selbst, bekommt die Karte keinen
+        Namen. Wird der Gutschein nie eingelöst, bleibt der Name gespeichert, bis die Daten des Ladens gelöscht werden.</p>
       <p><strong>Name und Nachricht:</strong> Beides sieht, wer den Geschenk-Link oder die Seite des Käufers öffnet, und
         nach dem Einlösen, wer die Karte hat oder ihre Kartenseite öffnet. In der App und im Daten-Export zeigen wir sie
         dem Laden nicht. Er kann aber deine Kartenseite öffnen, um dir eine verlorene Karte wiederzugeben. Beim

@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { artText, artenZurWahl, auffaelligeGeraete, buchungsModus, codeAbgelaufen, darfMehrAlsAbbuchen, ereignisText, ersetzenAusgang, gemerkterGutschein, geraetBegrenzt, guthabenSichtbar, gutscheinEnde, istAuffaellig, istZahlcode, kartenFuerAutomation, listenSeite, merkeGutschein, naechsteSeite, neuAusstellbar, nochOffen, nurInhaber, scanStateAus, statusText, stornoAusgang, stornoMoeglich, tagesgrenzeRest, vergissGutschein, warVergeben } from './guthaben.js'
+import { KUNDEN_NAME_MAX, kundenName, nameFehler, verkaufBereit, artText, artenZurWahl, auffaelligeGeraete, buchungsModus, codeAbgelaufen, darfMehrAlsAbbuchen, ereignisText, ersetzenAusgang, gemerkterGutschein, geraetBegrenzt, guthabenSichtbar, gutscheinEnde, istAuffaellig, istZahlcode, kartenFuerAutomation, listenSeite, merkeGutschein, naechsteSeite, neuAusstellbar, nochOffen, nurInhaber, scanStateAus, statusText, stornoAusgang, stornoMoeglich, tagesgrenzeRest, vergissGutschein, warVergeben } from './guthaben.js'
 import { guthaben } from '../i18n.guthaben.js'
 
 test('spaete Antwort: ein Aufladebetrag wird nie zur Abbuchung', () => {
@@ -167,4 +167,29 @@ test('Verlauf: jede Art des Servers hat in allen Sprachen einen Text', () => {
   }
   assert.equal(ereignisText('KARTE_ERSETZT'), 'guth_verlauf_KARTE_ERSETZT')
   assert.equal(ereignisText('SPAETER_NEU'), 'guth_verlauf_unbekannt')
+})
+
+test('Gutschein verkaufen: Name ist Pflicht, Knopf erst mit Betrag und Name', () => {
+  assert.equal(verkaufBereit(2500, ''), false)
+  assert.equal(verkaufBereit(2500, '   '), false)
+  assert.equal(verkaufBereit(null, 'Anna'), false)
+  assert.equal(verkaufBereit(2500, 'Anna'), true)
+  assert.equal(verkaufBereit(2500, 'آنا شميت'), true)
+  assert.equal(kundenName('  Anna   Schmidt \n'), 'Anna Schmidt')
+  assert.equal(kundenName('x'.repeat(KUNDEN_NAME_MAX)), 'x'.repeat(40))
+  assert.equal(kundenName('x'.repeat(KUNDEN_NAME_MAX + 1)), null)
+  assert.equal(kundenName(undefined), null)
+})
+
+test('Gutschein verkaufen: Absage wegen des Namens in jeder Sprache', () => {
+  for (const code of ['NAME_FEHLT', 'NAME_ZU_LANG', 'NAME_UNGUELTIG']) {
+    const schluessel = nameFehler({ status: 400, data: { code } })
+    assert.ok(schluessel, code)
+    for (const lang of ['de', 'en', 'ar', 'tr']) assert.ok(guthaben[lang][schluessel], `${lang} ${code}`)
+  }
+  assert.equal(nameFehler({ status: 400, data: { code: 'ANDERS' } }), null)
+  assert.equal(nameFehler({ status: 409, data: { code: 'NAME_FEHLT' } }), null)
+  for (const lang of ['de', 'en', 'ar', 'tr']) {
+    for (const k of ['guth_gs_name', 'guth_gs_name_ph', 'guth_gs_name_hinweis']) assert.ok(guthaben[lang][k], `${lang} ${k}`)
+  }
 })

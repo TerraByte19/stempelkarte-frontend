@@ -178,6 +178,30 @@ export function codeAbgelaufen(codeBis, jetzt = Date.now()) {
   return Number.isFinite(bis) && bis <= jetzt
 }
 
+/** Wie Gutschein.KUNDEN_NAME_MAX im Backend. */
+export const KUNDEN_NAME_MAX = 40
+
+/**
+ * Name des Kunden beim Gutschein-Verkauf, wie er gesendet wird: gekuerzt,
+ * Leerraum zusammengefasst. null = (noch) nicht verkaufen. Was der Server
+ * sonst ablehnt (nur Satzzeichen, "Stampit"), sagt er mit code.
+ */
+export function kundenName(text) {
+  const n = String(text ?? '').replace(/\s+/g, ' ').trim()
+  return n && n.length <= KUNDEN_NAME_MAX ? n : null
+}
+
+/** Knopf "QR-Code zeigen": erst mit gueltigem Betrag UND Namen. */
+export function verkaufBereit(cents, nameText) {
+  return cents !== null && cents !== undefined && kundenName(nameText) !== null
+}
+
+/** Absage wegen des Namens: Schluessel des Texts, sonst null. */
+export function nameFehler({ status, data } = {}) {
+  if (status !== 400) return null
+  return { NAME_FEHLT: 'guth_gs_name_fehlt', NAME_ZU_LANG: 'guth_gs_name_lang', NAME_UNGUELTIG: 'guth_gs_name_ungueltig' }[data?.code] ?? null
+}
+
 const GUTSCHEIN = 'guthabenGutschein'
 
 /**
