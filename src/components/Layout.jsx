@@ -115,7 +115,7 @@ export default function Layout() {
 
       <aside className="sidebar">
         <div style={styles.marke}><Logo size={26} hell schrift={18} /></div>
-        <div style={styles.shopName}>{shop.name || 'Mein Laden'}</div>
+        <div style={styles.shopName}>{shop.name || t('nav_mein_laden')}</div>
         <nav style={{ display: 'flex', flexDirection: 'column', gap: '4px', flex: 1 }}>
           {SEITEN.filter(p => !p.nurGuthaben || guthaben).map(p => (
             <NavLink key={p.to} to={p.to} end={p.end} style={navStyle}>
@@ -136,9 +136,9 @@ export default function Layout() {
         {support && (
           <div style={styles.support} role="status">
             <span>
-              <strong>Support-Zugang.</strong> Du bist im Laden „{shop.name || shop.id}“. Änderungen gelten für den echten Laden. Endet um {uhrzeit(support.bis)}.
+              <strong>{t('support_titel')}</strong> {t('support_text', { laden: shop.name || shop.id, zeit: uhrzeit(support.bis) })}
             </span>
-            <button type="button" onClick={supportEnde} style={styles.supportBtn}>Beenden</button>
+            <button type="button" onClick={supportEnde} style={styles.supportBtn}>{t('support_beenden')}</button>
           </div>
         )}
         {/* Eigener Platzhalter: beim Nachladen einer Seite bleibt das Menue stehen. */}

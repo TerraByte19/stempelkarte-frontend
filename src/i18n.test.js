@@ -152,3 +152,27 @@ test('ar: nach einer Zahl steht kein Wort, das nur bei 3 bis 10 stimmt', () => {
     assert.doesNotMatch(wert, /\{\w+\} (أختام|فروع|أسطر|مواقع|آراء|عمليات)/, `ar.${key}`)
   }
 })
+
+test('jeder feste t()-Schluessel im Code hat einen deutschen Text', async () => {
+  // Fehlt er, steht der rohe Schluesselname in der Oberflaeche. Die Pruefung
+  // oben vergleicht nur die Sprachen untereinander, nicht mit dem Code.
+  // Zusammengesetzte Schluessel (t('einr_b_' + b)) prueft das nicht.
+  const fs = await import('node:fs')
+  const path = await import('node:path')
+  const { fileURLToPath } = await import('node:url')
+  const wurzel = path.dirname(fileURLToPath(import.meta.url))
+  const fehlt = []
+  const lies = ordner => {
+    for (const e of fs.readdirSync(ordner, { withFileTypes: true })) {
+      const p = path.join(ordner, e.name)
+      if (e.isDirectory()) lies(p)
+      else if (/\.jsx?$/.test(e.name) && !e.name.includes('.test.')) {
+        for (const m of fs.readFileSync(p, 'utf8').matchAll(/\bt\(\s*['"]([A-Za-z0-9_]+)['"]\s*[,)]/g)) {
+          if (!(m[1] in translations.de)) fehlt.push(`${m[1]} (${path.relative(wurzel, p)})`)
+        }
+      }
+    }
+  }
+  lies(wurzel)
+  assert.deepEqual(fehlt, [], `Schluessel ohne Text: ${fehlt.join(', ')}`)
+})
