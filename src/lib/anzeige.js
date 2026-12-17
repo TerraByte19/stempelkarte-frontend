@@ -11,6 +11,7 @@
  */
 import { merkeKiosk, warKiosk } from './kiosk.js'
 import { MIN_KONTRAST, helligkeit, kontrast, passendeSchrift } from './kontrast.js'
+import { PRESET_KEYS } from './cardDesign.js'
 
 export const ANZEIGE = 'ANZEIGE'
 
@@ -90,6 +91,7 @@ function hex(f) {
  *   dunkel: dunkle Schrift (heller Grund), fuer KioskBeenden und Flaechen
  *   leise:  halbdurchsichtige Flaeche in Schriftfarbe (Logo-Grund, Balken)
  *   stempel: Anzahl leerer Kreise, 0 = keine Reihe
+ *   stempelArt: wie die Stempel aussehen (stempelArt unten), null = Kreise
  */
 export function anzeigeDesign(karte, shopName = '') {
   const hintergrund = hex(karte?.farbe) ?? '#3C3489'
@@ -110,7 +112,47 @@ export function anzeigeDesign(karte, shopName = '') {
     stempel: Number.isInteger(n) && n > 0 && n <= MAX_STEMPEL_REIHE ? n : 0,
     anzahl: Number.isInteger(n) && n > 0 ? n : 0,
     praemie: typeof karte?.praemie === 'string' ? karte.praemie.trim() : '',
+    stempelArt: stempelArt(karte, hintergrund, schrift),
   }
+}
+
+/**
+ * Die Stempel so, wie der Laden sie fuer die Karte eingestellt hat
+ * (Server: AnzeigeController#stempelDesign). Gezeichnet wie auf der
+ * Kundenseite (LandingController): ein gefuellter Stempel ist eine Scheibe
+ * in Schriftfarbe mit dem Symbol darin bzw. dem eigenen Bild; leer ist er
+ * ein gestrichelter Ring mit Nummer ('number') oder ein blasses Symbol
+ * ('faded'), wie in der Wallet-Vorschau (CardPreview).
+ *
+ * Die Scheibe hat die Schriftfarbe und ist damit auf jeder Kartenfarbe zu
+ * sehen. Das Symbol darauf in der Stempelfarbe, ausser die hebt sich von der
+ * Scheibe nicht ab (unter MIN_KONTRAST) - dann in der Kartenfarbe, wie auf
+ * der Kundenseite.
+ *
+ * null = aelteres Backend ohne die Felder: die schlichten Kreise wie bisher.
+ * bilder: nur https, in Reihenfolge, wiederholen sich (stempelBildFuer).
+ */
+export function stempelArt(karte, hintergrund, schrift) {
+  if (typeof karte?.stempelSymbol !== 'string') return null
+  const symbol = PRESET_KEYS.includes(karte.stempelSymbol) ? karte.stempelSymbol : 'coffee'
+  const bilder = Array.isArray(karte.stempelBilder)
+      ? karte.stempelBilder.filter(u => typeof u === 'string' && /^https:\/\//i.test(u.trim())).map(u => u.trim())
+      : []
+  const farbe = hex(karte.stempelFarbe)
+  const lesbar = farbe && kontrast(farbe, schrift) >= MIN_KONTRAST
+  return {
+    symbol,
+    bilder,
+    symbolFarbe: lesbar ? farbe : hintergrund,
+    leer: karte.leereStempel === 'faded' ? 'faded' : 'number',
+  }
+}
+
+/** Bild fuer Feld i (ab 0): Bild 1, Bild 2, ... dann wieder von vorn, wie im Pass. '' = Symbol. */
+export function stempelBildFuer(art, i) {
+  const bilder = art?.bilder
+  if (!Array.isArray(bilder) || bilder.length === 0 || !(i >= 0)) return ''
+  return bilder[i % bilder.length]
 }
 
 /** Kreise je Reihe: bis 10 eine Reihe, darueber zwei gleich lange. */

@@ -5,8 +5,10 @@ import { geraeteToken } from '../lib/tabLaden'
 import { haltWach, sperreZurueck } from '../lib/kioskGeraet'
 import {
   ANZEIGE, STEMPEL_ABFRAGE_MS, ablehnungArt, anzeigeDesign, anzeigeStand, gefuellteKreise, gemerkteKarte, karteWaehlen,
-  merkeAnzeige, merkeCode, merkeKarte, neueStempelMeldung, restZeit, stempelAbfrageArt, stempelProReihe, zeitText,
+  merkeAnzeige, merkeCode, merkeKarte, neueStempelMeldung, restZeit, stempelAbfrageArt, stempelBildFuer, stempelProReihe,
+  zeitText,
 } from '../lib/anzeige'
+import { PresetIcon } from '../components/CardPreview'
 import KioskBeenden from '../components/KioskBeenden'
 import { KioskPersonal } from '../components/KioskTafel'
 import { kioskStil as s } from '../lib/kioskStil'
@@ -25,7 +27,7 @@ const ZUGANG_MS = 60_000
 // Kartenliste samt Design neu holen: Aenderungen im Editor und neue oder
 // pausierte Karten kommen an, ohne dass jemand das Display neu laedt.
 const KARTEN_MS = 5 * 60_000
-// Logo nicht geladen (WLAN-Aussetzer): so oft neu versuchen.
+// Logo oder Stempel-Bild nicht geladen (WLAN-Aussetzer): so oft neu versuchen.
 const LOGO_MS = 60_000
 // Bleibt der Bildschirm nicht an: so lange steht der Hinweis offen da (wie Kiosk).
 const EINRICHTEN_MS = 60_000
@@ -71,6 +73,8 @@ async function holen(pfad) {
  * Nach einem Selbst-Scan fuellt sich die Reihe kurz bis zum neuen Stand des
  * Kunden ("Stempel 5 von 8"), dann ist sie wieder leer: so sehen Kunde und
  * Personal, dass es geklappt hat (GET /api/anzeige/stempel, lib/anzeige).
+ * Die Stempel sehen aus wie auf der Karte (Symbol oder eigenes Bild,
+ * Stempelfarbe, leere Felder), siehe StempelReihe.
  */
 export default function Anzeige({ shopName }) {
   const { t } = useLang()
@@ -425,12 +429,8 @@ function CodeAnsicht({ t, design, qr, qrUrl, rest, hinweis, meldung }) {
         {(design.stempel > 0 || praemie || zeile) && (
             <div className="anz-block anz-stempelblock" style={{ gap: 'calc(var(--u) * 3)' }}>
               {design.stempel > 0 && (
-                  <div key={meldung ? meldung.nr : 'leer'} className="anz-reihe"
-                       style={{ '--pro-reihe': stempelProReihe(design.stempel) }} aria-hidden="true">
-                    {Array.from({ length: design.stempel }, (_, i) => (i < gefuellt
-                        ? <i key={i} className="anz-st anz-st-voll" style={{ '--i': i }} />
-                        : <i key={i} className="anz-st" />))}
-                  </div>
+                  <StempelReihe key={design.stempelArt ? design.stempelArt.bilder.join('\n') : ''}
+                                design={design} gefuellt={gefuellt} nr={meldung ? meldung.nr : null} />
               )}
               {(zeile || praemie) && (
                   <div role="status" aria-live="polite">
@@ -442,6 +442,64 @@ function CodeAnsicht({ t, design, qr, qrUrl, rest, hinweis, meldung }) {
             </div>
         )}
       </>
+  )
+}
+
+/**
+ * Die Stempelreihe. Ohne Stempel-Design (aelteres Backend) schlichte Kreise,
+ * sonst wie auf der Karte (lib/anzeige stempelArt): gefuellt eine Scheibe in
+ * Schriftfarbe mit Symbol oder eigenem Bild, leer ein Ring mit Nummer oder
+ * ein blasses Symbol. Das Symbol zeichnet PresetIcon wie in der
+ * Wallet-Vorschau.
+ *
+ * Laedt ein eigenes Bild nicht, stehen bis zum naechsten Versuch die
+ * schlichten Kreise da - nie ein kaputtes Bild. Die Bilder werden vorab
+ * geladen, damit sie beim Stempeln schon da sind (und ein Fehler vorher
+ * auffaellt). Die Reihe haengt an der Nummer (key): jeder Stempel faengt
+ * neu an. Der Aufrufer haengt sie an die Bilder: neue Bilder, neuer Versuch.
+ */
+function StempelReihe({ design, gefuellt, nr }) {
+  const [kaputt, setKaputt] = useState(false)
+  const bilder = design.stempelArt ? design.stempelArt.bilder : []
+  const bilderSchluessel = bilder.join('\n')
+  useEffect(() => {
+    if (kaputt) {
+      const nochmal = setTimeout(() => setKaputt(false), LOGO_MS)
+      return () => clearTimeout(nochmal)
+    }
+    if (!bilderSchluessel) return undefined
+    const vorab = bilderSchluessel.split('\n').map(url => {
+      const b = new Image()
+      b.referrerPolicy = 'no-referrer'
+      b.onerror = () => setKaputt(true)
+      b.src = url
+      return b
+    })
+    return () => vorab.forEach(b => { b.onerror = null })
+  }, [kaputt, bilderSchluessel])
+
+  const art = kaputt ? null : design.stempelArt
+  return (
+      <div key={nr ?? 'leer'} className="anz-reihe" style={{ '--pro-reihe': stempelProReihe(design.stempel) }} aria-hidden="true">
+        {Array.from({ length: design.stempel }, (_, i) => {
+          const voll = i < gefuellt
+          if (!art) {
+            return voll ? <i key={i} className="anz-st anz-st-voll" style={{ '--i': i }} /> : <i key={i} className="anz-st" />
+          }
+          if (!voll && art.leer === 'number') return <i key={i} className="anz-st anz-st-zahl">{i + 1}</i>
+          const bild = stempelBildFuer(art, i)
+          const inhalt = bild
+              ? <img className="anz-st-bild" src={bild} alt="" referrerPolicy="no-referrer" onError={() => setKaputt(true)} />
+              : (
+                  <svg className="anz-st-symbol" viewBox="0 0 24 24" aria-hidden="true">
+                    <PresetIcon preset={art.symbol} cx={12} cy={12} size={13} color={voll ? art.symbolFarbe : 'currentColor'} />
+                  </svg>
+              )
+          return voll
+              ? <i key={i} className="anz-st anz-st-mit anz-st-voll" style={{ '--i': i }}><span className="anz-st-scheibe">{inhalt}</span></i>
+              : <i key={i} className="anz-st anz-st-blass">{inhalt}</i>
+        })}
+      </div>
   )
 }
 

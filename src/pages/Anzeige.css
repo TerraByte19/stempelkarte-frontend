@@ -161,6 +161,55 @@ html[dir='rtl'] .anz-balken-lauf { transform-origin: right center; }
   animation: anz-stempel .4s cubic-bezier(.3, 1.45, .6, 1) both;
   animation-delay: calc(var(--i, 0) * 70ms);
 }
+
+/* Stempel im Design der Karte (Anzeige.jsx StempelReihe, lib/anzeige
+   stempelArt). Leer mit Nummer: der Ring von oben samt Zahl. Leer blass:
+   Flaeche wie Logo-Grund, Symbol oder Bild halb durchsichtig (wie die
+   Wallet-Vorschau). Gefuellt: Scheibe in Schriftfarbe ueber dem Ring, mit
+   Symbol (Farbe setzt die Seite) oder Bild - sie springt auf wie der Punkt. */
+.anz-st-zahl,
+.anz-st-blass {
+  display: grid;
+  place-items: center;
+}
+.anz-st-zahl {
+  font-size: calc(var(--u) * 2.9);
+  font-style: normal;
+  font-weight: 700;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+.anz-st-blass {
+  border: none;
+  background: var(--anz-leise);
+  opacity: 1;
+  overflow: hidden;
+}
+.anz-st-blass > * { opacity: .5; }
+.anz-st-symbol {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.anz-st-bild {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 50%;
+}
+.anz-st-mit.anz-st-voll::after { content: none; }
+.anz-st-scheibe {
+  position: absolute;
+  inset: -2px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  overflow: hidden;
+  background: currentColor;
+  animation: anz-stempel .4s cubic-bezier(.3, 1.45, .6, 1) both;
+  animation-delay: calc(var(--i, 0) * 70ms);
+}
 @keyframes anz-ring {
   from { opacity: .55; }
   to { opacity: 1; }
@@ -184,7 +233,7 @@ html[dir='rtl'] .anz-balken-lauf { transform-origin: right center; }
 @media (prefers-reduced-motion: reduce) {
   .anz-qrkarte { animation: none; }
   .anz-balken-lauf { transition: none; }
-  .anz-st-voll, .anz-st-voll::after, .anz-gestempelt { animation: none; }
+  .anz-st-voll, .anz-st-voll::after, .anz-st-scheibe, .anz-gestempelt { animation: none; }
 }
 
 /*
