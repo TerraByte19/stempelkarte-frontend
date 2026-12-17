@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { ablehnung, bildSteht, bildStand, kameraFehler, kioskKamera, kioskKameraWechseln, merkeKiosk, vergissKiosk, warKiosk } from './kiosk.js'
+import { ablehnung, bildSteht, ergebnis, bildStand, kameraFehler, kioskKamera, kioskKameraWechseln, merkeKiosk, vergissKiosk, warKiosk } from './kiosk.js'
 
 function speicher(start = {}) {
   const m = new Map(Object.entries(start))
@@ -78,4 +78,17 @@ test('Sache des Ladens: Kunde zum Personal, Meldung des Servers klein dazu', () 
   assert.equal(ablehnung(500, null, t, false).personal, '')
   // In der App nie "Zahlung" und "Preis" (Apple 3.1.1)
   assert.equal(ablehnung(402, { error: 'Zahlung offen', code: 'TEST_VORBEI' }, t, true).personal, '[app_gesperrt_text]')
+})
+
+test('Ergebnis: eingeloest, voll mit und ohne Schalter, Stempel', () => {
+  const tv = (k, v) => (v ? `[${k}:${JSON.stringify(v)}]` : `[${k}]`)
+  assert.deepEqual(ergebnis({ action: 'redeemed', praemie: 'Gratis-Dessert', stamps: 0, rewardThreshold: 10 }, tv, true),
+      { titel: '[kiosk_redeemed:{"praemie":"Gratis-Dessert"}]', text: '[kiosk_redeemed_sub]' })
+  assert.deepEqual(ergebnis({ action: 'redeemed', stamps: 0, rewardThreshold: 10 }, tv, true),
+      { titel: '[kiosk_redeemed_ohne]', text: '[kiosk_redeemed_sub]' })
+  const voll = { action: 'full', rewardEarned: true, stamps: 10, rewardThreshold: 10 }
+  assert.deepEqual(ergebnis(voll, tv, false), { titel: '[kiosk_full]', text: '[kiosk_full_sub]' })
+  assert.deepEqual(ergebnis(voll, tv, true), { titel: '[kiosk_full]', text: '[kiosk_full_sub_selbst]' })
+  assert.deepEqual(ergebnis({ action: 'stamped', stamps: 3, rewardThreshold: 10 }, tv, true),
+      { titel: '[kiosk_stamped:{"n":3,"m":10}]', text: '[kiosk_thanks]' })
 })

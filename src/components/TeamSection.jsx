@@ -7,6 +7,7 @@ import { einrichtungsLink } from '../lib/website'
 import { kopiere } from '../lib/geraet/kopieren'
 import { listeHolen, scannerNeuVerbinden } from '../lib/geraete'
 import { geraeteNurLesen } from '../lib/supportZugang'
+import { einloesenHinweis, hatEinloesenSchalter, neuerZugang } from '../lib/einloesenSchalter'
 
 /**
  * Mitarbeiter-Zugaenge (Staff-Tokens) mit Name, Rolle, Filiale, zuletzt
@@ -23,6 +24,8 @@ export default function TeamSection({ onAbgemeldet }) {
   const [label, setLabel] = useState('')
   const [rolle, setRolle] = useState('MITARBEITER')
   const [ortId, setOrtId] = useState('HAUPT')
+  // Schalter "Darf Prämien einlösen" beim Anlegen (Aushilfe, Tablet, Scan-Display), Standard aus.
+  const [einloesen, setEinloesen] = useState(false)
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
   const [copied, setCopied] = useState('')
@@ -72,8 +75,9 @@ export default function TeamSection({ onAbgemeldet }) {
     setError('')
     setBusy(true)
     try {
-      await api.post('/api/shop/team', { label: label.trim(), rolle, ortId })
+      await api.post('/api/shop/team', neuerZugang(label, rolle, ortId, einloesen))
       setLabel('')
+      setEinloesen(false)
       await laden()
     } catch (err) { fehler(err) }
     setBusy(false)
@@ -171,6 +175,7 @@ export default function TeamSection({ onAbgemeldet }) {
                 {nurLesen ? (
                     <div style={{ fontSize: 14, overflowWrap: 'anywhere' }}>
                       <b>{z.label}</b>{rollenName[z.rolle] && <> · {t(rollenName[z.rolle])}</>}
+                      {hatEinloesenSchalter(z.rolle) && z.einloesenErlaubt && <> · {t('team_einloesen')}</>}
                     </div>
                 ) : <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
                   <input key={z.label} style={{ ...s.input, marginBottom: 0, flex: 1, minWidth: 140 }}
@@ -187,6 +192,10 @@ export default function TeamSection({ onAbgemeldet }) {
                       </select>
                   )}
                 </div>}
+                {!nurLesen && hatEinloesenSchalter(z.rolle) && (
+                    <EinloesenSchalter t={t} rolle={z.rolle} an={z.einloesenErlaubt === true}
+                                       onChange={an => aendern(z, { einloesenErlaubt: an })} />
+                )}
                 <div style={{ fontSize: 12, color: '#888', marginTop: 8 }}>
                   {t('profil_team_last_used')}: {zuletzt(z.zuletzt)} · {t('profil_team_stamps7', { n: z.stempel7d })}
                   {z.ortLabel && orte.length > 0 && <> · {t('team_filiale')}: {z.ortId === 'HAUPT' ? t('team_filiale_haupt') : z.ortLabel}</>}
@@ -218,6 +227,11 @@ export default function TeamSection({ onAbgemeldet }) {
               </select>
           )}
           <button style={s.btnPrimary} type="submit" disabled={busy}>{t('profil_team_create')}</button>
+          {hatEinloesenSchalter(rolle) && (
+              <div style={{ flexBasis: '100%' }}>
+                <EinloesenSchalter t={t} rolle={rolle} an={einloesen} onChange={setEinloesen} />
+              </div>
+          )}
         </form>}
         <p style={{ ...s.hint, margin: '12px 0 0' }}>{t('profil_team_roles_hint')}</p>
         {!nurLesen && <GeraeteAbmelden zugaenge={zugaenge} onListe={abgemeldet} />}
@@ -243,6 +257,20 @@ export default function TeamSection({ onAbgemeldet }) {
           <p style={{ ...s.hint, margin: 0 }}>{t('team_anzeige_hint')}</p>
         </div>
       </div>
+  )
+}
+
+/** Haken "Darf Prämien einlösen" mit einer Zeile Hinweis darunter. */
+function EinloesenSchalter({ t, rolle, an, onChange }) {
+  return (
+      <label style={{ display: 'flex', gap: 8, alignItems: 'flex-start', marginTop: 10, fontSize: 14, cursor: 'pointer' }}>
+        <input type="checkbox" checked={an} onChange={e => onChange(e.target.checked)}
+               style={{ marginTop: 3, width: 18, height: 18, accentColor: '#3C3489' }} />
+        <span>
+          {t('team_einloesen')}
+          <span style={{ display: 'block', fontSize: 12, color: '#888' }}>{t(einloesenHinweis(rolle))}</span>
+        </span>
+      </label>
   )
 }
 

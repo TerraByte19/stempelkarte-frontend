@@ -97,3 +97,23 @@ export function ablehnung(status, data, t, app) {
     personal: appSperrText(d, t, app) || d.error || d.message || '',
   }
 }
+
+/**
+ * Was das Tablet nach einem erfolgreichen Scan zeigt ({ titel, text }).
+ * action "redeemed": der Zugang hat den Schalter "Darf Prämien einlösen",
+ * die volle Karte wurde eingeloest - der Kunde zeigt das dem Personal.
+ * selbstEinloesen: bei voller Karte nicht "zeig sie dem Personal", sondern
+ * "beim naechsten Scan hier einloesen".
+ */
+export function ergebnis(data, t, selbstEinloesen) {
+  const d = data || {}
+  if (d.action === 'redeemed') {
+    return {
+      titel: d.praemie ? t('kiosk_redeemed', { praemie: d.praemie }) : t('kiosk_redeemed_ohne'),
+      text: t('kiosk_redeemed_sub'),
+    }
+  }
+  const voll = d.rewardEarned || (d.rewardThreshold && d.stamps >= d.rewardThreshold)
+  if (voll) return { titel: t('kiosk_full'), text: t(selbstEinloesen ? 'kiosk_full_sub_selbst' : 'kiosk_full_sub') }
+  return { titel: t('kiosk_stamped', { n: d.stamps, m: d.rewardThreshold }), text: t('kiosk_thanks') }
+}

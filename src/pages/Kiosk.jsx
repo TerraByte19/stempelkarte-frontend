@@ -8,7 +8,7 @@ import { vibriere } from '../lib/geraet/haptik'
 import { einstellungenOeffnen } from '../lib/geraet/einstellungen'
 import { kameraStand } from '../lib/scanner/nativ'
 import { istApp } from '../lib/plattform'
-import { ablehnung, bildStand, bildSteht, kameraFehler, kioskKamera, kioskKameraWechseln, merkeKiosk } from '../lib/kiosk'
+import { ablehnung, bildStand, bildSteht, ergebnis, kameraFehler, kioskKamera, kioskKameraWechseln, merkeKiosk } from '../lib/kiosk'
 import { haltWach, sperreZurueck } from '../lib/kioskGeraet'
 import NativScanner from '../components/NativScanner'
 import KioskBeenden from '../components/KioskBeenden'
@@ -42,7 +42,9 @@ const EINRICHTEN_MS = 60_000
  * Selbst-Stempeln am Tablet: ein Zugang mit Rolle KIOSK sieht statt dem
  * Scanner nur diese Seite. Kamera laeuft dauernd, der Kunde haelt seine
  * Karte davor, der Stempel geht ohne Rueckfrage raus (immer genau einer).
- * Alles andere (Praemie, Punkte, Aufladen) lehnt der Server ab; die
+ * Alles andere (Praemie, Punkte, Aufladen) lehnt der Server ab - die Praemie
+ * nur, wenn der Zugang den Schalter "Darf Prämien einlösen" hat
+ * (selbstEinloesen): dann loest ein Scan auf voller Karte sie ein. Die
  * Meldungen dazu kommen in der Sprache des Kunden und werden gross gezeigt.
  *
  * ortPflicht: der Laden verlangt den Standort, dann wird er mitgeschickt.
@@ -57,7 +59,7 @@ const EINRICHTEN_MS = 60_000
  * (lebt). Sonst laeuft die Kamera nach dem Abmelden weiter oder haengt
  * nach einem doppelten Start (StrictMode, schneller Doppeltipp).
  */
-export default function Kiosk({ shopName, ortPflicht }) {
+export default function Kiosk({ shopName, ortPflicht, selbstEinloesen }) {
   const { t } = useLang()
   // 'kamera' | 'sende' | 'ok' | 'fehler' | 'aus' | 'gesperrt'
   const [zustand, setZustand] = useState('aus')
@@ -303,11 +305,7 @@ export default function Kiosk({ shopName, ortPflicht }) {
         }
         return
       }
-      const voll = data.rewardEarned || (data.rewardThreshold && data.stamps >= data.rewardThreshold)
-      zeige('ok', {
-        titel: voll ? t('kiosk_full') : t('kiosk_stamped', { n: data.stamps, m: data.rewardThreshold }),
-        text: voll ? t('kiosk_full_sub') : t('kiosk_thanks'),
-      }, ERGEBNIS_MS)
+      zeige('ok', ergebnis(data, t, selbstEinloesen), ERGEBNIS_MS)
     } catch {
       zeige('fehler', { titel: t('kiosk_error'), text: t('kiosk_offline') }, FEHLER_MS)
     } finally {

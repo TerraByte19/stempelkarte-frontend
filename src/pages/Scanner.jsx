@@ -206,7 +206,11 @@ export default function Scanner() {
       if (!anzeige) vergissAnzeige()
       setRolle(data.rolle || null)
       setAbsender(geraetKennung(data, geraeteToken()))
-      setKiosk(data.kiosk === true || anzeige ? { shopName: data.shopName || '', anzeige } : false)
+      // selbstEinloesen: Schalter "Darf Prämien einlösen" - das Tablet sagt dann
+      // bei voller Karte, dass der naechste Scan die Praemie einloest.
+      setKiosk(data.kiosk === true || anzeige
+          ? { shopName: data.shopName || '', anzeige, selbstEinloesen: data.selbstEinloesen === true }
+          : false)
       return !anzeige && data.standortPflicht !== false
     } catch {
       setKiosk('fehler')
@@ -864,7 +868,7 @@ export default function Scanner() {
   )
 
   // Tablet-Zugang: eigene Oberflaeche, keine Masken fuers Personal.
-  if (kiosk) return <Kiosk shopName={kiosk.shopName} ortPflicht={ortPflicht} />
+  if (kiosk) return <Kiosk shopName={kiosk.shopName} ortPflicht={ortPflicht} selbstEinloesen={kiosk.selbstEinloesen} />
 
   // Erst wenn die Rolle feststeht: sonst blitzt der Knopf bei der Aushilfe auf.
   const gutscheinKnopf = guthabenInfo && rolle && darfMehrAlsAbbuchen(rolle) && (
