@@ -29,7 +29,9 @@ export function neuLadenErlaubt(speicher, jetzt) {
   let letztes = 0
   try { letztes = Number(speicher?.getItem(NEU_LADEN_SCHLUESSEL)) || 0 } catch { /* gesperrter Speicher */ }
   if (letztes && jetzt - letztes < NEU_LADEN_SPERRE_MS) return false
-  try { speicher?.setItem(NEU_LADEN_SCHLUESSEL, String(jetzt)) } catch { /* egal */ }
+  // Ohne Merker gaebe es bei dauerhaft fehlender Datei eine Endlosschleife.
+  if (!speicher) return false
+  try { speicher.setItem(NEU_LADEN_SCHLUESSEL, String(jetzt)) } catch { return false }
   return true
 }
 

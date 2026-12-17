@@ -99,3 +99,8 @@ test('vorladen schluckt Fehler', async () => {
   await new Promise(r => setTimeout(r, 5))
   assert.equal(gerufen, 2)
 })
+
+test('neuLadenErlaubt: ohne nutzbaren Speicher nie (sonst Endlosschleife)', () => {
+  assert.equal(neuLadenErlaubt(null, 100_000), false)
+  assert.equal(neuLadenErlaubt({ getItem: () => null, setItem: () => { throw new Error('voll') } }, 100_000), false)
+})
