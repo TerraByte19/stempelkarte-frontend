@@ -7,8 +7,10 @@ import BestaetigenDialog from '../components/BestaetigenDialog'
 import { punkteFuer, formatierePunkte, centsAusEingabe } from '../lib/pointsOf'
 import { holeStandort, erlaubnisStatus, warSchonFreigegeben, merkeFreigabe, plattform, alsAppInstalliert } from '../lib/standort'
 import Kiosk from './Kiosk'
+import Anzeige from './Anzeige'
 import KioskWarten from '../components/KioskTafel'
 import { vergissKiosk, warKiosk } from '../lib/kiosk'
+import { ANZEIGE, vergissAnzeige, warAnzeige } from '../lib/anzeige'
 import { lade as ladeWahl, speichere as speichereWahl, rundeHinzu, naechsterGegner, messenJetzt, statusText } from '../lib/scannerWahl'
 import { starteLeser, verfuegbareLeser } from '../lib/scannerLeser'
 import { beobachteLage, lageDaten } from '../lib/scannerLage'
@@ -102,6 +104,8 @@ export default function Scanner() {
   // Vom Admin befreite Laeden scannen ohne Standort.
   const [ortPflicht, setOrtPflicht] = useState(true)
   // Zugang mit Rolle KIOSK: Tablet, der Kunde stempelt selbst (Kiosk.jsx).
+  // Rolle ANZEIGE (Scan-Display, Anzeige.jsx) gilt hier genauso als
+  // Kundengeraet, mit anzeige: true.
   // null = noch nicht bekannt, 'fehler' = Einstellungen nicht geladen.
   // Solange nicht klar ist, ob das ein Tablet ist, gibt es keine
   // Personal-Masken - auf einem Kundentablet waere "Karte zuruecksetzen"
@@ -110,6 +114,8 @@ export default function Scanner() {
   // Dieses Geraet war schon ein Kundentablet (lib/kiosk): dann bekommt der
   // Kunde auch beim Laden, ohne Netz und bei entzogenem Zugang kein "Abmelden".
   const [kioskGemerkt] = useState(() => warKiosk())
+  // Und es war zuletzt ein Scan-Display: Texte beim Warten passend dazu.
+  const [anzeigeGemerkt] = useState(() => warAnzeige())
   const [zugangWeg, setZugangWeg] = useState(false)
   // Rolle dieses Zugangs: was der Server einer Aushilfe verbietet, zeigt die
   // Guthaben-Maske gar nicht erst an.
@@ -194,11 +200,14 @@ export default function Scanner() {
       setZugangWeg(res.status === 401 || res.status === 403)
       if (!res.ok) { setKiosk('fehler'); return true }
       const data = await res.json()
-      if (data.kiosk !== true) vergissKiosk()
+      // Scan-Display: zeigt nur einen Code, stempelt selbst nichts - kein Standort.
+      const anzeige = data.rolle === ANZEIGE
+      if (data.kiosk !== true && !anzeige) vergissKiosk()
+      if (!anzeige) vergissAnzeige()
       setRolle(data.rolle || null)
       setAbsender(geraetKennung(data, geraeteToken()))
-      setKiosk(data.kiosk === true ? { shopName: data.shopName || '' } : false)
-      return data.standortPflicht !== false
+      setKiosk(data.kiosk === true || anzeige ? { shopName: data.shopName || '', anzeige } : false)
+      return !anzeige && data.standortPflicht !== false
     } catch {
       setKiosk('fehler')
       return true
@@ -761,8 +770,10 @@ export default function Scanner() {
   )
 
   if (tablet && (kiosk === null || kiosk === 'fehler')) return (
-      <KioskWarten onNochmal={einstellungenNochmal}
-                   personal={kiosk === null ? null : t(zugangWeg ? 'kiosk_gesperrt_personal' : 'kiosk_verbindung_personal')} />
+      <KioskWarten onNochmal={einstellungenNochmal} anzeige={anzeigeGemerkt}
+                   personal={kiosk === null ? null : t(zugangWeg
+                       ? (anzeigeGemerkt ? 'anzeige_gesperrt_personal' : 'kiosk_gesperrt_personal')
+                       : (anzeigeGemerkt ? 'anzeige_offline_personal' : 'kiosk_verbindung_personal'))} />
   )
 
   // Server hat geantwortet, aber der Zugang gilt nicht (401/403): kein
@@ -800,14 +811,18 @@ export default function Scanner() {
       <div style={styles.seite}>
         {kopf}
         <div style={styles.popup}>
-          <h2 style={styles.popupTitle}>{t('kiosk_inhaber_title')}</h2>
-          <p style={styles.popupSubtitle}>{t('kiosk_inhaber_text')}</p>
+          <h2 style={styles.popupTitle}>{t(kiosk.anzeige ? 'anzeige_inhaber_title' : 'kiosk_inhaber_title')}</h2>
+          <p style={styles.popupSubtitle}>{t(kiosk.anzeige ? 'anzeige_inhaber_text' : 'kiosk_inhaber_text')}</p>
           <button style={styles.confirmBtn} onClick={async () => { await vergessen('token', 'shop'); window.location.reload() }}>
-            {t('kiosk_inhaber_btn')}
+            {t(kiosk.anzeige ? 'anzeige_inhaber_btn' : 'kiosk_inhaber_btn')}
           </button>
         </div>
       </div>
   )
+
+  // Scan-Display: eigene Oberflaeche, braucht keinen Standort und keine
+  // Masken fuers Personal. Vor der Standort-Abfrage, sonst blitzt sie auf.
+  if (kiosk.anzeige) return <Anzeige shopName={kiosk.shopName} />
 
   if (ortStatus !== 'frei') return (
       <div className={tablet ? 'kiosk-seite' : undefined} style={styles.seite}>
@@ -815,7 +830,7 @@ export default function Scanner() {
         {tablet ? (
             <>
               <div style={styles.header}><h1 style={styles.title}>{kiosk.shopName}</h1></div>
-              <KioskBeenden dunkel />
+              <KioskBeenden dunkel anzeige={anzeigeGemerkt} />
             </>
         ) : kopf}
         <div style={styles.popup}>

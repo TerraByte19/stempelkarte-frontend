@@ -3,6 +3,7 @@ import { Link, useLocation } from 'react-router-dom'
 import { useLang } from '../LangContext'
 import api from '../api'
 import { tarifVergessen } from '../tarif'
+import { personalZugang } from '../lib/anzeige'
 import { LogoZeichen, MARKE } from '../components/Logo'
 import {
   anmeldungAktiv, bestaetigenBody, fehlerSchluessel, linkFuehrtZumLogin, linkSprache, linkToken, passwortFehler, standHolen,
@@ -82,7 +83,9 @@ export default function AnmeldungBestaetigen() {
       localStorage.setItem('shop', JSON.stringify({ id: res.data.shopId, name: res.data.name }))
       try {
         const z = await api.get('/api/shop/staff-tokens', { headers: { Authorization: `Bearer ${res.data.token}` } })
-        if (Array.isArray(z.data) && z.data.length > 0) localStorage.setItem('staffToken', z.data[0].token)
+        // Wie Login.jsx: nie der Zugang eines Tablets oder Scan-Displays.
+        const eigener = personalZugang(z.data)
+        if (eigener) localStorage.setItem('staffToken', eigener.token)
       } catch { /* ohne Scanner-Zugang geht es trotzdem weiter */ }
       window.location.href = '/einrichtung'
     } catch (err) {

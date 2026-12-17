@@ -135,12 +135,13 @@ export default function TeamSection({ onAbgemeldet }) {
     } catch { return iso }
   }
 
-  const rollenName = { MITARBEITER: 'profil_team_role_staff', AUSHILFE: 'profil_team_role_helper', KIOSK: 'profil_team_role_kiosk' }
+  const rollenName = { MITARBEITER: 'profil_team_role_staff', AUSHILFE: 'profil_team_role_helper', KIOSK: 'profil_team_role_kiosk', ANZEIGE: 'profil_team_role_anzeige' }
   const rollen = (
       <>
         <option value="MITARBEITER">{t('profil_team_role_staff')}</option>
         <option value="AUSHILFE">{t('profil_team_role_helper')}</option>
         <option value="KIOSK">{t('profil_team_role_kiosk')}</option>
+        <option value="ANZEIGE">{t('profil_team_role_anzeige')}</option>
       </>
   )
   // Filiale nur anbieten, wenn es ueberhaupt weitere Standorte gibt.
@@ -236,6 +237,11 @@ export default function TeamSection({ onAbgemeldet }) {
               </label>
             </div>
         )}
+        {/* Selbst-Scan: das Display zeigt einen wechselnden QR-Code (pages/Anzeige.jsx). */}
+        <div style={{ marginTop: 18, paddingTop: 14, borderTop: '1px solid #eee' }}>
+          <div style={{ fontWeight: 600, fontSize: 14, marginBottom: 4 }}>{t('team_anzeige_title')}</div>
+          <p style={{ ...s.hint, margin: 0 }}>{t('team_anzeige_hint')}</p>
+        </div>
       </div>
   )
 }

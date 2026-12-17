@@ -3,14 +3,15 @@
  * heisst ein Status. Reine Logik ohne React. Entscheiden tut immer der Server;
  * hier geht es darum, nichts anzubieten, was er ablehnt.
  */
+import { istKundengeraet } from './anzeige.js'
 
 /**
  * Aushilfe und Kundentablet sehen hoechstens Stand und Abbuchen. Alles andere
  * (Aufladen, Gutschein verkaufen, neuer Code, Storno, Kartenlink) ist Sache
- * von Mitarbeitern und Inhaber.
+ * von Mitarbeitern und Inhaber. Das Scan-Display (ANZEIGE) bucht gar nichts.
  */
 export function darfMehrAlsAbbuchen(rolle) {
-  return rolle !== 'AUSHILFE' && rolle !== 'KIOSK'
+  return rolle !== 'AUSHILFE' && !istKundengeraet(rolle)
 }
 
 /** Das Storno der letzten Buchung anbieten? letzte = GuthabenAntwort.letzteBuchung. */

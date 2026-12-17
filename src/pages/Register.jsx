@@ -4,6 +4,7 @@ import { useLang, localeTag } from '../LangContext'
 import api from '../api'
 import { loginFehlerText } from '../lib/loginFehler'
 import { LogoZeichen, MARKE } from '../components/Logo'
+import { personalZugang } from '../lib/anzeige'
 
 export default function Login() {
   const { t, lang } = useLang()
@@ -32,9 +33,9 @@ export default function Login() {
         const tokensRes = await api.get('/api/shop/staff-tokens', {
           headers: { Authorization: `Bearer ${res.data.token}` }
         })
-        if (Array.isArray(tokensRes.data) && tokensRes.data.length > 0) {
-          localStorage.setItem('staffToken', tokensRes.data[0].token)
-        }
+        // Wie Login.jsx: nie der Zugang eines Tablets oder Scan-Displays.
+        const eigener = personalZugang(tokensRes.data)
+        if (eigener) localStorage.setItem('staffToken', eigener.token)
       } catch (e) {
         // Staff-Token optional — kein Fehler
       }

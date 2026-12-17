@@ -11,7 +11,7 @@ import { einrichtungsLink } from '../../lib/website'
  * die Filiale aus dem Login und gibt nur deren Geraete heraus. In der
  * Adresse steht die Kennung des Geraets, nie sein Token.
  */
-const ROLLEN = ['MITARBEITER', 'AUSHILFE', 'KIOSK']
+const ROLLEN = ['MITARBEITER', 'AUSHILFE', 'KIOSK', 'ANZEIGE']
 
 export default function FilialeGeraete() {
   const { t, lang } = useLang()
@@ -124,6 +124,7 @@ export default function FilialeGeraete() {
             {ROLLEN.map(r => <option key={r} value={r}>{t(`kette_rolle_${r}`)}</option>)}
           </select>
           {(rolle === 'KIOSK' || geraete?.some(g => g.rolle === 'KIOSK')) && <div style={{ marginTop: 12 }}><KioskAnleitung /></div>}
+          {rolle === 'ANZEIGE' && <p style={s.qrHinweis}>{t('team_anzeige_hint')}</p>}
           <button type="submit" style={s.primaer} disabled={laeuft || !name.trim()}>{t('kette_ger_add')}</button>
         </form>
       </div>

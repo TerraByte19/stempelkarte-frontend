@@ -12,6 +12,7 @@ import { tabLoesen } from '../lib/tabLaden'
 import { ablaufVergessen, zielNachLogin } from '../lib/loginZiel'
 import { istApp } from '../lib/plattform'
 import { vergissKiosk, warKiosk } from '../lib/kiosk'
+import { istKundengeraet, personalZugang } from '../lib/anzeige'
 import NativScanner from '../components/NativScanner'
 
 export default function Login() {
@@ -85,12 +86,12 @@ export default function Login() {
         const tokensRes = await api.get('/api/shop/staff-tokens', {
           headers: { Authorization: `Bearer ${res.data.token}` }
         })
-        if (Array.isArray(tokensRes.data) && tokensRes.data.length > 0) {
-          // Nicht den Zugang des Kundentablets: damit waere der eigene Scanner
-          // gesperrt. Aelteres Backend schickt keine Rolle, dann wie bisher.
-          const eigener = tokensRes.data.find(z => z.rolle !== 'KIOSK') || tokensRes.data[0]
-          merken('staffToken', eigener.token)
-        }
+        // Nie den Zugang eines Kundengeraets (Tablet, Scan-Display): damit
+        // waere das Handy des Inhabers ein Tablet bzw. Display und der eigene
+        // Scanner gesperrt. Gibt es nur solche, bleibt das Handy ohne
+        // Scanner-Zugang. Aelteres Backend schickt keine Rolle, dann der erste.
+        const eigener = personalZugang(tokensRes.data)
+        if (eigener) merken('staffToken', eigener.token)
       } catch (e) {
         // Staff-Token optional — kein Fehler
       }
@@ -109,7 +110,7 @@ export default function Login() {
   async function filialScanner(ortLabel) {
     try {
       const liste = await api.get('/api/filiale/geraete')
-      let geraet = Array.isArray(liste.data) ? liste.data.find(g => g.rolle !== 'KIOSK') : null
+      let geraet = Array.isArray(liste.data) ? liste.data.find(g => !istKundengeraet(g.rolle)) : null
       if (!geraet) {
         const neu = await api.post('/api/filiale/geraete', { label: ortLabel || 'Scanner', rolle: 'MITARBEITER' })
         geraet = neu.data

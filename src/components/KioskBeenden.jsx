@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom'
 import { useLang } from '../LangContext'
 import useDialogFokus from '../hooks/useDialogFokus'
 import { HALTEN_MS, vergissKiosk } from '../lib/kiosk'
+import { vergissAnzeige } from '../lib/anzeige'
 import { vergessen } from '../lib/geraet/speicher'
 
 // Bleibt das Menue offen stehen, waere das Tablet fuer jeden zu beenden.
@@ -18,8 +19,10 @@ const MENUE_ZU_MS = 15_000
  * onMenue(offen): Kiosk.jsx nimmt solange keine Karten an.
  * dunkel: dunkler Text fuer hellen Grund.
  * onKamera: "Kamera wechseln" anbieten. vorher: vor dem Abmelden (Kamera aus).
+ * anzeige: Texte des Scan-Displays (pages/Anzeige.jsx) statt "Tablet-Modus".
+ * onKarte: "Andere Stempelkarte zeigen" anbieten (Scan-Display).
  */
-export default function KioskBeenden({ onMenue, onKamera, vorher, hinweis, dunkel = false }) {
+export default function KioskBeenden({ onMenue, onKamera, onKarte, vorher, hinweis, anzeige = false, dunkel = false }) {
   const { t } = useLang()
   const navigate = useNavigate()
   const [offen, setOffen] = useState(false)
@@ -44,6 +47,7 @@ export default function KioskBeenden({ onMenue, onKamera, vorher, hinweis, dunke
   async function beenden() {
     await vorher?.()
     vergissKiosk()
+    vergissAnzeige()
     await vergessen('staffToken', 'staffTokenLabel')
     navigate('/login', { replace: true })
   }
@@ -54,27 +58,29 @@ export default function KioskBeenden({ onMenue, onKamera, vorher, hinweis, dunke
         <button type="button" style={dunkel ? { ...s.knopf, color: 'rgba(0,0,0,.4)' } : s.knopf} title={t('kiosk_exit_hint')}
                 onPointerDown={start} onPointerUp={ende} onPointerLeave={ende} onPointerCancel={ende}
                 onContextMenu={e => e.preventDefault()}>
-          {t('kiosk_exit')}
+          {t(anzeige ? 'anzeige_exit' : 'kiosk_exit')}
         </button>
         {offen && (
-            <Menue t={t} hinweis={hinweis} onZu={() => setOffen(false)} onBeenden={beenden}
-                   onKamera={onKamera && (() => { setOffen(false); onKamera() })} />
+            <Menue t={t} hinweis={hinweis} anzeige={anzeige} onZu={() => setOffen(false)} onBeenden={beenden}
+                   onKamera={onKamera && (() => { setOffen(false); onKamera() })}
+                   onKarte={onKarte && (() => { setOffen(false); onKarte() })} />
         )}
       </div>
   )
 }
 
-function Menue({ t, hinweis, onZu, onBeenden, onKamera }) {
+function Menue({ t, hinweis, anzeige, onZu, onBeenden, onKamera, onKarte }) {
   const zurueckRef = useRef(null)
   const dialogRef = useDialogFokus({ startRef: zurueckRef, onEscape: onZu })
   return (
       <div style={s.huelle}>
         <div ref={dialogRef} tabIndex={-1} style={s.karte} role="alertdialog" aria-modal="true" aria-labelledby="kiosk-menue">
-          <div id="kiosk-menue" style={s.titel}>{t('kiosk_exit_confirm')}</div>
+          <div id="kiosk-menue" style={s.titel}>{t(anzeige ? 'anzeige_exit_confirm' : 'kiosk_exit_confirm')}</div>
           {hinweis && <p style={s.hinweis}>{hinweis}</p>}
-          <button type="button" style={s.gefahr} onClick={onBeenden}>{t('kiosk_exit')}</button>
+          <button type="button" style={s.gefahr} onClick={onBeenden}>{t(anzeige ? 'anzeige_exit' : 'kiosk_exit')}</button>
           {onKamera && <button type="button" style={s.zweit} onClick={onKamera}>{t('kiosk_kamera_wechseln')}</button>}
-          <button ref={zurueckRef} type="button" style={s.zweit} onClick={onZu}>{t('kiosk_weiter_scannen')}</button>
+          {onKarte && <button type="button" style={s.zweit} onClick={onKarte}>{t('anzeige_karte_wechseln')}</button>}
+          <button ref={zurueckRef} type="button" style={s.zweit} onClick={onZu}>{t(anzeige ? 'anzeige_weiter' : 'kiosk_weiter_scannen')}</button>
         </div>
       </div>
   )

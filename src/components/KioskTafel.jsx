@@ -25,9 +25,9 @@ export function KioskPanne({ t, personal, children }) {
  * Scanner.jsx zeigt das auf einem bekannten Tablet, solange die
  * Einstellungen fehlen (Neuladen ohne Netz, Zugang entzogen): kein
  * "Abmelden" fuer den Kunden, den Ausgang hat nur das Personal.
- * personal = null: wird gerade geladen.
+ * personal = null: wird gerade geladen. anzeige: Scan-Display (Texte des Ausgangs).
  */
-export default function KioskWarten({ personal, onNochmal }) {
+export default function KioskWarten({ personal, onNochmal, anzeige = false }) {
   const { t } = useLang()
   useEffect(() => sperreZurueck(), [])
   return (
@@ -37,7 +37,7 @@ export default function KioskWarten({ personal, onNochmal }) {
                 <button style={s.btnLeise} onClick={onNochmal}>{t('scan_geo_retry')}</button>
               </KioskPanne>
             : <div style={s.box}><h1 style={s.titel}>{t('kiosk_wait')}</h1></div>}
-        <KioskBeenden />
+        <KioskBeenden anzeige={anzeige} />
       </div>
   )
 }

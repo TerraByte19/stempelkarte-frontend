@@ -24,6 +24,7 @@ test('Aufladen, Verkauf, Storno und Kartenlink nicht fuer Aushilfe und Tablet', 
   assert.equal(darfMehrAlsAbbuchen('MITARBEITER'), true)
   assert.equal(darfMehrAlsAbbuchen('AUSHILFE'), false)
   assert.equal(darfMehrAlsAbbuchen('KIOSK'), false)
+  assert.equal(darfMehrAlsAbbuchen('ANZEIGE'), false)
   const letzte = { id: 'B1', stornierbar: true }
   assert.equal(stornoMoeglich(letzte, 'MITARBEITER'), true)
   assert.equal(stornoMoeglich(letzte, 'AUSHILFE'), false)
