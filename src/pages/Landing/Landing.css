@@ -294,7 +294,7 @@
   border-bottom: 1px solid var(--lp-line);
 }
 .lp-header-in { display: flex; align-items: center; gap: 20px; height: calc(var(--lp-header-h) - 1px); }
-.lp-logo { font-family: var(--lp-display); font-weight: 700; font-size: 18px; color: var(--lp-brand); }
+.lp-logo { text-decoration: none; font-family: var(--lp-display); font-weight: 700; font-size: 18px; color: var(--lp-brand); }
 .lp-nav { display: flex; gap: 22px; margin-inline-start: auto; }
 .lp-nav a { color: var(--lp-muted); text-decoration: none; font-size: 14.5px; }
 .lp-nav a:hover { color: var(--lp-ink); }
