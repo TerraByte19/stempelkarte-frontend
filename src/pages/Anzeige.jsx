@@ -448,8 +448,8 @@ function CodeAnsicht({ t, design, qr, qrUrl, rest, hinweis, meldung }) {
 /**
  * Die Stempelreihe. Ohne Stempel-Design (aelteres Backend) schlichte Kreise,
  * sonst wie auf der Karte (lib/anzeige stempelArt): gefuellt eine Scheibe in
- * Schriftfarbe mit Symbol oder eigenem Bild, leer ein Ring mit Nummer oder
- * ein blasses Symbol. Das Symbol zeichnet PresetIcon wie in der
+ * Schriftfarbe mit Symbol oder eigenem Bild, leer immer der schlichte Ring
+ * (nicht blass, nicht mit Nummer - so will es Adham). Das Symbol zeichnet PresetIcon wie in der
  * Wallet-Vorschau.
  *
  * Laedt ein eigenes Bild nicht, stehen bis zum naechsten Versuch die
@@ -486,18 +486,16 @@ function StempelReihe({ design, gefuellt, nr }) {
           if (!art) {
             return voll ? <i key={i} className="anz-st anz-st-voll" style={{ '--i': i }} /> : <i key={i} className="anz-st" />
           }
-          if (!voll && art.leer === 'number') return <i key={i} className="anz-st anz-st-zahl">{i + 1}</i>
+          if (!voll) return <i key={i} className="anz-st" />
           const bild = stempelBildFuer(art, i)
           const inhalt = bild
               ? <img className="anz-st-bild" src={bild} alt="" referrerPolicy="no-referrer" onError={() => setKaputt(true)} />
               : (
                   <svg className="anz-st-symbol" viewBox="0 0 24 24" aria-hidden="true">
-                    <PresetIcon preset={art.symbol} cx={12} cy={12} size={17} color={voll ? art.symbolFarbe : 'currentColor'} />
+                    <PresetIcon preset={art.symbol} cx={12} cy={12} size={17} color={art.symbolFarbe} />
                   </svg>
               )
-          return voll
-              ? <i key={i} className="anz-st anz-st-mit anz-st-voll" style={{ '--i': i }}><span className="anz-st-scheibe">{inhalt}</span></i>
-              : <i key={i} className="anz-st anz-st-blass">{inhalt}</i>
+          return <i key={i} className="anz-st anz-st-mit anz-st-voll" style={{ '--i': i }}><span className="anz-st-scheibe">{inhalt}</span></i>
         })}
       </div>
   )
