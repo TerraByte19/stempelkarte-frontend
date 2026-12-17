@@ -57,9 +57,11 @@ export default function Datenschutz() {
       <p>Damit niemand Passwörter durchprobieren kann, zählen wir die Anmeldeversuche je IP-Adresse (bei IPv6 je Netz)
         und je eingegebener E-Mail-Adresse oder eingegebenem Benutzernamen. Ein Zähler gilt 10 Minuten, der für alle
         Versuche auf dasselbe Konto bis eine Stunde nach dem letzten Versuch. Stimmt das Passwort, merken wir uns zum
-        Konto auch die IP-Adresse oder das Netz. So musst du dort nicht warten, wenn jemand anderes dein Passwort zu
-        erraten versucht. Das alles steht nur im Arbeitsspeicher unseres Servers, nicht in der Datenbank, und ist
-        spätestens beim nächsten Neustart des Servers weg. Sind es zu viele Versuche, kann die IP-Adresse oder das Netz
+        Konto auch die IP-Adresse oder das Netz und den Zeitpunkt der Anmeldung. So musst du dort nicht warten, wenn
+        jemand anderes dein Passwort zu erraten versucht. Das gilt höchstens 30 Tage nach der letzten erfolgreichen
+        Anmeldung von dort. Bekommt das Konto ein neues Passwort, löschen wir diese Adressen sofort. Das alles steht
+        nur im Arbeitsspeicher unseres Servers, nicht in der Datenbank. Abgelaufene Zähler und Adressen löschen wir
+        alle 15 Minuten, beim nächsten Neustart des Servers ist alles weg. Sind es zu viele Versuche, kann die IP-Adresse oder das Netz
         im Protokoll unseres Servers stehen, ohne E-Mail-Adresse und Benutzernamen. Rechtsgrundlage: Art. 6 Abs. 1
         lit. f DSGVO (Schutz vor Missbrauch).</p>
       <p>Beim Scannen schickt das Gerät, mit dem gescannt wird, seinen Standort an unseren Server. So erkennen wir

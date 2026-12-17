@@ -293,15 +293,19 @@ test('Zahlcode, Tagesgrenzen, Verlauf und Karte ersetzen: nur was der Code tut (
   assert.doesNotMatch(datenschutz, /ob dein Laden eine Guthabenkarte hat/)
 })
 
-test('Login-Schutz: nur was der Code tut (Backend 81172fd, LoginAttemptService)', () => {
+test('Login-Schutz: nur was der Code tut (Backend login-frist 1926a6b, LoginAttemptService)', () => {
   for (const satz of [
     // ClientIp.schluessel, kontoSchluessel: gezaehlt wird, was eingegeben wurde.
     /je IP-Adresse \(bei IPv6 je Netz\) und je eingegebener E-Mail-Adresse oder eingegebenem Benutzernamen/,
     // FENSTER_MS und RUHE_MS.
     /Ein Zähler gilt 10 Minuten, der für alle Versuche auf dasselbe Konto bis eine Stunde nach dem letzten Versuch/,
-    // "bekannt" hat keine Frist: nur Neustart oder Verdraengung.
-    /Stimmt das Passwort, merken wir uns zum Konto auch die IP-Adresse oder das Netz/,
-    /nur im Arbeitsspeicher unseres Servers, nicht in der Datenbank, und ist spätestens beim nächsten Neustart des Servers weg/,
+    // bekannt: Zeitpunkt der letzten erfolgreichen Anmeldung, BEKANNT_MS = 30 Tage.
+    /Stimmt das Passwort, merken wir uns zum Konto auch die IP-Adresse oder das Netz und den Zeitpunkt der Anmeldung/,
+    /höchstens 30 Tage nach der letzten erfolgreichen Anmeldung von dort/,
+    // passwortGeaendert(): Admin fuer den Laden, Kette und Admin fuer Filial-Logins. Andere Wege gibt es nicht.
+    /Bekommt das Konto ein neues Passwort, löschen wir diese Adressen sofort/,
+    // aufraeumen(): @Scheduled alle 15 Minuten.
+    /nur im Arbeitsspeicher unseres Servers, nicht in der Datenbank\. Abgelaufene Zähler und Adressen löschen wir alle 15 Minuten, beim nächsten Neustart des Servers ist alles weg/,
     // zaehle(): log.warn mit Adresse, ohne Konto.
     /kann die IP-Adresse oder das Netz im Protokoll unseres Servers stehen, ohne E-Mail-Adresse und Benutzernamen/,
   ]) assert.match(datenschutz, satz)
