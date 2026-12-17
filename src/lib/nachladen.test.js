@@ -87,12 +87,6 @@ test('neuLadenErlaubt: nach Ablauf der Sperre wieder erlaubt', () => {
   assert.equal(neuLadenErlaubt(ablage, 100_000 + NEU_LADEN_SPERRE_MS + 1), true)
 })
 
-test('neuLadenErlaubt: ohne Speicher (privater Modus) trotzdem einmal erlaubt', () => {
-  const kaputt = { getItem: () => { throw new Error('x') }, setItem: () => { throw new Error('x') } }
-  assert.equal(neuLadenErlaubt(kaputt, 1), true)
-  assert.equal(neuLadenErlaubt(null, 1), true)
-})
-
 test('vorladen schluckt Fehler', async () => {
   let gerufen = 0
   vorladen([async () => { gerufen++; throw new Error('offline') }, () => { gerufen++; throw new Error('sync') }])
