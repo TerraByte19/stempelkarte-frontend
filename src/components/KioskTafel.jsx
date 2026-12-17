@@ -9,12 +9,12 @@ export function KioskPersonal({ t, text }) {
   return <p style={s.personal} dir="auto"><b>{t('kiosk_fuers_personal')}</b> {text}</p>
 }
 
-/** Das Tablet kann gerade nicht stempeln: ein Satz fuer den Kunden, einer fuer den Laden. */
-export function KioskPanne({ t, personal, children }) {
+/** Das Tablet (anzeige: das Scan-Display) kann gerade nicht stempeln: ein Satz fuer den Kunden, einer fuer den Laden. */
+export function KioskPanne({ t, personal, anzeige = false, children }) {
   return (
       <div style={s.box} role="status">
-        <h1 style={s.titel}>{t('kiosk_gesperrt_title')}</h1>
-        <p style={s.text}>{t('kiosk_personal')}</p>
+        <h1 style={s.titel}>{t(anzeige ? 'anzeige_pause_title' : 'kiosk_gesperrt_title')}</h1>
+        <p style={s.text}>{t(anzeige ? 'anzeige_pause_text' : 'kiosk_personal')}</p>
         <KioskPersonal t={t} text={personal} />
         {children}
       </div>
@@ -33,7 +33,7 @@ export default function KioskWarten({ personal, onNochmal, anzeige = false }) {
   return (
       <div className="kiosk-seite" style={s.seite}>
         {personal
-            ? <KioskPanne t={t} personal={personal}>
+            ? <KioskPanne t={t} personal={personal} anzeige={anzeige}>
                 <button style={s.btnLeise} onClick={onNochmal}>{t('scan_geo_retry')}</button>
               </KioskPanne>
             : <div style={s.box}><h1 style={s.titel}>{t('kiosk_wait')}</h1></div>}

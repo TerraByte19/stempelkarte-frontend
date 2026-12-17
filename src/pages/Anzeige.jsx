@@ -306,7 +306,7 @@ function Panne({ t, titel, text, personal }) {
 
 const q = {
   // Weisser Rand um den Code (Ruhezone), so gross wie der Bildschirm hergibt.
-  rahmen: { width: 'min(82vw, 60dvh)', aspectRatio: '1 / 1', background: 'white', borderRadius: 20, padding: 'min(4vw, 24px)', boxSizing: 'border-box' },
+  rahmen: { width: 'min(82vw, 60dvh, calc(100dvh - 190px))', aspectRatio: '1 / 1', background: 'white', borderRadius: 20, padding: 'min(4vw, 24px)', boxSizing: 'border-box' },
   svg: { width: '100%', height: '100%', display: 'block' },
   unter: { fontSize: 20, margin: '8px 0 0', opacity: .8, textAlign: 'center' },
   liste: { display: 'flex', flexDirection: 'column', gap: 12, width: '100%', maxWidth: 420, marginTop: 8 },
