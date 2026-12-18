@@ -4,9 +4,9 @@ import { useLang } from '../LangContext'
 import { geraeteToken } from '../lib/tabLaden'
 import { haltWach, sperreZurueck } from '../lib/kioskGeraet'
 import {
-  ANZEIGE, KONFETTI, STEMPEL_ABFRAGE_MS, ablehnungArt, anzeigeDesign, anzeigeStand, gefuellteKreise, gemerkteKarte, karteWaehlen,
-  merkeAnzeige, merkeCode, merkeKarte, neueStempelMeldung, restZeit, stempelAbfrageArt, stempelBildFuer, stempelProReihe,
-  stempelZeile, zeitText,
+  ANZEIGE, KONFETTI, STEMPEL_ABFRAGE_MS, STERNE, ablehnungArt, anzeigeDesign, anzeigeStand, gefuellteKreise, gemerkteKarte,
+  karteWaehlen, merkeAnzeige, merkeCode, merkeKarte, neueStempelMeldung, restZeit, scanMeldungText, stempelAbfrageArt,
+  stempelBildFuer, stempelProReihe, zeitText,
 } from '../lib/anzeige'
 import { PresetIcon } from '../components/CardPreview'
 import KioskBeenden from '../components/KioskBeenden'
@@ -34,6 +34,8 @@ const EINRICHTEN_MS = 60_000
 // Kartenwahl aus dem Menue: bleibt sie offen stehen, zeigt das Display keinen
 // Code und jeder Kunde koennte waehlen. Danach wieder die bisherige Karte.
 const WAHL_ZU_MS = 30_000
+// Praemie eingeloest: so sieht das ganze Display kurz aus (gruen, weisse Schrift).
+const EINGELOEST_FARBEN = { background: '#14704a', color: '#ffffff', '--anz-leise': 'rgba(255,255,255,.18)' }
 
 /** GET mit dem Geraete-Zugang. { status, data }; status 0 = kein Netz. */
 async function holen(pfad) {
@@ -94,7 +96,7 @@ export default function Anzeige({ shopName }) {
   const [einrichten, setEinrichten] = useState(true)
   // Was das Menue und die Kartenwahl beim Ablauf unten ausloesen.
   const steuer = useRef(null)
-  // Gerade gezeigter Stempel nach einem Selbst-Scan: { nr, stempel, von, voll } oder null.
+  // Gerade gezeigter Stempel nach einem Selbst-Scan: { nr, stempel, von, voll, eingeloest } oder null.
   const [meldung, setMeldung] = useState(null)
   // Zuletzt gesehene Nummer: jeder Stempel nur einmal, auch nach Kartenwechsel.
   const letzteNr = useRef(null)
@@ -361,8 +363,9 @@ export default function Anzeige({ shopName }) {
     inhalt = <Panne t={t} box={box} titel={t('anzeige_offline_title')} text={t('anzeige_offline_text')} personal={t('anzeige_offline_personal')} />
   }
 
+  const eingeloest = codeAnsicht && !!meldung?.eingeloest
   const beenden = (
-      <KioskBeenden anzeige dunkel={!!farben && design.dunkel}
+      <KioskBeenden anzeige dunkel={!!farben && design.dunkel && !eingeloest}
                     onKarte={kartenListe.length > 1 && karte && !waehlen ? () => setWaehlen(true) : undefined}
                     hinweis={wach ? null : t('kiosk_wach_hinweis')} />
   )
@@ -370,7 +373,9 @@ export default function Anzeige({ shopName }) {
   if (codeAnsicht) {
     const rest = restZeit(code, jetzt)
     return (
-        <div className="kiosk-seite anz" style={{ background: design.hintergrund, color: design.schrift, '--anz-leise': design.leise }}>
+        <div className="kiosk-seite anz" style={eingeloest
+            ? EINGELOEST_FARBEN
+            : { background: design.hintergrund, color: design.schrift, '--anz-leise': design.leise }}>
           <CodeAnsicht t={t} design={design} qr={qr} qrUrl={qrUrl} rest={rest} meldung={meldung}
                        hinweis={einrichten && !wach ? <KioskPersonal t={t} text={t('kiosk_wach_hinweis')} onWeg={() => setEinrichten(false)} /> : null} />
           {beenden}
@@ -393,9 +398,16 @@ export default function Anzeige({ shopName }) {
  * voll an. Bei prefers-reduced-motion beides ohne Bewegung (Anzeige.css).
  *
  * meldung (nach einem Selbst-Scan): die ersten Kreise fuellen sich
- * nacheinander, statt der Praemie steht "Stempel 5 von 8" bzw. "Karte voll".
+ * nacheinander, statt der Praemie steht "Stempel 5 von 8" - oder bei den
+ * vier Momenten (lib/anzeige scanMoment) ein Kasten mit Ueberschrift und
+ * Text des Ladens (sonst Standard):
+ *   noch 2 / noch 1: weisser Kasten, Schrift in Kartenfarbe
+ *   voll:            gelber Kasten, leuchtet, viel Konfetti von oben
+ *   eingeloest:      ganzes Display gruen (Seite oben), Kreise gold,
+ *                    goldene Sterne platzen aus der Mitte
+ * Konfetti und Sterne nur, wenn der Laden sie nicht abgeschaltet hat (feier).
  * Die Reihe haengt an der Nummer (key): jeder Stempel faengt neu an.
- * Ueber 20 Stempel gibt es keine Kreise, dann nur die Zeile.
+ * Ueber 20 Stempel gibt es keine Kreise, dann nur Zeile bzw. Kasten.
  */
 function CodeAnsicht({ t, design, qr, qrUrl, rest, hinweis, meldung }) {
   const n = design.anzahl
@@ -405,8 +417,9 @@ function CodeAnsicht({ t, design, qr, qrUrl, rest, hinweis, meldung }) {
       ? (n ? t('anzeige_praemie', { n, praemie: `\u2068${design.praemie}\u2069` }) : design.praemie)
       : (n ? t('anzeige_stempel', { n }) : '')
   const gefuellt = gefuellteKreise(meldung, design.stempel)
-  const z = stempelZeile(meldung)
-  const zeile = z ? t(z.key, z.vars) : ''
+  const nachricht = scanMeldungText(meldung, design, t)
+  const kasten = nachricht && nachricht.moment !== 'stand' ? nachricht : null
+  const zeile = nachricht?.moment === 'stand' ? nachricht.text : ''
   return (
       <>
         <header className="anz-kopf" dir="auto">
@@ -425,40 +438,72 @@ function CodeAnsicht({ t, design, qr, qrUrl, rest, hinweis, meldung }) {
           </div>
           {hinweis && <div className="anz-hinweis">{hinweis}</div>}
         </div>
-        {(design.stempel > 0 || praemie || zeile) && (
+        {(design.stempel > 0 || praemie || nachricht) && (
             <div className="anz-block anz-stempelblock" style={{ gap: 'calc(var(--u) * 3)' }}>
               {design.stempel > 0 && (
                   <StempelReihe key={design.stempelArt ? design.stempelArt.bilder.join('\n') : ''}
-                                design={design} gefuellt={gefuellt} nr={meldung ? meldung.nr : null} />
+                                design={design} gefuellt={gefuellt} nr={meldung ? meldung.nr : null}
+                                gold={kasten?.moment === 'eingeloest'} />
               )}
-              {(zeile || praemie) && (
-                  <div role="status" aria-live="polite">
-                    {zeile
-                        ? <p key={meldung.nr} className="anz-praemie anz-gestempelt" dir="auto">{zeile}</p>
-                        : <p className="anz-praemie" dir="auto">{praemie}</p>}
+              {(nachricht || praemie) && (
+                  <div className="anz-meldung" role="status" aria-live="polite">
+                    {kasten
+                        ? (
+                            <div key={meldung.nr} className={`anz-kasten anz-kasten-${kasten.moment}`} dir="auto"
+                                 style={kasten.moment === 'noch2' || kasten.moment === 'noch1' ? { color: design.kastenSchrift } : undefined}>
+                              <p className="anz-kasten-titel">{kasten.titel}</p>
+                              {kasten.text && <p className="anz-kasten-text">{kasten.text}</p>}
+                            </div>
+                        )
+                        : zeile
+                            ? <p key={meldung.nr} className="anz-praemie anz-gestempelt" dir="auto">{zeile}</p>
+                            : <p className="anz-praemie" dir="auto">{praemie}</p>}
                   </div>
               )}
             </div>
         )}
-        {meldung?.voll && <Konfetti key={meldung.nr} />}
+        {design.feier && kasten?.moment === 'voll' && <Konfetti key={meldung.nr} />}
+        {design.feier && kasten?.moment === 'eingeloest' && <Sterne key={meldung.nr} />}
       </>
   )
 }
 
 /**
- * Volle Karte (oder eingeloest): einmal bunte Schnipsel von oben, ueber
- * allem, aber ohne Klicks abzufangen. Haengt an der Nummer (key), jede volle
- * Karte faengt neu an. Bei "weniger Bewegung" unsichtbar (Anzeige.css).
+ * Volle Karte: einmal viele bunte Schnipsel von oben (Kreise, Rechtecke,
+ * Streifen), ueber allem, aber ohne Klicks abzufangen. Haengt an der Nummer
+ * (key), jede volle Karte faengt neu an. Bei "weniger Bewegung" unsichtbar
+ * (Anzeige.css).
  */
 function Konfetti() {
   return (
       <div className="anz-konfetti" aria-hidden="true">
         {KONFETTI.map((k, i) => (
-            <i key={i} className={k.rund ? 'rund' : undefined} style={{
+            <i key={i} className={k.form} style={{
               left: `${k.links}%`, background: k.farbe, '--x': `${k.x}px`, '--r': `${k.r}deg`,
               animationDelay: `${k.verzug}ms`, animationDuration: `${k.dauer}ms`,
             }} />
         ))}
+      </div>
+  )
+}
+
+/**
+ * Praemie eingeloest: goldene Sterne platzen einmal aus der Mitte nach
+ * aussen. Wie Konfetti: keine Klicks, bei "weniger Bewegung" unsichtbar.
+ */
+function Sterne() {
+  return (
+      <div className="anz-sterne" aria-hidden="true">
+        {STERNE.map((st, i) => {
+          const w = (st.winkel * Math.PI) / 180
+          return (
+              <i key={i} style={{
+                width: st.groesse, height: st.groesse, background: st.farbe,
+                '--dx': `${(Math.cos(w) * st.weit).toFixed(1)}vmin`, '--dy': `${(Math.sin(w) * st.weit).toFixed(1)}vmin`,
+                '--r': `${st.r}deg`, animationDelay: `${st.verzug}ms`,
+              }} />
+          )
+        })}
       </div>
   )
 }
@@ -475,8 +520,10 @@ function Konfetti() {
  * geladen, damit sie beim Stempeln schon da sind (und ein Fehler vorher
  * auffaellt). Die Reihe haengt an der Nummer (key): jeder Stempel faengt
  * neu an. Der Aufrufer haengt sie an die Bilder: neue Bilder, neuer Versuch.
+ *
+ * gold (Praemie eingeloest): alle Kreise als goldene Punkte, ohne Symbol.
  */
-function StempelReihe({ design, gefuellt, nr }) {
+function StempelReihe({ design, gefuellt, nr, gold }) {
   const [kaputt, setKaputt] = useState(false)
   const bilder = design.stempelArt ? design.stempelArt.bilder : []
   const bilderSchluessel = bilder.join('\n')
@@ -496,9 +543,9 @@ function StempelReihe({ design, gefuellt, nr }) {
     return () => vorab.forEach(b => { b.onerror = null })
   }, [kaputt, bilderSchluessel])
 
-  const art = kaputt ? null : design.stempelArt
+  const art = kaputt || gold ? null : design.stempelArt
   return (
-      <div key={nr ?? 'leer'} className="anz-reihe" style={{ '--pro-reihe': stempelProReihe(design.stempel) }} aria-hidden="true">
+      <div key={nr ?? 'leer'} className={gold ? 'anz-reihe anz-gold' : 'anz-reihe'} style={{ '--pro-reihe': stempelProReihe(design.stempel) }} aria-hidden="true">
         {Array.from({ length: design.stempel }, (_, i) => {
           const voll = i < gefuellt
           if (!art) {

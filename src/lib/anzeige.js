@@ -113,6 +113,12 @@ export function anzeigeDesign(karte, shopName = '') {
     anzahl: Number.isInteger(n) && n > 0 ? n : 0,
     praemie: typeof karte?.praemie === 'string' ? karte.praemie.trim() : '',
     stempelArt: stempelArt(karte, hintergrund, schrift),
+    // Schrift im weissen Kasten nach dem Scan: Kartenfarbe, ausser sie ist
+    // auf Weiss nicht lesbar (helle Karte) - dann die Schriftfarbe.
+    kastenSchrift: kontrast(hintergrund, '#FFFFFF') >= MIN_KONTRAST ? hintergrund : schrift,
+    nachrichten: scanNachrichten(karte?.nachrichten),
+    // Konfetti und Sterne; aelteres Backend ohne den Schalter: an.
+    feier: karte?.feier !== false,
   }
 }
 
@@ -245,12 +251,15 @@ export function neueStempelMeldung(data, letzteNr) {
   if (!Number.isInteger(stempel) || !Number.isInteger(von) || stempel < 0 || von <= 0) return null
   const alter = Number.isFinite(alterMs) && alterMs > 0 ? alterMs : 0
   if (alter >= STEMPEL_ZEIGEN_MS) return null
-  const voll = data.voll === true
+  // Eingeloest heisst immer auch voll (aelteres Backend: kein Feld = nein).
+  const eingeloest = data.eingeloest === true
+  const voll = data.voll === true || eingeloest
   return {
     nr,
     stempel: voll ? von : Math.min(stempel, von),
     von,
     voll,
+    eingeloest,
     zeigenMs: Math.max(STEMPEL_MINDESTENS_MS, STEMPEL_ZEIGEN_MS - alter),
   }
 }
@@ -266,31 +275,135 @@ export function gefuellteKreise(meldung, kreise) {
   return Math.max(0, Math.min(meldung.stempel, kreise))
 }
 
-/**
- * Zeile unter der Stempelreihe nach einem Selbst-Scan: { key, vars } fuer t().
- * Volle Karte: "Karte voll", fehlen noch 2 oder 1: "nur noch 2/1", sonst
- * "Stempel 5 von 8". Ohne Meldung null.
+/*
+ * Meldung nach einem Selbst-Scan: vier eigene Momente, sonst nur der Stand.
+ * Die Texte kann der Laden je Karte selbst einstellen
+ * (components/ScanNachrichtenSettings); leer = Standardtext aus i18n.
  */
-export function stempelZeile(meldung) {
-  if (!meldung) return null
-  if (meldung.voll) return { key: 'anzeige_gestempelt_voll', vars: {} }
-  const vars = { n: meldung.stempel, von: meldung.von }
-  const fehlen = meldung.von - meldung.stempel
-  // Ziel 2 ohne Stempel: "noch 2" waere die ganze Karte.
-  if (fehlen === 2 && meldung.stempel > 0) return { key: 'anzeige_noch_zwei', vars }
-  if (fehlen === 1) return { key: 'anzeige_noch_eins', vars }
-  return { key: 'anzeige_gestempelt', vars }
+
+/** Felder der eigenen Texte, wie sie GET /api/anzeige/karten (nachrichten) und der Editor schicken. */
+export const NACHRICHT_FELDER = [
+  'noch2Titel', 'noch2Text', 'noch1Titel', 'noch1Text',
+  'vollTitel', 'vollText', 'eingeloestTitel', 'eingeloestText',
+]
+/** Hoechstlaengen wie beim Server: Ueberschrift 60, Text darunter 160. */
+export const NACHRICHT_MAX = { Titel: 60, Text: 160 }
+
+/** Standardtexte je Moment (Schluessel fuer t()); {praemie} ersetzt scanMeldungText. */
+export const MOMENT_TEXTE = {
+  noch2: { titel: 'anzeige_noch2_titel', text: 'anzeige_noch2_text' },
+  noch1: { titel: 'anzeige_noch1_titel', text: 'anzeige_noch1_text' },
+  voll: { titel: 'anzeige_voll_titel', text: 'anzeige_voll_text' },
+  eingeloest: { titel: 'anzeige_eingeloest_titel', text: 'anzeige_eingeloest_text' },
 }
 
-/** Konfetti am Display: so viele Schnipsel, feste Streuung (wie die Kundenseite). */
-export const KONFETTI = Array.from({ length: 36 }, (_, i) => ({
+/**
+ * Eigene Texte einer Karte, sauber: je Feld getrimmter Text oder null
+ * (= Standard). Fehlt das Objekt (aelteres Backend) oder ist es Unsinn: alles null.
+ */
+export function scanNachrichten(roh) {
+  const aus = {}
+  for (const f of NACHRICHT_FELDER) {
+    const v = roh && typeof roh === 'object' ? roh[f] : null
+    aus[f] = typeof v === 'string' && v.trim() ? v.trim() : null
+  }
+  return aus
+}
+
+/**
+ * Editor (ScanNachrichtenSettings): Antwort von GET/PUT
+ * /api/shop/cards/{id}/scan-nachrichten -> Formular (null = leeres Feld,
+ * feier fehlt = an).
+ */
+export function nachrichtenFormular(data) {
+  const form = { feier: data?.feier !== false }
+  for (const f of NACHRICHT_FELDER) form[f] = typeof data?.[f] === 'string' ? data[f] : ''
+  return form
+}
+
+/** Formular -> Body fuer PUT: getrimmt, leer = null (= Standardtext). */
+export function nachrichtenBody(form) {
+  const body = { feier: form?.feier !== false }
+  for (const f of NACHRICHT_FELDER) {
+    const v = typeof form?.[f] === 'string' ? form[f].trim() : ''
+    body[f] = v || null
+  }
+  return body
+}
+
+/**
+ * Welcher Moment nach dem Scan: 'eingeloest', 'voll', 'noch2', 'noch1' oder
+ * 'stand' ("Stempel 5 von 8"). Ohne Meldung null. "Noch 2" nur bei einem
+ * Ziel ueber 2 - bei Ziel 2 waere das die ganze Karte.
+ */
+export function scanMoment(meldung) {
+  if (!meldung) return null
+  if (meldung.eingeloest) return 'eingeloest'
+  if (meldung.voll) return 'voll'
+  const fehlen = meldung.von - meldung.stempel
+  if (fehlen === 2 && meldung.von > 2) return 'noch2'
+  if (fehlen === 1) return 'noch1'
+  return 'stand'
+}
+
+/**
+ * Was nach dem Scan dasteht: { moment, titel, text }, Texte fertig fuer die
+ * Anzeige. Eigener Text des Ladens vor Standard; {praemie} wird zum
+ * Praemientext der Karte (fehlt er: das Wort "Praemie"), isoliert (FSI ...
+ * PDI), damit ein deutscher Praemientext im arabischen Satz nicht zerfaellt.
+ * Beim Stand gibt es keine Ueberschrift, nur die Zeile.
+ */
+export function scanMeldungText(meldung, design, t) {
+  const moment = scanMoment(meldung)
+  if (!moment) return null
+  if (moment === 'stand') {
+    return { moment, titel: '', text: t('anzeige_gestempelt', { n: meldung.stempel, von: meldung.von }) }
+  }
+  const eigen = design?.nachrichten || {}
+  const praemie = `\u2068${design?.praemie || t('anzeige_praemie_wort')}\u2069`
+  const keys = MOMENT_TEXTE[moment]
+  return {
+    moment,
+    titel: mitPraemie(eigen[`${moment}Titel`] ?? t(keys.titel), praemie),
+    text: mitPraemie(eigen[`${moment}Text`] ?? t(keys.text), praemie),
+  }
+}
+
+// split/join statt replaceAll: "$&" im Praemientext bliebe sonst nicht stehen.
+function mitPraemie(text, praemie) {
+  return String(text ?? '').split('{praemie}').join(praemie)
+}
+
+const KONFETTI_FARBEN = ['#ffffff', '#ffd54a', '#ff7a7a', '#7ad3ff', '#9be59b', '#ffb3ec', '#ffa94d']
+const KONFETTI_FORMEN = ['kreis', 'rechteck', 'streifen']
+
+/**
+ * Volle Karte: so viele Schnipsel von oben, feste Streuung (kein Zufall,
+ * damit jede volle Karte gleich aussieht). Formen gemischt, Verzug bis 1,8 s.
+ */
+export const KONFETTI = Array.from({ length: 80 }, (_, i) => ({
   links: (i * 37 + 7) % 100,
-  x: ((i * 53) % 160) - 80,
+  x: ((i * 53) % 200) - 100,
   r: (i % 2 ? -1 : 1) * (360 + (i * 97) % 540),
-  verzug: (i * 71) % 800,
-  dauer: 2400 + (i * 131) % 1400,
-  farbe: ['#ffffff', '#ffd54a', '#ff7a7a', '#7ad3ff', '#9be59b', '#ffb3ec'][i % 6],
-  rund: i % 3 === 0,
+  verzug: (i * 71) % 1800,
+  dauer: 4200 + (i * 131) % 800,
+  farbe: KONFETTI_FARBEN[i % KONFETTI_FARBEN.length],
+  form: KONFETTI_FORMEN[(i * 5 + Math.floor(i / 7)) % 3],
+}))
+
+const STERN_FARBEN = ['#ffd54a', '#fff3b0', '#ffffff', '#ffc233']
+
+/**
+ * Praemie eingeloest: goldene Sterne platzen aus der Mitte kreisfoermig nach
+ * aussen. winkel in Grad, weit in vmin, groesse in px (10-25).
+ */
+export const STERNE = Array.from({ length: 40 }, (_, i) => ({
+  winkel: (i * 360) / 40 + ((i * 29) % 7) - 3,
+  weit: 22 + (i * 47) % 30,
+  groesse: 10 + (i * 7) % 16,
+  farbe: STERN_FARBEN[i % STERN_FARBEN.length],
+  verzug: (i * 37) % 300,
+  r: (i % 2 ? -1 : 1) * (90 + (i * 53) % 180),
 }))
 
 /**

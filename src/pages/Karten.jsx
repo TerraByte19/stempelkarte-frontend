@@ -8,6 +8,7 @@ import PointsSettings from '../components/PointsSettings'
 import RewardCatalog from '../components/RewardCatalog'
 import WillkommenSettings from '../components/WillkommenSettings'
 import StufenSettings from '../components/StufenSettings'
+import ScanNachrichtenSettings from '../components/ScanNachrichtenSettings'
 import { ANGEBOTENE_KARTENARTEN } from '../lib/kartenarten'
 import { artenZurWahl, designDerStempelkarte, istGeerbt, unveraendert } from '../lib/guthaben'
 
@@ -1259,6 +1260,8 @@ export default function Karten() {
           {!istGuthaben && <AufkleberSettings cardId={editCard.id} t={t}/>}
           {/* NFC stempelt nur Stempelkarten - Punkte brauchen den Betrag. */}
           {istStempel && <NfcFilialen key={editCard.id} cardId={editCard.id} t={t}/>}
+          {/* Texte am Scan-Display nach dem Scan (noch 2/1, voll, eingeloest): nur Stempelkarten. */}
+          {istStempel && editCard.id && <ScanNachrichtenSettings key={editCard.id} cardId={editCard.id} t={t}/>}
           {/* Gesperrte Karte, solange das Willkommensgeschenk an ist. Folgt
               dem Textfeld, damit der Laden vor dem Speichern sieht, was der
               neue Kunde bekommt. */}

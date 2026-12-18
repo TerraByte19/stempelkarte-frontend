@@ -1,14 +1,14 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {
-  STEMPEL_ABFRAGE_MS, STEMPEL_ZEIGEN_MS, anzeigeDesign, gefuellteKreise, neueStempelMeldung, stempelAbfrageArt, stempelZeile,
-  stempelArt, stempelBildFuer,
+  KONFETTI, NACHRICHT_FELDER, STEMPEL_ABFRAGE_MS, STEMPEL_ZEIGEN_MS, STERNE, anzeigeDesign, gefuellteKreise, neueStempelMeldung,
+  nachrichtenBody, nachrichtenFormular, scanMeldungText, scanMoment, scanNachrichten, stempelAbfrageArt, stempelArt, stempelBildFuer,
 } from './anzeige.js'
 import { MIN_KONTRAST, kontrast } from './kontrast.js'
 
 test('neuer Stempel: Stand des Kunden, Zeit zieht das Alter ab', () => {
   const m = neueStempelMeldung({ nr: 17, stempel: 5, von: 8, voll: false, alterMs: 1200 }, null)
-  assert.deepEqual(m, { nr: 17, stempel: 5, von: 8, voll: false, zeigenMs: STEMPEL_ZEIGEN_MS - 1200 })
+  assert.deepEqual(m, { nr: 17, stempel: 5, von: 8, voll: false, eingeloest: false, zeigenMs: STEMPEL_ZEIGEN_MS - 1200 })
   assert.ok(STEMPEL_ABFRAGE_MS <= 3000)
 })
 
@@ -130,13 +130,104 @@ test('Stempel-Design: Symbol auf der Scheibe bleibt sichtbar, helle wie dunkle K
   }
 })
 
-test('stempelZeile: noch 2, noch 1, voll, sonst Stand', () => {
-  assert.equal(stempelZeile(null), null)
-  assert.deepEqual(stempelZeile({ stempel: 6, von: 8, voll: false }), { key: 'anzeige_noch_zwei', vars: { n: 6, von: 8 } })
-  assert.equal(stempelZeile({ stempel: 7, von: 8, voll: false }).key, 'anzeige_noch_eins')
-  assert.equal(stempelZeile({ stempel: 5, von: 8, voll: false }).key, 'anzeige_gestempelt')
-  assert.equal(stempelZeile({ stempel: 8, von: 8, voll: true }).key, 'anzeige_gestempelt_voll')
+test('Moment nach dem Scan: noch 2, noch 1, voll, eingeloest, sonst Stand', () => {
+  assert.equal(scanMoment(null), null)
+  assert.equal(scanMoment({ stempel: 6, von: 8, voll: false }), 'noch2')
+  assert.equal(scanMoment({ stempel: 7, von: 8, voll: false }), 'noch1')
+  assert.equal(scanMoment({ stempel: 5, von: 8, voll: false }), 'stand')
+  assert.equal(scanMoment({ stempel: 8, von: 8, voll: true }), 'voll')
+  assert.equal(scanMoment({ stempel: 8, von: 8, voll: true, eingeloest: true }), 'eingeloest')
   // Ziel 2: erster Stempel = noch 1, "noch 2" gibt es nicht
-  assert.equal(stempelZeile({ stempel: 0, von: 2, voll: false }).key, 'anzeige_gestempelt')
-  assert.equal(stempelZeile({ stempel: 1, von: 2, voll: false }).key, 'anzeige_noch_eins')
+  assert.equal(scanMoment({ stempel: 0, von: 2, voll: false }), 'stand')
+  assert.equal(scanMoment({ stempel: 1, von: 2, voll: false }), 'noch1')
+  assert.equal(scanMoment({ stempel: 0, von: 1, voll: false }), 'noch1')
+})
+
+test('eingeloest kommt aus der Antwort und heisst immer voll; fehlt es: nein', () => {
+  const e = neueStempelMeldung({ nr: 5, stempel: 0, von: 8, eingeloest: true, alterMs: 0 }, null)
+  assert.equal(e.eingeloest, true)
+  assert.equal(e.voll, true)
+  assert.equal(e.stempel, 8)
+  assert.equal(neueStempelMeldung({ nr: 6, stempel: 8, von: 8, voll: true }, null).eingeloest, false)
+  assert.equal(neueStempelMeldung({ nr: 7, stempel: 3, von: 8, eingeloest: 'ja' }, null).eingeloest, false)
+})
+
+// t() wie in LangContext, mit deutschen Texten.
+const TEXTE = {
+  anzeige_gestempelt: 'Stempel {n} von {von}',
+  anzeige_noch2_titel: 'Noch 2 Stempel!', anzeige_noch2_text: 'Dann gibt es {praemie}.',
+  anzeige_noch1_titel: 'Nur noch 1 Stempel!', anzeige_noch1_text: 'Beim nächsten Mal gibt es {praemie}.',
+  anzeige_voll_titel: 'Karte voll!', anzeige_voll_text: 'Löse deine Prämie beim nächsten Besuch ein.',
+  anzeige_eingeloest_titel: 'Prämie eingelöst', anzeige_eingeloest_text: 'Viel Spaß mit {praemie}! Bitte dem Personal zeigen.',
+  anzeige_praemie_wort: 'Prämie',
+}
+const t = (key, vars) => Object.entries(vars || {}).reduce((s, [k, v]) => s.replaceAll(`{${k}}`, v), TEXTE[key] ?? key)
+const iso = x => `\u2068${x}\u2069`
+
+test('Text nach dem Scan: Standard mit Praemie, isoliert', () => {
+  const d = anzeigeDesign({ ...KARTE, praemie: 'Kaffee gratis' })
+  assert.deepEqual(scanMeldungText({ stempel: 6, von: 8, voll: false }, d, t),
+    { moment: 'noch2', titel: 'Noch 2 Stempel!', text: `Dann gibt es ${iso('Kaffee gratis')}.` })
+  assert.equal(scanMeldungText({ stempel: 7, von: 8 }, d, t).text, `Beim nächsten Mal gibt es ${iso('Kaffee gratis')}.`)
+  assert.deepEqual(scanMeldungText({ stempel: 8, von: 8, voll: true }, d, t),
+    { moment: 'voll', titel: 'Karte voll!', text: 'Löse deine Prämie beim nächsten Besuch ein.' })
+  assert.equal(scanMeldungText({ stempel: 8, von: 8, voll: true, eingeloest: true }, d, t).text,
+    `Viel Spaß mit ${iso('Kaffee gratis')}! Bitte dem Personal zeigen.`)
+  assert.deepEqual(scanMeldungText({ stempel: 3, von: 8 }, d, t), { moment: 'stand', titel: '', text: 'Stempel 3 von 8' })
+  assert.equal(scanMeldungText(null, d, t), null)
+  // Ohne Praemientext: das Wort "Praemie".
+  assert.equal(scanMeldungText({ stempel: 6, von: 8 }, anzeigeDesign(KARTE), t).text, `Dann gibt es ${iso('Prämie')}.`)
+})
+
+test('Text nach dem Scan: eigener Text des Ladens vor Standard, {praemie} ueberall', () => {
+  const d = anzeigeDesign({ ...KARTE, praemie: 'Eis $& mehr', nachrichten: {
+    noch2Titel: '  Fast geschafft  ', noch2Text: '', vollText: 'Gleich gibt es {praemie}, und nochmal {praemie}',
+    eingeloestTitel: '   ',
+  } })
+  const n2 = scanMeldungText({ stempel: 6, von: 8 }, d, t)
+  assert.equal(n2.titel, 'Fast geschafft')
+  // Leer = Standard; "$&" im Praemientext bleibt, wie es ist.
+  assert.equal(n2.text, `Dann gibt es ${iso('Eis $& mehr')}.`)
+  const v = scanMeldungText({ stempel: 8, von: 8, voll: true }, d, t)
+  assert.equal(v.titel, 'Karte voll!')
+  assert.equal(v.text, `Gleich gibt es ${iso('Eis $& mehr')}, und nochmal ${iso('Eis $& mehr')}`)
+  assert.equal(scanMeldungText({ stempel: 8, von: 8, voll: true, eingeloest: true }, d, t).titel, 'Prämie eingelöst')
+})
+
+test('eigene Texte: aelteres Backend ohne nachrichten/feier = Standard und Feier an', () => {
+  const alt = anzeigeDesign({ id: 'C', name: 'Kaffee', stempel: 8 })
+  assert.equal(alt.feier, true)
+  for (const f of NACHRICHT_FELDER) assert.equal(alt.nachrichten[f], null)
+  assert.equal(anzeigeDesign({ ...KARTE, feier: false }).feier, false)
+  assert.equal(anzeigeDesign({ ...KARTE, feier: 'nein' }).feier, true)
+  assert.deepEqual(scanNachrichten('Unsinn'), scanNachrichten(null))
+  assert.equal(scanNachrichten({ vollTitel: 42 }).vollTitel, null)
+})
+
+test('weisser Kasten: Schrift in Kartenfarbe, auf heller Karte lesbar', () => {
+  assert.equal(anzeigeDesign(KARTE).kastenSchrift, '#5B3A29')
+  const hell = anzeigeDesign({ ...KARTE, farbe: '#FFF4D6' })
+  assert.ok(kontrast(hell.kastenSchrift, '#FFFFFF') >= MIN_KONTRAST)
+})
+
+test('Konfetti und Sterne: Menge, Formen, Farben, Zeiten', () => {
+  assert.equal(KONFETTI.length, 80)
+  assert.deepEqual(new Set(KONFETTI.map(k => k.form)), new Set(['kreis', 'rechteck', 'streifen']))
+  assert.equal(new Set(KONFETTI.map(k => k.farbe)).size, 7)
+  assert.ok(KONFETTI.every(k => k.verzug >= 0 && k.verzug <= 1800 && k.links >= 0 && k.links < 100))
+  assert.equal(STERNE.length, 40)
+  assert.ok(STERNE.every(s => s.groesse >= 10 && s.groesse <= 25))
+})
+
+test('Editor: Formular aus der Antwort und Body fuers Speichern', () => {
+  const f = nachrichtenFormular({ moeglich: true, feier: false, noch2Titel: 'Fast!', vollText: null })
+  assert.equal(f.feier, false)
+  assert.equal(f.noch2Titel, 'Fast!')
+  assert.equal(f.vollText, '')
+  assert.equal(nachrichtenFormular({}).feier, true)
+  const b = nachrichtenBody({ ...f, noch1Text: '  Gleich {praemie}  ', noch2Titel: '   ' })
+  assert.equal(b.feier, false)
+  assert.equal(b.noch1Text, 'Gleich {praemie}')
+  assert.equal(b.noch2Titel, null)
+  assert.deepEqual(Object.keys(b).sort(), ['feier', ...NACHRICHT_FELDER].sort())
 })
