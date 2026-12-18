@@ -230,10 +230,37 @@ html[dir='rtl'] .anz-balken-lauf { transform-origin: right center; }
 }
 .anz-hinweis { max-width: calc(var(--u) * 80); }
 
+/* Volle Karte: Konfetti einmal ueber das ganze Display (Anzeige.jsx Konfetti). */
+.anz-konfetti {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 5;
+}
+.anz-konfetti i {
+  position: absolute;
+  top: -24px;
+  width: calc(var(--u) * 2.2);
+  height: calc(var(--u) * 3.6);
+  min-width: 8px;
+  min-height: 13px;
+  border-radius: 2px;
+  opacity: 0;
+  animation: anz-fallen 3s cubic-bezier(.25, .6, .5, 1) forwards;
+}
+.anz-konfetti i.rund { height: calc(var(--u) * 2.2); min-height: 8px; border-radius: 50%; }
+@keyframes anz-fallen {
+  0% { opacity: 1; transform: translate3d(0, 0, 0) rotate(0deg); }
+  85% { opacity: 1; }
+  100% { opacity: 0; transform: translate3d(var(--x), 110vh, 0) rotate(var(--r)); }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .anz-qrkarte { animation: none; }
   .anz-balken-lauf { transition: none; }
   .anz-st-voll, .anz-st-voll::after, .anz-st-scheibe, .anz-gestempelt { animation: none; }
+  .anz-konfetti { display: none; }
 }
 
 /*

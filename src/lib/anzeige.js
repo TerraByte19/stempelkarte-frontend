@@ -267,6 +267,33 @@ export function gefuellteKreise(meldung, kreise) {
 }
 
 /**
+ * Zeile unter der Stempelreihe nach einem Selbst-Scan: { key, vars } fuer t().
+ * Volle Karte: "Karte voll", fehlen noch 2 oder 1: "nur noch 2/1", sonst
+ * "Stempel 5 von 8". Ohne Meldung null.
+ */
+export function stempelZeile(meldung) {
+  if (!meldung) return null
+  if (meldung.voll) return { key: 'anzeige_gestempelt_voll', vars: {} }
+  const vars = { n: meldung.stempel, von: meldung.von }
+  const fehlen = meldung.von - meldung.stempel
+  // Ziel 2 ohne Stempel: "noch 2" waere die ganze Karte.
+  if (fehlen === 2 && meldung.stempel > 0) return { key: 'anzeige_noch_zwei', vars }
+  if (fehlen === 1) return { key: 'anzeige_noch_eins', vars }
+  return { key: 'anzeige_gestempelt', vars }
+}
+
+/** Konfetti am Display: so viele Schnipsel, feste Streuung (wie die Kundenseite). */
+export const KONFETTI = Array.from({ length: 36 }, (_, i) => ({
+  links: (i * 37 + 7) % 100,
+  x: ((i * 53) % 160) - 80,
+  r: (i % 2 ? -1 : 1) * (360 + (i * 97) % 540),
+  verzug: (i * 71) % 800,
+  dauer: 2400 + (i * 131) % 1400,
+  farbe: ['#ffffff', '#ffd54a', '#ff7a7a', '#7ad3ff', '#9be59b', '#ffb3ec'][i % 6],
+  rund: i % 3 === 0,
+}))
+
+/**
  * Was eine Antwort fuer die Abfrage heisst.
  *   'weiter': 200 oder 204, im Takt weiter fragen
  *   'aus':    4xx - aelteres Backend ohne den Pfad (403/404), Zugang weg

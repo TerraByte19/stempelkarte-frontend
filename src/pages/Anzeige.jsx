@@ -4,9 +4,9 @@ import { useLang } from '../LangContext'
 import { geraeteToken } from '../lib/tabLaden'
 import { haltWach, sperreZurueck } from '../lib/kioskGeraet'
 import {
-  ANZEIGE, STEMPEL_ABFRAGE_MS, ablehnungArt, anzeigeDesign, anzeigeStand, gefuellteKreise, gemerkteKarte, karteWaehlen,
+  ANZEIGE, KONFETTI, STEMPEL_ABFRAGE_MS, ablehnungArt, anzeigeDesign, anzeigeStand, gefuellteKreise, gemerkteKarte, karteWaehlen,
   merkeAnzeige, merkeCode, merkeKarte, neueStempelMeldung, restZeit, stempelAbfrageArt, stempelBildFuer, stempelProReihe,
-  zeitText,
+  stempelZeile, zeitText,
 } from '../lib/anzeige'
 import { PresetIcon } from '../components/CardPreview'
 import KioskBeenden from '../components/KioskBeenden'
@@ -405,9 +405,8 @@ function CodeAnsicht({ t, design, qr, qrUrl, rest, hinweis, meldung }) {
       ? (n ? t('anzeige_praemie', { n, praemie: `\u2068${design.praemie}\u2069` }) : design.praemie)
       : (n ? t('anzeige_stempel', { n }) : '')
   const gefuellt = gefuellteKreise(meldung, design.stempel)
-  const zeile = meldung
-      ? (meldung.voll ? t('anzeige_gestempelt_voll') : t('anzeige_gestempelt', { n: meldung.stempel, von: meldung.von }))
-      : ''
+  const z = stempelZeile(meldung)
+  const zeile = z ? t(z.key, z.vars) : ''
   return (
       <>
         <header className="anz-kopf" dir="auto">
@@ -441,7 +440,26 @@ function CodeAnsicht({ t, design, qr, qrUrl, rest, hinweis, meldung }) {
               )}
             </div>
         )}
+        {meldung?.voll && <Konfetti key={meldung.nr} />}
       </>
+  )
+}
+
+/**
+ * Volle Karte (oder eingeloest): einmal bunte Schnipsel von oben, ueber
+ * allem, aber ohne Klicks abzufangen. Haengt an der Nummer (key), jede volle
+ * Karte faengt neu an. Bei "weniger Bewegung" unsichtbar (Anzeige.css).
+ */
+function Konfetti() {
+  return (
+      <div className="anz-konfetti" aria-hidden="true">
+        {KONFETTI.map((k, i) => (
+            <i key={i} className={k.rund ? 'rund' : undefined} style={{
+              left: `${k.links}%`, background: k.farbe, '--x': `${k.x}px`, '--r': `${k.r}deg`,
+              animationDelay: `${k.verzug}ms`, animationDuration: `${k.dauer}ms`,
+            }} />
+        ))}
+      </div>
   )
 }
 

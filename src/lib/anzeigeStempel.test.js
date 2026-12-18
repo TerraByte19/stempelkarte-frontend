@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {
-  STEMPEL_ABFRAGE_MS, STEMPEL_ZEIGEN_MS, anzeigeDesign, gefuellteKreise, neueStempelMeldung, stempelAbfrageArt,
+  STEMPEL_ABFRAGE_MS, STEMPEL_ZEIGEN_MS, anzeigeDesign, gefuellteKreise, neueStempelMeldung, stempelAbfrageArt, stempelZeile,
   stempelArt, stempelBildFuer,
 } from './anzeige.js'
 import { MIN_KONTRAST, kontrast } from './kontrast.js'
@@ -128,4 +128,15 @@ test('Stempel-Design: Symbol auf der Scheibe bleibt sichtbar, helle wie dunkle K
       assert.ok(kontrast(d.schrift, d.stempelArt.symbolFarbe) >= MIN_KONTRAST, `${farbe}/${stempelFarbe}: Symbol`)
     }
   }
+})
+
+test('stempelZeile: noch 2, noch 1, voll, sonst Stand', () => {
+  assert.equal(stempelZeile(null), null)
+  assert.deepEqual(stempelZeile({ stempel: 6, von: 8, voll: false }), { key: 'anzeige_noch_zwei', vars: { n: 6, von: 8 } })
+  assert.equal(stempelZeile({ stempel: 7, von: 8, voll: false }).key, 'anzeige_noch_eins')
+  assert.equal(stempelZeile({ stempel: 5, von: 8, voll: false }).key, 'anzeige_gestempelt')
+  assert.equal(stempelZeile({ stempel: 8, von: 8, voll: true }).key, 'anzeige_gestempelt_voll')
+  // Ziel 2: erster Stempel = noch 1, "noch 2" gibt es nicht
+  assert.equal(stempelZeile({ stempel: 0, von: 2, voll: false }).key, 'anzeige_gestempelt')
+  assert.equal(stempelZeile({ stempel: 1, von: 2, voll: false }).key, 'anzeige_noch_eins')
 })
