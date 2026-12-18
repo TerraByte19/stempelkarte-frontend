@@ -1,4 +1,5 @@
-import { useState } from 'react'
+import { Suspense, useState } from 'react'
+import { Ladeanzeige } from './SeiteLaedt'
 import { Outlet, NavLink, useNavigate } from 'react-router-dom'
 import { useLang } from '../LangContext'
 import { languages } from '../i18n'
@@ -116,7 +117,10 @@ export default function FilialeLayout() {
           )}
           {/* Wartung/Info von Stampit - dieselben wie im Dashboard des Inhabers. */}
           <MitteilungBalken pfad={MITTEILUNGEN_FILIALE} />
-          <Outlet />
+          {/* Eigener Platzhalter: beim Nachladen einer Seite bleibt das Menue stehen. */}
+          <Suspense fallback={<Ladeanzeige />}>
+            <Outlet />
+          </Suspense>
         </main>
 
         <nav className="bottom-nav">

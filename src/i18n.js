@@ -10,6 +10,7 @@ import { installieren } from './i18n.installieren.js'
 import { kiosk } from './i18n.kiosk.js'
 import { guthaben } from './i18n.guthaben.js'
 import { anzeige } from './i18n.anzeige.js'
+import { nachladen } from './i18n.nachladen.js'
 
 // Die Texte des Ausbau-Durchgangs (i18n.ausbau.js) werden je Sprache
 // eingemischt; sie liegen in einer eigenen Datei, damit diese hier nicht
@@ -28,6 +29,7 @@ export const translations = {
     ...kiosk.de,
     ...guthaben.de,
     ...anzeige.de,
+    ...nachladen.de,
     // Navigation
     nav_scanner: 'Scanner', nav_dashboard: 'Dashboard', nav_cards: 'Karten',
     nav_stats: 'Statistik', nav_customers: 'Kunden',
@@ -63,6 +65,8 @@ export const translations = {
     kunden_gruppe_GELEGENTLICH: 'Gelegentlich', kunden_gruppe_WIRD_RUHIG: 'Wird ruhig', kunden_gruppe_VERLOREN: 'Verloren',
     kunden_gruppe_rules: 'Regeln ändern', kunden_empty_group: 'Niemand in dieser Gruppe.',
     nav_profile: 'Profil', nav_logout: 'Ausloggen',
+    nav_mein_laden: 'Mein Laden',
+    support_titel: 'Support-Zugang.', support_text: 'Du bist im Laden „{laden}“. Änderungen gelten für den echten Laden. Endet um {zeit}.', support_beenden: 'Beenden',
 
     // Gemeinsame Begriffe (mehrfach verwendet)
     common_loading: 'Lädt…', common_back: 'Zurück', common_close: 'Schließen',
@@ -690,6 +694,7 @@ export const translations = {
     ...kiosk.en,
     ...guthaben.en,
     ...anzeige.en,
+    ...nachladen.en,
     // Navigation
     nav_scanner: 'Scanner', nav_dashboard: 'Dashboard', nav_cards: 'Cards',
     nav_stats: 'Statistics', nav_customers: 'Customers',
@@ -725,6 +730,8 @@ export const translations = {
     kunden_gruppe_GELEGENTLICH: 'Occasional', kunden_gruppe_WIRD_RUHIG: 'Going quiet', kunden_gruppe_VERLOREN: 'Lost',
     kunden_gruppe_rules: 'Change rules', kunden_empty_group: 'Nobody in this group.',
     nav_profile: 'Profile', nav_logout: 'Logout',
+    nav_mein_laden: 'My shop',
+    support_titel: 'Support access.', support_text: 'You are in the shop "{laden}". Changes apply to the real shop. Ends at {zeit}.', support_beenden: 'End',
 
     // Common terms (used across multiple pages)
     common_loading: 'Loading…', common_back: 'Back', common_close: 'Close',
@@ -1351,6 +1358,7 @@ export const translations = {
     ...kiosk.ar,
     ...guthaben.ar,
     ...anzeige.ar,
+    ...nachladen.ar,
     // التنقل
     nav_scanner: 'الماسح الضوئي', nav_dashboard: 'لوحة التحكم', nav_cards: 'البطاقات',
     nav_stats: 'الإحصائيات', nav_customers: 'العملاء',
@@ -1386,6 +1394,8 @@ export const translations = {
     kunden_gruppe_GELEGENTLICH: 'أحيانًا', kunden_gruppe_WIRD_RUHIG: 'بدأ يغيب', kunden_gruppe_VERLOREN: 'مفقود',
     kunden_gruppe_rules: 'تغيير القواعد', kunden_empty_group: 'لا أحد في هذه المجموعة.',
     nav_profile: 'الملف الشخصي', nav_logout: 'تسجيل الخروج',
+    nav_mein_laden: 'متجري',
+    support_titel: 'وصول الدعم.', support_text: 'أنت داخل المتجر «{laden}». التغييرات تسري على المتجر الحقيقي. ينتهي عند {zeit}.', support_beenden: 'إنهاء',
 
     // مصطلحات مشتركة (تُستخدم في أكثر من صفحة)
     common_loading: 'جارٍ التحميل…', common_back: 'رجوع', common_close: 'إغلاق',
@@ -2011,6 +2021,7 @@ export const translations = {
     ...kiosk.tr,
     ...guthaben.tr,
     ...anzeige.tr,
+    ...nachladen.tr,
     nav_scanner: 'Tarayıcı',
     nav_dashboard: 'Panel',
     nav_cards: 'Kartlar',
@@ -2062,6 +2073,8 @@ export const translations = {
     kunden_gruppe_rules: 'Kuralları değiştir',
     kunden_empty_group: 'Bu grupta kimse yok.',
     nav_profile: 'Profil',
+    nav_mein_laden: 'İşletmem',
+    support_titel: 'Destek erişimi.', support_text: '"{laden}" işletmesindesin. Değişiklikler gerçek işletme için geçerli. Bitiş: {zeit}.', support_beenden: 'Bitir',
     nav_logout: 'Çıkış yap',
     common_loading: 'Yükleniyor…',
     common_back: 'Geri',
