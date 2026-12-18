@@ -1,0 +1,11 @@
+{
+  "dauer_min": 12,
+  "ergebnis": "Kein Video für Samstag gebaut, 0 Reels bewertet, 2 Vorlagen versucht, 0 neue Ideen, 0 alte Vorschauen gelöscht, Selbsttest 134 von 134 bestanden.",
+  "modus": "produktion",
+  "problem": "Die Verbindung Metricool kam nicht zustande (Fehler 404), deshalb gab es keine neuen Reels. Die zwei versuchten Vorlagen ließen sich nicht abrufen: Instagram verlangt eine Anmeldung.",
+  "push": "ausstehend",
+  "sitzung": "https://claude.ai/code/session_01EEzBTjkNeDUsA6ZfthhVjD",
+  "stimme_zeichen": 0,
+  "video_id": "",
+  "zeit": "2026-12-18T06:01:00Z"
+}
