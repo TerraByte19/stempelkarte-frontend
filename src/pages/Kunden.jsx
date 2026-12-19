@@ -270,7 +270,7 @@ function KundenZeile({ kunde, t, lang, datum, onChange, onErsetzt }) {
         <div style={s.zeileKopf}>
           <div style={{ minWidth: 0, flex: 1 }}>
             {/* Kunde ohne Anmeldung hat keinen Namen - dann sagt die Zeile das. */}
-            <div style={s.name}>{kunde.name || t('profil_ohnemail_an')}</div>
+            <div style={s.name}>{kunde.name || t('kunde_ohne_anmeldung')}</div>
             <div style={s.email}>{kunde.email}</div>
           </div>
           <div style={s.stand}>
